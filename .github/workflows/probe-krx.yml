@@ -1,0 +1,24 @@
+name: Probe KRX sectors (one-off)
+on:
+  workflow_dispatch:
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: pip install finance-datareader
+      - run: |
+          python - <<'PY'
+          import FinanceDataReader as fdr
+          for name in ["KRX-DESC", "KOSPI-DESC", "KOSDAQ-DESC"]:
+              try:
+                  d = fdr.StockListing(name)
+                  print("LISTING", name, d.shape, d.columns.tolist())
+                  print(d.head(5).to_string()[:1500])
+                  for col in d.columns:
+                      print("COL", name, col, d[col].notna().sum(), repr(d[col].dropna().astype(str).head(3).tolist()))
+              except Exception as e:
+                  print("LISTING", name, "ERROR", type(e).__name__, str(e)[:200])
+          PY
