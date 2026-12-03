@@ -40,6 +40,6 @@ jobs:
             echo "No new data."
           else
             git commit -m "Breadth update $(date -u +%F)"
-            git pull --rebase
+            git pull --rebase --autostash
             git push
           fi

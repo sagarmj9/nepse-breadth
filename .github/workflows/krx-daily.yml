@@ -45,6 +45,6 @@ jobs:
             echo "No new data."
           else
             git commit -m "KRX breadth update $(date -u +%F)"
-            git pull --rebase
+            git pull --rebase --autostash
             git push
           fi

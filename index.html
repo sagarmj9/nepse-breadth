@@ -52,6 +52,9 @@ header { display: flex; align-items: center; justify-content: space-between; gap
 .brand h1 { margin: 0; font-size: 24px; letter-spacing: -0.01em; }
 .brand p { margin: 2px 0 0; color: var(--text-secondary); font-size: 13px; }
 .brand .by { color: var(--text-muted); font-weight: 500; }
+.markets { display: inline-flex; gap: 4px; margin-left: 10px; vertical-align: middle; }
+.markets a { font-size: 13px; padding: 3px 10px; border-radius: 999px; border: 1px solid var(--border); color: var(--text-secondary); text-decoration: none; }
+.markets a[aria-current="page"] { background: var(--accent); color: var(--bg); border-color: var(--accent); }
 .btn { border: 1px solid var(--border); background: var(--surface-1); color: var(--text-primary);
   border-radius: 8px; padding: 6px 12px; font: inherit; font-size: 13px; cursor: pointer; }
 .btn:hover { background: var(--surface-2); }
@@ -161,7 +164,8 @@ footer { margin-top: 26px; font-size: 12px; color: var(--text-muted); text-align
 <div class="wrap">
   <header>
     <div class="brand">
-      <h1>NEPSE Market Breadth <span class="by">· by Sagar</span></h1>
+      <h1>NEPSE Market Breadth <span class="by">· by Sagar</span>
+        <span class="markets"><a href="./" aria-current="page">Nepal</a><a href="kr/">Korea</a></span></h1>
       <p id="updated">Loading data…</p>
     </div>
     <button class="btn" id="theme" type="button" aria-label="Switch light or dark mode">◐ Theme</button>
@@ -264,7 +268,7 @@ footer { margin-top: 26px; font-size: 12px; color: var(--text-muted); text-align
       <div class="controls" id="rows" style="margin:0"></div>
     </div>
     <div class="table-wrap"><table id="table"></table></div>
-    <p class="sub" style="margin:10px 0 0"><a class="link" href="data/breadth.csv" download>Download all data (CSV)</a></p>
+    <p class="sub" style="margin:10px 0 0"><a class="link" id="csv-link" href="data/breadth.csv" download>Download all data (CSV)</a></p>
   </section>
 
   <section class="card" id="howto">
@@ -289,6 +293,13 @@ footer { margin-top: 26px; font-size: 12px; color: var(--text-muted); text-align
 <script>
 (function () {
   "use strict";
+  /*MARKET*/
+  const M = {
+    data: "data/", index: "NEPSE", turnoverNote: "Rs Arba (billion)", turnoverCol: "Turnover (Arba)",
+    chart: (x) => "https://nepsealpha.com/trading/chart?symbol=" + encodeURIComponent(x.s),
+    label: (x) => x.s, copy: (x) => x.s, minSector: 1, indices: null,
+  };
+  /*END MARKET*/
   const root = document.documentElement;
   try { const t = localStorage.getItem("theme"); if (t) root.setAttribute("data-theme", t); } catch (e) {}
   document.getElementById("theme").addEventListener("click", function () {
@@ -353,7 +364,7 @@ footer { margin-top: 26px; font-size: 12px; color: var(--text-muted); text-align
   }
 
   const state = { rows: null, range: "1Y", show: 30, sess: 125, view: "highs", hidden: {} };
-  fetch("data/breadth.csv", { cache: "no-cache" })
+  fetch(M.data + "breadth.csv", { cache: "no-cache" })
     .then((r) => { if (!r.ok) throw new Error("HTTP " + r.status); return r.text(); })
     .then((text) => {
       const raw = parseCSV(text).slice(1).filter((r) => r.length > 20);
@@ -375,10 +386,17 @@ footer { margin-top: 26px; font-size: 12px; color: var(--text-muted); text-align
       u.appendChild(el("span", { class: "err" }, "Could not load data (" + e.message + "). Try refreshing."));
     });
 
-  fetch("data/stocks.json", { cache: "no-cache" })
+  fetch(M.data + "stocks.json", { cache: "no-cache" })
     .then((r) => (r.ok ? r.json() : null))
     .then((j) => { if (j) { state.stocks = j.stocks; state.stocksDate = j.date; renderStockSections(); } })
     .catch(() => {});
+
+  if (M.indices) fetch(M.data + M.indices, { cache: "no-cache" }).then((r) => (r.ok ? r.text() : "")).then((t) => {
+    const rows = parseCSV(t).slice(1).filter((r) => r.length >= 3);
+    state.indices = rows.map((r) => ({ date: r[0], a: num(r[1]), b: num(r[2]) })).reverse(); // newest first
+    if (state.rows) renderHeadline(state.rows[0]);
+  }).catch(() => {});
+  document.getElementById("csv-link").href = M.data + "breadth.csv";
 
   function render() {
     const d = state.rows[0];
@@ -408,18 +426,21 @@ footer { margin-top: 26px; font-size: 12px; color: var(--text-muted); text-align
     let text = Math.round(d.p50 * 100) + "% of stocks sit above their 50-day average and " + Math.round(d.p20 * 100) + "% above their 20-day. " +
       d.hi1m + " stocks hit a one-month high against " + d.lo1m + " one-month lows, and " +
       d.hi6m + " reached six-month highs against " + d.lo6m + " lows.";
-    if (d.nepse != null && d.close != null) text += " NEPSE " + (d.nepse >= 0 ? "rose " : "fell ") + Math.abs(d.nepse).toFixed(2) + " points to " + d.close.toLocaleString("en-IN", { maximumFractionDigits: 2 }) + ".";
-    // NEPSE against its 50-day average and its one-year high (closing values)
-    const idx = state.rows.filter((r) => r.close != null);
-    if (d.close != null && idx.length >= 50) {
-      const avg50 = idx.slice(0, 50).reduce((a, r) => a + r.close, 0) / 50;
-      const yearAgo = new Date(d.date); yearAgo.setFullYear(yearAgo.getFullYear() - 1);
+    if (d.nepse != null && d.close != null) text += " " + M.index + " " + (d.nepse >= 0 ? "rose " : "fell ") + Math.abs(d.nepse).toFixed(2) + " points to " + d.close.toLocaleString("en-IN", { maximumFractionDigits: 2 }) + ".";
+    // the index against its 50-day average and its one-year high (closing values)
+    function vsLine(name, series) { // series: newest first [{date, v}]
+      if (series.length < 50) return "";
+      const now = series[0];
+      const avg50 = series.slice(0, 50).reduce((a, r) => a + r.v, 0) / 50;
+      const yearAgo = new Date(now.date); yearAgo.setFullYear(yearAgo.getFullYear() - 1);
       const cutoff = yearAgo.toISOString().slice(0, 10);
-      const high = Math.max(...idx.filter((r) => r.date > cutoff).map((r) => r.close));
-      const vsAvg = (d.close / avg50 - 1) * 100, vsHigh = (d.close / high - 1) * 100;
-      text += " NEPSE is " + Math.abs(vsAvg).toFixed(1) + "% " + (vsAvg >= 0 ? "above" : "below") + " its 50-day average and " +
+      const high = Math.max(...series.filter((r) => r.date > cutoff).map((r) => r.v));
+      const vsAvg = (now.v / avg50 - 1) * 100, vsHigh = (now.v / high - 1) * 100;
+      return " " + name + " is " + Math.abs(vsAvg).toFixed(1) + "% " + (vsAvg >= 0 ? "above" : "below") + " its 50-day average and " +
         (vsHigh >= -0.05 ? "at its one-year high." : Math.abs(vsHigh).toFixed(1) + "% under its one-year high.");
     }
+    if (d.close != null) text += vsLine(M.index, state.rows.filter((r) => r.close != null).map((r) => ({ date: r.date, v: r.close })));
+    if (M.indices && state.indices && M.indexB) text += vsLine(M.indexB, state.indices.filter((r) => r.b != null).map((r) => ({ date: r.date, v: r.b })));
     document.getElementById("summary").textContent = text;
   }
 
@@ -492,7 +513,7 @@ footer { margin-top: 26px; font-size: 12px; color: var(--text-muted); text-align
         ["Above 20 DMA", d.a20 + " stocks · " + pct(d.p20)],
         ["Above 50 DMA", d.a50 + " stocks · " + pct(d.p50)],
       ];
-      if (d.nepse != null) lines.push(["NEPSE", signed(d.nepse, 2)]);
+      if (d.nepse != null) lines.push([M.index, signed(d.nepse, 2)]);
       const ro = document.getElementById("readout"); ro.textContent = ""; ro.classList.add("on");
       ro.appendChild(el("div", { class: "r-date" }, fmtDate(d.date)));
       const g = el("div", { class: "r-grid" });
@@ -611,7 +632,7 @@ footer { margin-top: 26px; font-size: 12px; color: var(--text-muted); text-align
       hair.setAttribute("x1", x(i)); hair.setAttribute("x2", x(i)); hair.setAttribute("opacity", 0.6);
       series.forEach(([k], j) => { dots[j].setAttribute("cx", x(i)); dots[j].setAttribute("cy", d[k] == null ? 0 : y(d[k])); dots[j].setAttribute("opacity", d[k] == null ? 0 : 1); });
       const lines = series.map(([k, , name]) => [name, view.fmt(d[k])]);
-      if (d.nepse != null) lines.push(["NEPSE change", signed(d.nepse, 2)]);
+      if (d.nepse != null) lines.push([M.index + " change", signed(d.nepse, 2)]);
       showTip(host, x(i) * (host.clientWidth / W), m.t + 10, d.date, lines);
     }
     hit.addEventListener("pointermove", (ev) => {
@@ -665,8 +686,8 @@ footer { margin-top: 26px; font-size: 12px; color: var(--text-muted); text-align
     }
     tile("% above 20 DMA", pct(d.p20), d.a20 + " above · " + d.b20 + " below", d.p20);
     tile("% above 50 DMA", pct(d.p50), d.a50 + " above · " + d.b50 + " below", d.p50);
-    tile("NEPSE change", signed(d.nepse, 2), d.close ? "Close " + d.close.toLocaleString("en-IN", { maximumFractionDigits: 2 }) : "");
-    tile("Turnover", d.turnover != null ? d.turnover.toFixed(2) : "–", "Rs Arba (billion)");
+    tile(M.index + " change", signed(d.nepse, 2), d.close ? "Close " + d.close.toLocaleString("en-IN", { maximumFractionDigits: 2 }) : "");
+    tile("Turnover", d.turnover != null ? d.turnover.toFixed(2) : "–", M.turnoverNote);
     tile("Big moves today", "▲" + d.up45 + "  ▼" + d.dn45, "stocks up / down 4.5%+");
     tile("20%+ in 5 days", "▲" + d.up5 + "  ▼" + d.dn5, "stocks up / down 20%+");
   }
@@ -676,7 +697,7 @@ footer { margin-top: 26px; font-size: 12px; color: var(--text-muted); text-align
   const toastEl = document.getElementById("toast");
   function toast(msg) { toastEl.textContent = msg; toastEl.classList.add("on"); setTimeout(() => toastEl.classList.remove("on"), 1600); }
   function copySymbols(list) {
-    const text = list.map((x) => x.s).join(",");
+    const text = list.map(M.copy).join(",");
     const done = () => toast(list.length + " symbols copied");
     if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text).then(done, () => fallback());
     else fallback();
@@ -701,9 +722,9 @@ footer { margin-top: 26px; font-size: 12px; color: var(--text-muted); text-align
     const box = document.getElementById(boxId); box.textContent = "";
     if (!list.length) { box.appendChild(el("span", { class: "empty" }, "No stocks match right now.")); return; }
     list.forEach((x) => {
-      const c = el("a", { class: "chip", target: "_blank", rel: "noopener", href: "https://nepsealpha.com/trading/chart?symbol=" + encodeURIComponent(x.s),
-        title: x.n + " · " + x.sec + " · close " + x.c + (x.chg != null ? " (" + signed(x.chg, 2) + "%)" : "") + " · open chart on NepseAlpha" });
-      c.appendChild(document.createTextNode(x.s));
+      const c = el("a", { class: "chip", target: "_blank", rel: "noopener", href: M.chart(x),
+        title: x.s + " · " + x.n + " · " + x.sec + " · close " + x.c + (x.chg != null ? " (" + signed(x.chg, 2) + "%)" : "") + " · open chart" });
+      c.appendChild(document.createTextNode(M.label(x)));
       if (label) c.appendChild(el("small", null, label(x)));
       box.appendChild(c);
     });
@@ -717,7 +738,7 @@ footer { margin-top: 26px; font-size: 12px; color: var(--text-muted); text-align
   }
   function sectorRank(boxId, groups, pass, pale, onPick, nameLimit) {
     const box = document.getElementById(boxId); box.textContent = "";
-    const rows = Object.keys(groups).map((sec) => {
+    const rows = Object.keys(groups).filter((sec) => groups[sec].length >= M.minSector).map((sec) => {
       const all = groups[sec], hit = all.filter(pass);
       return { sec, all, hit, share: hit.length / all.length, pale: pale ? all.filter(pale).length / all.length : 0 };
     }).sort((a, b) => b.share - a.share || b.pale - a.pale || a.sec.localeCompare(b.sec));
@@ -825,7 +846,7 @@ footer { margin-top: 26px; font-size: 12px; color: var(--text-muted); text-align
     ["5 days", "Up 20%+", "up5", "up"], ["5 days", "Down 20%+", "dn5", "down"],
     ["20 DMA", "Above", "a20", "dmaA"], ["20 DMA", "Below", "b20", "dmaB"],
     ["50 DMA", "Above", "a50", "dmaA"], ["50 DMA", "Below", "b50", "dmaB"],
-    ["Market", "Turnover (Arba)", "turnover", "vol"], ["Market", "NEPSE", "nepse", "net"],
+    ["Market", M.turnoverCol, "turnover", "vol"], ["Market", M.index, "nepse", "net"],
     ["% of stocks", "> 20 DMA", "p20", "pct"], ["% of stocks", "> 50 DMA", "p50", "pct"],
     ["Monthly", "Up 25%+ 20d", "up25", "up"], ["Monthly", "Down 25%+ 20d", "dn25", "down"], ["Monthly", "Thrust", "thrust", "net"],
     ["1 month", "Highs", "hi1m", "up"], ["1 month", "Lows", "lo1m", "down"], ["1 month", "Net", "net1m", "net"],
