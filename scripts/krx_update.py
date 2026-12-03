@@ -86,11 +86,21 @@ def fetch_many(codes, start, workers=8):
     return out
 
 
-def candidates():
-    """KOSPI + KOSDAQ common stocks (no preferred shares, SPACs or KONEX), with sector."""
-    lst = fdr.StockListing("KRX")
+def industries():
+    """Company code -> KRX industry (e.g. 반도체 제조업); text after ';' dropped to keep it short."""
     desc = fdr.StockListing("KRX-DESC")
-    sector = {r["Code"]: (r.get("Sector") or r.get("Industry") or "기타") for _, r in desc.iterrows()}
+    out = {}
+    for _, r in desc.iterrows():
+        ind = r.get("Industry")
+        if isinstance(ind, str) and ind.strip():
+            out[str(r["Code"])] = ind.split(";")[0].strip()
+    return out
+
+
+def candidates():
+    """KOSPI + KOSDAQ common stocks (no preferred shares, SPACs or KONEX), with industry."""
+    lst = fdr.StockListing("KRX")
+    sector = industries()
     out = {}
     for _, r in lst.iterrows():
         code, name, market = str(r["Code"]), str(r["Name"]), str(r["Market"])
@@ -177,6 +187,16 @@ def main():
             prices.extend(rows)
         if len(fresh) < len(universe) * 0.8:
             raise SystemExit("Too many stocks failed to download - data source may be down; nothing saved.")
+
+    # keep industries up to date (one small request)
+    try:
+        ind = industries()
+        for c, row in universe.items():
+            if ind.get(c):
+                row["sector"] = ind[c]
+        U.write_csv(UNIVERSE, ["symbol", "sector", "name"], [universe[c] for c in sorted(universe)])
+    except Exception as e:
+        print("industry refresh skipped:", e)
 
     prices = [r for r in prices if r["date"] <= cutoff]
     write_prices(prices)
