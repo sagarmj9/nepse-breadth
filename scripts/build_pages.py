@@ -12,7 +12,7 @@ KR_MARKET = '''/*MARKET*/
   const M = {
     data: "../data/kr/", index: "KOSPI", indexB: "KOSDAQ", turnoverNote: "KRW trillion (조원), KOSPI + KOSDAQ", turnoverCol: "Value traded (조원)",
     chart: (x) => "https://www.tradingview.com/chart/?symbol=KRX%3A" + encodeURIComponent(x.s),
-    label: (x) => x.n || x.s, copy: (x) => "KRX:" + x.s, minSector: 3, indices: "indices.csv",
+    label: (x) => x.n || x.s, copy: (x) => "KRX:" + x.s, minSector: 3, indices: "indices.csv", tvFile: true,
   };
   /*END MARKET*/'''
 
@@ -33,7 +33,7 @@ REPLACE = [
     ("beaten almost every other NEPSE stock", "beaten almost every other tracked KOSPI/KOSDAQ stock"),
     ("Same columns and colours as the Google Sheet, plus 3M and 6M highs/lows.", "Same columns as the Nepal page; the index column is KOSPI."),
     ("<li>Click any stock name to open its chart on NepseAlpha. <b>Copy symbols</b> copies the list (e.g. NABIL,NICA,UPPER) so you can paste it into a watchlist on your charting site.</li>",
-     "<li>Click any stock name to open its chart on TradingView. <b>Copy symbols</b> copies the list as KRX:005930,KRX:000660,… which you can paste into a TradingView watchlist.</li>"),
+     "<li>Click any stock name to open its chart on TradingView. <b>Copy symbols</b> copies the list as KRX:005930,KRX:000660,… which you can paste into a TradingView watchlist, or use <b>TradingView file</b> and import it (watchlist menu → Import list).</li>"),
     ("<li>Before 2026 fewer stocks were counted (some merged companies are missing from old data), so compare old years with the % columns. NEPSE index values start from Nov 2025.</li>",
      "<li>History since 2020 counts today's 1,000 most-traded stocks, so older years leave out companies that have since been delisted. The list of stocks is refreshed about once a month.</li>"),
     ("Data: Nepal Stock Exchange (nepalstock.com) daily prices; 2019–2025 history from the public nepse-data dataset.",

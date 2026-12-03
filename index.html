@@ -439,7 +439,7 @@ footer { margin-top: 26px; font-size: 12px; color: var(--text-muted); text-align
       return " " + name + " is " + Math.abs(vsAvg).toFixed(1) + "% " + (vsAvg >= 0 ? "above" : "below") + " its 50-day average and " +
         (vsHigh >= -0.05 ? "at its one-year high." : Math.abs(vsHigh).toFixed(1) + "% under its one-year high.");
     }
-    if (d.close != null) text += vsLine(M.index, state.rows.filter((r) => r.close != null).map((r) => ({ date: r.date, v: r.close })));
+    text += vsLine(M.index, state.rows.filter((r) => r.close != null).map((r) => ({ date: r.date, v: r.close })));
     if (M.indices && state.indices && M.indexB) text += vsLine(M.indexB, state.indices.filter((r) => r.b != null).map((r) => ({ date: r.date, v: r.b })));
     document.getElementById("summary").textContent = text;
   }
@@ -717,6 +717,15 @@ footer { margin-top: 26px; font-size: 12px; color: var(--text-muted); text-align
     const d = el("button", { class: "btn", type: "button" }, "⬇ Download list (CSV)");
     d.addEventListener("click", () => downloadCSV(name, getList(), extra));
     box.appendChild(c); box.appendChild(d);
+    if (M.tvFile) { // TradingView watchlist import file (one line, comma-separated)
+      const t = el("button", { class: "btn", type: "button" }, "⬇ TradingView file (.txt)");
+      t.addEventListener("click", () => {
+        const a = el("a", { download: name + "_" + state.stocksDate + ".txt" });
+        a.href = URL.createObjectURL(new Blob([getList().map(M.copy).join(",")], { type: "text/plain" }));
+        document.body.appendChild(a); a.click(); a.remove();
+      });
+      box.appendChild(t);
+    }
   }
   function chips(boxId, list, label) {
     const box = document.getElementById(boxId); box.textContent = "";

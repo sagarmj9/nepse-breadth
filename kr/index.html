@@ -278,7 +278,7 @@ footer { margin-top: 26px; font-size: 12px; color: var(--text-muted); text-align
       <li><b>20 DMA</b> reacts first (early signal); <b>50 DMA</b> confirms the bigger trend. Green = most stocks above (strong), red = most below (weak).</li>
       <li><b>Monthly thrust</b> above zero means more stocks have jumped 25%+ in a month than crashed 25%+: strong momentum.</li>
       <li><b>Extremes matter:</b> too many solid greens in a row means the market is stretched and may pause; long red streaks can mean it is washed out and close to a bounce.</li>
-      <li>Click any stock name to open its chart on TradingView. <b>Copy symbols</b> copies the list as KRX:005930,KRX:000660,… which you can paste into a TradingView watchlist.</li>
+      <li>Click any stock name to open its chart on TradingView. <b>Copy symbols</b> copies the list as KRX:005930,KRX:000660,… which you can paste into a TradingView watchlist, or use <b>TradingView file</b> and import it (watchlist menu → Import list).</li>
       <li>History since 2020 counts today's 1,000 most-traded stocks, so older years leave out companies that have since been delisted. The list of stocks is refreshed about once a month.</li>
     </ul>
   </section>
@@ -297,7 +297,7 @@ footer { margin-top: 26px; font-size: 12px; color: var(--text-muted); text-align
   const M = {
     data: "../data/kr/", index: "KOSPI", indexB: "KOSDAQ", turnoverNote: "KRW trillion (조원), KOSPI + KOSDAQ", turnoverCol: "Value traded (조원)",
     chart: (x) => "https://www.tradingview.com/chart/?symbol=KRX%3A" + encodeURIComponent(x.s),
-    label: (x) => x.n || x.s, copy: (x) => "KRX:" + x.s, minSector: 3, indices: "indices.csv",
+    label: (x) => x.n || x.s, copy: (x) => "KRX:" + x.s, minSector: 3, indices: "indices.csv", tvFile: true,
   };
   /*END MARKET*/
   const root = document.documentElement;
@@ -439,7 +439,7 @@ footer { margin-top: 26px; font-size: 12px; color: var(--text-muted); text-align
       return " " + name + " is " + Math.abs(vsAvg).toFixed(1) + "% " + (vsAvg >= 0 ? "above" : "below") + " its 50-day average and " +
         (vsHigh >= -0.05 ? "at its one-year high." : Math.abs(vsHigh).toFixed(1) + "% under its one-year high.");
     }
-    if (d.close != null) text += vsLine(M.index, state.rows.filter((r) => r.close != null).map((r) => ({ date: r.date, v: r.close })));
+    text += vsLine(M.index, state.rows.filter((r) => r.close != null).map((r) => ({ date: r.date, v: r.close })));
     if (M.indices && state.indices && M.indexB) text += vsLine(M.indexB, state.indices.filter((r) => r.b != null).map((r) => ({ date: r.date, v: r.b })));
     document.getElementById("summary").textContent = text;
   }
@@ -717,6 +717,15 @@ footer { margin-top: 26px; font-size: 12px; color: var(--text-muted); text-align
     const d = el("button", { class: "btn", type: "button" }, "⬇ Download list (CSV)");
     d.addEventListener("click", () => downloadCSV(name, getList(), extra));
     box.appendChild(c); box.appendChild(d);
+    if (M.tvFile) { // TradingView watchlist import file (one line, comma-separated)
+      const t = el("button", { class: "btn", type: "button" }, "⬇ TradingView file (.txt)");
+      t.addEventListener("click", () => {
+        const a = el("a", { download: name + "_" + state.stocksDate + ".txt" });
+        a.href = URL.createObjectURL(new Blob([getList().map(M.copy).join(",")], { type: "text/plain" }));
+        document.body.appendChild(a); a.click(); a.remove();
+      });
+      box.appendChild(t);
+    }
   }
   function chips(boxId, list, label) {
     const box = document.getElementById(boxId); box.textContent = "";
