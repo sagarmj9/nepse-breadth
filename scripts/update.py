@@ -15,7 +15,7 @@ import json
 import os
 import sys
 import time
-from collections import defaultdict
+from collections import defaultdict, deque
 from datetime import date, datetime, timedelta, timezone
 
 DATA = os.path.join(os.path.dirname(__file__), "..", "data")
@@ -70,6 +70,7 @@ BREADTH_HEADER = [
 ]
 
 WARMUP_DAYS = 50
+TURNOVER_UNIT = 1e9   # NEPSE turnover shown in Arba (billion rupees); Korea overrides this
 WINDOWS = (20, 60, 120, 250)  # 1 month, 3 months, 6 months, 52 weeks (market days)  # need 50 sessions of history before rows are reliable
 
 
@@ -201,7 +202,8 @@ def compute():
     by_date = defaultdict(dict)
     history = read_csv(HISTORY_PRICES)
     allowed = universe | {r["symbol"] for r in history}
-    for r in history + read_csv(PRICES):
+    price_files = PRICES if isinstance(PRICES, (list, tuple)) else [PRICES]
+    for r in history + [row for path in price_files for row in read_csv(path)]:
         if r["symbol"] in allowed and num(r["close"]):
             by_date[r["date"]][r["symbol"]] = r
     dates = sorted(by_date)
@@ -217,7 +219,10 @@ def compute():
             gone_after[d].append(s)
 
     closes = defaultdict(list)    # symbol -> carried-forward (adjusted) close per market day
-    hilo = defaultdict(list)      # symbol -> [market day, adjusted high, adjusted low] on traded days
+    hilo = defaultdict(deque)     # symbol -> [market day, adjusted high, adjusted low] on traded days (last 250)
+    # rolling max of highs / min of lows per window (monotonic queues sharing the same entry lists)
+    maxq = defaultdict(lambda: {w: deque() for w in WINDOWS})
+    minq = defaultdict(lambda: {w: deque() for w in WINDOWS})
     first_day = {}
     last_close = {}
     out = []
@@ -260,20 +265,30 @@ def compute():
             h, l = num(r["high"]) or c, num(r["low"]) or c
             hist = hilo[s]
             while hist and hist[0][0] <= i - 250:
-                hist.pop(0)
+                hist.popleft()
+            e_new = [i, h, l]
             for w in WINDOWS:
-                if first_day[s] <= i - (w - 1):
-                    win = [e for e in hist if e[0] > i - w]
-                    if win:
-                        is_hi, is_lo = h > max(e[1] for e in win), l < min(e[2] for e in win)
-                        nh[w] += is_hi
-                        nl[w] += is_lo
-                        if i == len(dates) - 1:
-                            if is_hi:
-                                last_highs[w].add(s)
-                            if is_lo:
-                                last_lows[w].add(s)
-            hist.append([i, h, l])
+                mx, mn = maxq[s][w], minq[s][w]
+                while mx and mx[0][0] <= i - w:
+                    mx.popleft()
+                while mn and mn[0][0] <= i - w:
+                    mn.popleft()
+                if first_day[s] <= i - (w - 1) and mx:
+                    is_hi, is_lo = h > mx[0][1], l < mn[0][2]
+                    nh[w] += is_hi
+                    nl[w] += is_lo
+                    if i == len(dates) - 1:
+                        if is_hi:
+                            last_highs[w].add(s)
+                        if is_lo:
+                            last_lows[w].add(s)
+                while mx and mx[-1][1] <= h:
+                    mx.pop()
+                mx.append(e_new)
+                while mn and mn[-1][2] >= l:
+                    mn.pop()
+                mn.append(e_new)
+            hist.append(e_new)
 
         u5 = d5 = u20 = d20 = a20 = b20 = a50 = b50 = counted = 0
         for s, cl in closes.items():
@@ -287,14 +302,18 @@ def compute():
                 x = (c / cl[-21] - 1) * 100
                 u20 += x >= 25
                 d20 += x <= -25
+            # "above" needs to beat the average by a hair, so a stock whose price has not moved
+            # (close == average) counts as below on every Python version (float rounding differs)
             if len(cl) >= 20:
                 m = sum(cl[-20:]) / 20
-                a20 += c > m
-                b20 += c <= m
+                above = c > m * (1 + 1e-9)
+                a20 += above
+                b20 += not above
             if len(cl) >= 50:
                 m = sum(cl[-50:]) / 50
-                a50 += c > m
-                b50 += c <= m
+                above = c > m * (1 + 1e-9)
+                a50 += above
+                b50 += not above
 
         for s in gone_after.get(d, []):
             last_close.pop(s, None)
@@ -306,7 +325,7 @@ def compute():
         turnover = num(ix.get("turnover")) or old_turnover.get(d)
         out.append([
             d, up, dn, u5, d5, a20, b20, a50, b50,
-            f"{turnover / 1e9:.3f}" if turnover else "",
+            f"{turnover / TURNOVER_UNIT:.3f}" if turnover else "",
             ix.get("change", ""),
             f"{a20 / (a20 + b20) * 100:.2f}%" if a20 + b20 else "",
             f"{a50 / (a50 + b50) * 100:.2f}%" if a50 + b50 else "",
@@ -357,8 +376,8 @@ def write_stocks(dates, by_date, universe, closes, hilo, first_day, traded_days,
             "fromHigh": round((c / high52 - 1) * 100, 2) if high52 else None,
             "hi": [w for w in WINDOWS if s in last_highs[w]],
             "lo": [w for w in WINDOWS if s in last_lows[w]],
-            "a20": len(cl) >= 20 and c > sum(cl[-20:]) / 20,
-            "a50": len(cl) >= 50 and c > sum(cl[-50:]) / 50,
+            "a20": len(cl) >= 20 and c > sum(cl[-20:]) / 20 * (1 + 1e-9),
+            "a50": len(cl) >= 50 and c > sum(cl[-50:]) / 50 * (1 + 1e-9),
             "days": i - first_day.get(s, i) + 1, "traded60": recent,
         })
     # RS rating 1-99: weighted 12-month performance, latest 3 months counting double,
