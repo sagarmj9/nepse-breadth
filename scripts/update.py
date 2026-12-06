@@ -230,6 +230,7 @@ def compute():
     last_highs = {w: set() for w in WINDOWS}
     last_lows = {w: set() for w in WINDOWS}
     traded_days = defaultdict(list)  # symbol -> market-day indexes it traded on
+    volhist = defaultdict(lambda: deque(maxlen=61))  # symbol -> last 61 traded days (volume, % change)
     for i, d in enumerate(dates):
         today = by_date[d]
         for s, r in today.items():
@@ -247,6 +248,10 @@ def compute():
             last_close[s] = num(r["close"])
             first_day.setdefault(s, i)
             traded_days[s].append(i)
+            # volume history on traded days: (volume, % change vs previous close)
+            vol = num(r.get("volume")) or 0
+            pcv = num(r["prev_close"])
+            volhist[s].append((vol, (num(r["close"]) / pcv - 1) * 100 if pcv else 0.0))
         for s, c in last_close.items():
             closes[s].append(c)
 
@@ -338,7 +343,7 @@ def compute():
         ])
 
     if dates:
-        write_stocks(dates, by_date, universe, closes, hilo, first_day, traded_days, last_highs, last_lows)
+        write_stocks(dates, by_date, universe, closes, hilo, first_day, traded_days, last_highs, last_lows, volhist)
     out.reverse()  # newest first, like the sheet
     write_csv(BREADTH, BREADTH_HEADER, out)
     print(f"breadth: {len(out)} rows, {out[-1][0] if out else '-'} .. {out[0][0] if out else '-'}, "
@@ -348,7 +353,23 @@ def compute():
 RETURN_DAYS = (5, 10, 20, 30, 60, 90, 125, 180, 250)
 
 
-def write_stocks(dates, by_date, universe, closes, hilo, first_day, traded_days, last_highs, last_lows):
+def volume_stats(vh, traded_today):
+    """Today's volume against its normal level, for the volume scans (None if not traded today)."""
+    if not traded_today or len(vh) < 11:
+        return {}
+    vol, chg = vh[-1]
+    prev = list(vh)[:-1]
+    base = [v for v, _ in prev[-50:]]
+    avg50 = sum(base) / len(base) if base else 0
+    down10 = [v for v, c in prev[-10:] if c < 0]
+    return {
+        "vol": int(vol), "vavg": int(avg50), "vx": round(vol / avg50, 2) if avg50 else None,
+        "vup": vol > prev[-1][0],                                   # more volume than the previous session
+        "pp": chg > 0 and vol > (max(down10) if down10 else 0),     # pocket pivot
+    }
+
+
+def write_stocks(dates, by_date, universe, closes, hilo, first_day, traded_days, last_highs, last_lows, volhist=None):
     """Snapshot of every current stock on the latest market day, for the website's stock lists."""
     names = {r["symbol"]: (r["name"], r["sector"]) for r in read_csv(UNIVERSE)}
     i = len(dates) - 1
@@ -379,6 +400,7 @@ def write_stocks(dates, by_date, universe, closes, hilo, first_day, traded_days,
             "a20": len(cl) >= 20 and c > sum(cl[-20:]) / 20 * (1 + 1e-9),
             "a50": len(cl) >= 50 and c > sum(cl[-50:]) / 50 * (1 + 1e-9),
             "days": i - first_day.get(s, i) + 1, "traded60": recent,
+            **volume_stats((volhist or {}).get(s, ()), r is not None),
         })
     # RS rating 1-99: weighted 12-month performance, latest 3 months counting double,
     # ranked against every stock listed for a full year that traded on 20+ of the last 60 days

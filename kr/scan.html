@@ -86,7 +86,7 @@ footer { margin-top: 26px; font-size: 12px; color: var(--text-muted); text-align
 
   <section class="card">
     <h2>Daily scans</h2>
-    <p class="sub">Tap a scan to list its stocks. The number on each box is how many stocks pass that scan today. To combine scans, switch on <b>Combine scans</b>, then tap more than one: <b>All</b> = stocks in every chosen scan, <b>Any</b> = stocks in at least one. Highs use the day's intraday high. The 1,000 most-traded KOSPI and KOSDAQ stocks.</p>
+    <p class="sub">Tap a scan to list its stocks. The number on each box is how many stocks pass that scan today. To combine scans, switch on <b>Combine scans</b>, then tap more than one: <b>All</b> = stocks in every chosen scan, <b>Any</b> = stocks in at least one. Highs use the day's intraday high. The 1,000 most-traded KOSPI and KOSDAQ stocks. "Avg volume" = the stock's average volume over its previous 50 trading days.</p>
     <div class="scans" id="scans"></div>
     <div class="filters">
       <label>Sector<select id="sec"></select></label>
@@ -137,6 +137,9 @@ footer { margin-top: 26px; font-size: 12px; color: var(--text-muted); text-align
     { id: "u30", t: "Up 30%+ in 3 months", f: (x) => x.ret["60"] != null && x.ret["60"] >= 30 },
     { id: "n52", t: "Within 5% of 52-week high", f: (x) => x.fromHigh != null && x.days >= 250 && x.fromHigh >= -5 },
     { id: "rs80", t: "RS rating 80+", f: (x) => x.rs != null && x.rs >= 80 },
+    { id: "vsurge", t: "Volume surge: up 2%+ on 1.5× avg volume", f: (x) => x.chg != null && x.chg >= 2 && x.vx != null && x.vx >= 1.5 },
+    { id: "b4", t: "4% breakout: up 4%+, volume above yesterday", f: (x) => x.chg != null && x.chg >= 4 && x.vup === true },
+    { id: "pp", t: "Pocket pivot: up day, volume above every down day of last 10", f: (x) => x.pp === true },
   ];
   const state = { stocks: [], picked: new Set(["h1m"]), sort: ["r20", -1] };
 
@@ -196,7 +199,7 @@ footer { margin-top: 26px; font-size: 12px; color: var(--text-muted); text-align
     ["Stock", (x) => M.label(x), "s"], ["Name", (x) => x.n, "n"], ["Sector", (x) => x.sec, "sec"],
     ["Close", (x) => x.c, "c"], ["Today", (x) => x.chg, "chg"], ["1 month", (x) => x.ret["20"], "r20"],
     ["3 months", (x) => x.ret["60"], "r60"], ["1 year", (x) => x.ret["250"], "r250"],
-    ["From 52W high", (x) => x.fromHigh, "fh"], ["RS", (x) => x.rs, "rs"], ["New highs", (x) => x.hi.length, "hi"],
+    ["From 52W high", (x) => x.fromHigh, "fh"], ["RS", (x) => x.rs, "rs"], ["Volume × avg", (x) => x.vx, "vx"], ["New highs", (x) => x.hi.length, "hi"],
   ];
   function renderTable(list) {
     const t = document.getElementById("table"); t.textContent = "";
@@ -229,6 +232,7 @@ footer { margin-top: 26px; font-size: 12px; color: var(--text-muted); text-align
         r.appendChild(el("td", { class: v > 0 ? "up" : v < 0 ? "down" : "" }, pctTxt(v)));
       });
       r.appendChild(el("td", null, x.rs == null ? "–" : String(x.rs)));
+      r.appendChild(el("td", { class: x.vx >= 1.5 ? "up" : "", title: x.vol != null ? "Volume " + x.vol.toLocaleString(M.locale) + " · 50-day avg " + (x.vavg || 0).toLocaleString(M.locale) : "" }, x.vx == null ? "–" : x.vx.toFixed(1) + "×"));
       const hc = el("td"); x.hi.forEach((w) => hc.appendChild(el("span", { class: "tag" }, H[w]))); r.appendChild(hc);
       tb.appendChild(r);
     });
@@ -253,8 +257,8 @@ footer { margin-top: 26px; font-size: 12px; color: var(--text-muted); text-align
     });
     const d = el("button", { class: "btn", type: "button" }, "⬇ Download (CSV)");
     d.addEventListener("click", () => {
-      const head = ["Symbol", "Name", "Sector", "Close", "Today %", "1 month %", "3 months %", "1 year %", "From 52W high %", "RS"];
-      const rows = list.map((x) => [x.s, x.n, x.sec, x.c, x.chg, x.ret["20"], x.ret["60"], x.ret["250"], x.fromHigh, x.rs]);
+      const head = ["Symbol", "Name", "Sector", "Close", "Today %", "1 month %", "3 months %", "1 year %", "From 52W high %", "RS", "Volume", "50-day avg volume", "Volume x avg"];
+      const rows = list.map((x) => [x.s, x.n, x.sec, x.c, x.chg, x.ret["20"], x.ret["60"], x.ret["250"], x.fromHigh, x.rs, x.vol, x.vavg, x.vx]);
       const csv = [head].concat(rows).map((r) => r.map((v) => '"' + String(v == null ? "" : v).replace(/"/g, '""') + '"').join(",")).join("\n");
       download("scan_" + tag + "_" + state.date + ".csv", csv, "text/csv");
     });
