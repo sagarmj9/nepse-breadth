@@ -165,7 +165,8 @@ footer { margin-top: 26px; font-size: 12px; color: var(--text-muted); text-align
   <header>
     <div class="brand">
       <h1>KRX Market Breadth <span class="by">· by Sagar</span>
-        <span class="markets"><a href="../">Nepal</a><a href="./" aria-current="page">Korea</a></span></h1>
+        <span class="markets"><a href="../">Nepal</a><a href="./" aria-current="page">Korea</a></span>
+        <span class="markets"><a href="scan.html">Scanner →</a></span></h1>
       <p id="updated">Loading data…</p>
     </div>
     <button class="btn" id="theme" type="button" aria-label="Switch light or dark mode">◐ Theme</button>
@@ -513,7 +514,6 @@ footer { margin-top: 26px; font-size: 12px; color: var(--text-muted); text-align
         ["Above 20 DMA", d.a20 + " stocks · " + pct(d.p20)],
         ["Above 50 DMA", d.a50 + " stocks · " + pct(d.p50)],
       ];
-      if (d.nepse != null) lines.push([M.index, signed(d.nepse, 2)]);
       const ro = document.getElementById("readout"); ro.textContent = ""; ro.classList.add("on");
       ro.appendChild(el("div", { class: "r-date" }, fmtDate(d.date)));
       const g = el("div", { class: "r-grid" });
@@ -632,7 +632,6 @@ footer { margin-top: 26px; font-size: 12px; color: var(--text-muted); text-align
       hair.setAttribute("x1", x(i)); hair.setAttribute("x2", x(i)); hair.setAttribute("opacity", 0.6);
       series.forEach(([k], j) => { dots[j].setAttribute("cx", x(i)); dots[j].setAttribute("cy", d[k] == null ? 0 : y(d[k])); dots[j].setAttribute("opacity", d[k] == null ? 0 : 1); });
       const lines = series.map(([k, , name]) => [name, view.fmt(d[k])]);
-      if (d.nepse != null) lines.push([M.index + " change", signed(d.nepse, 2)]);
       showTip(host, x(i) * (host.clientWidth / W), m.t + 10, d.date, lines);
     }
     hit.addEventListener("pointermove", (ev) => {

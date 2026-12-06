@@ -21,6 +21,7 @@ REPLACE = [
     ("<h1>NEPSE Market Breadth <span", "<h1>KRX Market Breadth <span"),
     ('<span class="markets"><a href="./" aria-current="page">Nepal</a><a href="kr/">Korea</a></span>',
      '<span class="markets"><a href="../">Nepal</a><a href="./" aria-current="page">Korea</a></span>'),
+    ('<span class="markets"><a href="scan.html">Scanner →</a></span>', '<span class="markets"><a href="scan.html">Scanner →</a></span>'),
     ('href="data/breadth.csv"', 'href="../data/kr/breadth.csv"'),
     ("Normal company shares only (no mutual funds, debentures or promoter shares).",
      "The 1,000 most-traded KOSPI and KOSDAQ common stocks (no ETFs, preferred shares or SPACs). Turnover is the KOSPI + KOSDAQ value traded."),
@@ -51,3 +52,26 @@ os.makedirs(os.path.join(ROOT, "kr"), exist_ok=True)
 with open(os.path.join(ROOT, "kr", "index.html"), "w", encoding="utf-8") as f:
     f.write(out)
 print("kr/index.html written")
+
+
+# ---- Korea scanner page (kr/scan.html) from scan.html
+scan = open(os.path.join(ROOT, "scan.html"), encoding="utf-8").read()
+KR_SCAN_MARKET = '''/*MARKET*/
+  const M = {
+    data: "../data/kr/", label: (x) => x.n || x.s, copy: (x) => "KRX:" + x.s, tvFile: true, locale: "en-US",
+    chart: (x) => "https://www.tradingview.com/chart/?symbol=KRX%3A" + encodeURIComponent(x.s),
+  };
+  /*END MARKET*/'''
+out = re.sub(r"/\*MARKET\*/.*?/\*END MARKET\*/", lambda m: KR_SCAN_MARKET, scan, count=1, flags=re.S)
+for a, b in [
+    ("<title>NEPSE Scanner · by Sagar</title>", "<title>KRX Scanner · by Sagar</title>"),
+    ("<h1>NEPSE Scanner <span", "<h1>KRX Scanner <span"),
+    ('<a href="scan.html" aria-current="page">Nepal</a><a href="kr/scan.html">Korea</a>',
+     '<a href="../scan.html">Nepal</a><a href="scan.html" aria-current="page">Korea</a>'),
+    ("Highs use the day's intraday high, adjusted for bonus shares.", "Highs use the day's intraday high. The 1,000 most-traded KOSPI and KOSDAQ stocks."),
+]:
+    assert a in out, "scan: not found " + a[:50]
+    out = out.replace(a, b)
+with open(os.path.join(ROOT, "kr", "scan.html"), "w", encoding="utf-8") as f:
+    f.write(out)
+print("kr/scan.html written")

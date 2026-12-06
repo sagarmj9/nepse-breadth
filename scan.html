@@ -1,0 +1,258 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>NEPSE Scanner · by Sagar</title>
+<style>
+:root {
+  color-scheme: light;
+  --bg: #f6f5f2; --surface-1: #fcfcfb; --surface-2: #f0efeb; --border: #e2e0da;
+  --text-primary: #0b0b0b; --text-secondary: #52514e; --text-muted: #7a7973;
+  --teal: #1f9e88; --clay: #df6a42; --accent: #111827;
+}
+@media (prefers-color-scheme: dark) {
+  :root:where(:not([data-theme="light"])) {
+    color-scheme: dark;
+    --bg: #121211; --surface-1: #1a1a19; --surface-2: #232321; --border: #33322f;
+    --text-primary: #f0efec; --text-secondary: #c3c2b7; --text-muted: #8f8e86;
+    --teal: #7ae6ce; --clay: #ff8e68; --accent: #f0efec;
+  }
+}
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --bg: #121211; --surface-1: #1a1a19; --surface-2: #232321; --border: #33322f;
+  --text-primary: #f0efec; --text-secondary: #c3c2b7; --text-muted: #8f8e86;
+  --teal: #7ae6ce; --clay: #ff8e68; --accent: #f0efec;
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--text-primary); font: 15px/1.5 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+.wrap { max-width: 1180px; margin: 0 auto; padding: 20px 18px 40px; }
+header { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+.brand h1 { margin: 0; font-size: 24px; letter-spacing: -0.01em; }
+.brand p { margin: 2px 0 0; color: var(--text-secondary); font-size: 13px; }
+.brand .by { color: var(--text-muted); font-weight: 500; }
+.markets { display: inline-flex; gap: 4px; margin-left: 10px; vertical-align: middle; }
+.markets a { font-size: 13px; padding: 3px 10px; border-radius: 999px; border: 1px solid var(--border); color: var(--text-secondary); text-decoration: none; }
+.markets a[aria-current="page"] { background: var(--accent); color: var(--bg); border-color: var(--accent); }
+.btn { border: 1px solid var(--border); background: var(--surface-1); color: var(--text-primary); border-radius: 8px; padding: 6px 12px; font: inherit; font-size: 13px; cursor: pointer; }
+.btn:hover { background: var(--surface-2); }
+section.card { background: var(--surface-1); border: 1px solid var(--border); border-radius: 14px; padding: 18px; margin-top: 18px; }
+section.card h2 { margin: 0 0 2px; font-size: 13px; text-transform: uppercase; letter-spacing: .06em; }
+.sub { margin: 0 0 14px; color: var(--text-secondary); font-size: 13px; }
+.scans { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 10px; }
+.scan { text-align: left; border: 1px solid var(--border); background: var(--surface-2); border-radius: 12px; padding: 10px 12px; cursor: pointer; font: inherit; color: var(--text-primary); }
+.scan .n { font-size: 26px; font-weight: 700; font-variant-numeric: tabular-nums; line-height: 1.2; }
+.scan .t { font-size: 12.5px; color: var(--text-secondary); }
+.scan[aria-pressed="true"] { border-color: var(--teal); box-shadow: inset 0 0 0 1px var(--teal); }
+.scan[aria-pressed="true"] .n { color: var(--teal); }
+.filters { display: flex; gap: 12px; flex-wrap: wrap; align-items: flex-end; margin: 14px 0 10px; }
+.filters label { display: flex; flex-direction: column; gap: 4px; font-size: 11px; color: var(--text-muted); text-transform: uppercase; letter-spacing: .05em; }
+.filters select { font: inherit; font-size: 14px; padding: 6px 8px; border-radius: 8px; border: 1px solid var(--border); background: var(--surface-1); color: var(--text-primary); }
+.filters .mode { flex-direction: row; align-items: center; gap: 6px; text-transform: none; letter-spacing: 0; font-size: 13px; color: var(--text-secondary); }
+.actions { display: flex; gap: 6px; flex-wrap: wrap; margin: 6px 0 12px; }
+.result { font-size: 18px; margin: 4px 0 10px; }
+.result b { color: var(--teal); }
+.table-wrap { overflow: auto; max-height: 720px; border: 1px solid var(--border); border-radius: 10px; }
+table { border-collapse: separate; border-spacing: 0; width: 100%; font-size: 13px; font-variant-numeric: tabular-nums; }
+th, td { padding: 7px 10px; text-align: right; white-space: nowrap; border-bottom: 1px solid var(--border); }
+th:nth-child(-n+3), td:nth-child(-n+3) { text-align: left; }
+thead th { position: sticky; top: 0; background: var(--surface-2); font-weight: 600; font-size: 12px; cursor: pointer; user-select: none; z-index: 1; }
+thead th[aria-sort="descending"]::after { content: " ↓"; }
+thead th[aria-sort="ascending"]::after { content: " ↑"; }
+td a { color: var(--text-primary); font-weight: 600; text-decoration: none; }
+td a:hover { color: var(--teal); text-decoration: underline; }
+.up { color: var(--teal); } .down { color: var(--clay); }
+.tag { display: inline-block; font-size: 11px; padding: 0 6px; border-radius: 4px; background: var(--surface-2); color: var(--text-secondary); margin-right: 3px; }
+.muted { color: var(--text-muted); }
+.empty { color: var(--text-muted); font-size: 13px; padding: 14px; }
+footer { margin-top: 26px; font-size: 12px; color: var(--text-muted); text-align: center; line-height: 1.7; }
+.toast { position: fixed; bottom: 18px; left: 50%; transform: translateX(-50%); background: var(--accent); color: var(--bg); padding: 8px 14px; border-radius: 8px; font-size: 13px; opacity: 0; transition: opacity .2s; pointer-events: none; }
+.toast.on { opacity: 1; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="brand">
+      <h1>NEPSE Scanner <span class="by">· by Sagar</span>
+        <span class="markets"><a href="scan.html" aria-current="page">Nepal</a><a href="kr/scan.html">Korea</a></span>
+        <span class="markets"><a href="./">← Breadth</a></span></h1>
+      <p id="updated">Loading…</p>
+    </div>
+    <button class="btn" id="theme" type="button">◐ Theme</button>
+  </header>
+
+  <section class="card">
+    <h2>Daily scans</h2>
+    <p class="sub">Tap a scan to list its stocks. Tap more than one to combine them: <b>All</b> = stocks in every chosen scan, <b>Any</b> = stocks in at least one. Highs use the day's intraday high, adjusted for bonus shares.</p>
+    <div class="scans" id="scans"></div>
+    <div class="filters">
+      <label>Sector<select id="sec"></select></label>
+      <span class="mode"><label class="mode"><input type="radio" name="mode" value="all" checked> All</label>
+        <label class="mode"><input type="radio" name="mode" value="any"> Any</label></span>
+    </div>
+    <div class="actions" id="actions"></div>
+    <p class="result" id="result"></p>
+    <div class="table-wrap"><table id="table"></table></div>
+  </section>
+
+  <footer>For education only — not investment advice. Updated automatically every trading day after market close.</footer>
+</div>
+<div class="toast" id="toast" role="status"></div>
+
+<script>
+(function () {
+  "use strict";
+  /*MARKET*/
+  const M = {
+    data: "data/", label: (x) => x.s, copy: (x) => x.s, tvFile: false, locale: "en-IN",
+    chart: (x) => "https://nepsealpha.com/trading/chart?symbol=" + encodeURIComponent(x.s),
+  };
+  /*END MARKET*/
+  const root = document.documentElement;
+  try { const t = localStorage.getItem("theme"); if (t) root.setAttribute("data-theme", t); } catch (e) {}
+  document.getElementById("theme").addEventListener("click", () => {
+    const next = getComputedStyle(root).colorScheme === "dark" ? "light" : "dark";
+    root.setAttribute("data-theme", next);
+    try { localStorage.setItem("theme", next); } catch (e) {}
+  });
+  function el(tag, attrs, text) {
+    const e = document.createElement(tag);
+    if (attrs) for (const k in attrs) e.setAttribute(k, attrs[k]);
+    if (text != null) e.textContent = text;
+    return e;
+  }
+  const fmtDate = (d) => d.slice(8, 10) + "/" + d.slice(5, 7) + "/" + d.slice(0, 4);
+  const pctTxt = (v) => (v == null ? "–" : (v > 0 ? "+" : "") + v.toFixed(1) + "%");
+
+  const SCANS = [
+    { id: "h1m", t: "New 1-month high", f: (x) => x.hi.includes(20) },
+    { id: "h3m", t: "New 3-month high", f: (x) => x.hi.includes(60) },
+    { id: "h6m", t: "New 6-month high", f: (x) => x.hi.includes(120) },
+    { id: "h52", t: "New 52-week high", f: (x) => x.hi.includes(250) },
+    { id: "u20", t: "Up 20%+ in 1 month", f: (x) => x.ret["20"] != null && x.ret["20"] >= 20 },
+    { id: "u30", t: "Up 30%+ in 3 months", f: (x) => x.ret["60"] != null && x.ret["60"] >= 30 },
+    { id: "n52", t: "Within 5% of 52-week high", f: (x) => x.fromHigh != null && x.days >= 250 && x.fromHigh >= -5 },
+    { id: "rs80", t: "RS rating 80+", f: (x) => x.rs != null && x.rs >= 80 },
+  ];
+  const state = { stocks: [], picked: new Set(["h1m"]), sort: ["r20", -1] };
+
+  fetch(M.data + "stocks.json", { cache: "no-cache" }).then((r) => r.json()).then((j) => {
+    state.stocks = j.stocks; state.date = j.date;
+    document.getElementById("updated").textContent = "Market day: " + fmtDate(j.date) + " · " + j.stocks.length + " stocks scanned";
+    const sel = document.getElementById("sec");
+    sel.appendChild(el("option", { value: "" }, "All sectors"));
+    [...new Set(j.stocks.map((x) => x.sec))].sort().forEach((s) => sel.appendChild(el("option", { value: s }, s)));
+    sel.onchange = render;
+    document.querySelectorAll('input[name="mode"]').forEach((r) => (r.onchange = render));
+    render();
+  }).catch((e) => { document.getElementById("updated").textContent = "Could not load data (" + e.message + ")."; });
+
+  function current() {
+    const sec = document.getElementById("sec").value;
+    const mode = document.querySelector('input[name="mode"]:checked').value;
+    const tests = SCANS.filter((s) => state.picked.has(s.id));
+    return state.stocks.filter((x) => (!sec || x.sec === sec) &&
+      (tests.length === 0 || (mode === "all" ? tests.every((s) => s.f(x)) : tests.some((s) => s.f(x)))));
+  }
+
+  function render() {
+    const sec = document.getElementById("sec").value;
+    const box = document.getElementById("scans"); box.textContent = "";
+    SCANS.forEach((s) => {
+      const n = state.stocks.filter((x) => (!sec || x.sec === sec) && s.f(x)).length;
+      const b = el("button", { class: "scan", type: "button", "aria-pressed": String(state.picked.has(s.id)) });
+      b.appendChild(el("div", { class: "n" }, String(n))); b.appendChild(el("div", { class: "t" }, s.t));
+      b.addEventListener("click", () => { state.picked.has(s.id) ? state.picked.delete(s.id) : state.picked.add(s.id); render(); });
+      box.appendChild(b);
+    });
+    const list = current();
+    const names = SCANS.filter((s) => state.picked.has(s.id)).map((s) => s.t.toLowerCase());
+    const mode = document.querySelector('input[name="mode"]:checked').value;
+    const res = document.getElementById("result"); res.textContent = "";
+    res.appendChild(el("b", null, String(list.length)));
+    res.appendChild(document.createTextNode(" stocks" + (sec ? " in " + sec : "") +
+      (names.length ? ": " + names.join(mode === "all" ? " AND " : " OR ") : " (no scan chosen, showing all)")));
+    renderActions(list);
+    renderTable(list);
+  }
+
+  const COLS = [
+    ["Stock", (x) => M.label(x), "s"], ["Name", (x) => x.n, "n"], ["Sector", (x) => x.sec, "sec"],
+    ["Close", (x) => x.c, "c"], ["Today", (x) => x.chg, "chg"], ["1 month", (x) => x.ret["20"], "r20"],
+    ["3 months", (x) => x.ret["60"], "r60"], ["1 year", (x) => x.ret["250"], "r250"],
+    ["From 52W high", (x) => x.fromHigh, "fh"], ["RS", (x) => x.rs, "rs"], ["New highs", (x) => x.hi.length, "hi"],
+  ];
+  function renderTable(list) {
+    const t = document.getElementById("table"); t.textContent = "";
+    if (!list.length) { t.appendChild(el("caption", { class: "empty" }, "No stocks match right now.")); return; }
+    const [key, dir] = state.sort;
+    const col = COLS.find((c) => c[2] === key) || COLS[5];
+    const rows = list.slice().sort((a, b) => {
+      const va = col[1](a), vb = col[1](b);
+      if (va == null) return 1; if (vb == null) return -1;
+      return (typeof va === "string" ? va.localeCompare(vb) : va - vb) * dir;
+    });
+    const thead = el("thead"), tr = el("tr");
+    COLS.forEach(([name, , k]) => {
+      const th = el("th", { scope: "col" }, name);
+      if (k === key) th.setAttribute("aria-sort", dir < 0 ? "descending" : "ascending");
+      th.addEventListener("click", () => { state.sort = [k, k === key ? -dir : (["s", "n", "sec"].includes(k) ? 1 : -1)]; render(); });
+      tr.appendChild(th);
+    });
+    thead.appendChild(tr); t.appendChild(thead);
+    const tb = el("tbody");
+    const H = { 20: "1M", 60: "3M", 120: "6M", 250: "52W" };
+    rows.forEach((x) => {
+      const r = el("tr");
+      const a = el("a", { href: M.chart(x), target: "_blank", rel: "noopener", title: "Open chart" }, M.label(x));
+      const c0 = el("td"); c0.appendChild(a); r.appendChild(c0);
+      r.appendChild(el("td", { class: "muted" }, x.n === M.label(x) ? x.s : x.n));
+      r.appendChild(el("td", { class: "muted" }, x.sec));
+      r.appendChild(el("td", null, x.c.toLocaleString(M.locale)));
+      [x.chg, x.ret["20"], x.ret["60"], x.ret["250"], x.fromHigh].forEach((v) => {
+        r.appendChild(el("td", { class: v > 0 ? "up" : v < 0 ? "down" : "" }, pctTxt(v)));
+      });
+      r.appendChild(el("td", null, x.rs == null ? "–" : String(x.rs)));
+      const hc = el("td"); x.hi.forEach((w) => hc.appendChild(el("span", { class: "tag" }, H[w]))); r.appendChild(hc);
+      tb.appendChild(r);
+    });
+    t.appendChild(tb);
+  }
+
+  const toastEl = document.getElementById("toast");
+  function toast(m) { toastEl.textContent = m; toastEl.classList.add("on"); setTimeout(() => toastEl.classList.remove("on"), 1600); }
+  function download(name, text, type) {
+    const a = el("a", { download: name }); a.href = URL.createObjectURL(new Blob([text], { type }));
+    document.body.appendChild(a); a.click(); a.remove();
+  }
+  function renderActions(list) {
+    const box = document.getElementById("actions"); box.textContent = "";
+    const tag = SCANS.filter((s) => state.picked.has(s.id)).map((s) => s.id).join("_") || "all";
+    const c = el("button", { class: "btn", type: "button" }, "⧉ Copy symbols");
+    c.addEventListener("click", () => {
+      const text = list.map(M.copy).join(",");
+      const done = () => toast(list.length + " symbols copied");
+      if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text).then(done, fb); else fb();
+      function fb() { const ta = el("textarea"); ta.value = text; document.body.appendChild(ta); ta.select(); try { document.execCommand("copy"); done(); } catch (e) {} ta.remove(); }
+    });
+    const d = el("button", { class: "btn", type: "button" }, "⬇ Download (CSV)");
+    d.addEventListener("click", () => {
+      const head = ["Symbol", "Name", "Sector", "Close", "Today %", "1 month %", "3 months %", "1 year %", "From 52W high %", "RS"];
+      const rows = list.map((x) => [x.s, x.n, x.sec, x.c, x.chg, x.ret["20"], x.ret["60"], x.ret["250"], x.fromHigh, x.rs]);
+      const csv = [head].concat(rows).map((r) => r.map((v) => '"' + String(v == null ? "" : v).replace(/"/g, '""') + '"').join(",")).join("\n");
+      download("scan_" + tag + "_" + state.date + ".csv", csv, "text/csv");
+    });
+    box.appendChild(c); box.appendChild(d);
+    if (M.tvFile) {
+      const t = el("button", { class: "btn", type: "button" }, "⬇ TradingView file (.txt)");
+      t.addEventListener("click", () => download("scan_" + tag + "_" + state.date + ".txt", list.map(M.copy).join(","), "text/plain"));
+      box.appendChild(t);
+    }
+  }
+})();
+</script>
+</body>
+</html>
