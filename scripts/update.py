@@ -11,6 +11,7 @@ Universe = normal company shares only: instrumentType "Equity", active, not Mutu
 Promoter shares, mutual funds and debentures are excluded.
 """
 import csv
+import glob
 import json
 import os
 import sys
@@ -26,6 +27,8 @@ BREADTH = os.path.join(DATA, "breadth.csv")
 HISTORY_PRICES = os.path.join(DATA, "history_prices.csv")      # older years, see import_history.py
 HISTORY_TURNOVER = os.path.join(DATA, "history_turnover.csv")
 STOCKS_FILE = os.path.join(DATA, "stocks.json")               # per-stock snapshot for the website lists
+SCANS_DIR = os.path.join(DATA, "scans")                         # one snapshot per day for the scanner's date picker (None = off)
+SNAP_DAYS = 60                                                  # how many recent market days keep a snapshot
 OUTPUT_START = "2020-01-01"
 
 BACKFILL_START = date(2026, 1, 1)
@@ -231,8 +234,13 @@ def compute():
     last_lows = {w: set() for w in WINDOWS}
     traded_days = defaultdict(list)  # symbol -> market-day indexes it traded on
     volhist = defaultdict(lambda: deque(maxlen=61))  # symbol -> last 61 traded days (volume, % change)
+    snap_from = len(dates) - (SNAP_DAYS if SCANS_DIR else 1)
+    snapshots = []
     for i, d in enumerate(dates):
         today = by_date[d]
+        if i >= snap_from:
+            last_highs = {w: set() for w in WINDOWS}
+            last_lows = {w: set() for w in WINDOWS}
         for s, r in today.items():
             # Bonus/right share adjustment: on the book-closure day NEPSE lowers the
             # "previous close". Scale this stock's older prices by the same factor so the
@@ -282,7 +290,7 @@ def compute():
                     is_hi, is_lo = h > mx[0][1], l < mn[0][2]
                     nh[w] += is_hi
                     nl[w] += is_lo
-                    if i == len(dates) - 1:
+                    if i >= snap_from:
                         if is_hi:
                             last_highs[w].add(s)
                         if is_lo:
@@ -320,6 +328,12 @@ def compute():
                 a50 += above
                 b50 += not above
 
+        if SCANS_DIR and i >= snap_from and i < len(dates) - 1:
+            snap = build_stocks(dates, by_date, universe, closes, hilo, first_day, traded_days,
+                                last_highs, last_lows, volhist, i)
+            write_json(os.path.join(SCANS_DIR, d + ".json"), {"date": d, "stocks": snap})
+            snapshots.append(d)
+
         for s in gone_after.get(d, []):
             last_close.pop(s, None)
             closes.pop(s, None)
@@ -343,7 +357,17 @@ def compute():
         ])
 
     if dates:
-        write_stocks(dates, by_date, universe, closes, hilo, first_day, traded_days, last_highs, last_lows, volhist)
+        stocks = build_stocks(dates, by_date, universe, closes, hilo, first_day, traded_days,
+                              last_highs, last_lows, volhist, len(dates) - 1)
+        write_json(STOCKS_FILE, {"date": dates[-1], "stocks": stocks})
+        print(f"stocks: {len(stocks)} written, {sum(1 for x in stocks if x['rs'])} with RS rating")
+        if SCANS_DIR:
+            write_json(os.path.join(SCANS_DIR, dates[-1] + ".json"), {"date": dates[-1], "stocks": stocks})
+            snapshots.append(dates[-1])
+            for f in glob.glob(os.path.join(SCANS_DIR, "????-??-??.json")):   # drop days older than the window
+                if os.path.basename(f)[:10] not in snapshots:
+                    os.remove(f)
+            write_json(os.path.join(SCANS_DIR, "index.json"), {"dates": sorted(snapshots, reverse=True)})
     out.reverse()  # newest first, like the sheet
     write_csv(BREADTH, BREADTH_HEADER, out)
     print(f"breadth: {len(out)} rows, {out[-1][0] if out else '-'} .. {out[0][0] if out else '-'}, "
@@ -369,11 +393,16 @@ def volume_stats(vh, traded_today):
     }
 
 
-def write_stocks(dates, by_date, universe, closes, hilo, first_day, traded_days, last_highs, last_lows, volhist=None):
-    """Snapshot of every current stock on the latest market day, for the website's stock lists."""
+def write_json(path, obj):
+    os.makedirs(os.path.dirname(path), exist_ok=True)
+    with open(path, "w", encoding="utf-8") as f:
+        json.dump(obj, f, ensure_ascii=False, separators=(",", ":"))
+
+
+def build_stocks(dates, by_date, universe, closes, hilo, first_day, traded_days, last_highs, last_lows, volhist, i):
+    """Snapshot of every current stock as of market day i (prices as known that day), for the website's stock lists."""
     names = {r["symbol"]: (r["name"], r["sector"]) for r in read_csv(UNIVERSE)}
-    i = len(dates) - 1
-    today = by_date[dates[-1]]
+    today = by_date[dates[i]]
     stocks = []
     for s in sorted(universe):
         cl = closes.get(s)
@@ -390,7 +419,7 @@ def write_stocks(dates, by_date, universe, closes, hilo, first_day, traded_days,
         chg = None
         if r and num(r["prev_close"]):
             chg = round((num(r["close"]) / num(r["prev_close"]) - 1) * 100, 2)
-        recent = sum(1 for d in traded_days.get(s, []) if d > i - 60)
+        recent = sum(1 for d in traded_days.get(s, []) if i - 60 < d <= i)
         stocks.append({
             "s": s, "n": names.get(s, ("", ""))[0], "sec": names.get(s, ("", ""))[1],
             "c": round(c, 2), "chg": chg, "ret": ret,
@@ -418,9 +447,7 @@ def write_stocks(dates, by_date, universe, closes, hilo, first_day, traded_days,
     rank = {sym: k for k, (_, sym) in enumerate(rated)}
     for st in stocks:
         st["rs"] = max(1, min(99, int(rank[st["s"]] / (len(rated) - 1) * 98) + 1)) if st["s"] in rank and len(rated) > 1 else None
-    with open(STOCKS_FILE, "w", encoding="utf-8") as f:
-        json.dump({"date": dates[-1], "stocks": stocks}, f, ensure_ascii=False, separators=(",", ":"))
-    print(f"stocks: {len(stocks)} written, {len(rated)} with RS rating")
+    return stocks
 
 
 if __name__ == "__main__":

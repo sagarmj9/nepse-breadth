@@ -86,11 +86,11 @@ footer { margin-top: 26px; font-size: 12px; color: var(--text-muted); text-align
 
   <section class="card">
     <h2>Daily scans</h2>
-    <p class="sub">Tap a scan to list its stocks. The number on each box is how many stocks pass that scan today. To combine scans, switch on <b>Combine scans</b>, then tap more than one: <b>All</b> = stocks in every chosen scan, <b>Any</b> = stocks in at least one. Highs use the day's intraday high, adjusted for bonus shares. "Avg volume" = the stock's average volume over its previous 50 trading days</p>
+    <p class="sub">Tap a scan to list its stocks. The number on each box is how many stocks pass that scan today. To combine scans, switch on <b>Combine scans</b>, then tap more than one: <b>All</b> = stocks in every chosen scan, <b>Any</b> = stocks in at least one. Highs use the day's intraday high, adjusted for bonus shares. "Avg volume" = the stock's average volume over its previous 50 trading days. The 1, 3 and 6-month high scans only count stocks whose close is above both their 50-day and 200-day average. IPO = first traded within the last 125 market days (about 6 months). Pick a <b>Day</b> to see the scans as they were on an earlier market day (last 60 market days).</p>
     <div class="scans" id="scans"></div>
     <div class="filters">
+      <label>Day<select id="day"></select></label>
       <label>Sector<select id="sec"></select></label>
-      <label class="mode"><input type="checkbox" id="trend" checked> Only above 50 &amp; 200 DMA</label>
       <label class="mode"><input type="checkbox" id="combine"> Combine scans</label>
       <span class="mode" id="modes" hidden><label class="mode"><input type="radio" name="mode" value="all" checked> All</label>
         <label class="mode"><input type="radio" name="mode" value="any"> Any</label></span>
@@ -130,28 +130,47 @@ footer { margin-top: 26px; font-size: 12px; color: var(--text-muted); text-align
   const pctTxt = (v) => (v == null ? "–" : (v > 0 ? "+" : "") + v.toFixed(1) + "%");
 
   const SCANS = [
-    { id: "h1m", t: "New 1-month high", f: (x) => x.hi.includes(20) },
-    { id: "h3m", t: "New 3-month high", f: (x) => x.hi.includes(60) },
-    { id: "h6m", t: "New 6-month high", f: (x) => x.hi.includes(120) },
+    { id: "h1m", t: "New 1-month high (above 50 & 200 DMA)", f: (x) => x.hi.includes(20) && x.a50 === true && x.a200 === true },
+    { id: "h3m", t: "New 3-month high (above 50 & 200 DMA)", f: (x) => x.hi.includes(60) && x.a50 === true && x.a200 === true },
+    { id: "h6m", t: "New 6-month high (above 50 & 200 DMA)", f: (x) => x.hi.includes(120) && x.a50 === true && x.a200 === true },
     { id: "h52", t: "New 52-week high", f: (x) => x.hi.includes(250) },
     { id: "u20", t: "Up 20%+ in 1 month", f: (x) => x.ret["20"] != null && x.ret["20"] >= 20 },
     { id: "u30", t: "Up 30%+ in 3 months", f: (x) => x.ret["60"] != null && x.ret["60"] >= 30 },
     { id: "u100", t: "Up 100%+ in 1 year", f: (x) => x.ret["250"] != null && x.ret["250"] >= 100 },
     { id: "n52", t: "Within 5% of 52-week high", f: (x) => x.fromHigh != null && x.days >= 250 && x.fromHigh >= -5 },
     { id: "rs80", t: "RS rating 80+", f: (x) => x.rs != null && x.rs >= 80 },
+    { id: "ipo", t: "IPO: listed in the last 6 months", f: (x) => x.days != null && x.days <= 125 },
     { id: "rbull", t: "Raging Bulls: up 3%+ on 3× avg volume", f: (x) => x.chg != null && x.chg >= 3 && x.vx != null && x.vx >= 3 },
   ];
   const state = { stocks: [], picked: new Set(["h1m"]), sort: ["r20", -1] };
 
-  fetch(M.data + "stocks.json", { cache: "no-cache" }).then((r) => r.json()).then((j) => {
-    state.all = j.stocks; state.date = j.date; applyTrend();
+  // Show one market day's snapshot (latest = stocks.json, older days = scans/<date>.json)
+  function useDay(j) {
+    state.stocks = j.stocks; state.date = j.date;
     document.getElementById("updated").textContent = "Market day: " + fmtDate(j.date) + " · " + j.stocks.length + " stocks scanned";
+  }
+  function loadDays(latest) {
+    const sel = document.getElementById("day");
+    fetch(M.data + "scans/index.json", { cache: "no-cache" }).then((r) => (r.ok ? r.json() : null)).then((ix) => {
+      const days = ix && ix.dates && ix.dates.length ? ix.dates : [latest];
+      const names = ["Today", "Yesterday", "Day before"];
+      days.forEach((d, k) => sel.appendChild(el("option", { value: d }, (k < 3 ? names[k] + " · " : "") + fmtDate(d))));
+    }).catch(() => sel.appendChild(el("option", { value: latest }, "Today · " + fmtDate(latest))));
+    sel.onchange = () => {
+      const d = sel.value;
+      const url = d === latest ? M.data + "stocks.json" : M.data + "scans/" + d + ".json";
+      fetch(url, { cache: "no-cache" }).then((r) => r.json()).then((j) => { useDay(j); render(); })
+        .catch((e) => { document.getElementById("updated").textContent = "Could not load " + fmtDate(d) + " (" + e.message + ")."; });
+    };
+  }
+
+  fetch(M.data + "stocks.json", { cache: "no-cache" }).then((r) => r.json()).then((j) => {
+    useDay(j); loadDays(j.date);
     const sel = document.getElementById("sec");
     sel.appendChild(el("option", { value: "" }, "All sectors"));
     [...new Set(j.stocks.map((x) => x.sec))].sort().forEach((s) => sel.appendChild(el("option", { value: s }, s)));
     sel.onchange = render;
     document.querySelectorAll('input[name="mode"]').forEach((r) => (r.onchange = render));
-    document.getElementById("trend").onchange = () => { applyTrend(); render(); };
     document.getElementById("combine").onchange = (e) => {
       document.getElementById("modes").hidden = !e.target.checked;
       if (!e.target.checked && state.picked.size > 1) state.picked = new Set([[...state.picked].pop()]);
@@ -159,12 +178,6 @@ footer { margin-top: 26px; font-size: 12px; color: var(--text-muted); text-align
     };
     render();
   }).catch((e) => { document.getElementById("updated").textContent = "Could not load data (" + e.message + ")."; });
-
-  // Trend filter: only stocks above both their 50-day and 200-day average (on by default)
-  function applyTrend() {
-    const on = document.getElementById("trend").checked;
-    state.stocks = on ? state.all.filter((x) => x.a50 === true && x.a200 === true) : state.all;
-  }
 
   function current() {
     const sec = document.getElementById("sec").value;
