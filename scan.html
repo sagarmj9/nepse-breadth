@@ -151,8 +151,9 @@ footer { margin-top: 26px; font-size: 12px; color: var(--text-muted); text-align
 
   // Show one market day's snapshot (latest = stocks.json, older days = scans/<date>.json)
   function useDay(j) {
-    state.stocks = j.stocks; state.date = j.date;
-    document.getElementById("updated").textContent = "Market day: " + fmtDate(j.date) + " · " + j.stocks.length + " stocks scanned";
+    // M.liq (Korea only): liquidity filter applied to every scan
+    state.stocks = M.liq ? j.stocks.filter(M.liq) : j.stocks; state.date = j.date;
+    document.getElementById("updated").textContent = "Market day: " + fmtDate(j.date) + " · " + state.stocks.length + " stocks scanned" + (M.liqNote ? " (" + M.liqNote + ")" : "");
   }
   // Calendar day picker: only market days with saved data (last 60) can be shown.
   // A weekend/holiday date jumps to the market day before it.
