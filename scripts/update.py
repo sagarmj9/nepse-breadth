@@ -399,6 +399,25 @@ def write_json(path, obj):
         json.dump(obj, f, ensure_ascii=False, separators=(",", ":"))
 
 
+def macd_cross(cl, fast=12, slow=26, sig=9):
+    """MACD (12/26/9) crossover on the latest close: mx = 1 MACD crossed above its signal line today,
+    -1 crossed below, 0 none; m0 = MACD and signal both above zero today."""
+    cl = cl[-400:]
+    if len(cl) < slow + sig + 1:
+        return {"mx": 0, "m0": False}
+    def ema(xs, n):
+        k, out = 2 / (n + 1), [xs[0]]
+        for x in xs[1:]:
+            out.append(out[-1] + k * (x - out[-1]))
+        return out
+    ef, es = ema(cl, fast), ema(cl, slow)
+    m = [a - b for a, b in zip(ef, es)]
+    sg = ema(m, sig)
+    d0, d1 = m[-2] - sg[-2], m[-1] - sg[-1]
+    mx = 1 if d0 <= 0 < d1 else -1 if d0 >= 0 > d1 else 0
+    return {"mx": mx, "m0": m[-1] > 0 and sg[-1] > 0}
+
+
 def build_stocks(dates, by_date, universe, closes, hilo, first_day, traded_days, last_highs, last_lows, volhist, i):
     """Snapshot of every current stock as of market day i (prices as known that day), for the website's stock lists."""
     names = {r["symbol"]: (r["name"], r["sector"]) for r in read_csv(UNIVERSE)}
@@ -431,6 +450,7 @@ def build_stocks(dates, by_date, universe, closes, hilo, first_day, traded_days,
             "a200": len(cl) >= 200 and c > sum(cl[-200:]) / 200 * (1 + 1e-9),
             "days": i - first_day.get(s, i) + 1, "traded60": recent,
             **volume_stats((volhist or {}).get(s, ()), r is not None),
+            **macd_cross(cl),
         })
     # RS rating 1-99: weighted 12-month performance, latest 3 months counting double,
     # ranked against every stock listed for a full year that traded on 20+ of the last 60 days
