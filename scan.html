@@ -135,11 +135,10 @@ footer { margin-top: 26px; font-size: 12px; color: var(--text-muted); text-align
     { id: "h52", t: "New 52-week high", f: (x) => x.hi.includes(250) },
     { id: "u20", t: "Up 20%+ in 1 month", f: (x) => x.ret["20"] != null && x.ret["20"] >= 20 },
     { id: "u30", t: "Up 30%+ in 3 months", f: (x) => x.ret["60"] != null && x.ret["60"] >= 30 },
+    { id: "u100", t: "Up 100%+ in 1 year", f: (x) => x.ret["250"] != null && x.ret["250"] >= 100 },
     { id: "n52", t: "Within 5% of 52-week high", f: (x) => x.fromHigh != null && x.days >= 250 && x.fromHigh >= -5 },
     { id: "rs80", t: "RS rating 80+", f: (x) => x.rs != null && x.rs >= 80 },
-    { id: "vsurge", t: "Volume surge: up 2%+ on 1.5× avg volume", f: (x) => x.chg != null && x.chg >= 2 && x.vx != null && x.vx >= 1.5 },
     { id: "b4", t: "4% breakout: up 4%+, volume above yesterday", f: (x) => x.chg != null && x.chg >= 4 && x.vup === true },
-    { id: "pp", t: "Pocket pivot: up day, volume above every down day of last 10", f: (x) => x.pp === true },
   ];
   const state = { stocks: [], picked: new Set(["h1m"]), sort: ["r20", -1] };
 
