@@ -361,9 +361,12 @@ def volume_stats(vh, traded_today):
     prev = list(vh)[:-1]
     base = [v for v, _ in prev[-50:]]
     avg50 = sum(base) / len(base) if base else 0
+    base5 = [v for v, _ in prev[-5:]]
+    avg5 = sum(base5) / len(base5) if base5 else 0               # previous 5 sessions, for Raging Bulls
     down10 = [v for v, c in prev[-10:] if c < 0]
     return {
         "vol": int(vol), "vavg": int(avg50), "vx": round(vol / avg50, 2) if avg50 else None,
+        "vx5": round(vol / avg5, 2) if avg5 else None,
         "vup": vol > prev[-1][0],                                   # more volume than the previous session
         "pp": chg > 0 and vol > (max(down10) if down10 else 0),     # pocket pivot
     }

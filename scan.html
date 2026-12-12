@@ -86,7 +86,7 @@ footer { margin-top: 26px; font-size: 12px; color: var(--text-muted); text-align
 
   <section class="card">
     <h2>Daily scans</h2>
-    <p class="sub">Tap a scan to list its stocks. The number on each box is how many stocks pass that scan today. To combine scans, switch on <b>Combine scans</b>, then tap more than one: <b>All</b> = stocks in every chosen scan, <b>Any</b> = stocks in at least one. Highs use the day's intraday high, adjusted for bonus shares. "Avg volume" = the stock's average volume over its previous 50 trading days.</p>
+    <p class="sub">Tap a scan to list its stocks. The number on each box is how many stocks pass that scan today. To combine scans, switch on <b>Combine scans</b>, then tap more than one: <b>All</b> = stocks in every chosen scan, <b>Any</b> = stocks in at least one. Highs use the day's intraday high, adjusted for bonus shares. "Avg volume" = the stock's average volume over its previous 50 trading days (Raging Bulls uses the previous 5).</p>
     <div class="scans" id="scans"></div>
     <div class="filters">
       <label>Sector<select id="sec"></select></label>
@@ -138,6 +138,7 @@ footer { margin-top: 26px; font-size: 12px; color: var(--text-muted); text-align
     { id: "u100", t: "Up 100%+ in 1 year", f: (x) => x.ret["250"] != null && x.ret["250"] >= 100 },
     { id: "n52", t: "Within 5% of 52-week high", f: (x) => x.fromHigh != null && x.days >= 250 && x.fromHigh >= -5 },
     { id: "rs80", t: "RS rating 80+", f: (x) => x.rs != null && x.rs >= 80 },
+    { id: "rbull", t: "Raging Bulls: up 3%+ on 3× its 5-day avg volume", f: (x) => x.chg != null && x.chg >= 3 && x.vx5 != null && x.vx5 >= 3 },
     { id: "b4", t: "4% breakout: up 4%+, volume above yesterday", f: (x) => x.chg != null && x.chg >= 4 && x.vup === true },
   ];
   const state = { stocks: [], picked: new Set(["h1m"]), sort: ["r20", -1] };
