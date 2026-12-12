@@ -399,6 +399,7 @@ def write_stocks(dates, by_date, universe, closes, hilo, first_day, traded_days,
             "lo": [w for w in WINDOWS if s in last_lows[w]],
             "a20": len(cl) >= 20 and c > sum(cl[-20:]) / 20 * (1 + 1e-9),
             "a50": len(cl) >= 50 and c > sum(cl[-50:]) / 50 * (1 + 1e-9),
+            "a200": len(cl) >= 200 and c > sum(cl[-200:]) / 200 * (1 + 1e-9),
             "days": i - first_day.get(s, i) + 1, "traded60": recent,
             **volume_stats((volhist or {}).get(s, ()), r is not None),
         })

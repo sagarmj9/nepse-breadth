@@ -90,6 +90,7 @@ footer { margin-top: 26px; font-size: 12px; color: var(--text-muted); text-align
     <div class="scans" id="scans"></div>
     <div class="filters">
       <label>Sector<select id="sec"></select></label>
+      <label class="mode"><input type="checkbox" id="trend" checked> Only above 50 &amp; 200 DMA</label>
       <label class="mode"><input type="checkbox" id="combine"> Combine scans</label>
       <span class="mode" id="modes" hidden><label class="mode"><input type="radio" name="mode" value="all" checked> All</label>
         <label class="mode"><input type="radio" name="mode" value="any"> Any</label></span>
@@ -143,13 +144,14 @@ footer { margin-top: 26px; font-size: 12px; color: var(--text-muted); text-align
   const state = { stocks: [], picked: new Set(["h1m"]), sort: ["r20", -1] };
 
   fetch(M.data + "stocks.json", { cache: "no-cache" }).then((r) => r.json()).then((j) => {
-    state.stocks = j.stocks; state.date = j.date;
+    state.all = j.stocks; state.date = j.date; applyTrend();
     document.getElementById("updated").textContent = "Market day: " + fmtDate(j.date) + " · " + j.stocks.length + " stocks scanned";
     const sel = document.getElementById("sec");
     sel.appendChild(el("option", { value: "" }, "All sectors"));
     [...new Set(j.stocks.map((x) => x.sec))].sort().forEach((s) => sel.appendChild(el("option", { value: s }, s)));
     sel.onchange = render;
     document.querySelectorAll('input[name="mode"]').forEach((r) => (r.onchange = render));
+    document.getElementById("trend").onchange = () => { applyTrend(); render(); };
     document.getElementById("combine").onchange = (e) => {
       document.getElementById("modes").hidden = !e.target.checked;
       if (!e.target.checked && state.picked.size > 1) state.picked = new Set([[...state.picked].pop()]);
@@ -157,6 +159,12 @@ footer { margin-top: 26px; font-size: 12px; color: var(--text-muted); text-align
     };
     render();
   }).catch((e) => { document.getElementById("updated").textContent = "Could not load data (" + e.message + ")."; });
+
+  // Trend filter: only stocks above both their 50-day and 200-day average (on by default)
+  function applyTrend() {
+    const on = document.getElementById("trend").checked;
+    state.stocks = on ? state.all.filter((x) => x.a50 === true && x.a200 === true) : state.all;
+  }
 
   function current() {
     const sec = document.getElementById("sec").value;
