@@ -132,6 +132,13 @@ footer { margin-top: 26px; font-size: 12px; color: var(--text-muted); text-align
 .actions { display: flex; gap: 6px; flex-wrap: wrap; margin: 4px 0 10px; }
 .result { font-size: 18px; margin: 6px 0 10px; }
 .result b { color: var(--teal); }
+.st-wrap { max-height: none; margin-top: 10px; }
+#st-table td:first-child { text-align: left; }
+#st-table td small { color: var(--text-muted); }
+#st-table .imp { color: var(--teal); font-weight: 600; }
+#st-table .wk { color: var(--clay); font-weight: 600; }
+#st-lines p { margin: 4px 0; font-size: 13.5px; }
+.st-note { margin-top: 10px; }
 .chips { display: flex; flex-wrap: wrap; gap: 6px; }
 .chip { border: 1px solid var(--border); background: var(--surface-2); border-radius: 6px; padding: 3px 8px; font-size: 12.5px; font-weight: 600; font-variant-numeric: tabular-nums; color: var(--text-primary); text-decoration: none; }
 .chip:hover { border-color: var(--teal); }
@@ -173,7 +180,7 @@ footer { margin-top: 26px; font-size: 12px; color: var(--text-muted); text-align
   </header>
   <nav class="jump" aria-label="Sections">
     <a href="#highs">Highs vs lows</a><a href="#sessions">Sessions</a><a href="#trend">Chart</a>
-    <a href="#today">Today's numbers</a><a href="#clusters">Sectors</a><a href="#momentum">Broad momentum</a>
+    <a href="#today">Today's numbers</a><a href="#clusters">Sectors</a><a href="#strong">Strong sectors</a><a href="#momentum">Broad momentum</a>
     <a href="#h52">52-week highs</a><a href="#rs">RS rating</a><a href="#log">Breadth log</a><a href="#howto">How to read</a>
   </nav>
 
@@ -217,6 +224,14 @@ footer { margin-top: 26px; font-size: 12px; color: var(--text-muted); text-align
     <p class="sub">Sectors ranked by the share of their stocks at a 3-month high today (dark bar). The pale bar is the share at a 1-month high. Tap a sector to list it in Broad momentum below.</p>
     <div class="actions" id="cl-actions"></div>
     <div class="secrank" id="cl"></div>
+  </section>
+
+  <section class="card" id="strong" hidden>
+    <h2>Strong sectors</h2>
+    <p class="sub" id="st-sub">Where each sector ranks among all sectors, and whether it got stronger or weaker over the last 5 sessions.</p>
+    <div id="st-lines"></div>
+    <div class="table-wrap st-wrap"><table id="st-table"></table></div>
+    <p class="sub st-note">Rank = % of its stocks above the 50 DMA + % within 10% of the 52-week high + median RS rating (higher is stronger). Improving = up 2+ places or +5 points above the 50 DMA. Weakening = down 2+ places or 5+ points lower. A strong sector alone is not a buy signal: watch its leaders and wait for a setup.</p>
   </section>
 
   <section class="card" id="momentum">
@@ -796,6 +811,71 @@ footer { margin-top: 26px; font-size: 12px; color: var(--text-muted); text-align
     document.getElementById("r-sec").onchange = renderRS;
     document.getElementById("r-min").oninput = renderRS;
     renderRS();
+
+    renderStrong();
+  }
+
+  // strong sectors: today vs 5 sessions ago, from the daily scan snapshots
+  function strongStats(list) {
+    const g = bySector(list);
+    const rows = Object.keys(g).map((sec) => {
+      const a = g[sec], n = a.length;
+      const above = 100 * a.filter((x) => x.a50 === true).length / n;
+      const near = 100 * a.filter((x) => x.fromHigh != null && x.fromHigh >= -10).length / n;
+      const rs = a.map((x) => x.rs).filter((v) => v != null).sort((p, q) => p - q);
+      const med = rs.length ? (rs.length % 2 ? rs[(rs.length - 1) / 2] : (rs[rs.length / 2 - 1] + rs[rs.length / 2]) / 2) : 0;
+      return { sec, n, above, near, rs: med, score: above + near + med };
+    });
+    rows.sort((p, q) => q.score - p.score);
+    rows.forEach((r, i) => (r.rank = i + 1));
+    return rows;
+  }
+  function renderStrong() {
+    const box = document.getElementById("strong");
+    fetch(M.data + "scans/index.json", { cache: "no-cache" }).then((r) => (r.ok ? r.json() : null)).then((ix) => {
+      const ds = ix && ix.dates;
+      if (!ds || ds.length < 6) return null;
+      return fetch(M.data + "scans/" + ds[5] + ".json", { cache: "no-cache" }).then((r) => (r.ok ? r.json() : null)).then((old) => (old ? [ds[5], old] : null));
+    }).then((res) => {
+      if (!res) { box.hidden = true; return; }
+      const [oldDate, old] = res, R = Math.round;
+      const now = strongStats(state.stocks), prev = {};
+      strongStats(old.stocks).forEach((r) => (prev[r.sec] = r));
+      now.forEach((r) => {
+        const o = prev[r.sec] || r;
+        r.was = o.rank; r.dAbove = r.above - o.above; r.dNear = r.near - o.near;
+        r.verdict = (o.rank - r.rank >= 2 || R(r.dAbove) >= 5) ? "Improving" : (r.rank - o.rank >= 2 || R(r.dAbove) <= -5) ? "Weakening" : "Holding";
+      });
+      const total = now.length;
+      document.getElementById("st-sub").textContent = "Where each of the " + total + " sectors ranks, and whether it got stronger or weaker since " + fmtDate(oldDate) + " (5 sessions ago).";
+      const pts = (v) => (R(v) > 0 ? "up " : "down ") + Math.abs(R(v)) + " points";
+      const lines = document.getElementById("st-lines"); lines.textContent = "";
+      const top = now[0];
+      lines.appendChild(el("p", null, top.sec + " is rank 1 of " + total + (top.was === 1 ? " (no change)" : " (was " + top.was + ")") + ". " + R(top.above) + "% of its stocks are above the 50 DMA" + (R(top.dAbove) ? " (" + pts(top.dAbove) + ")" : "") + ", " + R(top.near) + "% are near a 52-week high, median RS " + R(top.rs) + ". Verdict: " + top.verdict + "."));
+      const movers = now.filter((r) => r.verdict === "Improving" && r !== top).sort((a, b) => (b.was - b.rank) - (a.was - a.rank) || b.dAbove - a.dAbove);
+      const fallers = now.filter((r) => r.verdict === "Weakening" && r !== top).sort((a, b) => (a.was - a.rank) - (b.was - b.rank) || a.dAbove - b.dAbove);
+      const say = (r) => r.sec + " (" + r.was + " → " + r.rank + ")";
+      if (movers.length) lines.appendChild(el("p", null, "Improving: " + movers.slice(0, 3).map(say).join(", ") + "."));
+      if (fallers.length) lines.appendChild(el("p", null, "Weakening: " + fallers.slice(0, 3).map(say).join(", ") + "."));
+      const t = document.getElementById("st-table"); t.textContent = "";
+      const head = el("tr");
+      ["Sector", "Verdict", "Rank (5 sessions ago → now)", "Above 50 DMA (change)", "Near 52W high (change)", "Median RS"].forEach((h) => head.appendChild(el("th", null, h)));
+      const th = el("thead"); th.appendChild(head); t.appendChild(th);
+      const tb = el("tbody");
+      const chg = (v) => (R(v) > 0 ? " +" : R(v) < 0 ? " −" : " +") + Math.abs(R(v));
+      now.forEach((r) => {
+        const tr = el("tr");
+        const nm = el("td", null, r.sec); nm.appendChild(el("small", null, " " + r.n + (r.n === 1 ? " stock" : " stocks"))); tr.appendChild(nm);
+        tr.appendChild(el("td", { class: r.verdict === "Improving" ? "imp" : r.verdict === "Weakening" ? "wk" : "" }, r.verdict));
+        tr.appendChild(el("td", null, r.was + " → " + r.rank));
+        tr.appendChild(el("td", null, R(r.above) + "%" + chg(r.dAbove)));
+        tr.appendChild(el("td", null, R(r.near) + "%" + chg(r.dNear)));
+        tr.appendChild(el("td", null, String(R(r.rs))));
+        tb.appendChild(tr);
+      });
+      t.appendChild(tb);
+      box.hidden = false;
+    }).catch(() => { box.hidden = true; });
   }
 
   function renderMomentum() {
