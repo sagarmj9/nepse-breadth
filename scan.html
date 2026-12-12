@@ -133,14 +133,13 @@ footer { margin-top: 26px; font-size: 12px; color: var(--text-muted); text-align
   const pctTxt = (v) => (v == null ? "–" : (v > 0 ? "+" : "") + v.toFixed(1) + "%");
 
   const SCANS = [
-    { id: "h1m", t: "New 1-month high (above 50 & 200 DMA)", f: (x) => x.hi.includes(20) && x.a50 === true && x.a200 === true },
-    { id: "h3m", t: "New 3-month high (above 50 & 200 DMA)", f: (x) => x.hi.includes(60) && x.a50 === true && x.a200 === true },
-    { id: "h6m", t: "New 6-month high (above 50 & 200 DMA)", f: (x) => x.hi.includes(120) && x.a50 === true && x.a200 === true },
+    { id: "h1m", t: "1 month high", f: (x) => x.hi.includes(20) && x.a50 === true && x.a200 === true },
+    { id: "h3m", t: "3 month high", f: (x) => x.hi.includes(60) && x.a50 === true && x.a200 === true },
+    { id: "h6m", t: "6 month high", f: (x) => x.hi.includes(120) && x.a50 === true && x.a200 === true },
     { id: "h52", t: "New 52-week high", f: (x) => x.hi.includes(250) },
     { id: "u20", t: "Up 20%+ in 1 month", f: (x) => x.ret["20"] != null && x.ret["20"] >= 20 },
     { id: "u30", t: "Up 30%+ in 3 months", f: (x) => x.ret["60"] != null && x.ret["60"] >= 30 },
     { id: "u100", t: "Up 100%+ in 1 year", f: (x) => x.ret["250"] != null && x.ret["250"] >= 100 },
-    { id: "n52", t: "Within 5% of 52-week high", f: (x) => x.fromHigh != null && x.days >= 250 && x.fromHigh >= -5 },
     { id: "rs80", t: "RS rating 80+", f: (x) => x.rs != null && x.rs >= 80 },
     { id: "ipo", t: "IPO: listed in the last 6 months", f: (x) => x.days != null && x.days <= 125 },
     { id: "rbull", t: "Raging Bulls: up 3%+ on 3× avg volume", f: (x) => x.chg != null && x.chg >= 3 && x.vx != null && x.vx >= 3 },
