@@ -59,6 +59,9 @@ scan = open(os.path.join(ROOT, "scan.html"), encoding="utf-8").read()
 KR_SCAN_MARKET = '''/*MARKET*/
   const M = {
     data: "../data/kr/", label: (x) => x.n || x.s, copy: (x) => "KRX:" + x.s, tvFile: true, locale: "en-US",
+    // liquidity rule for every scan: traded today, price 1,000 won+, 50-day average value traded 1 billion won+ (10억)
+    liq: (x) => x.vol != null && x.vol > 0 && x.c >= 1000 && x.vavg != null && x.c * x.vavg >= 1e9,
+    liqNote: "traded today, price ₩1,000+, avg value traded ₩10억+ a day",
     chart: (x) => "https://www.tradingview.com/chart/?symbol=KRX%3A" + encodeURIComponent(x.s),
   };
   /*END MARKET*/'''
@@ -68,7 +71,7 @@ for a, b in [
     ("<h1>NEPSE Scanner <span", "<h1>KRX Scanner <span"),
     ('<a href="scan.html" aria-current="page">Nepal</a><a href="kr/scan.html">Korea</a>',
      '<a href="../scan.html">Nepal</a><a href="scan.html" aria-current="page">Korea</a>'),
-    ("Highs use the day's intraday high, adjusted for bonus shares.", "Highs use the day's intraday high. The 1,000 most-traded KOSPI and KOSDAQ stocks."),
+    ("Highs use the day's intraday high, adjusted for bonus shares.", "Highs use the day's intraday high. The 1,000 most-traded KOSPI and KOSDAQ stocks; every scan keeps only stocks that traded today, cost ₩1,000+ and trade ₩10억 (1 billion won)+ a day on average over 50 days."),
 ]:
     assert a in out, "scan: not found " + a[:50]
     out = out.replace(a, b)

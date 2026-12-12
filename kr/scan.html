@@ -42,6 +42,7 @@ section.card { background: var(--surface-1); border: 1px solid var(--border); bo
 section.card h2 { margin: 0 0 2px; font-size: 13px; text-transform: uppercase; letter-spacing: .06em; }
 .sub { margin: 0 0 14px; color: var(--text-secondary); font-size: 13px; }
 .scans { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 10px; }
+.daybtn { font: inherit; font-size: 12.5px; padding: 4px 10px; border: 1px solid var(--border); border-radius: 8px; background: var(--surface-2); color: var(--text-primary); cursor: pointer; }
 .scan { text-align: left; border: 1px solid var(--border); background: var(--surface-2); border-radius: 12px; padding: 10px 12px; cursor: pointer; font: inherit; color: var(--text-primary); }
 .scan .n { font-size: 26px; font-weight: 700; font-variant-numeric: tabular-nums; line-height: 1.2; }
 .scan .t { font-size: 12.5px; color: var(--text-secondary); }
@@ -49,7 +50,7 @@ section.card h2 { margin: 0 0 2px; font-size: 13px; text-transform: uppercase; l
 .scan[aria-pressed="true"] .n { color: var(--teal); }
 .filters { display: flex; gap: 12px; flex-wrap: wrap; align-items: flex-end; margin: 14px 0 10px; }
 .filters label { display: flex; flex-direction: column; gap: 4px; font-size: 11px; color: var(--text-muted); text-transform: uppercase; letter-spacing: .05em; }
-.filters select { font: inherit; font-size: 14px; padding: 6px 8px; border-radius: 8px; border: 1px solid var(--border); background: var(--surface-1); color: var(--text-primary); }
+.filters select, .filters input[type="date"] { font: inherit; font-size: 14px; padding: 6px 8px; border-radius: 8px; border: 1px solid var(--border); background: var(--surface-1); color: var(--text-primary); }
 .filters .mode { flex-direction: row; align-items: center; gap: 6px; text-transform: none; letter-spacing: 0; font-size: 13px; color: var(--text-secondary); }
 .actions { display: flex; gap: 6px; flex-wrap: wrap; margin: 6px 0 12px; }
 .result { font-size: 18px; margin: 4px 0 10px; }
@@ -86,9 +87,12 @@ footer { margin-top: 26px; font-size: 12px; color: var(--text-muted); text-align
 
   <section class="card">
     <h2>Daily scans</h2>
-    <p class="sub">Tap a scan to list its stocks. The number on each box is how many stocks pass that scan today. To combine scans, switch on <b>Combine scans</b>, then tap more than one: <b>All</b> = stocks in every chosen scan, <b>Any</b> = stocks in at least one. Highs use the day's intraday high. The 1,000 most-traded KOSPI and KOSDAQ stocks. "Avg volume" = the stock's average volume over its previous 50 trading days.</p>
+    <p class="sub">Tap a scan to list its stocks. The number on each box is how many stocks pass that scan today. To combine scans, switch on <b>Combine scans</b>, then tap more than one: <b>All</b> = stocks in every chosen scan, <b>Any</b> = stocks in at least one. Highs use the day's intraday high. The 1,000 most-traded KOSPI and KOSDAQ stocks; every scan keeps only stocks that traded today, cost ₩1,000+ and trade ₩10억 (1 billion won)+ a day on average over 50 days. "Avg volume" = the stock's average volume over its previous 50 trading days. The 1, 3 and 6-month high scans only count stocks whose close is above both their 50-day and 200-day average. IPO = first traded within the last 125 market days (about 6 months). Pick a <b>Day</b> on the calendar (or tap Today / Yesterday) to see the scans as they were on that market day (last 60 market days; a weekend or holiday shows the market day before).</p>
     <div class="scans" id="scans"></div>
     <div class="filters">
+      <label>Day<input type="date" id="day"></label>
+      <span class="mode"><button type="button" class="daybtn" id="dToday">Today</button>
+        <button type="button" class="daybtn" id="dYest">Yesterday</button></span>
       <label>Sector<select id="sec"></select></label>
       <label class="mode"><input type="checkbox" id="combine"> Combine scans</label>
       <span class="mode" id="modes" hidden><label class="mode"><input type="radio" name="mode" value="all" checked> All</label>
@@ -109,6 +113,9 @@ footer { margin-top: 26px; font-size: 12px; color: var(--text-muted); text-align
   /*MARKET*/
   const M = {
     data: "../data/kr/", label: (x) => x.n || x.s, copy: (x) => "KRX:" + x.s, tvFile: true, locale: "en-US",
+    // liquidity rule for every scan: traded today, price 1,000 won+, 50-day average value traded 1 billion won+ (10억)
+    liq: (x) => x.vol != null && x.vol > 0 && x.c >= 1000 && x.vavg != null && x.c * x.vavg >= 1e9,
+    liqNote: "traded today, price ₩1,000+, avg value traded ₩10억+ a day",
     chart: (x) => "https://www.tradingview.com/chart/?symbol=KRX%3A" + encodeURIComponent(x.s),
   };
   /*END MARKET*/
@@ -129,23 +136,56 @@ footer { margin-top: 26px; font-size: 12px; color: var(--text-muted); text-align
   const pctTxt = (v) => (v == null ? "–" : (v > 0 ? "+" : "") + v.toFixed(1) + "%");
 
   const SCANS = [
-    { id: "h1m", t: "New 1-month high", f: (x) => x.hi.includes(20) },
-    { id: "h3m", t: "New 3-month high", f: (x) => x.hi.includes(60) },
-    { id: "h6m", t: "New 6-month high", f: (x) => x.hi.includes(120) },
+    { id: "h1m", t: "New 1-month high (above 50 & 200 DMA)", f: (x) => x.hi.includes(20) && x.a50 === true && x.a200 === true },
+    { id: "h3m", t: "New 3-month high (above 50 & 200 DMA)", f: (x) => x.hi.includes(60) && x.a50 === true && x.a200 === true },
+    { id: "h6m", t: "New 6-month high (above 50 & 200 DMA)", f: (x) => x.hi.includes(120) && x.a50 === true && x.a200 === true },
     { id: "h52", t: "New 52-week high", f: (x) => x.hi.includes(250) },
     { id: "u20", t: "Up 20%+ in 1 month", f: (x) => x.ret["20"] != null && x.ret["20"] >= 20 },
     { id: "u30", t: "Up 30%+ in 3 months", f: (x) => x.ret["60"] != null && x.ret["60"] >= 30 },
+    { id: "u100", t: "Up 100%+ in 1 year", f: (x) => x.ret["250"] != null && x.ret["250"] >= 100 },
     { id: "n52", t: "Within 5% of 52-week high", f: (x) => x.fromHigh != null && x.days >= 250 && x.fromHigh >= -5 },
     { id: "rs80", t: "RS rating 80+", f: (x) => x.rs != null && x.rs >= 80 },
-    { id: "vsurge", t: "Volume surge: up 2%+ on 1.5× avg volume", f: (x) => x.chg != null && x.chg >= 2 && x.vx != null && x.vx >= 1.5 },
-    { id: "b4", t: "4% breakout: up 4%+, volume above yesterday", f: (x) => x.chg != null && x.chg >= 4 && x.vup === true },
-    { id: "pp", t: "Pocket pivot: up day, volume above every down day of last 10", f: (x) => x.pp === true },
+    { id: "ipo", t: "IPO: listed in the last 6 months", f: (x) => x.days != null && x.days <= 125 },
+    { id: "rbull", t: "Raging Bulls: up 3%+ on 3× avg volume", f: (x) => x.chg != null && x.chg >= 3 && x.vx != null && x.vx >= 3 },
+    { id: "mb0", t: "MACD buy: crosses above signal, above 0", f: (x) => x.mx === 1 && x.m0 === true },
+    { id: "ms", t: "MACD sell: crosses below signal (any level)", f: (x) => x.mx === -1 },
   ];
   const state = { stocks: [], picked: new Set(["h1m"]), sort: ["r20", -1] };
 
+  // Show one market day's snapshot (latest = stocks.json, older days = scans/<date>.json)
+  function useDay(j) {
+    // M.liq (Korea only): liquidity filter applied to every scan
+    state.stocks = M.liq ? j.stocks.filter(M.liq) : j.stocks; state.date = j.date;
+    document.getElementById("updated").textContent = "Market day: " + fmtDate(j.date) + " · " + state.stocks.length + " stocks scanned" + (M.liqNote ? " (" + M.liqNote + ")" : "");
+  }
+  // Calendar day picker: only market days with saved data (last 60) can be shown.
+  // A weekend/holiday date jumps to the market day before it.
+  function loadDays(latest) {
+    const inp = document.getElementById("day");
+    let days = [latest];
+    const show = (d) => {
+      inp.value = d;
+      const url = d === latest ? M.data + "stocks.json" : M.data + "scans/" + d + ".json";
+      fetch(url, { cache: "no-cache" }).then((r) => r.json()).then((j) => { useDay(j); render(); })
+        .catch((e) => { document.getElementById("updated").textContent = "Could not load " + fmtDate(d) + " (" + e.message + ")."; });
+    };
+    inp.value = latest; inp.max = latest; inp.min = latest;
+    fetch(M.data + "scans/index.json", { cache: "no-cache" }).then((r) => (r.ok ? r.json() : null)).then((ix) => {
+      if (ix && ix.dates && ix.dates.length) { days = ix.dates; inp.min = days[days.length - 1]; }
+    }).catch(() => {});
+    inp.onchange = () => {
+      const want = inp.value;
+      if (!want) return show(latest);
+      const d = days.find((x) => x <= want);   // days are newest first
+      if (!d) { inp.value = state.date; document.getElementById("updated").textContent = "No saved data before " + fmtDate(days[days.length - 1]) + "."; return; }
+      show(d);
+    };
+    document.getElementById("dToday").onclick = () => show(days[0]);
+    document.getElementById("dYest").onclick = () => show(days[1] || days[0]);
+  }
+
   fetch(M.data + "stocks.json", { cache: "no-cache" }).then((r) => r.json()).then((j) => {
-    state.stocks = j.stocks; state.date = j.date;
-    document.getElementById("updated").textContent = "Market day: " + fmtDate(j.date) + " · " + j.stocks.length + " stocks scanned";
+    useDay(j); loadDays(j.date);
     const sel = document.getElementById("sec");
     sel.appendChild(el("option", { value: "" }, "All sectors"));
     [...new Set(j.stocks.map((x) => x.sec))].sort().forEach((s) => sel.appendChild(el("option", { value: s }, s)));
