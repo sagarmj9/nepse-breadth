@@ -139,7 +139,6 @@ footer { margin-top: 26px; font-size: 12px; color: var(--text-muted); text-align
     { id: "n52", t: "Within 5% of 52-week high", f: (x) => x.fromHigh != null && x.days >= 250 && x.fromHigh >= -5 },
     { id: "rs80", t: "RS rating 80+", f: (x) => x.rs != null && x.rs >= 80 },
     { id: "rbull", t: "Raging Bulls: up 3%+ on 3× avg volume", f: (x) => x.chg != null && x.chg >= 3 && x.vx != null && x.vx >= 3 },
-    { id: "b4", t: "4% breakout: up 4%+, volume above yesterday", f: (x) => x.chg != null && x.chg >= 4 && x.vup === true },
   ];
   const state = { stocks: [], picked: new Set(["h1m"]), sort: ["r20", -1] };
 
