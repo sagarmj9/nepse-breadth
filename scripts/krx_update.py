@@ -237,6 +237,7 @@ def main():
     U.HISTORY_TURNOVER = os.path.join(KR, "none.csv")
     U.BREADTH = os.path.join(KR, "breadth.csv")
     U.STOCKS_FILE = os.path.join(KR, "stocks.json")
+    U.SCANS_DIR = None        # no date-picker snapshots for Korea (yet)
     U.TURNOVER_UNIT = 1e12   # KRW trillion (조원)
     U.OUTPUT_START = "2020-01-01"
     U.compute()
