@@ -71,6 +71,22 @@ nav.jump li a.on { color: var(--text-primary); font-weight: 600; border-left-col
 nav.jump li[hidden] { display: none; }
 .jfab { position: fixed; z-index: 41; right: 14px; bottom: 14px; background: var(--accent); color: var(--bg); border: 0; border-radius: 20px;
   padding: 8px 14px; font: 600 13px system-ui, sans-serif; cursor: pointer; box-shadow: 0 4px 12px rgba(0,0,0,.25); }
+/* Sections menu (show / hide parts of the page, remembered in this browser) */
+.hdr-btns { position: relative; display: flex; gap: 6px; align-items: center; }
+.secmenu { position: absolute; right: 0; top: calc(100% + 6px); z-index: 45; width: 230px; background: var(--surface-1); border: 1px solid var(--border);
+  border-radius: 10px; padding: 8px 10px; box-shadow: 0 6px 18px rgba(0,0,0,.18); display: none; }
+.secmenu.open { display: block; }
+.secmenu label { display: flex; gap: 8px; align-items: center; padding: 3px 2px; font-size: 13px; cursor: pointer; }
+.secmenu .sm-foot { border-top: 1px solid var(--border); margin-top: 6px; padding-top: 8px; display: flex; gap: 6px; }
+section.card { position: relative; }
+section.card.sec-off { display: none; }
+.hidebtn { position: absolute; top: 12px; right: 14px; background: none; border: 0; color: var(--text-muted); font: inherit; font-size: 12px; cursor: pointer; padding: 2px 4px; opacity: .7; }
+.hidebtn:hover { opacity: 1; color: var(--text-primary); text-decoration: underline; }
+/* Earlier / Today slider under the session strips */
+.sess-slide { display: grid; grid-template-columns: 150px auto 1fr auto; gap: 10px; align-items: center; margin-top: 8px; font-size: 12px; color: var(--text-muted); }
+.sess-slide input { width: 100%; accent-color: var(--teal); }
+.sess-slide[hidden] { display: none; }
+@media (max-width: 560px) { .sess-slide { grid-template-columns: auto 1fr auto; } .sess-slide .sp { display: none; } }
 @media (min-width: 1240px) {
   body { padding-right: 190px; }
   nav.jump { display: block; top: 24px; bottom: auto; right: 14px; width: 176px; box-shadow: none; }
@@ -197,7 +213,11 @@ footer { margin-top: 26px; font-size: 12px; color: var(--text-muted); text-align
         <span class="markets"><a href="scan.html">Scanner →</a></span></h1>
       <p id="updated">Loading data…</p>
     </div>
-    <button class="btn" id="theme" type="button" aria-label="Switch light or dark mode">◐ Theme</button>
+    <div class="hdr-btns">
+      <button class="btn" id="secbtn" type="button" aria-expanded="false" aria-controls="secmenu">☰ Sections</button>
+      <button class="btn" id="theme" type="button" aria-label="Switch light or dark mode">◐ Theme</button>
+      <div class="secmenu" id="secmenu" role="group" aria-label="Show or hide sections"></div>
+    </div>
   </header>
   <nav class="jump" id="jump" aria-label="Jump to section">
     <div class="jt">Jump to</div>
@@ -226,6 +246,8 @@ footer { margin-top: 26px; font-size: 12px; color: var(--text-muted); text-align
     <p class="sub">One thin bar per trading day, oldest on the left, today on the right. Teal = broad strength, clay = broad weakness; the brighter the bar, the stronger the reading. Tap or hover a bar to see that day's numbers. Monthly thrust = stocks up 25%+ in 20 sessions minus stocks down 25%+.</p>
     <div class="controls" id="sess-ranges"></div>
     <div class="strips" id="strips"></div>
+    <div class="sess-slide" id="sess-slide"><span class="sp"></span><span>Earlier</span>
+      <input type="range" id="sess-off" min="0" max="0" value="0" step="1" aria-label="Move the window back in time"><span>Today</span></div>
     <div class="readout" id="readout" aria-live="polite"></div>
     <div class="legend"><span>Weak</span><span class="ramp" id="ramp"></span><span>Strong</span></div>
   </section>
@@ -405,7 +427,7 @@ footer { margin-top: 26px; font-size: 12px; color: var(--text-muted); text-align
     return Math.max(1, v[Math.floor(v.length * 0.95)] || 1);
   }
 
-  const state = { rows: null, range: "1Y", show: 30, sess: 125, view: "highs", hidden: {} };
+  const state = { rows: null, range: "1Y", show: 30, sess: 125, sessOff: 0, view: "highs", hidden: {} };
   fetch(M.data + "breadth.csv", { cache: "no-cache" })
     .then((r) => { if (!r.ok) throw new Error("HTTP " + r.status); return r.text(); })
     .then((text) => {
@@ -525,12 +547,22 @@ footer { margin-top: 26px; font-size: 12px; color: var(--text-muted); text-align
     const rangesBox = document.getElementById("sess-ranges"); rangesBox.textContent = "";
     [[60, "3 months"], [125, "6 months"], [250, "1 year"], [750, "3 years"]].forEach(([n, label]) => {
       const b = el("button", { class: "btn", type: "button", "aria-pressed": String(n === state.sess) }, label);
-      b.addEventListener("click", () => { state.sess = n; renderSessions(); });
+      b.addEventListener("click", () => { state.sess = n; state.sessOff = 0; renderSessions(); });
       rangesBox.appendChild(b);
     });
     document.getElementById("sess-n").textContent = state.sess;
     document.getElementById("ramp").style.background = "linear-gradient(90deg," + css("--clay") + "," + css("--surface-2") + "," + css("--teal") + ")";
-    const days = state.rows.slice(0, state.sess).reverse();
+    // Earlier / Today slider: slide the window back through history (right end = today)
+    const maxOff = Math.max(0, state.rows.length - state.sess);
+    state.sessOff = Math.max(0, Math.min(state.sessOff, maxOff));
+    const slider = document.getElementById("sess-off");
+    document.getElementById("sess-slide").hidden = maxOff === 0;
+    slider.max = maxOff; slider.value = maxOff - state.sessOff;
+    if (!slider._wired) {
+      slider._wired = true;
+      slider.addEventListener("input", () => { state.sessOff = Number(slider.max) - Number(slider.value); renderSessions(); });
+    }
+    const days = state.rows.slice(state.sessOff, state.sessOff + state.sess).reverse();
     const box = document.getElementById("strips"); box.textContent = "";
     const all = state.rows;
     const rowsDef = [
@@ -620,7 +652,7 @@ footer { margin-top: 26px; font-size: 12px; color: var(--text-muted); text-align
     });
     const dates = el("div", { class: "strip-dates" });
     dates.appendChild(el("span", null, fmtDate(days[0].date)));
-    dates.appendChild(el("span", null, "today · " + fmtDate(days[days.length - 1].date)));
+    dates.appendChild(el("span", null, (state.sessOff ? "" : "today · ") + fmtDate(days[days.length - 1].date)));
     box.appendChild(dates);
     box.appendChild(guide); box.appendChild(stip);
     if (!box._outside) { // a click anywhere else on the page closes the pinned pop-up
@@ -1071,11 +1103,12 @@ footer { margin-top: 26px; font-size: 12px; color: var(--text-muted); text-align
     function spy() {
       let cur = null;
       links.forEach((x) => {
-        x.a.parentElement.hidden = x.sec.hidden;
-        if (!x.sec.hidden && x.sec.getBoundingClientRect().top <= 140) cur = x;
+        x.off = x.sec.hidden || x.sec.classList.contains("sec-off");
+        x.a.parentElement.hidden = x.off;
+        if (!x.off && x.sec.getBoundingClientRect().top <= 140) cur = x;
       });
-      if (!cur) cur = links.find((x) => !x.sec.hidden);
-      if (window.innerHeight + window.scrollY >= document.body.scrollHeight - 4) cur = [...links].reverse().find((x) => !x.sec.hidden) || cur;
+      if (!cur) cur = links.find((x) => !x.off);
+      if (window.innerHeight + window.scrollY >= document.body.scrollHeight - 4) cur = [...links].reverse().find((x) => !x.off) || cur;
       links.forEach((x) => x.a.classList.toggle("on", x === cur));
     }
     const close = () => { nav.classList.remove("open"); fab.setAttribute("aria-expanded", "false"); };
@@ -1086,6 +1119,48 @@ footer { margin-top: 26px; font-size: 12px; color: var(--text-muted); text-align
     window.addEventListener("scroll", spy, { passive: true });
     window.addEventListener("resize", spy);
     spy(); setTimeout(spy, 1500);
+    window._spy = spy;
+  })();
+
+  // Sections menu + "Hide" on each card, like markets.manasarora.com (remembered in this browser)
+  (function sectionsMenu() {
+    const KEY = "hiddenSections";
+    const btn = document.getElementById("secbtn"), menu = document.getElementById("secmenu");
+    const list = [...document.querySelectorAll("#jump a")].map((a) => ({ id: a.getAttribute("href").slice(1), name: a.textContent }))
+      .filter((x) => document.getElementById(x.id));
+    let off = [];
+    try { off = JSON.parse(localStorage.getItem(KEY) || "[]"); } catch (e) {}
+    function apply(changedId) {
+      list.forEach((x) => document.getElementById(x.id).classList.toggle("sec-off", off.includes(x.id)));
+      [...menu.querySelectorAll("input")].forEach((c) => { c.checked = !off.includes(c.value); });
+      const n = list.filter((x) => off.includes(x.id) && !document.getElementById(x.id).hidden).length;
+      btn.textContent = "☰ Sections" + (n ? " (" + n + " hidden)" : "");
+      try { localStorage.setItem(KEY, JSON.stringify(off)); } catch (e) {}
+      if (changedId && !off.includes(changedId) && state.rows) { // redraw width-based charts when they come back
+        if (changedId === "sessions") renderSessions();
+        if (changedId === "trend") drawChart();
+      }
+      if (window._spy) window._spy();
+    }
+    list.forEach((x) => {
+      const lab = el("label"); const c = el("input", { type: "checkbox", value: x.id });
+      c.addEventListener("change", () => { off = c.checked ? off.filter((v) => v !== x.id) : off.concat(x.id); apply(x.id); });
+      lab.appendChild(c); lab.appendChild(document.createTextNode(x.name)); menu.appendChild(lab);
+      const sec = document.getElementById(x.id);
+      const hb = el("button", { class: "hidebtn", type: "button", title: "Hide this section (bring it back from Sections)" }, "Hide ✕");
+      hb.addEventListener("click", () => { off = off.concat(x.id); apply(x.id); });
+      sec.appendChild(hb);
+    });
+    const foot = el("div", { class: "sm-foot" });
+    const all = el("button", { class: "btn", type: "button" }, "Show all");
+    all.addEventListener("click", () => { const was = off; off = []; apply(); if (state.rows) { if (was.includes("sessions")) renderSessions(); if (was.includes("trend")) drawChart(); } });
+    foot.appendChild(all); menu.appendChild(foot);
+    btn.addEventListener("click", (ev) => { ev.stopPropagation(); const o = menu.classList.toggle("open"); btn.setAttribute("aria-expanded", String(o)); });
+    menu.addEventListener("click", (ev) => ev.stopPropagation());
+    document.addEventListener("click", () => { menu.classList.remove("open"); btn.setAttribute("aria-expanded", "false"); });
+    document.addEventListener("keydown", (ev) => { if (ev.key === "Escape") menu.classList.remove("open"); });
+    apply();
+    setTimeout(() => apply(), 1500); // Strong sectors appears after its data loads
   })();
 })();
 </script>
