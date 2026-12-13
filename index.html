@@ -45,18 +45,30 @@
   --teal: #7ae6ce; --clay: #ff8e68; --accent: #f0efec; --mix: 0.62;
 }
 * { box-sizing: border-box; }
+:root { --serif: Georgia, "Iowan Old Style", "Times New Roman", serif; }
+html { scroll-behavior: smooth; -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale; }
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } *, *::before, *::after { transition: none !important; animation: none !important; } }
 body { margin: 0; background: var(--bg); color: var(--text-primary);
   font: 15px/1.5 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
 .wrap { max-width: 1180px; margin: 0 auto; padding: 20px 18px 40px; }
-header { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
-.brand h1 { margin: 0; font-size: 24px; letter-spacing: -0.01em; }
+header { display: flex; align-items: flex-end; justify-content: space-between; gap: 12px; flex-wrap: wrap; padding-bottom: 12px; border-bottom: 3px double var(--text-primary); }
+.brand h1 { margin: 0; font: 700 30px/1.15 var(--serif); letter-spacing: -0.01em; }
+.brand h1 .markets { font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+/* market ticker line under the masthead (like markets.manasarora.com) */
+.tick { display: flex; flex-wrap: wrap; gap: 6px 22px; padding: 9px 2px; border-bottom: 1px solid var(--border); font-size: 13px; color: var(--text-secondary); }
+.tick b { color: var(--text-primary); font-variant-numeric: tabular-nums; }
+.tick .up { color: var(--teal); } .tick .dn { color: var(--clay); }
+.tick:empty { display: none; }
 .brand p { margin: 2px 0 0; color: var(--text-secondary); font-size: 13px; }
 .brand .by { color: var(--text-muted); font-weight: 500; }
 .markets { display: inline-flex; gap: 4px; margin-left: 10px; vertical-align: middle; }
 .markets a { font-size: 13px; padding: 3px 10px; border-radius: 999px; border: 1px solid var(--border); color: var(--text-secondary); text-decoration: none; }
 .markets a[aria-current="page"] { background: var(--accent); color: var(--bg); border-color: var(--accent); }
 .btn { border: 1px solid var(--border); background: var(--surface-1); color: var(--text-primary);
-  border-radius: 8px; padding: 6px 12px; font: inherit; font-size: 13px; cursor: pointer; }
+  border-radius: 8px; padding: 6px 12px; font: inherit; font-size: 13px; cursor: pointer;
+  transition: background-color .15s ease, border-color .15s ease, color .15s ease, transform .1s ease; }
+.btn:active { transform: translateY(1px); }
+.btn:focus-visible, .chip:focus-visible, a:focus-visible { outline: 2px solid var(--teal); outline-offset: 2px; }
 .btn:hover { background: var(--surface-2); }
 .btn[aria-pressed="true"] { background: var(--accent); color: var(--bg); border-color: var(--accent); }
 /* Jump-to panel: fixed on the right like markets.manasarora.com; a floating button on smaller screens */
@@ -98,6 +110,31 @@ section.card.sec-off { display: none; }
 #rh-wrap { max-height: 420px; margin-top: 10px; }
 #rh-table td:nth-child(2) { text-align: left; }
 .rh .note { font-size: 12px; color: var(--text-muted); margin: 8px 0 0; }
+/* Position sizer */
+.sz-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
+.sz-grid.three { grid-template-columns: repeat(3, minmax(0, 1fr)); margin-top: 10px; }
+.sz-f label { display: block; font-size: 11px; color: var(--text-muted); text-transform: uppercase; letter-spacing: .05em; margin-bottom: 4px; }
+.sz-f input { width: 100%; font: inherit; font-size: 15px; padding: 7px 9px; border-radius: 8px; border: 1px solid var(--border); background: var(--surface-1); color: var(--text-primary); }
+.sz-f input:focus { outline: none; border-color: var(--teal); box-shadow: 0 0 0 3px color-mix(in srgb, var(--teal) 22%, transparent); }
+.sz-dir { display: flex; } .sz-dir .btn { flex: 1; border-radius: 0; } .sz-dir .btn:first-child { border-radius: 8px 0 0 8px; } .sz-dir .btn:last-child { border-radius: 0 8px 8px 0; border-left: 0; }
+.sz-quick { display: flex; gap: 6px; align-items: center; margin: 10px 0 4px; font-size: 12.5px; color: var(--text-secondary); flex-wrap: wrap; }
+.sz-quick .btn { padding: 3px 10px; font-size: 12px; }
+.sz-out { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 14px; }
+.sz-card { background: var(--surface-2); border-radius: 12px; border-left: 4px solid var(--teal); padding: 12px 16px; }
+.sz-card .h { font-size: 11px; text-transform: uppercase; letter-spacing: .06em; color: var(--text-muted); }
+.sz-card .h span { margin-left: 6px; padding: 1px 6px; border-radius: 4px; background: var(--surface-1); color: var(--text-primary); letter-spacing: 0; }
+.sz-card .big { font: 700 38px/1.1 var(--serif); color: var(--teal); margin-top: 4px; font-variant-numeric: tabular-nums; }
+.sz-card .lbl { font-size: 12px; color: var(--text-secondary); margin-bottom: 8px; }
+.sz-l { display: flex; justify-content: space-between; gap: 10px; padding: 6px 0; border-top: 1px solid var(--border); font-size: 13.5px; font-variant-numeric: tabular-nums; }
+.sz-l .risk { color: var(--clay); font-weight: 600; } .sz-l b { font-weight: 600; }
+.sz-t { border: 1px solid var(--border); border-radius: 10px; padding: 10px 12px; }
+.sz-t .r { display: flex; align-items: center; gap: 6px; font-size: 13px; }
+.sz-t .r input { width: 50px; font: 700 14px var(--serif); padding: 2px 6px; border-radius: 6px; border: 1px solid var(--border); background: var(--surface-2); color: var(--text-primary); }
+.sz-t .r small { color: var(--teal); }
+.sz-t .px { font: 700 20px var(--serif); margin-top: 4px; font-variant-numeric: tabular-nums; }
+.sz-t .gain { font-size: 12px; color: var(--teal); }
+.sz-msg { font-size: 15px; margin: 14px 0 0; color: var(--text-secondary); }
+@media (max-width: 700px) { .sz-grid { grid-template-columns: 1fr 1fr; } .sz-out { grid-template-columns: 1fr; } .sz-grid.three { grid-template-columns: 1fr; } }
 /* Earlier / Today slider under the session strips */
 .sess-slide { display: grid; grid-template-columns: 150px auto 1fr auto; gap: 10px; align-items: center; margin-top: 8px; font-size: 12px; color: var(--text-muted); }
 .sess-slide input { width: 100%; accent-color: var(--teal); }
@@ -112,11 +149,13 @@ section.card.sec-off { display: none; }
   body { padding-right: 0; }
   nav.jump { left: calc(50% + 604px); right: auto; width: 190px; }
 }
-section.card { scroll-margin-top: 12px; background: var(--surface-1); border: 1px solid var(--border); border-radius: 14px; padding: 18px; margin-top: 18px; }
-section.card h2 { margin: 0 0 2px; font-size: 13px; text-transform: uppercase; letter-spacing: .06em; }
+section.card { scroll-margin-top: 12px; box-shadow: 0 1px 2px rgba(0,0,0,.04), 0 4px 16px rgba(0,0,0,.03); animation: rise .45s ease both; background: var(--surface-1); border: 1px solid var(--border); border-radius: 14px; padding: 18px; margin-top: 18px; }
+@keyframes rise { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+section.card h2 { margin: 0 0 4px; font-size: 13px; text-transform: uppercase; letter-spacing: .08em; }
 .sub { margin: 0 0 14px; color: var(--text-secondary); font-size: 13px; }
 .headline .word { font-size: 13px; font-weight: 700; letter-spacing: .08em; padding: 2px 10px; border-radius: 999px; display: inline-block; }
-.headline p { font-size: 21px; line-height: 1.45; margin: 10px 0 0; }
+.headline #summary { font: 22px/1.45 var(--serif); margin: 10px 0 0; max-width: 62em; }
+.headline .word { font-family: var(--serif); letter-spacing: .12em; }
 .tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(145px, 1fr)); gap: 12px; }
 .tile { background: var(--surface-2); border-radius: 12px; padding: 12px 14px; }
 .tile .label { font-size: 12px; color: var(--text-secondary); }
@@ -150,7 +189,7 @@ section.card h2 { margin: 0 0 2px; font-size: 13px; text-transform: uppercase; l
 .controls { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 10px; }
 .chart { position: relative; }
 .chart svg { display: block; width: 100%; height: 320px; }
-.tooltip { position: absolute; pointer-events: none; background: var(--surface-1); border: 1px solid var(--border);
+.tooltip { transition: opacity .12s ease, left .08s ease, top .08s ease; position: absolute; pointer-events: none; background: var(--surface-1); border: 1px solid var(--border);
   border-radius: 8px; padding: 8px 10px; font-size: 12px; box-shadow: 0 4px 14px rgba(0,0,0,.12);
   min-width: 150px; opacity: 0; transition: opacity .08s; z-index: 5; }
 .tooltip .t-date { color: var(--text-secondary); margin-bottom: 4px; }
@@ -183,7 +222,7 @@ footer { margin-top: 26px; font-size: 12px; color: var(--text-muted); text-align
 .filters select, .filters input { font: inherit; font-size: 14px; padding: 6px 8px; border-radius: 8px; border: 1px solid var(--border); background: var(--surface-1); color: var(--text-primary); min-width: 120px; }
 .filters input { width: 90px; min-width: 0; }
 .actions { display: flex; gap: 6px; flex-wrap: wrap; margin: 4px 0 10px; }
-.result { font-size: 18px; margin: 6px 0 10px; }
+.result { font: 21px/1.35 var(--serif); margin: 6px 0 10px; }
 .result b { color: var(--teal); }
 .st-wrap { max-height: none; margin-top: 10px; }
 #st-table td:first-child { text-align: left; }
@@ -193,8 +232,8 @@ footer { margin-top: 26px; font-size: 12px; color: var(--text-muted); text-align
 #st-lines p { margin: 4px 0; font-size: 13.5px; }
 .st-note { margin-top: 10px; }
 .chips { display: flex; flex-wrap: wrap; gap: 6px; }
-.chip { border: 1px solid var(--border); background: var(--surface-2); border-radius: 6px; padding: 3px 8px; font-size: 12.5px; font-weight: 600; font-variant-numeric: tabular-nums; color: var(--text-primary); text-decoration: none; }
-.chip:hover { border-color: var(--teal); }
+.chip { transition: filter .15s ease, border-color .15s ease, transform .1s ease; border: 1px solid var(--border); background: var(--surface-2); border-radius: 6px; padding: 3px 8px; font-size: 12.5px; font-weight: 600; font-variant-numeric: tabular-nums; color: var(--text-primary); text-decoration: none; }
+.chip:hover { border-color: var(--teal); filter: brightness(1.06); }
 .chip small { font-weight: 500; color: var(--text-secondary); margin-left: 5px; }
 /* coloured chips (Manas style): teal fill, brighter = stronger */
 .chip.hot { border-color: transparent; }
@@ -218,7 +257,7 @@ footer { margin-top: 26px; font-size: 12px; color: var(--text-muted); text-align
 .toast.on { opacity: 1; }
 @media (max-width: 560px) { .secrank { grid-template-columns: 1fr 80px; } .secrank .track { grid-column: 1 / -1; order: 3; } }
 @media (max-width: 560px) {
-  .headline p { font-size: 17px; }
+  .headline #summary { font-size: 18px; }
   .hl { grid-template-columns: 34px 1fr 52px 1fr; }
   .hl .y { display: none; }
   .strips { grid-template-columns: 92px 1fr; }
@@ -241,13 +280,14 @@ footer { margin-top: 26px; font-size: 12px; color: var(--text-muted); text-align
       <div class="secmenu" id="secmenu" role="group" aria-label="Show or hide sections"></div>
     </div>
   </header>
+  <div class="tick" id="tick" aria-label="Market today"></div>
   <nav class="jump" id="jump" aria-label="Jump to section">
     <div class="jt">Jump to</div>
     <ul>
       <li><a href="#headline">Market read</a></li><li><a href="#highs">Highs vs lows</a></li><li><a href="#sessions">Last 125 sessions</a></li>
       <li><a href="#trend">Chart</a></li><li><a href="#today">Today's numbers</a></li><li><a href="#clusters">Sectors</a></li>
       <li><a href="#strong">Strong sectors</a></li><li><a href="#momentum">Broad momentum</a></li><li><a href="#h52">52-week highs</a></li>
-      <li><a href="#rs">RS rating</a></li><li><a href="#log">Breadth log</a></li><li><a href="#howto">How to read</a></li>
+      <li><a href="#rs">RS rating</a></li><li><a href="#log">Breadth log</a></li><li><a href="#sizer">Position sizer</a></li><li><a href="#howto">How to read</a></li>
     </ul>
   </nav>
   <button class="jfab" id="jfab" type="button" aria-controls="jump" aria-expanded="false">⇣ Jump to</button>
@@ -366,6 +406,25 @@ footer { margin-top: 26px; font-size: 12px; color: var(--text-muted); text-align
     <p class="sub" style="margin:10px 0 0"><a class="link" id="csv-link" href="data/breadth.csv" download>Download all data (CSV)</a></p>
   </section>
 
+  <section class="card" id="sizer">
+    <h2>Position sizer</h2>
+    <p class="sub">How many shares to buy from your stop-loss and how much of your account you are willing to risk. It runs in your browser; nothing you type is sent anywhere.</p>
+    <div class="sz-grid">
+      <div class="sz-f"><label>Direction</label><div class="sz-dir"><button class="btn" type="button" id="sz-long">Long</button><button class="btn" type="button" id="sz-short">Short</button></div></div>
+      <div class="sz-f"><label for="sz-entry">Entry price (<span class="sz-cur"></span>)</label><input id="sz-entry" inputmode="decimal" placeholder="e.g. 500"></div>
+      <div class="sz-f"><label for="sz-stoppct">Stop-loss (%)</label><input id="sz-stoppct" inputmode="decimal" value="5"></div>
+      <div class="sz-f"><label for="sz-stoppx">Stop-loss price (<span class="sz-cur"></span>)</label><input id="sz-stoppx" inputmode="decimal"></div>
+    </div>
+    <div class="sz-quick" id="sz-quick">Quick stop</div>
+    <div class="sz-grid three" style="margin-top:6px">
+      <div class="sz-f"><label for="sz-acct">Account size (<span class="sz-cur"></span>)</label><input id="sz-acct" inputmode="decimal" value="1000000"></div>
+      <div class="sz-f"><label for="sz-risk">Risk per trade (% of account)</label><input id="sz-risk" inputmode="decimal" value="0.5"></div>
+      <div class="sz-f"><label for="sz-cap">Capital per trade (% of account)</label><input id="sz-cap" inputmode="decimal" value="15"></div>
+    </div>
+    <div id="sz-out"></div>
+    <p class="sub" style="margin:10px 0 0">A calculator, not a recommendation. Fees and capital gains tax are not included. The figures you type stay in this browser.</p>
+  </section>
+
   <section class="card" id="howto">
     <h2>How to read it</h2>
     <ul class="help">
@@ -392,7 +451,7 @@ footer { margin-top: 26px; font-size: 12px; color: var(--text-muted); text-align
   const M = {
     data: "data/", index: "NEPSE", turnoverNote: "Rs Arba (billion)", turnoverCol: "Turnover (Arba)",
     chart: (x) => "https://nepsealpha.com/trading/chart?symbol=" + encodeURIComponent(x.s),
-    label: (x) => x.s, copy: (x) => x.s, minSector: 1, indices: null,
+    label: (x) => x.s, copy: (x) => x.s, minSector: 1, indices: null, cur: "Rs", locale: "en-IN",
   };
   /*END MARKET*/
   const root = document.documentElement;
@@ -489,7 +548,7 @@ footer { margin-top: 26px; font-size: 12px; color: var(--text-muted); text-align
   if (M.indices) fetch(M.data + M.indices, { cache: "no-cache" }).then((r) => (r.ok ? r.text() : "")).then((t) => {
     const rows = parseCSV(t).slice(1).filter((r) => r.length >= 3);
     state.indices = rows.map((r) => ({ date: r[0], a: num(r[1]), b: num(r[2]) })).reverse(); // newest first
-    if (state.rows) renderHeadline(state.rows[0]);
+    if (state.rows) { renderHeadline(state.rows[0]); renderTick(state.rows[0]); }
   }).catch(() => {});
   document.getElementById("csv-link").href = M.data + "breadth.csv";
 
@@ -497,7 +556,7 @@ footer { margin-top: 26px; font-size: 12px; color: var(--text-muted); text-align
     const d = state.rows[0];
     document.getElementById("updated").textContent =
       "Latest market day: " + fmtDate(d.date) + " · " + (d.counted || "") + " stocks · history since " + fmtDate(state.rows[state.rows.length - 1].date);
-    renderHeadline(d);
+    renderHeadline(d); renderTick(d);
     renderHighsLows();
     renderSessions();
     renderViews(); renderRanges(); drawChart();
@@ -604,6 +663,24 @@ footer { margin-top: 26px; font-size: 12px; color: var(--text-muted); text-align
     const tg = document.getElementById("rh-toggle"), wrap = document.getElementById("rh-wrap");
     wrap.hidden = !state.rhOpen; tg.textContent = state.rhOpen ? "Hide day by day" : "Show day by day"; tg.setAttribute("aria-expanded", String(state.rhOpen));
     tg.onclick = () => { state.rhOpen = !state.rhOpen; renderReadHistory(); };
+  }
+
+  // one-line market ticker under the masthead
+  function renderTick(d) {
+    const box = document.getElementById("tick"); box.textContent = "";
+    const item = (name, chg, extra) => {
+      const sp = el("span"); sp.appendChild(document.createTextNode(name + " "));
+      const b = el("b", { class: chg > 0 ? "up" : chg < 0 ? "dn" : "" }, signed(chg, 2) + "%"); sp.appendChild(b);
+      sp.appendChild(document.createTextNode(" today" + (extra ? " · " + extra : ""))); box.appendChild(sp);
+    };
+    const fmtN = (v) => v.toLocaleString(M.locale || "en-IN", { maximumFractionDigits: 2 });
+    if (d.nepse != null && d.close != null && d.close - d.nepse) item(M.index, (d.nepse / (d.close - d.nepse)) * 100, fmtN(d.close));
+    if (M.indexB && state.indices && state.indices.length > 1 && state.indices[0].b != null && state.indices[1].b)
+      item(M.indexB, (state.indices[0].b / state.indices[1].b - 1) * 100, fmtN(state.indices[0].b));
+    const sp = (label, v) => { const x = el("span"); x.appendChild(document.createTextNode(label + " ")); x.appendChild(el("b", null, v)); box.appendChild(x); };
+    if (d.turnover != null) sp(M.turnoverCol, d.turnover.toLocaleString(M.locale || "en-IN", { maximumFractionDigits: 2 }));
+    sp("Up 4.5%+", String(d.up45)); sp("Down 4.5%+", String(d.dn45));
+    sp("Above 50 DMA", pct(d.p50));
   }
 
   function renderHighsLows() {
@@ -1272,6 +1349,86 @@ footer { margin-top: 26px; font-size: 12px; color: var(--text-muted); text-align
     document.addEventListener("keydown", (ev) => { if (ev.key === "Escape") menu.classList.remove("open"); });
     apply();
     setTimeout(() => apply(), 1500); // Strong sectors appears after its data loads
+  })();
+
+  // Position sizer (like markets.manasarora.com): shares by account risk and by capital cap, plus R targets
+  (function sizer() {
+    const KEY = "sizer";
+    const $ = (id) => document.getElementById(id);
+    document.querySelectorAll(".sz-cur").forEach((x) => { x.textContent = M.cur || ""; });
+    const st = { dir: "long", entry: "", stoppct: "5", stoppx: "", acct: "1000000", risk: "0.5", cap: "15", r: [2, 3, 5] };
+    try { Object.assign(st, JSON.parse(localStorage.getItem(KEY) || "{}")); } catch (e) {}
+    const loc = M.locale || "en-IN";
+    const money = (v) => (M.cur || "") + " " + v.toLocaleString(loc, { maximumFractionDigits: v < 1000 ? 2 : 0 });
+    const px = (v) => v.toLocaleString(loc, { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    const n = (v) => { const x = parseFloat(String(v).replace(/,/g, "")); return isFinite(x) ? x : null; };
+    ["entry", "stoppct", "stoppx", "acct", "risk", "cap"].forEach((k) => { $("sz-" + k).value = st[k]; });
+    function save() { try { localStorage.setItem(KEY, JSON.stringify(st)); } catch (e) {} }
+    function syncStop(from) {
+      const e = n(st.entry); if (!e) return;
+      const sign = st.dir === "long" ? -1 : 1;
+      if (from === "pct") { const p = n(st.stoppct); if (p != null) { st.stoppx = (e * (1 + sign * p / 100)).toFixed(2); $("sz-stoppx").value = st.stoppx; } }
+      else { const sp = n(st.stoppx); if (sp != null) { st.stoppct = (Math.abs(e - sp) / e * 100).toFixed(2).replace(/\.?0+$/, ""); $("sz-stoppct").value = st.stoppct; } }
+    }
+    function draw() {
+      $("sz-long").setAttribute("aria-pressed", String(st.dir === "long"));
+      $("sz-short").setAttribute("aria-pressed", String(st.dir === "short"));
+      const out = $("sz-out"); out.textContent = "";
+      const e = n(st.entry), sp = n(st.stoppx), A = n(st.acct), r = n(st.risk), c = n(st.cap);
+      const per = e && sp ? Math.abs(e - sp) : 0;
+      const wrong = e && sp && (st.dir === "long" ? sp >= e : sp <= e);
+      if (!e || !sp || !A || !per || wrong) {
+        out.appendChild(el("p", { class: "sz-msg" }, wrong ? "The stop-loss must be " + (st.dir === "long" ? "below" : "above") + " the entry price." : "Enter the entry price, a stop-loss and your account size to see the position."));
+        return;
+      }
+      const riskShares = r ? Math.floor((A * r / 100) / per) : 0;
+      const capShares = c ? Math.floor((A * c / 100) / e) : 0;
+      const grid = el("div", { class: "sz-out" });
+      const card = (title, tag, shares) => {
+        const k = el("div", { class: "sz-card" });
+        const h = el("div", { class: "h" }, title); h.appendChild(el("span", null, tag)); k.appendChild(h);
+        k.appendChild(el("div", { class: "big" }, shares.toLocaleString(loc)));
+        k.appendChild(el("div", { class: "lbl" }, "shares to " + (st.dir === "long" ? "buy" : "sell short")));
+        const line = (a, b, cls) => { const l = el("div", { class: "sz-l" }); l.appendChild(el("span", null, a)); l.appendChild(el(cls ? "span" : "b", cls ? { class: cls } : null, b)); k.appendChild(l); };
+        const inv = shares * e, rk = shares * per;
+        line("Investment", money(inv) + " (" + (inv / A * 100).toFixed(1).replace(/\.0$/, "") + "%)");
+        line("Risk if the stop is hit", money(rk) + " (" + (rk / A * 100).toFixed(2).replace(/\.?0+$/, "") + "%)", "risk");
+        return k;
+      };
+      grid.appendChild(card("By account risk", r + "%", riskShares));
+      grid.appendChild(card("By capital allocation", c + "%", capShares));
+      out.appendChild(grid);
+      const tg = el("div", { class: "sz-grid three" });
+      st.r.forEach((R, i) => {
+        const t = el("div", { class: "sz-t" });
+        const row = el("div", { class: "r" });
+        const inp = el("input", { inputmode: "decimal", "aria-label": "Target in R" }); inp.value = R;
+        inp.addEventListener("change", () => { const v = n(inp.value); if (v && v > 0) { st.r[i] = v; save(); draw(); } });
+        row.appendChild(inp); row.appendChild(el("b", null, "R"));
+        const move = R * per / e * 100;
+        row.appendChild(el("small", null, (st.dir === "long" ? "+" : "−") + move.toFixed(1).replace(/\.0$/, "") + "%"));
+        t.appendChild(row);
+        t.appendChild(el("div", { class: "px" }, (M.cur || "") + " " + px(st.dir === "long" ? e + R * per : e - R * per)));
+        t.appendChild(el("div", { class: "gain" }, "+" + money(R * per * riskShares) + " on the risk-sized position"));
+        tg.appendChild(t);
+      });
+      out.appendChild(tg);
+      out.appendChild(el("p", { class: "sub", style: "margin:6px 0 0;font-size:12px" }, "Tap a number in a target box to change it."));
+    }
+    const on = (id, k, then) => $(id).addEventListener("input", () => { st[k] = $(id).value; if (then) then(); save(); draw(); });
+    on("sz-entry", "entry", () => syncStop("pct"));
+    on("sz-stoppct", "stoppct", () => syncStop("pct"));
+    on("sz-stoppx", "stoppx", () => syncStop("px"));
+    on("sz-acct", "acct"); on("sz-risk", "risk"); on("sz-cap", "cap");
+    $("sz-long").addEventListener("click", () => { st.dir = "long"; syncStop("pct"); save(); draw(); });
+    $("sz-short").addEventListener("click", () => { st.dir = "short"; syncStop("pct"); save(); draw(); });
+    const q = $("sz-quick");
+    [1, 2, 3, 5, 8].forEach((p) => {
+      const b = el("button", { class: "btn", type: "button" }, p + "%");
+      b.addEventListener("click", () => { st.stoppct = String(p); $("sz-stoppct").value = p; syncStop("pct"); save(); draw(); });
+      q.appendChild(b);
+    });
+    syncStop("pct"); draw();
   })();
 })();
 </script>
