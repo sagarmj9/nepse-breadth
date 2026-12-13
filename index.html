@@ -29,7 +29,7 @@
   --mix: 0.78;
 }
 @media (prefers-color-scheme: dark) {
-  :root:where(:not([data-theme="light"])) {
+  :root:where(:not([data-theme="light"]):not([data-theme="blue"])) {
     color-scheme: dark;
     --bg: #121211; --surface-1: #1a1a19; --surface-2: #232321; --border: #33322f;
     --text-primary: #f0efec; --text-secondary: #c3c2b7; --text-muted: #8f8e86; --grid: #2c2b29;
@@ -44,6 +44,19 @@
   --series-1: #3987e5; --series-2: #d95926; --series-3: #199e70; --series-4: #c98500;
   --teal: #7ae6ce; --clay: #ff8e68; --accent: #f0efec; --mix: 0.62;
 }
+/* Blue theme = Sagar's "Beyond Ordinary Blue" (sky #F5F8FF, navy #122A3F, blue #1784C7, orange #FF8A3D) */
+:root[data-theme="blue"] {
+  color-scheme: light;
+  --bg: #EAF1FB; --surface-1: #F5F8FF; --surface-2: #E2ECF8; --border: #C8D7EB;
+  --text-primary: #122A3F; --text-secondary: #3D4F66; --text-muted: #6B7F98; --grid: #DAE5F2;
+  --series-1: #1784C7; --series-2: #FF8A3D; --series-3: #1BAF7A; --series-4: #F2B01E;
+  --teal: #1784C7; --clay: #F07A2E; --accent: #122A3F; --mix: 0.78;
+}
+.themes { display: inline-flex; border: 1px solid var(--border); border-radius: 8px; overflow: hidden; }
+.themes button { border: 0; background: var(--surface-1); color: var(--text-secondary); font: inherit; font-size: 13px; padding: 6px 11px; cursor: pointer; transition: background-color .15s ease, color .15s ease; }
+.themes button + button { border-left: 1px solid var(--border); }
+.themes button:hover { color: var(--text-primary); background: var(--surface-2); }
+.themes button[aria-pressed="true"] { background: var(--accent); color: var(--bg); }
 * { box-sizing: border-box; }
 :root { --serif: Georgia, "Iowan Old Style", "Times New Roman", serif; }
 html { scroll-behavior: smooth; -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale; }
@@ -93,6 +106,7 @@ nav.jump li[hidden] { display: none; }
 section.card { position: relative; }
 section.card.sec-off { display: none; }
 .hidebtn { position: absolute; top: 12px; right: 14px; background: none; border: 0; color: var(--text-muted); font: inherit; font-size: 12px; cursor: pointer; padding: 2px 4px; opacity: .7; }
+#log .row-between { padding-right: 56px; }
 .hidebtn:hover { opacity: 1; color: var(--text-primary); text-decoration: underline; }
 /* How the read has changed (day by day), like markets.manasarora.com */
 .rh { margin-top: 18px; padding-top: 14px; border-top: 1px solid var(--border); }
@@ -276,7 +290,7 @@ footer { margin-top: 26px; font-size: 12px; color: var(--text-muted); text-align
     </div>
     <div class="hdr-btns">
       <button class="btn" id="secbtn" type="button" aria-expanded="false" aria-controls="secmenu">☰ Sections</button>
-      <button class="btn" id="theme" type="button" aria-label="Switch light or dark mode">◐ Theme</button>
+      <div class="themes" id="theme" role="group" aria-label="Colour theme"><button type="button" data-t="light">Light</button><button type="button" data-t="dark">Dark</button><button type="button" data-t="blue">Blue</button></div>
       <div class="secmenu" id="secmenu" role="group" aria-label="Show or hide sections"></div>
     </div>
   </header>
@@ -455,13 +469,20 @@ footer { margin-top: 26px; font-size: 12px; color: var(--text-muted); text-align
   };
   /*END MARKET*/
   const root = document.documentElement;
+  // Theme: Light / Dark / Blue (remembered); with no choice yet it follows the device setting
   try { const t = localStorage.getItem("theme"); if (t) root.setAttribute("data-theme", t); } catch (e) {}
-  document.getElementById("theme").addEventListener("click", function () {
-    const next = getComputedStyle(root).colorScheme === "dark" ? "light" : "dark";
-    root.setAttribute("data-theme", next);
-    try { localStorage.setItem("theme", next); } catch (e) {}
+  const themeBtns = [...document.querySelectorAll("#theme button")];
+  function markTheme() {
+    const cur = root.getAttribute("data-theme") || (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
+    themeBtns.forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.t === cur)));
+  }
+  themeBtns.forEach((b) => b.addEventListener("click", () => {
+    root.setAttribute("data-theme", b.dataset.t);
+    try { localStorage.setItem("theme", b.dataset.t); } catch (e) {}
+    markTheme();
     if (state.rows) render();
-  });
+  }));
+  markTheme();
 
   const css = (v) => getComputedStyle(root).getPropertyValue(v).trim();
   function hexToRgb(h) { h = h.replace("#", ""); return [0, 2, 4].map((i) => parseInt(h.slice(i, i + 2), 16)); }
