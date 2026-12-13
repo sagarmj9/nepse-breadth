@@ -59,10 +59,28 @@ header { display: flex; align-items: center; justify-content: space-between; gap
   border-radius: 8px; padding: 6px 12px; font: inherit; font-size: 13px; cursor: pointer; }
 .btn:hover { background: var(--surface-2); }
 .btn[aria-pressed="true"] { background: var(--accent); color: var(--bg); border-color: var(--accent); }
-nav.jump { display: flex; gap: 14px; margin: 14px 0 4px; font-size: 13px; flex-wrap: wrap; }
-nav.jump a { color: var(--text-secondary); text-decoration: none; }
-nav.jump a:hover { color: var(--text-primary); text-decoration: underline; }
-section.card { background: var(--surface-1); border: 1px solid var(--border); border-radius: 14px; padding: 18px; margin-top: 18px; }
+/* Jump-to panel: fixed on the right like markets.manasarora.com; a floating button on smaller screens */
+nav.jump { display: none; position: fixed; z-index: 40; right: 14px; bottom: 64px; width: 220px; max-height: calc(100vh - 90px); overflow: auto;
+  background: var(--surface-1); border: 1px solid var(--border); border-radius: 12px; padding: 10px 12px; box-shadow: 0 6px 18px rgba(0,0,0,.18); }
+nav.jump.open { display: block; }
+nav.jump .jt { font-weight: 700; font-size: 15px; margin: 0 0 6px; }
+nav.jump ul { list-style: none; margin: 0; padding: 0; }
+nav.jump li a { display: block; padding: 3px 8px; font-size: 13px; line-height: 1.45; color: var(--text-secondary); text-decoration: none; border-left: 3px solid transparent; }
+nav.jump li a:hover { color: var(--text-primary); }
+nav.jump li a.on { color: var(--text-primary); font-weight: 600; border-left-color: var(--teal); }
+nav.jump li[hidden] { display: none; }
+.jfab { position: fixed; z-index: 41; right: 14px; bottom: 14px; background: var(--accent); color: var(--bg); border: 0; border-radius: 20px;
+  padding: 8px 14px; font: 600 13px system-ui, sans-serif; cursor: pointer; box-shadow: 0 4px 12px rgba(0,0,0,.25); }
+@media (min-width: 1240px) {
+  body { padding-right: 190px; }
+  nav.jump { display: block; top: 24px; bottom: auto; right: 14px; width: 176px; box-shadow: none; }
+  .jfab { display: none; }
+}
+@media (min-width: 1600px) {
+  body { padding-right: 0; }
+  nav.jump { left: calc(50% + 604px); right: auto; width: 190px; }
+}
+section.card { scroll-margin-top: 12px; background: var(--surface-1); border: 1px solid var(--border); border-radius: 14px; padding: 18px; margin-top: 18px; }
 section.card h2 { margin: 0 0 2px; font-size: 13px; text-transform: uppercase; letter-spacing: .06em; }
 .sub { margin: 0 0 14px; color: var(--text-secondary); font-size: 13px; }
 .headline .word { font-size: 13px; font-weight: 700; letter-spacing: .08em; padding: 2px 10px; border-radius: 999px; display: inline-block; }
@@ -84,7 +102,9 @@ section.card h2 { margin: 0 0 2px; font-size: 13px; text-transform: uppercase; l
 .bar i { display: block; height: 18px; border-radius: 4px; min-width: 2px; }
 .bar.left i { background: var(--clay); }
 .bar.right i { background: var(--teal); }
-.strips { display: grid; grid-template-columns: 150px 1fr; gap: 8px 12px; align-items: center; }
+.strips { position: relative; display: grid; grid-template-columns: 150px 1fr; gap: 8px 12px; align-items: center; }
+.strips .tooltip { pointer-events: none; }
+.sess-guide { position: absolute; pointer-events: none; border: 2px solid var(--text-primary); border-radius: 3px; display: none; z-index: 4; }
 .strip-label { font-size: 12.5px; color: var(--text-secondary); line-height: 1.2; }
 .strip { display: flex; gap: 1px; height: 26px; overflow: hidden; }
 .strip.dense { gap: 0; }
@@ -119,7 +139,8 @@ footer { margin-top: 26px; font-size: 12px; color: var(--text-muted); text-align
 .help { font-size: 13px; color: var(--text-secondary); }
 .help li { margin: 3px 0; }
 .err { color: var(--sig-red); }
-.strip span.sel { outline: 2px solid var(--text-primary); outline-offset: -1px; }
+.strip span { cursor: pointer; }
+.strip span.sel { box-shadow: 0 0 0 1px var(--surface-1); }
 .readout { margin-top: 10px; padding: 10px 12px; border-radius: 10px; background: var(--surface-2); font-size: 13px; display: none; }
 .readout.on { display: block; }
 .readout .r-date { font-weight: 700; margin-bottom: 4px; }
@@ -178,11 +199,16 @@ footer { margin-top: 26px; font-size: 12px; color: var(--text-muted); text-align
     </div>
     <button class="btn" id="theme" type="button" aria-label="Switch light or dark mode">◐ Theme</button>
   </header>
-  <nav class="jump" aria-label="Sections">
-    <a href="#highs">Highs vs lows</a><a href="#sessions">Sessions</a><a href="#trend">Chart</a>
-    <a href="#today">Today's numbers</a><a href="#clusters">Sectors</a><a href="#strong">Strong sectors</a><a href="#momentum">Broad momentum</a>
-    <a href="#h52">52-week highs</a><a href="#rs">RS rating</a><a href="#log">Breadth log</a><a href="#howto">How to read</a>
+  <nav class="jump" id="jump" aria-label="Jump to section">
+    <div class="jt">Jump to</div>
+    <ul>
+      <li><a href="#headline">Market read</a></li><li><a href="#highs">Highs vs lows</a></li><li><a href="#sessions">Last 125 sessions</a></li>
+      <li><a href="#trend">Chart</a></li><li><a href="#today">Today's numbers</a></li><li><a href="#clusters">Sectors</a></li>
+      <li><a href="#strong">Strong sectors</a></li><li><a href="#momentum">Broad momentum</a></li><li><a href="#h52">52-week highs</a></li>
+      <li><a href="#rs">RS rating</a></li><li><a href="#log">Breadth log</a></li><li><a href="#howto">How to read</a></li>
+    </ul>
   </nav>
+  <button class="jfab" id="jfab" type="button" aria-controls="jump" aria-expanded="false">⇣ Jump to</button>
 
   <section class="card headline" id="headline">
     <span class="word" id="word">…</span>
@@ -515,9 +541,39 @@ footer { margin-top: 26px; font-size: 12px; color: var(--text-muted); text-align
       ["Above 20-day average", (d) => diverge(d.p20 - 0.5, 0.35)],
       ["Above 50-day average", (d) => diverge(d.p50 - 0.5, 0.35)],
     ];
-    const host = document.getElementById("sessions");
     const strips = [];
-    function pick(idx, anchor) {
+    // tooltip + highlight live inside the strips box, so they sit right next to the picked day
+    const stip = el("div", { class: "tooltip", role: "status", "aria-live": "polite" });
+    const guide = el("div", { class: "sess-guide" });
+    let pinned = null;
+    function placeTip(idx, rowEl) {
+      const br = box.getBoundingClientRect();
+      const first = strips[0].children[idx], last = strips[strips.length - 1].children[idx];
+      if (!first || !last) return;
+      const fr = first.getBoundingClientRect(), lr = last.getBoundingClientRect();
+      // outline the whole column (that one session in every row)
+      const pad = 2;
+      guide.style.display = "block";
+      guide.style.left = (fr.left - br.left - pad) + "px";
+      guide.style.top = (fr.top - br.top - pad) + "px";
+      guide.style.width = Math.max(4, fr.width) + pad * 2 + "px";
+      guide.style.height = (lr.bottom - fr.top) + pad * 2 + "px";
+      // tooltip just to the right of the column (left of it near the right edge), level with the row pointed at
+      const ref = (rowEl || first).getBoundingClientRect();
+      const tw = stip.offsetWidth, th = stip.offsetHeight;
+      let left = fr.right - br.left + 10;
+      if (left + tw > box.clientWidth) left = fr.left - br.left - tw - 10;
+      let top = ref.top - br.top - 8;
+      top = Math.max(-th + 20, Math.min(top, box.clientHeight - 20));
+      stip.style.left = Math.max(0, left) + "px";
+      stip.style.top = top + "px";
+      stip.style.opacity = 1;
+    }
+    function unpick() {
+      stip.style.opacity = 0; guide.style.display = "none";
+      strips.forEach((st) => st.querySelectorAll("span.sel").forEach((x) => x.classList.remove("sel")));
+    }
+    function pick(idx, rowEl) {
       const d = days[idx];
       strips.forEach((st) => st.querySelectorAll("span.sel").forEach((x) => x.classList.remove("sel")));
       strips.forEach((st) => st.children[idx] && st.children[idx].classList.add("sel"));
@@ -534,19 +590,30 @@ footer { margin-top: 26px; font-size: 12px; color: var(--text-muted); text-align
       const g = el("div", { class: "r-grid" });
       lines.forEach(([k, v]) => { const row = el("div"); row.appendChild(el("span", { class: "muted" }, k + ": ")); row.appendChild(el("b", null, v)); g.appendChild(row); });
       ro.appendChild(g);
-      if (anchor) {
-        const r = host.getBoundingClientRect(), cr = anchor.getBoundingClientRect();
-        showTip(host, cr.left - r.left, cr.bottom - r.top + 6, d.date, lines.map(([k, v]) => [k, v]));
-      }
+      stip.textContent = "";
+      stip.appendChild(el("div", { class: "t-date" }, fmtDate(d.date) + (pinned === idx ? "  ·  pinned" : "")));
+      lines.forEach(([k, v]) => {
+        const row = el("div", { class: "t-row" });
+        row.appendChild(el("span", null, k)); row.appendChild(el("strong", null, v));
+        stip.appendChild(row);
+      });
+      placeTip(idx, rowEl);
     }
     rowsDef.forEach(([label, color]) => {
       box.appendChild(el("div", { class: "strip-label" }, label));
       const strip = el("div", { class: "strip", role: "img", "aria-label": label + " over the last " + days.length + " sessions" });
       days.forEach((d, idx) => { const sp = el("span"); sp.style.background = color(d); sp._i = idx; strip.appendChild(sp); });
-      const handler = (ev) => { const t = ev.target; if (t._i == null) return; pick(t._i, ev.pointerType === "mouse" ? t : null); };
-      strip.addEventListener("pointermove", handler);
-      strip.addEventListener("pointerdown", handler);
-      strip.addEventListener("pointerleave", hideTip);
+      strip.addEventListener("pointermove", (ev) => {
+        const t = ev.target; if (t._i == null || ev.pointerType !== "mouse") return;
+        pick(t._i, strip);
+      });
+      strip.addEventListener("click", (ev) => {
+        const t = ev.target; if (t._i == null) return;
+        pinned = pinned === t._i ? null : t._i; // click (or tap) pins that session; click it again to unpin
+        pick(t._i, strip);
+        if (pinned == null) unpick();
+      });
+      strip.addEventListener("pointerleave", () => { if (pinned != null) pick(pinned, null); else unpick(); });
       box.appendChild(strip);
       strips.push(strip);
       if (strip.clientWidth / days.length < 4) strip.classList.add("dense");
@@ -555,6 +622,12 @@ footer { margin-top: 26px; font-size: 12px; color: var(--text-muted); text-align
     dates.appendChild(el("span", null, fmtDate(days[0].date)));
     dates.appendChild(el("span", null, "today · " + fmtDate(days[days.length - 1].date)));
     box.appendChild(dates);
+    box.appendChild(guide); box.appendChild(stip);
+    if (!box._outside) { // a click anywhere else on the page closes the pinned pop-up
+      box._outside = true;
+      document.addEventListener("click", (ev) => { if (!box.contains(ev.target) && box._unpin) box._unpin(); });
+    }
+    box._unpin = () => { pinned = null; unpick(); };
   }
 
   const VIEWS = {
@@ -642,18 +715,27 @@ footer { margin-top: 26px; font-size: 12px; color: var(--text-muted); text-align
     const hit = s("rect", { x: m.l, y: m.t, width: iw, height: ih, fill: "transparent", tabindex: "0" });
     svg.appendChild(hit);
     let cur = data.length - 1;
+    let tipY = null;
     function at(i) {
       const d = data[i];
       hair.setAttribute("x1", x(i)); hair.setAttribute("x2", x(i)); hair.setAttribute("opacity", 0.6);
       series.forEach(([k], j) => { dots[j].setAttribute("cx", x(i)); dots[j].setAttribute("cy", d[k] == null ? 0 : y(d[k])); dots[j].setAttribute("opacity", d[k] == null ? 0 : 1); });
       const lines = series.map(([k, , name]) => [name, view.fmt(d[k])]);
-      showTip(host, x(i) * (host.clientWidth / W), m.t + 10, d.date, lines);
+      const sc = host.clientWidth / W;
+      let ty = tipY;
+      if (ty == null) { const ys = series.map(([k]) => d[k]).filter((v) => v != null && !isNaN(v)).map(y); ty = ys.length ? Math.min(...ys) : m.t; }
+      showTip(host, x(i) * sc, Math.max(0, ty * sc - 30), d.date, lines);
+      // keep it beside the hairline: flip to the left side near the right edge
+      const left = x(i) * sc + 14;
+      tip.style.left = (left + tip.offsetWidth > host.clientWidth ? Math.max(0, x(i) * sc - tip.offsetWidth - 14) : left) + "px";
     }
     hit.addEventListener("pointermove", (ev) => {
       const r = svg.getBoundingClientRect(); const px = (ev.clientX - r.left) * (W / r.width);
+      tipY = (ev.clientY - r.top) * (H / r.height);
       cur = Math.max(0, Math.min(data.length - 1, Math.round(((px - m.l) / iw) * (data.length - 1)))); at(cur);
     });
-    hit.addEventListener("focus", () => at(cur));
+    hit.addEventListener("pointerdown", (ev) => hit.dispatchEvent(new PointerEvent("pointermove", ev)));
+    hit.addEventListener("focus", () => { tipY = null; at(cur); });
     hit.addEventListener("keydown", (ev) => {
       if (ev.key === "ArrowLeft") { cur = Math.max(0, cur - 1); at(cur); ev.preventDefault(); }
       if (ev.key === "ArrowRight") { cur = Math.min(data.length - 1, cur + 1); at(cur); ev.preventDefault(); }
@@ -981,6 +1063,30 @@ footer { margin-top: 26px; font-size: 12px; color: var(--text-muted); text-align
     });
     t.appendChild(tbody);
   }
+
+  // Jump-to panel: highlights the section you are reading; on small screens it opens from the button
+  (function jumpNav() {
+    const nav = document.getElementById("jump"), fab = document.getElementById("jfab");
+    const links = [...nav.querySelectorAll("a")].map((a) => ({ a, sec: document.getElementById(a.getAttribute("href").slice(1)) })).filter((x) => x.sec);
+    function spy() {
+      let cur = null;
+      links.forEach((x) => {
+        x.a.parentElement.hidden = x.sec.hidden;
+        if (!x.sec.hidden && x.sec.getBoundingClientRect().top <= 140) cur = x;
+      });
+      if (!cur) cur = links.find((x) => !x.sec.hidden);
+      if (window.innerHeight + window.scrollY >= document.body.scrollHeight - 4) cur = [...links].reverse().find((x) => !x.sec.hidden) || cur;
+      links.forEach((x) => x.a.classList.toggle("on", x === cur));
+    }
+    const close = () => { nav.classList.remove("open"); fab.setAttribute("aria-expanded", "false"); };
+    fab.addEventListener("click", (ev) => { ev.stopPropagation(); const o = nav.classList.toggle("open"); fab.setAttribute("aria-expanded", String(o)); spy(); });
+    nav.addEventListener("click", (ev) => { if (ev.target.closest("a")) close(); });
+    document.addEventListener("click", (ev) => { if (!nav.contains(ev.target)) close(); });
+    document.addEventListener("keydown", (ev) => { if (ev.key === "Escape") close(); });
+    window.addEventListener("scroll", spy, { passive: true });
+    window.addEventListener("resize", spy);
+    spy(); setTimeout(spy, 1500);
+  })();
 })();
 </script>
 </body>
