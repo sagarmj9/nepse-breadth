@@ -196,6 +196,12 @@ footer { margin-top: 26px; font-size: 12px; color: var(--text-muted); text-align
 .chip { border: 1px solid var(--border); background: var(--surface-2); border-radius: 6px; padding: 3px 8px; font-size: 12.5px; font-weight: 600; font-variant-numeric: tabular-nums; color: var(--text-primary); text-decoration: none; }
 .chip:hover { border-color: var(--teal); }
 .chip small { font-weight: 500; color: var(--text-secondary); margin-left: 5px; }
+/* coloured chips (Manas style): teal fill, brighter = stronger */
+.chip.hot { border-color: transparent; }
+.chip.hot small { color: inherit; opacity: .78; }
+.chip.hot:hover { border-color: var(--text-primary); }
+.chip-key { flex-basis: 100%; display: flex; align-items: center; gap: 8px; font-size: 12px; color: var(--text-muted); margin-top: 4px; }
+.chip-key .ramp { width: 110px; height: 9px; }
 .empty { color: var(--text-muted); font-size: 13px; }
 .secrank { display: grid; grid-template-columns: minmax(150px, 220px) 1fr 120px; gap: 6px 14px; align-items: center; font-size: 13px; }
 .secrank .nm { cursor: pointer; }
@@ -947,7 +953,8 @@ footer { margin-top: 26px; font-size: 12px; color: var(--text-muted); text-align
       box.appendChild(t);
     }
   }
-  function chips(boxId, list, label) {
+  // strength(x) -> 0..1 colours the chip teal: brighter = stronger (like markets.manasarora.com)
+  function chips(boxId, list, label, strength, keyText) {
     const box = document.getElementById(boxId); box.textContent = "";
     if (!list.length) { box.appendChild(el("span", { class: "empty" }, "No stocks match right now.")); return; }
     list.forEach((x) => {
@@ -955,8 +962,18 @@ footer { margin-top: 26px; font-size: 12px; color: var(--text-muted); text-align
         title: x.s + " · " + x.n + " · " + x.sec + " · close " + x.c + (x.chg != null ? " (" + signed(x.chg, 2) + "%)" : "") + " · open chart" });
       c.appendChild(document.createTextNode(M.label(x)));
       if (label) c.appendChild(el("small", null, label(x)));
+      if (strength) {
+        const t = Math.max(0, Math.min(1, strength(x)));
+        const bg = mix(css("--surface-2"), css("--teal"), 0.4 + 0.6 * t);
+        c.classList.add("hot"); c.style.background = bg; c.style.color = inkFor(bg);
+      }
       box.appendChild(c);
     });
+    if (strength && keyText) {
+      const k = el("div", { class: "chip-key" }); k.appendChild(el("span", null, keyText[0]));
+      const r = el("span", { class: "ramp" }); r.style.background = "linear-gradient(90deg," + mix(css("--surface-2"), css("--teal"), 0.4) + "," + css("--teal") + ")";
+      k.appendChild(r); k.appendChild(el("span", null, keyText[1])); box.appendChild(k);
+    }
   }
   function sectors() { return [...new Set(state.stocks.map((x) => x.sec))].sort(); }
   function fillSelect(id, options, value) {
@@ -1094,7 +1111,7 @@ footer { margin-top: 26px; font-size: 12px; color: var(--text-muted); text-align
     const res = document.getElementById("m-result"); res.textContent = "";
     res.appendChild(el("b", null, list.length + " of " + scope.length));
     res.appendChild(document.createTextNode(" " + (sec || "stocks") + " (" + Math.round((list.length / Math.max(1, scope.length)) * 100) + "%) gained at least " + gain + "% over the last " + days + " trading days."));
-    chips("m-list", list, (x) => "+" + x.ret[days].toFixed(0) + "%");
+    chips("m-list", list, (x) => "+" + x.ret[days].toFixed(0) + "%", (x) => (x.ret[days] - gain) / Math.max(gain, 20), ["+" + gain + "%", "bigger gain"]);
     actionButtons("m-actions", () => list, "nepse_momentum_" + gain + "pct_" + days + "d", [["Gain % over " + days + " days", (x) => x.ret[days]]]);
     sectorRank("m-rank", bySector(pool), pass, null, (s2) => { document.getElementById("m-sec").value = s2; renderMomentum(); document.getElementById("momentum").scrollIntoView({ behavior: "smooth" }); }, 0);
   }
@@ -1117,7 +1134,9 @@ footer { margin-top: 26px; font-size: 12px; color: var(--text-muted); text-align
     sectorRank("h-rank", bySector(state.stocks), pass, null, (s2) => { document.getElementById("h-sec").value = s2; renderHighs(); document.getElementById("h52").scrollIntoView({ behavior: "smooth" }); }, 12);
     const res = document.getElementById("h-result"); res.textContent = "";
     res.appendChild(el("b", null, String(list.length))); res.appendChild(document.createTextNode((sec ? " " + sec : "") + text));
-    chips("h-list", list, (x) => (mode === "near" ? (x.fromHigh === 0 ? "at high" : x.fromHigh.toFixed(1) + "%") : x.chg != null ? signed(x.chg, 1) + "%" : ""));
+    chips("h-list", list, (x) => (mode === "near" ? (x.fromHigh === 0 ? "at high" : x.fromHigh.toFixed(1) + "%") : x.chg != null ? signed(x.chg, 1) + "%" : ""),
+      (x) => (mode === "near" ? (x.fromHigh >= -0.05 ? 1 : 0.8 * (1 + x.fromHigh / within)) : 1),
+      mode === "near" ? [within + "% below", "at the 52-week high"] : null);
     actionButtons("h-actions", () => list, "nepse_highs", [["% from 52W high", (x) => x.fromHigh]]);
   }
 
@@ -1129,7 +1148,7 @@ footer { margin-top: 26px; font-size: 12px; color: var(--text-muted); text-align
     const res = document.getElementById("r-result"); res.textContent = "";
     res.appendChild(el("b", null, list.length + " of " + scope.length));
     res.appendChild(document.createTextNode(" rated" + (sec ? " " + sec : "") + " stocks have an RS rating of " + min + " or higher."));
-    chips("r-list", list, (x) => String(x.rs));
+    chips("r-list", list, (x) => String(x.rs), (x) => (min >= 99 ? 1 : (x.rs - min) / (99 - min)), ["RS " + min, "RS 99"]);
     actionButtons("r-actions", () => list, "nepse_rs_" + min, [["RS rating", (x) => x.rs], ["1-year return %", (x) => x.ret["250"]]]);
     sectorRank("r-rank", bySector(rated), (x) => x.rs >= min, null, (s2) => { document.getElementById("r-sec").value = s2; renderRS(); }, 0);
   }
