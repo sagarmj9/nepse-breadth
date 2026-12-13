@@ -13,7 +13,7 @@
   --teal: #1f9e88; --clay: #df6a42; --accent: #111827;
 }
 @media (prefers-color-scheme: dark) {
-  :root:where(:not([data-theme="light"])) {
+  :root:where(:not([data-theme="light"]):not([data-theme="blue"])) {
     color-scheme: dark;
     --bg: #121211; --surface-1: #1a1a19; --surface-2: #232321; --border: #33322f;
     --text-primary: #f0efec; --text-secondary: #c3c2b7; --text-muted: #8f8e86;
@@ -26,6 +26,18 @@
   --text-primary: #f0efec; --text-secondary: #c3c2b7; --text-muted: #8f8e86;
   --teal: #7ae6ce; --clay: #ff8e68; --accent: #f0efec;
 }
+/* Blue theme: placeholder navy palette, change these values to Sagar's colours */
+:root[data-theme="blue"] {
+  color-scheme: dark;
+  --bg: #0e1a2b; --surface-1: #14243a; --surface-2: #1b2f4b; --border: #2a4266;
+  --text-primary: #eaf1fb; --text-secondary: #b7c6dc; --text-muted: #8094b0;
+  --teal: #5fd8c4; --clay: #ff8e6b; --accent: #eaf1fb;
+}
+.themes { display: inline-flex; border: 1px solid var(--border); border-radius: 8px; overflow: hidden; }
+.themes button { border: 0; background: var(--surface-1); color: var(--text-secondary); font: inherit; font-size: 13px; padding: 6px 11px; cursor: pointer; transition: background-color .15s ease, color .15s ease; }
+.themes button + button { border-left: 1px solid var(--border); }
+.themes button:hover { color: var(--text-primary); background: var(--surface-2); }
+.themes button[aria-pressed="true"] { background: var(--accent); color: var(--bg); }
 * { box-sizing: border-box; }
 body { margin: 0; background: var(--bg); color: var(--text-primary); font: 15px/1.5 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
 .wrap { max-width: 1180px; margin: 0 auto; padding: 20px 18px 40px; }
@@ -82,7 +94,7 @@ footer { margin-top: 26px; font-size: 12px; color: var(--text-muted); text-align
         <span class="markets"><a href="./">← Breadth</a></span></h1>
       <p id="updated">Loading…</p>
     </div>
-    <button class="btn" id="theme" type="button">◐ Theme</button>
+    <div class="themes" id="theme" role="group" aria-label="Colour theme"><button type="button" data-t="light">Light</button><button type="button" data-t="dark">Dark</button><button type="button" data-t="blue">Blue</button></div>
   </header>
 
   <section class="card">
@@ -117,12 +129,19 @@ footer { margin-top: 26px; font-size: 12px; color: var(--text-muted); text-align
   };
   /*END MARKET*/
   const root = document.documentElement;
+  // Theme: Light / Dark / Blue (remembered); with no choice yet it follows the device setting
   try { const t = localStorage.getItem("theme"); if (t) root.setAttribute("data-theme", t); } catch (e) {}
-  document.getElementById("theme").addEventListener("click", () => {
-    const next = getComputedStyle(root).colorScheme === "dark" ? "light" : "dark";
-    root.setAttribute("data-theme", next);
-    try { localStorage.setItem("theme", next); } catch (e) {}
-  });
+  const themeBtns = [...document.querySelectorAll("#theme button")];
+  function markTheme() {
+    const cur = root.getAttribute("data-theme") || (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
+    themeBtns.forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.t === cur)));
+  }
+  themeBtns.forEach((b) => b.addEventListener("click", () => {
+    root.setAttribute("data-theme", b.dataset.t);
+    try { localStorage.setItem("theme", b.dataset.t); } catch (e) {}
+    markTheme();
+  }));
+  markTheme();
   function el(tag, attrs, text) {
     const e = document.createElement(tag);
     if (attrs) for (const k in attrs) e.setAttribute(k, attrs[k]);
