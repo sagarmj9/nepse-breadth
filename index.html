@@ -44,13 +44,13 @@
   --series-1: #3987e5; --series-2: #d95926; --series-3: #199e70; --series-4: #c98500;
   --teal: #7ae6ce; --clay: #ff8e68; --accent: #f0efec; --mix: 0.62;
 }
-/* Blue theme: placeholder navy palette, change these values to Sagar's colours */
+/* Blue theme = Sagar's "Beyond Ordinary Blue" (sky #F5F8FF, navy #122A3F, blue #1784C7, orange #FF8A3D) */
 :root[data-theme="blue"] {
-  color-scheme: dark;
-  --bg: #0e1a2b; --surface-1: #14243a; --surface-2: #1b2f4b; --border: #2a4266;
-  --text-primary: #eaf1fb; --text-secondary: #b7c6dc; --text-muted: #8094b0; --grid: #22385a;
-  --series-1: #5aa2ff; --series-2: #ff8a5c; --series-3: #3fd3a3; --series-4: #f3b73a;
-  --teal: #5fd8c4; --clay: #ff8e6b; --accent: #eaf1fb; --mix: 0.62;
+  color-scheme: light;
+  --bg: #EAF1FB; --surface-1: #F5F8FF; --surface-2: #E2ECF8; --border: #C8D7EB;
+  --text-primary: #122A3F; --text-secondary: #3D4F66; --text-muted: #6B7F98; --grid: #DAE5F2;
+  --series-1: #1784C7; --series-2: #FF8A3D; --series-3: #1BAF7A; --series-4: #F2B01E;
+  --teal: #1784C7; --clay: #F07A2E; --accent: #122A3F; --mix: 0.78;
 }
 .themes { display: inline-flex; border: 1px solid var(--border); border-radius: 8px; overflow: hidden; }
 .themes button { border: 0; background: var(--surface-1); color: var(--text-secondary); font: inherit; font-size: 13px; padding: 6px 11px; cursor: pointer; transition: background-color .15s ease, color .15s ease; }
@@ -106,6 +106,7 @@ nav.jump li[hidden] { display: none; }
 section.card { position: relative; }
 section.card.sec-off { display: none; }
 .hidebtn { position: absolute; top: 12px; right: 14px; background: none; border: 0; color: var(--text-muted); font: inherit; font-size: 12px; cursor: pointer; padding: 2px 4px; opacity: .7; }
+#log .row-between { padding-right: 56px; }
 .hidebtn:hover { opacity: 1; color: var(--text-primary); text-decoration: underline; }
 /* How the read has changed (day by day), like markets.manasarora.com */
 .rh { margin-top: 18px; padding-top: 14px; border-top: 1px solid var(--border); }
