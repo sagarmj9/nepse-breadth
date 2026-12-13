@@ -82,6 +82,22 @@ section.card { position: relative; }
 section.card.sec-off { display: none; }
 .hidebtn { position: absolute; top: 12px; right: 14px; background: none; border: 0; color: var(--text-muted); font: inherit; font-size: 12px; cursor: pointer; padding: 2px 4px; opacity: .7; }
 .hidebtn:hover { opacity: 1; color: var(--text-primary); text-decoration: underline; }
+/* How the read has changed (day by day), like markets.manasarora.com */
+.rh { margin-top: 18px; padding-top: 14px; border-top: 1px solid var(--border); }
+.rh-top { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; margin-bottom: 8px; }
+.rh-top b { font-size: 14px; }
+.rh-top .controls { margin: 0; }
+.rh-bar { position: relative; display: flex; height: 30px; border-radius: 4px; overflow: hidden; cursor: pointer; }
+.rh-bar i { flex: 1 1 0; min-width: 0; display: block; }
+.rh-bar i.sel { box-shadow: inset 0 0 0 2px var(--text-primary); }
+.rh-ends { display: flex; justify-content: space-between; gap: 8px; font-size: 12px; color: var(--text-muted); margin-top: 4px; }
+.rh-ends #rh-hint { text-align: center; color: var(--text-secondary); }
+.rh-key { display: flex; flex-wrap: wrap; gap: 4px 16px; font-size: 12.5px; color: var(--text-secondary); margin: 10px 0; }
+.rh-key u, #rh-table u { display: inline-block; width: 10px; height: 10px; border-radius: 2px; margin-right: 6px; text-decoration: none; vertical-align: -1px; }
+.rh-key b { color: var(--text-primary); }
+#rh-wrap { max-height: 420px; margin-top: 10px; }
+#rh-table td:nth-child(2) { text-align: left; }
+.rh .note { font-size: 12px; color: var(--text-muted); margin: 8px 0 0; }
 /* Earlier / Today slider under the session strips */
 .sess-slide { display: grid; grid-template-columns: 150px auto 1fr auto; gap: 10px; align-items: center; margin-top: 8px; font-size: 12px; color: var(--text-muted); }
 .sess-slide input { width: 100%; accent-color: var(--teal); }
@@ -233,6 +249,15 @@ footer { margin-top: 26px; font-size: 12px; color: var(--text-muted); text-align
   <section class="card headline" id="headline">
     <span class="word" id="word">…</span>
     <p id="summary"></p>
+    <div class="rh" id="read-hist">
+      <div class="rh-top"><b>How the read has changed</b><div class="controls" id="rh-ranges"></div></div>
+      <div class="rh-bar" id="rh-bar" role="img" aria-label="Market read for each session"></div>
+      <div class="rh-ends"><span id="rh-from"></span><span id="rh-hint">Tap or point at a bar to see that day</span><span id="rh-to"></span></div>
+      <div class="rh-key" id="rh-key"></div>
+      <button class="btn" id="rh-toggle" type="button" aria-expanded="false" aria-controls="rh-wrap">Show day by day</button>
+      <div class="table-wrap" id="rh-wrap" hidden><table id="rh-table"></table></div>
+      <p class="note">Market read = Manas Arora's formula (0.4 × stocks above the 50-day average + 0.3 × net 1-month highs + 0.3 × net 6-month highs). Past days use today's rule on end-of-day figures.</p>
+    </div>
   </section>
 
   <section class="card" id="highs">
@@ -427,7 +452,7 @@ footer { margin-top: 26px; font-size: 12px; color: var(--text-muted); text-align
     return Math.max(1, v[Math.floor(v.length * 0.95)] || 1);
   }
 
-  const state = { rows: null, range: "1Y", show: 30, sess: 125, sessOff: 0, view: "highs", hidden: {} };
+  const state = { rows: null, range: "1Y", show: 30, sess: 125, sessOff: 0, rh: 125, rhOpen: false, view: "highs", hidden: {} };
   fetch(M.data + "breadth.csv", { cache: "no-cache" })
     .then((r) => { if (!r.ok) throw new Error("HTTP " + r.status); return r.text(); })
     .then((text) => {
@@ -475,18 +500,26 @@ footer { margin-top: 26px; font-size: 12px; color: var(--text-muted); text-align
     if (state.stocks) renderStockSections();
   }
 
-  function mood(d) {
-    const score = (d.p50 >= 0.5 ? 1 : -1) + (d.net1m > 0 ? 1 : -1) + (d.net6m > 0 ? 1 : -1);
-    if (d.p50 >= 0.75) return ["OVERHEATED", "--sig-green"];
-    if (d.p50 <= 0.25) return ["WASHED OUT", "--sig-red"];
-    if (score >= 3) return ["STRONG", "--sig-green"];
-    if (score <= -3) return ["WEAK", "--sig-red"];
-    return ["MIXED", "--sig-yellow"];
+  // Market read: Manas Arora's site formula (NEPSE rule N8)
+  const READS = [
+    ["Broad strength", 0.45, () => css("--teal")],
+    ["Healthy, improving", 0.15, () => mix(css("--teal"), css("--surface-2"), 0.45)],
+    ["Mixed", -0.15, () => css("--series-4")],
+    ["Soft", -0.45, () => mix(css("--clay"), css("--surface-2"), 0.45)],
+    ["Broad weakness", -Infinity, () => css("--clay")],
+  ];
+  const clip1 = (v) => Math.max(-1, Math.min(1, v));
+  function readScore(d) {
+    const n = d.counted || ((d.a50 || 0) + (d.b50 || 0));
+    if (!n || d.p50 == null || isNaN(d.p50)) return null;
+    return 0.4 * (d.p50 * 100 - 50) / 50 + 0.3 * clip1((d.net1m || 0) / (0.08 * n)) + 0.3 * clip1((d.net6m || 0) / (0.04 * n));
   }
+  function readOf(d) { const sc = readScore(d); if (sc == null) return null; const k = READS.findIndex((r) => sc > r[1]); return k; }
+  function mood(d) { const k = readOf(d); return k == null ? ["…", "--text-muted"] : [READS[k][0].toUpperCase(), READS[k][2]()]; }
   function renderHeadline(d) {
     const [word, v] = mood(d);
     const w = document.getElementById("word");
-    w.textContent = word; w.style.background = soften(css(v)); w.style.color = inkFor(w.style.background);
+    w.textContent = word; w.style.background = soften(v.startsWith("--") ? css(v) : v); w.style.color = inkFor(w.style.background);
     let text = Math.round(d.p50 * 100) + "% of stocks sit above their 50-day average and " + Math.round(d.p20 * 100) + "% above their 20-day. " +
       d.hi1m + " stocks hit a one-month high against " + d.lo1m + " one-month lows, and " +
       d.hi6m + " reached six-month highs against " + d.lo6m + " lows.";
@@ -506,6 +539,65 @@ footer { margin-top: 26px; font-size: 12px; color: var(--text-muted); text-align
     text += vsLine(M.index, state.rows.filter((r) => r.close != null).map((r) => ({ date: r.date, v: r.close })));
     if (M.indices && state.indices && M.indexB) text += vsLine(M.indexB, state.indices.filter((r) => r.b != null).map((r) => ({ date: r.date, v: r.b })));
     document.getElementById("summary").textContent = text;
+    renderReadHistory();
+  }
+
+  function renderReadHistory() {
+    const rb = document.getElementById("rh-ranges"); rb.textContent = "";
+    [[63, "3 months"], [125, "6 months"], [250, "1 year"]].forEach(([n, label]) => {
+      const b = el("button", { class: "btn", type: "button", "aria-pressed": String(n === state.rh) }, label);
+      b.addEventListener("click", () => { state.rh = n; renderReadHistory(); });
+      rb.appendChild(b);
+    });
+    const days = state.rows.slice(0, state.rh).filter((d) => readOf(d) != null); // newest first
+    const old = days.slice().reverse();
+    const bar = document.getElementById("rh-bar"); bar.textContent = "";
+    const hint = document.getElementById("rh-hint");
+    const hintText = "Tap or point at a bar to see that day";
+    hint.textContent = hintText;
+    const counts = READS.map(() => 0);
+    old.forEach((d, i) => {
+      const k = readOf(d); counts[k]++;
+      const c = el("i"); c.style.background = READS[k][2](); c._i = i; bar.appendChild(c);
+    });
+    let pinned = null;
+    const show = (i) => {
+      [...bar.querySelectorAll("i.sel")].forEach((x) => x.classList.remove("sel"));
+      if (i == null) { hint.textContent = hintText; return; }
+      bar.children[i].classList.add("sel");
+      const d = old[i];
+      hint.textContent = fmtDate(d.date) + ": " + READS[readOf(d)][0] + " · " + pct(d.p50) + " above 50 DMA · 1M " + d.hi1m + "/" + d.lo1m + " · 6M " + d.hi6m + "/" + d.lo6m;
+    };
+    bar.onpointermove = (ev) => { if (ev.pointerType === "mouse" && ev.target._i != null) show(ev.target._i); };
+    bar.onclick = (ev) => { if (ev.target._i == null) return; pinned = pinned === ev.target._i ? null : ev.target._i; show(pinned == null ? ev.target._i : pinned); };
+    bar.onpointerleave = () => show(pinned);
+    document.getElementById("rh-from").textContent = old.length ? fmtDate(old[0].date) : "";
+    document.getElementById("rh-to").textContent = old.length ? fmtDate(old[old.length - 1].date) : "";
+    const key = document.getElementById("rh-key"); key.textContent = "";
+    READS.forEach((r, k) => {
+      const sp = el("span"); const u = el("u"); u.style.background = r[2](); sp.appendChild(u);
+      sp.appendChild(document.createTextNode(r[0] + " ")); sp.appendChild(el("b", null, String(counts[k]))); key.appendChild(sp);
+    });
+    // day-by-day table, newest first
+    const t = document.getElementById("rh-table"); t.textContent = "";
+    const th = el("thead"), hr = el("tr");
+    ["Date", "Market read", "Above 50-day", "1M highs / lows", "6M highs / lows", "Score"].forEach((h) => hr.appendChild(el("th", null, h)));
+    th.appendChild(hr); t.appendChild(th);
+    const tb = el("tbody");
+    days.forEach((d) => {
+      const k = readOf(d), tr = el("tr");
+      tr.appendChild(el("td", null, fmtDate(d.date)));
+      const rc = el("td"); const u = el("u"); u.style.background = READS[k][2](); rc.appendChild(u); rc.appendChild(document.createTextNode(READS[k][0])); tr.appendChild(rc);
+      tr.appendChild(el("td", null, pct(d.p50)));
+      tr.appendChild(el("td", null, d.hi1m + " / " + d.lo1m));
+      tr.appendChild(el("td", null, d.hi6m + " / " + d.lo6m));
+      tr.appendChild(el("td", null, readScore(d).toFixed(2)));
+      tb.appendChild(tr);
+    });
+    t.appendChild(tb);
+    const tg = document.getElementById("rh-toggle"), wrap = document.getElementById("rh-wrap");
+    wrap.hidden = !state.rhOpen; tg.textContent = state.rhOpen ? "Hide day by day" : "Show day by day"; tg.setAttribute("aria-expanded", String(state.rhOpen));
+    tg.onclick = () => { state.rhOpen = !state.rhOpen; renderReadHistory(); };
   }
 
   function renderHighsLows() {
