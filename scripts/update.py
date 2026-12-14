@@ -434,6 +434,10 @@ def build_stocks(dates, by_date, universe, closes, hilo, first_day, traded_days,
                 ret[str(n)] = round((c / cl[-1 - n] - 1) * 100, 2)
         hist = [e for e in hilo.get(s, []) if e[0] > i - 250]
         high52 = max((e[1] for e in hist), default=None)
+        high26 = max((e[1] for e in hist if e[0] > i - 126), default=None)
+        last20 = [e for e in hist if e[2]][-20:]
+        # ADR% (average daily range) = mean of (high / low - 1) over the last 20 traded days (Manas: prefer higher ADR)
+        adr = round(sum(e[1] / e[2] - 1 for e in last20) / len(last20) * 100, 2) if len(last20) >= 10 else None
         r = today.get(s)
         chg = None
         if r and num(r["prev_close"]):
@@ -443,6 +447,8 @@ def build_stocks(dates, by_date, universe, closes, hilo, first_day, traded_days,
             "s": s, "n": names.get(s, ("", ""))[0], "sec": names.get(s, ("", ""))[1],
             "c": round(c, 2), "chg": chg, "ret": ret,
             "fromHigh": round((c / high52 - 1) * 100, 2) if high52 else None,
+            "from26": round((c / high26 - 1) * 100, 2) if high26 else None,
+            "adr": adr,
             "hi": [w for w in WINDOWS if s in last_highs[w]],
             "lo": [w for w in WINDOWS if s in last_lows[w]],
             "a20": len(cl) >= 20 and c > sum(cl[-20:]) / 20 * (1 + 1e-9),
