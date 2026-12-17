@@ -330,7 +330,7 @@ def compute():
 
         if SCANS_DIR and i >= snap_from and i < len(dates) - 1:
             snap = build_stocks(dates, by_date, universe, closes, hilo, first_day, traded_days,
-                                last_highs, last_lows, volhist, i)
+                                last_highs, last_lows, volhist, i, index)
             write_json(os.path.join(SCANS_DIR, d + ".json"), {"date": d, "stocks": snap})
             snapshots.append(d)
 
@@ -358,7 +358,7 @@ def compute():
 
     if dates:
         stocks = build_stocks(dates, by_date, universe, closes, hilo, first_day, traded_days,
-                              last_highs, last_lows, volhist, len(dates) - 1)
+                              last_highs, last_lows, volhist, len(dates) - 1, index)
         write_json(STOCKS_FILE, {"date": dates[-1], "stocks": stocks})
         print(f"stocks: {len(stocks)} written, {sum(1 for x in stocks if x['rs'])} with RS rating")
         if SCANS_DIR:
@@ -418,10 +418,44 @@ def macd_cross(cl, fast=12, slow=26, sig=9):
     return {"mx": mx, "m0": m[-1] > 0 and sg[-1] > 0}
 
 
-def build_stocks(dates, by_date, universe, closes, hilo, first_day, traded_days, last_highs, last_lows, volhist, i):
+def sma(xs, n, back=0):
+    """Simple average of the n values ending `back` days before the last one (None if too short or gaps)."""
+    w = xs[len(xs) - back - n:len(xs) - back] if back else xs[-n:]
+    return sum(w) / n if len(w) == n and len(xs) - back >= n and all(w) else None
+
+
+def index_closes(dates, index, i, n=60):
+    """Index close on each of the last n market days up to day i (carried forward; None before data starts)."""
+    out, last = [], None
+    for d in dates[max(0, i - n - 10):i + 1]:
+        v = num(index.get(d, {}).get("close")) if index else None
+        last = v or last
+        out.append(last)
+    return out[-n:]
+
+
+def manas_rs(cl, ic, ib20):
+    """Manas relative strength vs the index (rulebook 12, 75; videos v7 + Groww G14):
+    rsm = index below its 20 DMA while the stock is above a RISING 20 DMA (20 DMA higher than 5 days ago);
+    rsl = RS line (stock close / index close) above its own 20-day average."""
+    m, m5 = sma(cl, 20), sma(cl, 20, 5)
+    rsm = bool(ib20) and m is not None and m5 is not None and cl[-1] > m * (1 + 1e-9) and m > m5
+    rsl = None
+    k = min(len(cl), len(ic))
+    if k >= 20:
+        line = [c / x if x else None for c, x in zip(cl[-k:], ic[-k:])]
+        lm = sma(line, 20)
+        rsl = lm is not None and line[-1] > lm * (1 + 1e-9)
+    return {"rsm": rsm, "rsl": rsl}
+
+
+def build_stocks(dates, by_date, universe, closes, hilo, first_day, traded_days, last_highs, last_lows, volhist, i, index=None):
     """Snapshot of every current stock as of market day i (prices as known that day), for the website's stock lists."""
     names = {r["symbol"]: (r["name"], r["sector"]) for r in read_csv(UNIVERSE)}
     today = by_date[dates[i]]
+    ic = index_closes(dates, index, i)
+    im = sma(ic, 20)
+    ib20 = im is not None and ic[-1] < im   # index (NEPSE / KOSPI) closed below its 20 DMA
     stocks = []
     for s in sorted(universe):
         cl = closes.get(s)
@@ -457,6 +491,7 @@ def build_stocks(dates, by_date, universe, closes, hilo, first_day, traded_days,
             "days": i - first_day.get(s, i) + 1, "traded60": recent,
             **volume_stats((volhist or {}).get(s, ()), r is not None),
             **macd_cross(cl),
+            **manas_rs(cl, ic, ib20),
         })
     # RS rating 1-99: weighted 12-month performance, latest 3 months counting double,
     # ranked against every stock listed for a full year that traded on 20+ of the last 60 days

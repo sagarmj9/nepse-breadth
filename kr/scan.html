@@ -165,6 +165,8 @@ footer { margin-top: 26px; font-size: 12px; color: var(--text-muted); text-align
     { id: "u100", t: "Up 100%+ in 1 year", f: (x) => x.ret["250"] != null && x.ret["250"] >= 100 },
     { id: "n52", t: "Within 5% of 52-week high", f: (x) => x.fromHigh != null && x.days >= 250 && x.fromHigh >= -5 },
     { id: "rs80", t: "RS rating 80+", f: (x) => x.rs != null && x.rs >= 80 },
+    { id: "rsm", t: "RS: above rising 20 DMA while index is below its 20 DMA", f: (x) => x.rsm === true },
+    { id: "rsl", t: "RS line (stock ÷ index) above its 20 DMA", f: (x) => x.rsl === true },
     { id: "ipo", t: "IPO: listed in the last 6 months", f: (x) => x.days != null && x.days <= 125 },
     { id: "rbull", t: "Raging Bulls: up 3%+ on 3× avg volume", f: (x) => x.chg != null && x.chg >= 3 && x.vx != null && x.vx >= 3 },
     { id: "mb0", t: "MACD buy: crosses above signal, above 0", f: (x) => x.mx === 1 && x.m0 === true },
