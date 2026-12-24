@@ -1,0 +1,745 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Trading Journal · by Sagar</title>
+<style>
+:root {
+  color-scheme: light;
+  --bg: #f6f5f2; --surface-1: #fcfcfb; --surface-2: #f0efeb; --border: #e2e0da;
+  --text-primary: #0b0b0b; --text-secondary: #52514e; --text-muted: #7a7973;
+  --teal: #1f9e88; --clay: #df6a42; --accent: #111827; --hl: var(--teal);
+}
+@media (prefers-color-scheme: dark) {
+  :root:where(:not([data-theme="light"]):not([data-theme="blue"])) {
+    color-scheme: dark;
+    --bg: #121211; --surface-1: #1a1a19; --surface-2: #232321; --border: #33322f;
+    --text-primary: #f0efec; --text-secondary: #c3c2b7; --text-muted: #8f8e86;
+    --teal: #7ae6ce; --clay: #ff8e68; --accent: #f0efec;
+  }
+}
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --bg: #121211; --surface-1: #1a1a19; --surface-2: #232321; --border: #33322f;
+  --text-primary: #f0efec; --text-secondary: #c3c2b7; --text-muted: #8f8e86;
+  --teal: #7ae6ce; --clay: #ff8e68; --accent: #f0efec;
+}
+/* Blue theme = Sagar's "Beyond Ordinary Blue" (sky #F5F8FF, navy #122A3F, blue #1784C7, orange #FF8A3D) */
+:root[data-theme="blue"] {
+  color-scheme: dark;
+  --bg: #0E2236; --surface-1: #122A3F; --surface-2: #1A3654; --border: #24476B;
+  --text-primary: #F5F8FF; --text-secondary: #C3D3E6; --text-muted: #8AA3BF;
+  --teal: #7ae6ce; --clay: #ff8e68; --accent: #5BB4EA;
+  --hl: #2E9BE0;
+}
+.themes { display: inline-flex; border: 1px solid var(--border); border-radius: 8px; overflow: hidden; }
+.themes button { border: 0; background: var(--surface-1); color: var(--text-secondary); font: inherit; font-size: 13px; padding: 6px 11px; cursor: pointer; transition: background-color .15s ease, color .15s ease; }
+.themes button + button { border-left: 1px solid var(--border); }
+.themes button:hover { color: var(--text-primary); background: var(--surface-2); }
+.themes button[aria-pressed="true"] { background: var(--accent); color: var(--bg); }
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--text-primary); font: 15px/1.5 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+.wrap { max-width: 1180px; margin: 0 auto; padding: 20px 18px 40px; }
+header { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+.brand h1 { margin: 0; font-size: 24px; letter-spacing: -0.01em; }
+.brand p { margin: 2px 0 0; color: var(--text-secondary); font-size: 13px; }
+.brand .by { color: var(--text-muted); font-weight: 500; }
+.markets { display: inline-flex; gap: 4px; margin-left: 10px; vertical-align: middle; }
+.markets a { font-size: 13px; padding: 3px 10px; border-radius: 999px; border: 1px solid var(--border); color: var(--text-secondary); text-decoration: none; }
+.markets a[aria-current="page"] { background: var(--accent); color: var(--bg); border-color: var(--accent); }
+.btn { border: 1px solid var(--border); background: var(--surface-1); color: var(--text-primary); border-radius: 8px; padding: 6px 12px; font: inherit; font-size: 13px; cursor: pointer; }
+.btn:hover { background: var(--surface-2); }
+section.card { background: var(--surface-1); border: 1px solid var(--border); border-radius: 14px; padding: 18px; margin-top: 18px; }
+section.card h2 { margin: 0 0 2px; font-size: 13px; text-transform: uppercase; letter-spacing: .06em; }
+.sub { margin: 0 0 14px; color: var(--text-secondary); font-size: 13px; }
+.tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; }
+.tile { border: 1px solid var(--border); background: var(--surface-2); border-radius: 12px; padding: 10px 12px; }
+.tile .k { font-size: 11.5px; color: var(--text-muted); text-transform: uppercase; letter-spacing: .05em; }
+.tile .v { font-size: 22px; font-weight: 700; font-variant-numeric: tabular-nums; line-height: 1.3; }
+.tile .s { font-size: 12px; color: var(--text-secondary); }
+.form { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px 12px; align-items: end; }
+.form label { display: flex; flex-direction: column; gap: 4px; font-size: 11px; color: var(--text-muted); text-transform: uppercase; letter-spacing: .05em; }
+.form input, .form select, .form textarea { font: inherit; font-size: 14px; padding: 6px 8px; border-radius: 8px; border: 1px solid var(--border); background: var(--surface-1); color: var(--text-primary); width: 100%; }
+.form textarea { min-height: 38px; resize: vertical; }
+.form .wide { grid-column: span 2; }
+.btn.primary { background: var(--accent); color: var(--bg); border-color: var(--accent); }
+.btn.small { padding: 2px 8px; font-size: 12px; }
+.calc { margin-top: 10px; font-size: 13px; color: var(--text-secondary); }
+.calc b { color: var(--text-primary); }
+.table-wrap { overflow: auto; max-height: 640px; border: 1px solid var(--border); border-radius: 10px; }
+table { border-collapse: separate; border-spacing: 0; width: 100%; font-size: 13px; font-variant-numeric: tabular-nums; }
+th, td { padding: 7px 10px; text-align: right; white-space: nowrap; border-bottom: 1px solid var(--border); }
+th:first-child, td:first-child { text-align: left; }
+td.l, th.l { text-align: left; }
+thead th { position: sticky; top: 0; background: var(--surface-2); font-weight: 600; font-size: 12px; z-index: 1; }
+.up { color: var(--teal); } .down { color: var(--clay); }
+.muted { color: var(--text-muted); }
+.empty { color: var(--text-muted); font-size: 13px; padding: 14px; }
+.charts { display: grid; grid-template-columns: 2fr 1fr; gap: 14px; }
+@media (max-width: 820px) { .charts { grid-template-columns: 1fr; } .form .wide { grid-column: span 1; } }
+canvas { width: 100%; height: 260px; display: block; }
+.legend { font-size: 12px; color: var(--text-secondary); display: flex; gap: 14px; margin: 6px 0 0; }
+.legend i { display: inline-block; width: 10px; height: 3px; vertical-align: middle; margin-right: 5px; }
+.statgrid { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 4px 18px; font-size: 13.5px; }
+.statgrid div { display: flex; justify-content: space-between; border-bottom: 1px dashed var(--border); padding: 4px 0; }
+.statgrid span:last-child { font-weight: 600; font-variant-numeric: tabular-nums; }
+.actions { display: flex; gap: 6px; flex-wrap: wrap; margin: 10px 0 0; }
+.note { font-size: 12.5px; color: var(--text-muted); margin-top: 10px; }
+.hold-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; }
+.dots { display: flex; gap: 4px; flex-wrap: wrap; max-width: 220px; justify-content: flex-end; padding-top: 4px; }
+.dots i { width: 9px; height: 9px; border-radius: 2px; background: var(--clay); }
+.dots i.g { background: var(--teal); }
+.rbadge { display: inline-block; min-width: 52px; text-align: center; font-weight: 700; padding: 1px 6px; border-radius: 5px; font-size: 12px; background: var(--surface-2); }
+.rbadge.up { background: color-mix(in srgb, var(--teal) 22%, transparent); }
+.rbadge.down { background: color-mix(in srgb, var(--clay) 22%, transparent); }
+.nm b { font-weight: 700; } .nm small { color: var(--text-muted); font-size: 11px; margin-left: 6px; text-transform: uppercase; letter-spacing: .04em; }
+tfoot td { font-weight: 700; border-top: 2px solid var(--border); background: var(--surface-2); }
+#open th:nth-child(2) { text-align: left; }
+.be { color: var(--teal); font-weight: 600; }
+.minis { display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 10px; margin-top: 14px; }
+.mini { border: 1px solid var(--border); border-radius: 10px; padding: 8px 10px 4px; background: var(--surface-2); }
+.mini .t { display: flex; justify-content: space-between; font-size: 12px; font-weight: 700; }
+.mini canvas { height: 90px; }
+.sellbox { margin-top: 12px; padding: 12px; border: 1px dashed var(--border); border-radius: 10px; }
+footer { margin-top: 26px; font-size: 12px; color: var(--text-muted); text-align: center; line-height: 1.7; }
+.toast { position: fixed; bottom: 18px; left: 50%; transform: translateX(-50%); background: var(--accent); color: var(--bg); padding: 8px 14px; border-radius: 8px; font-size: 13px; opacity: 0; transition: opacity .2s; pointer-events: none; }
+.toast.on { opacity: 1; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="brand">
+      <h1>Trading Journal <span class="by">· by Sagar</span>
+        <span class="markets"><a href="./">Breadth</a><a href="scan.html">Scanner</a><a href="journal.html" aria-current="page">Journal</a></span></h1>
+      <p id="updated">Loading prices…</p>
+    </div>
+    <div class="themes" id="theme" role="group" aria-label="Colour theme"><button type="button" data-t="light">Light</button><button type="button" data-t="dark">Dark</button><button type="button" data-t="blue">Blue</button></div>
+  </header>
+
+  <section class="card">
+    <h2>Portfolio</h2>
+    <p class="sub">All numbers are after broker commission, SEBON fee, DP charge and capital gains tax. Open trades are valued at the latest NEPSE close and update every trading day.</p>
+    <div class="tiles" id="tiles"></div>
+  </section>
+
+  <section class="card">
+    <h2>Equity curve vs NEPSE</h2>
+    <p class="sub">Both start at 100 on your first trade day, so you can see if you beat the index. Deposits and withdrawals are taken out.</p>
+    <div class="charts">
+      <div><canvas id="eq"></canvas><div class="legend"><span><i style="background:var(--teal)"></i>Your portfolio</span><span><i style="background:var(--text-muted)"></i>NEPSE</span></div></div>
+      <div><canvas id="mo"></canvas><div class="legend"><span>Monthly return %</span></div></div>
+    </div>
+  </section>
+
+  <section class="card">
+    <div class="hold-head"><div><h2>Holdings</h2><p class="sub" id="hold-sub">Open positions at the latest close.</p></div><div class="dots" id="dots" title="Green = at cost or better"></div></div>
+    <div class="tiles" id="htiles"></div>
+    <div class="table-wrap" style="margin-top:12px"><table id="open"></table></div>
+    <div id="sellbox"></div>
+    <div class="minis" id="minis"></div>
+    <p class="note">Size, open risk and return are % of your capital. Open risk = what you lose if every stop is hit; "breakeven" means the stop is at or above your cost. R = profit ÷ the risk you planned at entry. Charts: last 60 days, green line = your buy, red line = stop.</p>
+  </section>
+
+  <section class="card">
+    <h2 id="formTitle">Add a trade</h2>
+    <p class="sub">Enter the buy. Cost, risk and allocation are worked out for you. Adding to a position? Add it as a new trade on the same stock.</p>
+    <form class="form" id="tradeForm" autocomplete="off">
+      <label>Stock<input id="f-sym" list="syms" required placeholder="e.g. NABIL" style="text-transform:uppercase"></label>
+      <label>Buy date<input id="f-date" type="date" required></label>
+      <label>Buy price<input id="f-price" type="number" step="0.01" min="0" required></label>
+      <label>Quantity<input id="f-qty" type="number" step="1" min="1" required></label>
+      <label>Stop loss<input id="f-stop" type="number" step="0.01" min="0"></label>
+      <label>Entry tactic<select id="f-entry"></select></label>
+      <label class="wide">Setup / why<textarea id="f-notes" placeholder="e.g. tight near 20 SMA, low volume, sector strong"></textarea></label>
+      <div class="actions"><button class="btn primary" type="submit" id="f-save">Save trade</button><button class="btn" type="button" id="f-cancel" hidden>Cancel edit</button></div>
+    </form>
+    <div class="calc" id="f-calc"></div>
+  </section>
+
+  <section class="card">
+    <h2>Closed trades</h2>
+    <p class="sub">Net of all charges and tax. R = profit divided by the risk you planned at entry.</p>
+    <div class="table-wrap"><table id="closed"></table></div>
+  </section>
+
+  <section class="card">
+    <h2>Statistics</h2>
+    <p class="sub">From closed trades (partial sells count when the trade is fully closed).</p>
+    <div class="statgrid" id="stats"></div>
+    <h2 style="margin-top:16px">By entry tactic</h2>
+    <div class="table-wrap" style="margin-top:8px"><table id="bytactic"></table></div>
+  </section>
+
+  <section class="card">
+    <h2>Cost calculator</h2>
+    <p class="sub">NEPSE charges: commission 0.36% (up to Rs 50,000), 0.33% (to 5 lakh), 0.31% (to 20 lakh), 0.27% (to 1 crore), 0.24% above, minimum Rs 10; SEBON 0.015%; DP Rs 25; CGT 5% (held up to 365 days) or 3.75% (longer), on profit only.</p>
+    <div class="form">
+      <label>Buy price<input id="c-buy" type="number" step="0.01"></label>
+      <label>Sell price<input id="c-sell" type="number" step="0.01"></label>
+      <label>Quantity<input id="c-qty" type="number" step="1"></label>
+      <label>Held more than 1 year?<select id="c-long"><option value="0">No</option><option value="1">Yes</option></select></label>
+    </div>
+    <div class="calc" id="c-out"></div>
+  </section>
+
+  <section class="card">
+    <h2>Settings and backup</h2>
+    <p class="sub">There is no login yet, so your journal is saved in this browser only. Export a backup often, and Import it on another device.</p>
+    <div class="form">
+      <label>Starting capital (Rs)<input id="s-cap" type="number" step="1" min="0"></label>
+      <label>Start date<input id="s-start" type="date"></label>
+      <label>Deposit (+) / withdraw (−)<input id="s-dep" type="number" step="1"></label>
+      <label>Date<input id="s-depdate" type="date"></label>
+      <div class="actions"><button class="btn" id="s-adddep" type="button">Add cash entry</button></div>
+    </div>
+    <div class="note" id="deps"></div>
+    <div class="actions">
+      <button class="btn" id="exp" type="button">Export backup (JSON)</button>
+      <button class="btn" id="expcsv" type="button">Export trades (CSV)</button>
+      <label class="btn" style="display:inline-block">Import backup / Coda CSV<input id="imp" type="file" accept=".json,.csv" hidden></label>
+      <button class="btn" id="wipe" type="button">Delete all</button>
+    </div>
+  </section>
+
+  <datalist id="syms"></datalist>
+  <footer>For education only. Prices from Nepal Stock Exchange daily data on this site. Fees and tax rates as of Dec 2026; check your broker contract note.</footer>
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+(function () {
+  "use strict";
+  const root = document.documentElement;
+  try { const t = localStorage.getItem("theme"); if (t) root.setAttribute("data-theme", t); } catch (e) {}
+  const themeBtns = [...document.querySelectorAll("#theme button")];
+  function markTheme() {
+    const cur = root.getAttribute("data-theme") || (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
+    themeBtns.forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.t === cur)));
+  }
+  themeBtns.forEach((b) => b.addEventListener("click", () => {
+    root.setAttribute("data-theme", b.dataset.t);
+    try { localStorage.setItem("theme", b.dataset.t); } catch (e) {}
+    markTheme(); renderCharts();
+  }));
+  markTheme();
+
+  // ---------- helpers
+  const $ = (id) => document.getElementById(id);
+  function el(tag, attrs, text) {
+    const e = document.createElement(tag);
+    if (attrs) for (const k in attrs) e.setAttribute(k, attrs[k]);
+    if (text != null) e.textContent = text;
+    return e;
+  }
+  const today = () => new Date(Date.now() + 5.75 * 3600e3).toISOString().slice(0, 10); // Nepal time
+  const fmtDate = (d) => (d ? d.slice(8, 10) + "/" + d.slice(5, 7) + "/" + d.slice(2, 4) : "–");
+  const rs = (v) => (v == null || isNaN(v) ? "–" : (v < 0 ? "−" : "") + Math.abs(Math.round(v)).toLocaleString("en-IN"));
+  const rs2 = (v) => (v == null || isNaN(v) ? "–" : v.toLocaleString("en-IN", { minimumFractionDigits: 2, maximumFractionDigits: 2 }));
+  const pct = (v, dp) => (v == null || isNaN(v) || !isFinite(v) ? "–" : (v > 0 ? "+" : v < 0 ? "−" : "") + Math.abs(v).toFixed(dp == null ? 1 : dp) + "%");
+  const cls = (v) => (v > 0 ? "up" : v < 0 ? "down" : "");
+  const daysBetween = (a, b) => Math.round((new Date(b) - new Date(a)) / 864e5);
+  function toast(t) { const x = $("toast"); x.textContent = t; x.classList.add("on"); setTimeout(() => x.classList.remove("on"), 1800); }
+  const css = (n) => getComputedStyle(root).getPropertyValue(n).trim();
+
+  // ---------- NEPSE charges (same rules as Sagar's Coda journal)
+  function commission(v) {
+    const r = v <= 50000 ? 0.0036 : v <= 500000 ? 0.0033 : v <= 2000000 ? 0.0031 : v <= 10000000 ? 0.0027 : 0.0024;
+    return Math.max(v * r, 10);
+  }
+  const SEBON = 0.00015, DP = 25;
+  const buyTotal = (v) => v + commission(v) + v * SEBON + DP;
+  const sellNetBeforeTax = (v) => v - commission(v) - v * SEBON - DP;
+  // Capital gains tax for individuals, by sell date (as in the Coda journal)
+  function cgtRate(sellDate, held) {
+    const long = held > 365;
+    if (!sellDate || sellDate >= "2026-09-16") return long ? 0.0375 : 0.05;
+    if (sellDate >= "2026-07-17") return long ? 0.075 : 0.1;
+    return long ? 0.05 : 0.075;
+  }
+
+  // ---------- data
+  const KEY = "sagar_journal_v1";
+  const ENTRY = ["SS", "ORB", "PDH", "Busted", "Reversal", "Oopss", "Other"];
+  const EXIT = ["SIS", "SiW", "10MA", "20MA", "Parabolic move", "SL hit", "Other"];
+  const WEAK = ["", "Preparation", "Sizing", "Entry", "Exit", "Management", "FOMO", "Tradability"];
+  let J = load();
+  function load() {
+    try { const j = JSON.parse(localStorage.getItem(KEY)); if (j && j.trades) return j; } catch (e) {}
+    return { capital: 0, start: "", cash: [], trades: [] };
+  }
+  function save() { localStorage.setItem(KEY, JSON.stringify(J)); }
+  const uid = () => Math.random().toString(36).slice(2, 10);
+
+  const P = { last: {}, lastDate: "", hist: {}, nepse: [], names: {} };
+
+  // ---------- trade maths
+  function calc(t) {
+    const buyV = t.price * t.qty, cost = buyTotal(buyV), nbp = cost / t.qty;
+    let soldQty = 0, realized = 0, proceeds = 0, lastSell = "";
+    (t.exits || []).forEach((x) => {
+      const v = x.price * x.qty, basis = nbp * x.qty, net = sellNetBeforeTax(v);
+      const held = daysBetween(t.date, x.date), gain = net - basis;
+      const tax = gain > 0 ? gain * cgtRate(x.date, held) : 0;
+      x._pl = net - tax - basis; x._net = net - tax;
+      soldQty += x.qty; realized += x._pl; proceeds += x._net;
+      if (x.date > lastSell) lastSell = x.date;
+    });
+    const openQty = t.qty - soldQty;
+    const close = P.last[t.sym];
+    let unreal = null, mv = 0;
+    if (openQty > 0) {
+      const px = close != null ? close : t.price;
+      const v = px * openQty, net = sellNetBeforeTax(v), basis = nbp * openQty;
+      const gain = net - basis, tax = gain > 0 ? gain * cgtRate(today(), daysBetween(t.date, today())) : 0;
+      unreal = net - tax - basis; mv = v;
+    }
+    const stop = t.stop ? +t.stop : null;
+    const risk = stop != null && stop < nbp ? (nbp - stop) * t.qty : null; // planned risk at entry (Rs)
+    const curStop = t.curStop ? +t.curStop : stop;
+    const openRisk = openQty > 0 && curStop != null ? (nbp - curStop) * openQty : null;
+    const total = realized + (unreal || 0);
+    return {
+      cost, nbp, openQty, soldQty, realized, unreal, mv, risk, openRisk, close, lastSell, proceeds,
+      status: openQty > 0 ? "OPEN" : "CLOSED", total, roi: (total / cost) * 100,
+      r: risk ? total / risk : null, slPct: stop != null ? ((nbp - stop) / nbp) * 100 : null,
+      days: daysBetween(t.date, openQty > 0 ? today() : lastSell),
+    };
+  }
+  function capitalOn(d) { // starting capital + cash + realized P/L up to and including date d
+    let c = +J.capital || 0;
+    J.cash.forEach((x) => { if (x.date <= d) c += +x.amt; });
+    J.trades.forEach((t) => { const k = calc(t); (t.exits || []).forEach((x) => { if (x.date <= d) c += x._pl; }); });
+    return c;
+  }
+
+  // ---------- rendering
+  function tile(k, v, s, c) {
+    const d = el("div", { class: "tile" }); d.appendChild(el("div", { class: "k" }, k));
+    d.appendChild(el("div", { class: "v " + (c || "") }, v)); if (s) d.appendChild(el("div", { class: "s" }, s)); return d;
+  }
+  let CURVE = [];
+  function render() {
+    const rows = J.trades.map((t) => ({ t, k: calc(t) }));
+    const open = rows.filter((x) => x.k.status === "OPEN"), closed = rows.filter((x) => x.k.status === "CLOSED");
+    const invested = (+J.capital || 0) + J.cash.reduce((a, x) => a + +x.amt, 0);
+    const realized = rows.reduce((a, x) => a + x.k.realized, 0);
+    const unreal = open.reduce((a, x) => a + (x.k.unreal || 0), 0);
+    const equity = invested + realized + unreal;
+    const openCost = open.reduce((a, x) => a + x.k.nbp * x.k.openQty, 0);
+    const mv = open.reduce((a, x) => a + x.k.mv, 0);
+    const openRisk = open.reduce((a, x) => a + (x.k.openRisk || 0), 0);
+    const wins = closed.filter((x) => x.k.total > 0);
+    buildCurve();
+    const last = CURVE[CURVE.length - 1], peak = Math.max(...CURVE.map((c) => c.idx), 100);
+    const dd = last ? (last.idx / peak - 1) * 100 : 0;
+    const nep = last && last.nepse != null ? last.nepse - 100 : null;
+
+    const T = $("tiles"); T.textContent = "";
+    T.appendChild(tile("Equity", "Rs " + rs(equity), invested ? pct(((equity - invested) / invested) * 100) + " on capital" : "Set your capital below", cls(equity - invested)));
+    T.appendChild(tile("Realised P/L", rs(realized), closed.length + " closed trades", cls(realized)));
+    T.appendChild(tile("Open P/L", rs(unreal), open.length + " open positions", cls(unreal)));
+    T.appendChild(tile("Vs NEPSE", last ? pct(last.idx - 100) : "–", nep != null ? "NEPSE " + pct(nep) + " same period" : "", last ? cls(last.idx - 100 - (nep || 0)) : ""));
+    T.appendChild(tile("Win rate", closed.length ? Math.round((wins.length / closed.length) * 100) + "%" : "–", wins.length + " of " + closed.length + " won"));
+    T.appendChild(tile("Drawdown", pct(dd), "from the equity peak", dd < -5 ? "down" : ""));
+
+    // holdings (Nitin-style snapshot)
+    const O = $("open"); O.textContent = ""; $("minis").textContent = ""; $("dots").textContent = ""; $("htiles").textContent = "";
+    const capNow = invested + realized;
+    const atCost = open.filter((x) => (x.k.close ?? x.t.price) >= x.k.nbp || ((x.t.curStop || x.t.stop) && +(x.t.curStop || x.t.stop) >= x.k.nbp));
+    $("hold-sub").textContent = open.length + " open positions · as of " + fmtDate(P.lastDate) + " close";
+    const H = $("htiles");
+    H.appendChild(tile("Invested", capNow ? ((mv / capNow) * 100).toFixed(1) + "%" : "–", "of capital"));
+    H.appendChild(tile("Positions", String(open.length), atCost.length + " at cost or better"));
+    H.appendChild(tile("Open risk", capNow ? ((Math.max(0, openRisk) / capNow) * 100).toFixed(2) + "%" : "–", "if every stop is hit", openRisk > 0 ? "down" : "up"));
+    H.appendChild(tile("Return", capNow ? pct((unreal / capNow) * 100, 2) : "–", "open P/L on capital", cls(unreal)));
+    open.forEach((x) => $("dots").appendChild(el("i", { class: atCost.includes(x) ? "g" : "" })));
+    if (!open.length) O.appendChild(el("tbody")).appendChild(el("tr")).appendChild(el("td", { class: "empty" }, "No open trades. Add one below."));
+    else {
+      head(O, ["R", "Name", "Qty", "Net buy", "Last", "Stop", "Size", "Open risk", "Return", ""]);
+      const tb = O.appendChild(el("tbody"));
+      let sumR = 0;
+      open.sort((a, b) => (b.k.r ?? -99) - (a.k.r ?? -99)).forEach(({ t, k }) => {
+        const tr = tb.appendChild(el("tr"));
+        const st = t.curStop || t.stop;
+        const rTd = tr.appendChild(el("td", { class: "l" })); rTd.appendChild(el("span", { class: "rbadge " + cls(k.r) }, k.r != null ? (k.r > 0 ? "+" : "") + k.r.toFixed(2) : "–")); sumR += k.r || 0;
+        const nm = tr.appendChild(el("td", { class: "l nm" })); const a = nm.appendChild(el("a", { href: "https://nepsealpha.com/trading/chart?symbol=" + encodeURIComponent(t.sym), target: "_blank", rel: "noopener" }));
+        a.appendChild(el("b", null, t.sym)); a.style.color = "inherit"; a.style.textDecoration = "none"; nm.appendChild(el("small", null, (t.entry || "swing") + " · " + k.days + "D"));
+        const orisk = k.openRisk != null ? k.openRisk : null;
+        cells(tr, [[k.openQty + (k.soldQty ? " / " + t.qty : "")], [rs2(k.nbp)], [k.close != null ? rs2(k.close) : "–"], [st ? rs2(+st) : "–"],
+          [capNow ? ((k.mv / capNow) * 100).toFixed(1) + "%" : "–"]]);
+        const orTd = tr.appendChild(el("td"));
+        if (orisk == null) orTd.textContent = "no stop"; else if (orisk <= 0) { orTd.textContent = "breakeven"; orTd.className = "be"; } else orTd.textContent = ((orisk / capNow) * 100).toFixed(2) + "%";
+        const ret = capNow ? (k.total / capNow) * 100 : null; cells(tr, [[pct(ret, 2), cls(ret)]]);
+        const td = tr.appendChild(el("td"));
+        btn(td, "Sell", () => sellForm(t)); btn(td, "Stop", () => moveStop(t)); btn(td, "Edit", () => editTrade(t)); btn(td, "×", () => delTrade(t));
+        mini(t, k);
+      });
+      const tf = O.appendChild(el("tfoot")).appendChild(el("tr"));
+      cells(tf, [[(sumR > 0 ? "+" : "") + sumR.toFixed(2), "l"], ["book · " + open.length + " open", "l"], [""], [""], [""], [""],
+        [capNow ? ((mv / capNow) * 100).toFixed(1) + "%" : "–"], [capNow ? ((Math.max(0, openRisk) / capNow) * 100).toFixed(2) + "%" : "–"], [capNow ? pct((unreal / capNow) * 100, 2) : "–", cls(unreal)], [""]]);
+    }
+
+    // closed
+    const C = $("closed"); C.textContent = "";
+    if (!closed.length) C.appendChild(el("tbody")).appendChild(el("tr")).appendChild(el("td", { class: "empty" }, "No closed trades yet."));
+    else {
+      head(C, ["Stock", "Bought", "Sold", "Days", "Qty", "Net buy", "Avg sell", "P/L (Rs)", "ROI", "On capital", "R", "SL %", "Entry", "Exit", "Weak area", "Lesson", ""]);
+      const tb = C.appendChild(el("tbody"));
+      closed.sort((a, b) => b.k.lastSell.localeCompare(a.k.lastSell)).forEach(({ t, k }) => {
+        const tr = tb.appendChild(el("tr"));
+        const avgSell = t.exits.reduce((a, x) => a + x.price * x.qty, 0) / t.qty;
+        const cap = capitalOn(k.lastSell) - k.total;
+        cells(tr, [
+          [t.sym, "l"], [fmtDate(t.date)], [fmtDate(k.lastSell)], [k.days], [t.qty], [rs2(k.nbp)], [rs2(avgSell)], [rs(k.total), cls(k.total)],
+          [pct(k.roi), cls(k.roi)], [cap ? pct((k.total / cap) * 100, 2) : "–", cls(k.total)], [k.r != null ? k.r.toFixed(1) : "–", cls(k.r)],
+          [k.slPct != null ? k.slPct.toFixed(1) + "%" : "–"], [t.entry || "", "l"], [[...new Set(t.exits.map((x) => x.tactic).filter(Boolean))].join(", "), "l"],
+          [t.weak || "", "l"], [t.lesson || "", "l"],
+        ]);
+        const td = tr.appendChild(el("td")); btn(td, "Review", () => review(t)); btn(td, "Edit", () => editTrade(t)); btn(td, "×", () => delTrade(t));
+      });
+    }
+    renderStats(closed, dd);
+    renderCharts();
+    renderDeps();
+  }
+  function mini(t, k) {
+    const box = $("minis").appendChild(el("div", { class: "mini" }));
+    const top = box.appendChild(el("div", { class: "t" })); top.appendChild(el("span", null, t.sym));
+    const mvPct = k.close != null ? (k.close / t.price - 1) * 100 : null; top.appendChild(el("span", { class: cls(mvPct) }, pct(mvPct)));
+    const cv = box.appendChild(el("canvas"));
+    requestAnimationFrame(() => {
+      const [g, W, Hh] = setupCanvas(cv);
+      const h = (P.hist[t.sym] || []).slice(-60);
+      if (h.length < 2) { g.fillStyle = css("--text-muted"); g.fillText("No price history yet", 4, 14); return; }
+      const st = +(t.curStop || t.stop) || null, vals = h.map((x) => x[1]).concat([k.nbp]).concat(st ? [st] : []);
+      const lo = Math.min(...vals) * 0.99, hi = Math.max(...vals) * 1.01;
+      const X = (i) => 2 + (i / (h.length - 1)) * (W - 4), Y = (v) => 4 + (1 - (v - lo) / (hi - lo)) * (Hh - 8);
+      const hl = (v, col) => { g.strokeStyle = col; g.setLineDash([3, 3]); g.lineWidth = 1; g.beginPath(); g.moveTo(0, Y(v)); g.lineTo(W, Y(v)); g.stroke(); g.setLineDash([]); };
+      hl(k.nbp, css("--teal")); if (st) hl(st, css("--clay"));
+      g.strokeStyle = css("--text-primary"); g.lineWidth = 1.4; g.beginPath(); h.forEach((x, i) => (i ? g.lineTo(X(i), Y(x[1])) : g.moveTo(X(i), Y(x[1])))); g.stroke();
+      const bi = h.findIndex((x) => x[0] >= t.date); if (bi >= 0) { g.fillStyle = css("--teal"); g.beginPath(); g.arc(X(bi), Y(t.price), 3, 0, 7); g.fill(); }
+    });
+  }
+  function head(tbl, cols) { const tr = tbl.appendChild(el("thead")).appendChild(el("tr")); cols.forEach((c, i) => tr.appendChild(el("th", i === 0 ? { class: "l" } : null, c))); }
+  function cells(tr, arr) {
+    arr.forEach(([v, c, href]) => {
+      const td = tr.appendChild(el("td", c && c !== "l" ? { class: c } : c === "l" ? { class: "l" } : null));
+      if (href) { const a = td.appendChild(el("a", { href, target: "_blank", rel: "noopener" }, v)); a.style.color = "inherit"; a.style.fontWeight = "600"; } else td.textContent = v;
+    });
+  }
+  function btn(td, label, fn) { const b = td.appendChild(el("button", { class: "btn small", type: "button" }, label)); b.onclick = fn; b.style.marginLeft = "3px"; }
+
+  function renderStats(closed, dd) {
+    const S = $("stats"); S.textContent = "";
+    const n = closed.length, w = closed.filter((x) => x.k.total > 0), l = closed.filter((x) => x.k.total <= 0);
+    const avg = (a, f) => (a.length ? a.reduce((s, x) => s + f(x), 0) / a.length : null);
+    const aw = avg(w, (x) => x.k.roi), al = avg(l, (x) => x.k.roi);
+    const gw = w.reduce((s, x) => s + x.k.total, 0), gl = -l.reduce((s, x) => s + x.k.total, 0);
+    const rs_ = closed.filter((x) => x.k.r != null);
+    const items = [
+      ["Closed trades", n], ["Winners / losers", w.length + " / " + l.length], ["Win rate", n ? Math.round((w.length / n) * 100) + "%" : "–"],
+      ["Average win", pct(aw)], ["Average loss", pct(al)], ["Win/loss ratio", aw && al ? (aw / -al).toFixed(2) : "–"],
+      ["Expectancy per trade", pct(avg(closed, (x) => x.k.roi), 2)], ["Profit factor", gl ? (gw / gl).toFixed(2) : "–"],
+      ["Average R", rs_.length ? avg(rs_, (x) => x.k.r).toFixed(2) : "–"], ["Biggest win", w.length ? pct(Math.max(...w.map((x) => x.k.roi))) : "–"],
+      ["Biggest loss", l.length ? pct(Math.min(...l.map((x) => x.k.roi))) : "–"], ["Avg days, winners", w.length ? Math.round(avg(w, (x) => x.k.days)) : "–"],
+      ["Avg days, losers", l.length ? Math.round(avg(l, (x) => x.k.days)) : "–"], ["Max drawdown", pct(maxDD())], ["Current drawdown", pct(dd)],
+      ["Charges + tax paid", rs(totalCharges())],
+    ];
+    items.forEach(([k, v]) => { const d = S.appendChild(el("div")); d.appendChild(el("span", null, k)); d.appendChild(el("span", null, String(v))); });
+    // by tactic
+    const B = $("bytactic"); B.textContent = "";
+    const g = {}; closed.forEach((x) => { const k = x.t.entry || "–"; (g[k] = g[k] || []).push(x); });
+    if (!n) { B.appendChild(el("tbody")).appendChild(el("tr")).appendChild(el("td", { class: "empty" }, "Shows after your first closed trade.")); return; }
+    head(B, ["Entry tactic", "Trades", "Win rate", "Avg ROI", "Total P/L (Rs)"]);
+    const tb = B.appendChild(el("tbody"));
+    Object.keys(g).sort((a, b) => g[b].length - g[a].length).forEach((k) => {
+      const a = g[k], ww = a.filter((x) => x.k.total > 0).length, tot = a.reduce((s, x) => s + x.k.total, 0), ar = avg(a, (x) => x.k.roi);
+      cells(tb.appendChild(el("tr")), [[k, "l"], [a.length], [Math.round((ww / a.length) * 100) + "%"], [pct(ar), cls(ar)], [rs(tot), cls(tot)]]);
+    });
+  }
+  function totalCharges() {
+    let c = 0;
+    J.trades.forEach((t) => { const k = calc(t); c += k.cost - t.price * t.qty; (t.exits || []).forEach((x) => { c += x.price * x.qty - x._net; }); });
+    return c;
+  }
+  function maxDD() { let pk = -Infinity, m = 0; CURVE.forEach((c) => { pk = Math.max(pk, c.idx); m = Math.min(m, (c.idx / pk - 1) * 100); }); return m; }
+
+  // ---------- equity curve (daily, time-weighted so deposits don't count as profit)
+  function buildCurve() {
+    CURVE = [];
+    if (!J.trades.length || !P.nepse.length) return;
+    const first = J.start || J.trades.map((t) => t.date).sort()[0];
+    const days = P.nepse.filter((r) => r.d >= first);
+    if (!days.length) return;
+    const n0 = days[0].c;
+    let idx = 100, prevEq = null;
+    days.forEach((r) => {
+      const d = r.d;
+      let eq = (+J.capital || 0), flow = 0;
+      J.cash.forEach((x) => { if (x.date <= d) eq += +x.amt; if (x.date === d) flow += +x.amt; });
+      J.trades.forEach((t) => {
+        if (t.date > d) return;
+        const k = calc(t); let sold = 0;
+        (t.exits || []).forEach((x) => { if (x.date <= d) { eq += x._pl; sold += x.qty; } });
+        const q = t.qty - sold;
+        if (q > 0) {
+          const px = priceOn(t.sym, d) ?? t.price;
+          const net = sellNetBeforeTax(px * q), basis = k.nbp * q, gain = net - basis;
+          eq += net - (gain > 0 ? gain * cgtRate(d, daysBetween(t.date, d)) : 0) - basis;
+        }
+      });
+      if (prevEq != null && prevEq > 0) idx *= (eq - flow) / prevEq;
+      prevEq = eq;
+      CURVE.push({ d, idx, eq, nepse: (r.c / n0) * 100 });
+    });
+  }
+  function priceOn(sym, d) {
+    const h = P.hist[sym]; if (!h) return d >= P.lastDate ? P.last[sym] : null;
+    let lo = 0, hi = h.length - 1, ans = null;
+    while (lo <= hi) { const m = (lo + hi) >> 1; if (h[m][0] <= d) { ans = h[m][1]; lo = m + 1; } else hi = m - 1; }
+    return ans;
+  }
+
+  function setupCanvas(cv) {
+    const r = cv.getBoundingClientRect(), dpr = window.devicePixelRatio || 1;
+    cv.width = Math.max(10, r.width * dpr); cv.height = Math.max(10, r.height * dpr);
+    const g = cv.getContext("2d"); g.setTransform(dpr, 0, 0, dpr, 0, 0); g.clearRect(0, 0, r.width, r.height);
+    g.font = "11px system-ui, sans-serif"; return [g, r.width, r.height];
+  }
+  function renderCharts() {
+    const cv = $("eq"), [g, W, H] = setupCanvas(cv);
+    const mut = css("--text-muted"), grid = css("--border"), teal = css("--teal"), clay = css("--clay");
+    if (CURVE.length < 2) { g.fillStyle = mut; g.fillText("The chart appears after your first trade.", 10, 20); }
+    else {
+      const ys = CURVE.flatMap((c) => [c.idx, c.nepse]), mn = Math.min(...ys), mx = Math.max(...ys), pad = (mx - mn) * 0.08 || 1;
+      const lo = mn - pad, hi = mx + pad, L = 38, R = 8, Tp = 8, B = 20;
+      const X = (i) => L + (i / (CURVE.length - 1)) * (W - L - R), Y = (v) => Tp + (1 - (v - lo) / (hi - lo)) * (H - Tp - B);
+      g.strokeStyle = grid; g.fillStyle = mut; g.lineWidth = 1;
+      for (let k = 0; k <= 4; k++) { const v = lo + ((hi - lo) * k) / 4, y = Y(v); g.beginPath(); g.moveTo(L, y); g.lineTo(W - R, y); g.stroke(); g.fillText(v.toFixed(0), 4, y + 4); }
+      [0, Math.floor(CURVE.length / 2), CURVE.length - 1].forEach((i) => g.fillText(fmtDate(CURVE[i].d), Math.min(X(i), W - 52), H - 4));
+      const line = (f, col, w) => { g.strokeStyle = col; g.lineWidth = w; g.beginPath(); CURVE.forEach((c, i) => (i ? g.lineTo(X(i), Y(f(c))) : g.moveTo(X(i), Y(f(c))))); g.stroke(); };
+      g.setLineDash([4, 3]); line((c) => c.nepse, mut, 1.5); g.setLineDash([]); line((c) => c.idx, teal, 2.2);
+    }
+    // monthly returns
+    const cm = $("mo"), [m, w2, h2] = setupCanvas(cm);
+    const months = []; let prev = null;
+    CURVE.forEach((c) => { const k = c.d.slice(0, 7); if (!months.length || months[months.length - 1].k !== k) months.push({ k, start: prev ? prev.idx : 100 }); months[months.length - 1].end = c.idx; prev = c; });
+    const mr = months.slice(-12).map((x) => ({ k: x.k, v: (x.end / x.start - 1) * 100 }));
+    if (!mr.length) { m.fillStyle = mut; m.fillText("Monthly returns appear here.", 10, 20); return; }
+    const amax = Math.max(1, ...mr.map((x) => Math.abs(x.v))), mid = (h2 - 20) / 2 + 4, bw = (w2 - 10) / mr.length;
+    m.strokeStyle = grid; m.beginPath(); m.moveTo(0, mid); m.lineTo(w2, mid); m.stroke();
+    mr.forEach((x, i) => {
+      const hgt = (Math.abs(x.v) / amax) * (mid - 16), xx = 5 + i * bw + bw * 0.15;
+      m.fillStyle = x.v >= 0 ? teal : clay; m.fillRect(xx, x.v >= 0 ? mid - hgt : mid, bw * 0.7, Math.max(1, hgt));
+      m.fillStyle = mut; m.fillText(x.v.toFixed(1), xx, x.v >= 0 ? mid - hgt - 3 : mid + hgt + 11);
+      m.fillText(["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"][+x.k.slice(5) - 1], xx, h2 - 4);
+    });
+  }
+
+  // ---------- forms
+  const fill = (id, arr) => { const s = $(id); s.textContent = ""; arr.forEach((v) => s.appendChild(el("option", { value: v }, v || "–"))); };
+  fill("f-entry", ENTRY);
+  let editing = null;
+  function liveCalc() {
+    const p = +$("f-price").value, q = +$("f-qty").value, st = +$("f-stop").value, out = $("f-calc");
+    if (!p || !q) { out.textContent = ""; return; }
+    const cost = buyTotal(p * q), nbp = cost / q, cap = capitalOn($("f-date").value || today()) || 0;
+    let t = "Total cost Rs " + rs2(cost) + " (charges Rs " + rs2(cost - p * q) + "), net buy price Rs " + rs2(nbp) + ".";
+    if (cap) t += " Allocation " + ((cost / cap) * 100).toFixed(1) + "% of Rs " + rs(cap) + ".";
+    if (st && st < nbp) t += " Risk to stop Rs " + rs((nbp - st) * q) + " = " + (cap ? (((nbp - st) * q) / cap * 100).toFixed(2) + "% of capital, " : "") + ((1 - st / nbp) * 100).toFixed(1) + "% below entry.";
+    out.textContent = t;
+  }
+  ["f-price", "f-qty", "f-stop", "f-date"].forEach((id) => $(id).addEventListener("input", liveCalc));
+  $("f-date").value = today();
+  $("tradeForm").addEventListener("submit", (e) => {
+    e.preventDefault();
+    const t = editing || { id: uid(), exits: [] };
+    t.sym = $("f-sym").value.trim().toUpperCase(); t.date = $("f-date").value; t.price = +$("f-price").value; t.qty = Math.round(+$("f-qty").value);
+    t.stop = $("f-stop").value ? +$("f-stop").value : null; t.entry = $("f-entry").value; t.notes = $("f-notes").value.trim();
+    if (!editing) J.trades.push(t);
+    if (!J.start && (!J.trades.length || t.date)) J.start = J.start || "";
+    save(); resetForm(); render(); toast("Trade saved");
+  });
+  $("f-cancel").onclick = resetForm;
+  function resetForm() { editing = null; $("tradeForm").reset(); $("f-date").value = today(); $("formTitle").textContent = "Add a trade"; $("f-cancel").hidden = true; $("f-calc").textContent = ""; }
+  function editTrade(t) {
+    editing = t; $("f-sym").value = t.sym; $("f-date").value = t.date; $("f-price").value = t.price; $("f-qty").value = t.qty;
+    $("f-stop").value = t.stop ?? ""; $("f-entry").value = t.entry || "SS"; $("f-notes").value = t.notes || "";
+    $("formTitle").textContent = "Edit trade: " + t.sym; $("f-cancel").hidden = false; liveCalc(); $("tradeForm").scrollIntoView({ behavior: "smooth" });
+  }
+  function delTrade(t) { if (!confirmDel(t)) return; J.trades = J.trades.filter((x) => x !== t); save(); render(); }
+  function confirmDel(t) { return window.confirm("Delete the " + t.sym + " trade from " + fmtDate(t.date) + "?"); }
+  function moveStop(t) {
+    const box = $("sellbox"); box.textContent = ""; const d = box.appendChild(el("div", { class: "sellbox" }));
+    d.appendChild(el("b", null, "Move stop: " + t.sym));
+    const f = d.appendChild(el("div", { class: "form" }));
+    const lab = f.appendChild(el("label", null, "New stop")); const inp = lab.appendChild(el("input", { type: "number", step: "0.01" })); inp.value = t.curStop || t.stop || "";
+    const a = f.appendChild(el("div", { class: "actions" }));
+    btn(a, "Save", () => { t.curStop = inp.value ? +inp.value : null; save(); box.textContent = ""; render(); toast("Stop moved"); });
+    btn(a, "Cancel", () => (box.textContent = ""));
+  }
+  function sellForm(t) {
+    const k = calc(t), box = $("sellbox"); box.textContent = "";
+    const d = box.appendChild(el("div", { class: "sellbox" })); d.appendChild(el("b", null, "Sell " + t.sym + " (" + k.openQty + " open)"));
+    const f = d.appendChild(el("div", { class: "form" }));
+    const mk = (label, attrs, val) => { const l = f.appendChild(el("label", null, label)); const i = l.appendChild(el(attrs.tag || "input", attrs)); if (val != null) i.value = val; return i; };
+    const date = mk("Sell date", { type: "date" }, today()), price = mk("Sell price", { type: "number", step: "0.01" }, k.close ?? ""), qty = mk("Quantity", { type: "number", step: "1" }, k.openQty);
+    const tac = mk("Exit tactic", { tag: "select" }); EXIT.forEach((v) => tac.appendChild(el("option", { value: v }, v)));
+    const weak = mk("Weak area", { tag: "select" }); WEAK.forEach((v) => weak.appendChild(el("option", { value: v }, v || "–"))); weak.value = t.weak || "";
+    const les = mk("Lesson", { tag: "textarea" }, t.lesson || ""); les.parentElement.classList.add("wide");
+    const out = d.appendChild(el("div", { class: "calc" }));
+    const upd = () => {
+      const p = +price.value, q = +qty.value; if (!p || !q) { out.textContent = ""; return; }
+      const net = sellNetBeforeTax(p * q), basis = k.nbp * q, gain = net - basis, tax = gain > 0 ? gain * cgtRate(date.value, daysBetween(t.date, date.value)) : 0;
+      out.textContent = "You receive Rs " + rs2(net - tax) + " (charges Rs " + rs2(p * q - net) + ", tax Rs " + rs2(tax) + "). Profit on this sell: Rs " + rs(net - tax - basis) + ".";
+    };
+    [price, qty, date].forEach((i) => i.addEventListener("input", upd)); upd();
+    const a = d.appendChild(el("div", { class: "actions" }));
+    btn(a, "Save sell", () => {
+      const q = Math.round(+qty.value), p = +price.value;
+      if (!p || !q || q > k.openQty) { toast("Check price and quantity"); return; }
+      t.exits = t.exits || []; t.exits.push({ date: date.value, price: p, qty: q, tactic: tac.value });
+      t.weak = weak.value; t.lesson = les.value.trim(); save(); box.textContent = ""; render(); toast("Sell saved");
+    });
+    btn(a, "Cancel", () => (box.textContent = ""));
+    d.scrollIntoView({ behavior: "smooth", block: "nearest" });
+  }
+  function review(t) {
+    const box = $("sellbox"); box.textContent = ""; const d = box.appendChild(el("div", { class: "sellbox" }));
+    d.appendChild(el("b", null, "Review " + t.sym));
+    const f = d.appendChild(el("div", { class: "form" }));
+    const l1 = f.appendChild(el("label", null, "Weak area")); const weak = l1.appendChild(el("select")); WEAK.forEach((v) => weak.appendChild(el("option", { value: v }, v || "–"))); weak.value = t.weak || "";
+    const l2 = f.appendChild(el("label", { class: "wide" }, "Lesson")); const les = l2.appendChild(el("textarea")); les.value = t.lesson || "";
+    const a = d.appendChild(el("div", { class: "actions" }));
+    btn(a, "Save", () => { t.weak = weak.value; t.lesson = les.value.trim(); save(); box.textContent = ""; render(); });
+    btn(a, "Cancel", () => (box.textContent = ""));
+    $("open").scrollIntoView({ behavior: "smooth" });
+  }
+
+  // calculator
+  function calcBox() {
+    const b = +$("c-buy").value, s = +$("c-sell").value, q = +$("c-qty").value, out = $("c-out");
+    if (!b || !q) { out.textContent = ""; return; }
+    const cost = buyTotal(b * q); let t = "Buy: pay Rs " + rs2(cost) + " (charges Rs " + rs2(cost - b * q) + ").";
+    // breakeven sell price (no tax at breakeven)
+    let lo = b, hi = b * 1.2; for (let i = 0; i < 60; i++) { const m = (lo + hi) / 2; if (sellNetBeforeTax(m * q) < cost) lo = m; else hi = m; }
+    t += " Breakeven sell price Rs " + rs2(hi) + ".";
+    if (s) {
+      const net = sellNetBeforeTax(s * q), gain = net - cost, tax = gain > 0 ? gain * ($("c-long").value === "1" ? 0.0375 : 0.05) : 0;
+      t += " Sell: receive Rs " + rs2(net - tax) + " (charges Rs " + rs2(s * q - net) + ", tax Rs " + rs2(tax) + "). Net profit Rs " + rs2(net - tax - cost) + " (" + pct(((net - tax - cost) / cost) * 100, 2) + ").";
+    }
+    out.textContent = t;
+  }
+  ["c-buy", "c-sell", "c-qty", "c-long"].forEach((id) => $(id).addEventListener("input", calcBox));
+
+  // settings
+  $("s-cap").value = J.capital || ""; $("s-start").value = J.start || "";
+  $("s-cap").addEventListener("change", () => { J.capital = +$("s-cap").value || 0; save(); render(); });
+  $("s-start").addEventListener("change", () => { J.start = $("s-start").value; save(); render(); });
+  $("s-depdate").value = today();
+  $("s-adddep").onclick = () => { const a = +$("s-dep").value; if (!a) return; J.cash.push({ date: $("s-depdate").value || today(), amt: a }); $("s-dep").value = ""; save(); render(); };
+  function renderDeps() {
+    const d = $("deps"); d.textContent = "";
+    if (!J.cash.length) { d.textContent = "No deposits or withdrawals yet."; return; }
+    J.cash.slice().sort((a, b) => a.date.localeCompare(b.date)).forEach((x) => {
+      const s = d.appendChild(el("span", null, fmtDate(x.date) + ": " + (x.amt > 0 ? "+" : "") + rs(x.amt) + " "));
+      const b = s.appendChild(el("button", { class: "btn small", type: "button" }, "×")); b.onclick = () => { J.cash = J.cash.filter((y) => y !== x); save(); render(); };
+      d.appendChild(document.createTextNode("  "));
+    });
+  }
+  function download(name, text, type) { const a = el("a", { href: URL.createObjectURL(new Blob([text], { type })), download: name }); document.body.appendChild(a); a.click(); a.remove(); }
+  $("exp").onclick = () => download("journal-backup-" + today() + ".json", JSON.stringify(J, null, 1), "application/json");
+  $("expcsv").onclick = () => {
+    const rows = [["Symbol", "Buy Date", "Buy Price", "Qty", "Stop", "Entry", "Sell Date", "Sell Price", "Sell Qty", "Exit", "Net P/L", "Weak", "Lesson"]];
+    J.trades.forEach((t) => { const k = calc(t); const ex = t.exits.length ? t.exits : [{}];
+      ex.forEach((x) => rows.push([t.sym, t.date, t.price, t.qty, t.stop ?? "", t.entry || "", x.date || "", x.price || "", x.qty || "", x.tactic || "", x._pl != null ? x._pl.toFixed(2) : (k.unreal || 0).toFixed(2), t.weak || "", t.lesson || ""])); });
+    download("journal-trades-" + today() + ".csv", rows.map((r) => r.map((c) => '"' + String(c).replace(/"/g, '""') + '"').join(",")).join("\n"), "text/csv");
+  };
+  $("imp").addEventListener("change", (e) => {
+    const f = e.target.files[0]; if (!f) return;
+    f.text().then((txt) => {
+      if (f.name.toLowerCase().endsWith(".json")) {
+        const j = JSON.parse(txt); if (!j.trades) throw new Error("not a journal backup");
+        if (J.trades.length && !window.confirm("Replace your current journal with this backup?")) return;
+        J = j; J.cash = J.cash || [];
+      } else { const n = importCSV(txt); toast(n + " trades imported"); }
+      save(); $("s-cap").value = J.capital || ""; $("s-start").value = J.start || ""; render(); toast("Imported");
+    }).catch((err) => toast("Import failed: " + err.message));
+    e.target.value = "";
+  });
+  // CSV from Coda (Database table export) or from this page's own CSV export
+  function parseCSV(text) {
+    const rows = []; let row = [], f = "", q = false;
+    for (let i = 0; i < text.length; i++) {
+      const ch = text[i];
+      if (q) { if (ch === '"') { if (text[i + 1] === '"') { f += '"'; i++; } else q = false; } else f += ch; }
+      else if (ch === '"') q = true; else if (ch === ",") { row.push(f); f = ""; } else if (ch === "\n" || ch === "\r") { if (ch === "\r" && text[i + 1] === "\n") i++; row.push(f); rows.push(row); row = []; f = ""; } else f += ch;
+    }
+    if (f || row.length) { row.push(f); rows.push(row); }
+    return rows;
+  }
+  function toISO(s) {
+    s = (s || "").trim(); if (!s) return "";
+    if (/^\d{4}-\d{2}-\d{2}/.test(s)) return s.slice(0, 10);
+    const d = new Date(s); return isNaN(d) ? "" : new Date(d.getTime() - d.getTimezoneOffset() * 6e4).toISOString().slice(0, 10);
+  }
+  const num = (s) => { const v = parseFloat(String(s || "").replace(/[^0-9.\-]/g, "")); return isNaN(v) ? null : v; };
+  function importCSV(text) {
+    const rows = parseCSV(text).filter((r) => r.some((c) => c.trim())); const h = rows.shift().map((x) => x.trim().toLowerCase());
+    const col = (...names) => { for (const n of names) { const i = h.indexOf(n); if (i >= 0) return i; } return -1; };
+    const iS = col("symbol"), iD = col("buy date"), iP = col("buy price"), iQ = col("lot size", "qty", "quantity"), iSt = col("initial stop", "stop"),
+      iE = col("entry tactics", "entry"), iSD = col("sell date"), iSP = col("sell price"), iSQ = col("sell qty"), iX = col("exit tactics", "exit"),
+      iW = col("weak area's", "weak"), iL = col("lession", "lesson"), iT = col("type");
+    if (iS < 0 || iD < 0 || iP < 0 || iQ < 0) throw new Error("need Symbol, Buy Date, Buy Price and Lot size columns");
+    let n = 0; const byKey = {};
+    rows.forEach((r) => {
+      if (iT >= 0 && r[iT] && r[iT].trim().toLowerCase() === "short") return;
+      const sym = (r[iS] || "").trim().toUpperCase(), date = toISO(r[iD]), price = num(r[iP]), qty = num(r[iQ]);
+      if (!sym || !date || !price || !qty) return;
+      const key = sym + date + price + qty;
+      let t = byKey[key];
+      if (!t) { t = { id: uid(), sym, date, price, qty: Math.round(qty), stop: iSt >= 0 ? num(r[iSt]) : null, entry: iE >= 0 ? r[iE].trim() : "", notes: "", exits: [], weak: iW >= 0 ? r[iW].trim() : "", lesson: iL >= 0 ? r[iL].trim() : "" }; byKey[key] = t; J.trades.push(t); n++; }
+      const sd = iSD >= 0 ? toISO(r[iSD]) : "", sp = iSP >= 0 ? num(r[iSP]) : null;
+      if (sd && sp) t.exits.push({ date: sd, price: sp, qty: Math.round(iSQ >= 0 && num(r[iSQ]) ? num(r[iSQ]) : qty), tactic: iX >= 0 ? r[iX].trim() : "" });
+    });
+    return n;
+  }
+  $("wipe").onclick = () => { if (window.confirm("Delete every trade and setting in this browser? Export a backup first.")) { J = { capital: 0, start: "", cash: [], trades: [] }; save(); $("s-cap").value = ""; render(); } };
+
+  // ---------- load prices: latest closes (stocks.json), NEPSE index, and daily closes for traded stocks
+  function loadHist() {
+    const syms = new Set(J.trades.map((t) => t.sym));
+    if (!syms.size) return Promise.resolve();
+    return fetch("data/prices.csv", { cache: "no-cache" }).then((r) => (r.ok ? r.text() : "")).then((txt) => {
+      P.hist = {}; let i = txt.indexOf("\n") + 1;
+      while (i > 0 && i < txt.length) {
+        let j = txt.indexOf("\n", i); if (j < 0) j = txt.length;
+        const c1 = txt.indexOf(",", i), c2 = txt.indexOf(",", c1 + 1), sym = txt.slice(c1 + 1, c2);
+        if (syms.has(sym)) { const p = txt.slice(i, j).split(","); (P.hist[sym] = P.hist[sym] || []).push([p[0], +p[5]]); }
+        i = j + 1;
+      }
+      Object.values(P.hist).forEach((h) => h.sort((a, b) => a[0].localeCompare(b[0])));
+    });
+  }
+  Promise.all([
+    fetch("data/stocks.json", { cache: "no-cache" }).then((r) => r.json()).then((j) => {
+      P.lastDate = j.date; j.stocks.forEach((s) => { P.last[s.s] = s.c; P.names[s.s] = s.n; });
+      const dl = $("syms"); j.stocks.forEach((s) => dl.appendChild(el("option", { value: s.s }, s.n)));
+    }),
+    fetch("data/nepse_index.csv", { cache: "no-cache" }).then((r) => r.text()).then((t) => {
+      P.nepse = t.trim().split("\n").slice(1).map((l) => { const p = l.split(","); return { d: p[0], c: +p[1] }; }).filter((x) => x.c);
+    }),
+    loadHist(),
+  ]).then(() => {
+    $("updated").textContent = "Prices updated to " + fmtDate(P.lastDate) + " (latest NEPSE close) · saved in this browser";
+    render();
+  }).catch((e) => { $("updated").textContent = "Could not load prices (" + e.message + "). Your trades are safe."; render(); });
+  window.addEventListener("resize", () => renderCharts());
+  render();
+})();
+</script>
+</body>
+</html>
