@@ -57,6 +57,8 @@ header { display: flex; align-items: center; justify-content: space-between; gap
 .seg button[aria-pressed="true"] { background: var(--accent); color: var(--bg); }
 .chk { font-size: 13px; color: var(--text-secondary); display: inline-flex; align-items: center; gap: 4px; cursor: pointer; user-select: none; }
 .chk i { width: 12px; height: 3px; border-radius: 2px; display: inline-block; }
+.btn { border: 1px solid var(--border); background: var(--surface-1); color: var(--text-primary); border-radius: 8px; padding: 6px 12px; font: inherit; font-size: 13px; cursor: pointer; }
+.btn:hover { background: var(--surface-2); }
 .btn[aria-pressed="true"] { background: var(--accent); color: var(--bg); border-color: var(--accent); }
 .chartbox { position: relative; margin-top: 12px; border: 1px solid var(--border); border-radius: 12px; overflow: hidden; background: var(--surface-1); }
 #chart { height: min(72vh, 680px); }
@@ -68,6 +70,17 @@ header { display: flex; align-items: center; justify-content: space-between; gap
 .replay.on { display: flex; }
 .note { font-size: 12.5px; color: var(--text-muted); margin-top: 10px; line-height: 1.6; }
 kbd { font: 11px ui-monospace, monospace; border: 1px solid var(--border); border-radius: 4px; padding: 0 4px; background: var(--surface-2); }
+/* Same look as the breadth page: smooth fonts, serif masthead, soft cards */
+:root { --serif: Georgia, "Iowan Old Style", "Times New Roman", serif; }
+html { scroll-behavior: smooth; -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale; text-rendering: optimizeLegibility; }
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } *, *::before, *::after { transition: none !important; animation: none !important; } }
+header { align-items: flex-end; padding-bottom: 12px; border-bottom: 3px double var(--text-primary); }
+.brand h1 { font: 700 30px/1.15 var(--serif); letter-spacing: -0.01em; }
+.brand h1 .markets { font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+section.card { box-shadow: 0 1px 2px rgba(0,0,0,.04), 0 4px 16px rgba(0,0,0,.03); animation: rise .45s ease both; }
+@keyframes rise { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+section.card h2 { margin-bottom: 4px; letter-spacing: .08em; }
+button, .btn, input, select, textarea { transition: background-color .15s ease, border-color .15s ease, color .15s ease; }
 </style>
 </head>
 <body>
