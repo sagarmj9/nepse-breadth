@@ -17,6 +17,7 @@ KR_MARKET = '''/*MARKET*/
   /*END MARKET*/'''
 
 REPLACE = [
+    ('<span class="markets jl"><a href="journal.html">Journal</a></span>', ''),
     ("<title>NEPSE Market Breadth · by Sagar</title>", "<title>KRX Market Breadth · by Sagar</title>"),
     ("<h1>NEPSE Market Breadth <span", "<h1>KRX Market Breadth <span"),
     ('<span class="markets"><a href="./" aria-current="page">Nepal</a><a href="kr/">Korea</a></span>',
@@ -69,6 +70,7 @@ out = re.sub(r"/\*MARKET\*/.*?/\*END MARKET\*/", lambda m: KR_SCAN_MARKET, scan,
 for a, b in [
     ("<title>NEPSE Scanner · by Sagar</title>", "<title>KRX Scanner · by Sagar</title>"),
     ("<h1>NEPSE Scanner <span", "<h1>KRX Scanner <span"),
+    ('<a href="journal.html">Journal</a></span></h1>', '</span></h1>'),
     ('<a href="scan.html" aria-current="page">Nepal</a><a href="kr/scan.html">Korea</a>',
      '<a href="../scan.html">Nepal</a><a href="scan.html" aria-current="page">Korea</a>'),
     ("Highs use the day's intraday high, adjusted for bonus shares.", "Highs use the day's intraday high. The 1,000 most-traded KOSPI and KOSDAQ stocks; every scan keeps only stocks with a 50-day average volume of at least 100,000 shares."),
