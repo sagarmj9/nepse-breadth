@@ -105,6 +105,24 @@ tfoot td { font-weight: 700; border-top: 2px solid var(--border); background: va
 .mini canvas { height: 190px; margin-top: 6px; }
 section.card h2.hold-title { text-transform: none; font-size: 34px; font-weight: 800; letter-spacing: -.02em; margin: 0; line-height: 1.1; }
 .hold-head { border-bottom: 2px solid var(--text-primary); padding-bottom: 10px; margin-bottom: 12px; }
+.mini.tc canvas { height: 200px; }
+.mini.tc .t small { color: var(--text-muted); font-weight: 500; font-size: 11.5px; }
+.mini .tags { font-size: 11.5px; color: var(--text-muted); padding: 4px 0 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.mini:hover { border-color: var(--text-muted); }
+.seg { display: inline-flex; border: 1px solid var(--border); border-radius: 8px; overflow: hidden; }
+.seg button { border: 0; background: var(--surface-1); color: var(--text-secondary); font: inherit; font-size: 12.5px; padding: 5px 10px; cursor: pointer; }
+.seg button + button { border-left: 1px solid var(--border); }
+.seg button[aria-pressed="true"] { background: var(--accent); color: var(--bg); }
+.overlay { position: fixed; inset: 0; z-index: 50; background: rgba(0,0,0,.45); display: flex; justify-content: center; align-items: flex-start; overflow-y: auto; padding: 24px 12px; }
+.overlay[hidden] { display: none; }
+.dpanel { background: var(--surface-1); border: 1px solid var(--border); border-radius: 14px; width: min(980px, 100%); padding: 18px; }
+.dhead { display: flex; justify-content: space-between; gap: 10px; align-items: flex-start; flex-wrap: wrap; }
+.dhead h3 { margin: 0; font-size: 22px; }
+.dchart { width: 100%; height: 340px; margin-top: 8px; display: block; }
+.dsec { margin-top: 14px; }
+.mini-t { border-collapse: collapse; margin-top: 6px; font-size: 13px; }
+.mini-t th, .mini-t td { padding: 4px 10px 4px 0; text-align: right; border-bottom: 1px solid var(--border); }
+.mini-t th.l, .mini-t td.l { text-align: left; }
 .sellbox { margin-top: 12px; padding: 12px; border: 1px dashed var(--border); border-radius: 10px; }
 footer { margin-top: 26px; font-size: 12px; color: var(--text-muted); text-align: center; line-height: 1.7; }
 .toast { position: fixed; bottom: 18px; left: 50%; transform: translateX(-50%); background: var(--accent); color: var(--bg); padding: 8px 14px; border-radius: 8px; font-size: 13px; opacity: 0; transition: opacity .2s; pointer-events: none; }
@@ -164,8 +182,14 @@ footer { margin-top: 26px; font-size: 12px; color: var(--text-muted); text-align
 
   <section class="card">
     <h2>Closed trades</h2>
-    <p class="sub">Net of all charges and tax. R = profit divided by the risk you planned at entry.</p>
+    <p class="sub">Net of all charges and tax. Size = original position and Risk = original risk (cost to first stop), both as % of capital on the buy day. A position sold in parts stays one trade, and R = profit from all its sells ÷ the original risk.</p>
     <div class="table-wrap"><table id="closed"></table></div>
+  </section>
+
+  <section class="card">
+    <div class="hold-head" style="border:0;margin:0;padding:0"><div><h2>Trade charts</h2><p class="sub">Every trade on its chart: where you bought, where you sold, and every stop move. Tap a chart to open its diary. <span id="tc-count"></span></p></div>
+    <div class="seg" id="tc-filter"><button type="button" data-f="all" aria-pressed="true">All</button><button type="button" data-f="open">Open</button><button type="button" data-f="closed">Closed</button><button type="button" data-f="win">Winners</button><button type="button" data-f="loss">Losers</button></div></div>
+    <div class="minis" id="tcharts"></div>
   </section>
 
   <section class="card">
@@ -210,6 +234,7 @@ footer { margin-top: 26px; font-size: 12px; color: var(--text-muted); text-align
   <datalist id="syms"></datalist>
   <footer>For education only. Prices from Nepal Stock Exchange daily data on this site. Fees and tax rates as of Dec 2026; check your broker contract note.</footer>
 </div>
+<div class="overlay" id="diary" hidden></div>
 <div class="toast" id="toast"></div>
 
 <script>
@@ -379,7 +404,7 @@ footer { margin-top: 26px; font-size: 12px; color: var(--text-muted); text-align
         if (orisk == null) orTd.textContent = "no stop"; else if (orisk <= 0) { orTd.textContent = "breakeven"; orTd.className = "be"; } else orTd.textContent = ((orisk / capNow) * 100).toFixed(2) + "%";
         const ret = capNow ? (k.total / capNow) * 100 : null; cells(tr, [[pct(ret, 2), cls(Math.round((ret || 0) * 100) / 100)]]);
         const td = tr.appendChild(el("td"));
-        btn(td, "Sell", () => sellForm(t)); btn(td, "Stop", () => moveStop(t)); btn(td, "Edit", () => editTrade(t)); btn(td, "×", () => delTrade(t));
+        btn(td, "Sell", () => sellForm(t)); btn(td, "Stop", () => moveStop(t)); btn(td, "Diary", () => diary(t)); btn(td, "Edit", () => editTrade(t)); btn(td, "×", () => delTrade(t));
         mini(t, k, capNow);
       });
       const tf = O.appendChild(el("tfoot")).appendChild(el("tr"));
@@ -391,21 +416,23 @@ footer { margin-top: 26px; font-size: 12px; color: var(--text-muted); text-align
     const C = $("closed"); C.textContent = "";
     if (!closed.length) C.appendChild(el("tbody")).appendChild(el("tr")).appendChild(el("td", { class: "empty" }, "No closed trades yet."));
     else {
-      head(C, ["Stock", "Bought", "Sold", "Days", "Qty", "Net buy", "Avg sell", "P/L (Rs)", "ROI", "On capital", "R", "SL %", "Entry", "Exit", "Weak area", "Lesson", ""]);
+      head(C, ["Stock", "Bought", "Sold", "Days", "Qty", "Size", "Risk", "Net buy", "Avg sell", "P/L (Rs)", "ROI", "On capital", "R", "SL %", "Entry", "Exit", "Weak area", "Lesson", ""]);
       const tb = C.appendChild(el("tbody"));
       closed.sort((a, b) => b.k.lastSell.localeCompare(a.k.lastSell)).forEach(({ t, k }) => {
         const tr = tb.appendChild(el("tr"));
         const avgSell = t.exits.reduce((a, x) => a + x.price * x.qty, 0) / t.qty;
-        const cap = capitalOn(k.lastSell) - k.total;
+        const cap = capitalOn(k.lastSell) - k.total, capB = capitalOn(t.date);
         cells(tr, [
-          [t.sym, "l"], [fmtDate(t.date)], [fmtDate(k.lastSell)], [k.days], [t.qty], [rs2(k.nbp)], [rs2(avgSell)], [rs(k.total), cls(k.total)],
+          [t.sym, "l"], [fmtDate(t.date)], [fmtDate(k.lastSell)], [k.days], [t.qty + (t.exits.length > 1 ? " (" + t.exits.length + " sells)" : "")],
+          [capB ? ((k.cost / capB) * 100).toFixed(1) + "%" : "–"], [capB && k.risk ? ((k.risk / capB) * 100).toFixed(2) + "%" : "–"], [rs2(k.nbp)], [rs2(avgSell)], [rs(k.total), cls(k.total)],
           [pct(k.roi), cls(k.roi)], [cap ? pct((k.total / cap) * 100, 2) : "–", cls(k.total)], [k.r != null ? k.r.toFixed(1) : "–", cls(k.r)],
           [k.slPct != null ? k.slPct.toFixed(1) + "%" : "–"], [t.entry || "", "l"], [[...new Set(t.exits.map((x) => x.tactic).filter(Boolean))].join(", "), "l"],
           [t.weak || "", "l"], [t.lesson || "", "l"],
         ]);
-        const td = tr.appendChild(el("td")); btn(td, "Review", () => review(t)); btn(td, "Edit", () => editTrade(t)); btn(td, "×", () => delTrade(t));
+        const td = tr.appendChild(el("td")); btn(td, "Diary", () => diary(t)); btn(td, "Edit", () => editTrade(t)); btn(td, "×", () => delTrade(t));
       });
     }
+    renderTradeCharts();
     renderStats(closed, dd);
     renderCharts();
     renderDeps();
@@ -426,6 +453,79 @@ footer { margin-top: 26px; font-size: 12px; color: var(--text-muted); text-align
       return C.grey;
     });
   }
+  // ---------- trade charts
+  // stop history: the first stop at entry, then each move (trailing stop) from its date
+  function stopHist(t) {
+    const s = [];
+    if (t.stop) s.push({ date: t.date, price: +t.stop, first: true });
+    (t.stops || []).slice().sort((a, b) => a.date.localeCompare(b.date)).forEach((x) => s.push({ date: x.date, price: +x.price }));
+    if (t.curStop && !(t.stops || []).length && +t.curStop !== +t.stop) s.push({ date: P.lastDate || today(), price: +t.curStop });
+    return s;
+  }
+  // draw one trade on a canvas. mode "recent" = last 60 bars, "trade" = from before the buy to after the last sell
+  function drawTrade(cv, t, k, mode) {
+    const [g, W, Hh] = setupCanvas(cv);
+    const all = P.hist[t.sym] || [];
+    let a0 = Math.max(0, all.length - 60), a1 = all.length;
+    if (mode === "trade") {
+      const bi = all.findIndex((x) => x[0] >= t.date), ex = (t.exits || []).map((x) => x.date).sort();
+      const li = ex.length && k.openQty === 0 ? all.findIndex((x) => x[0] >= ex[ex.length - 1]) : all.length - 1;
+      if (bi >= 0) { a0 = Math.max(0, bi - 30); a1 = Math.min(all.length, (li < 0 ? all.length - 1 : li) + 16); if (a1 - a0 < 45) a0 = Math.max(0, a1 - 45); }
+    }
+    const h = all.slice(a0, a1);
+    if (h.length < 2) { g.fillStyle = css("--text-muted"); g.fillText(all.length ? "No price data for this period" : "No price history yet", 6, 16); return; }
+    const up = css("--teal"), dn = css("--clay"), ink = css("--text-primary"), grid = css("--border"), blue = "#1f8fff", stc = "#e0662e";
+    const SH = stopHist(t);
+    const vals = h.flatMap((x) => [x[3] || x[1], x[4] || x[1]]).concat([k.nbp], SH.map((s) => s.price), (t.exits || []).map((x) => +x.price));
+    const lo = Math.min(...vals) * 0.985, hi = Math.max(...vals) * 1.015;
+    const VH = Hh * 0.18, PH = Hh - VH - 6, n = h.length, bw = (W - 4) / n;
+    const TOP = mode === "trade" ? 26 : 4, BOT = mode === "trade" ? 30 : 8;
+    const X = (i) => 2 + bw * (i + 0.5), Y = (v) => TOP + (1 - (v - lo) / (hi - lo)) * (PH - BOT);
+    const idxOf = (d) => { const i = h.findIndex((x) => x[0] >= d); return i; };
+    g.strokeStyle = grid; g.lineWidth = 1;
+    for (let q = 0; q <= 4; q++) { const y = Y(lo + ((hi - lo) * q) / 4); g.beginPath(); g.moveTo(0, y); g.lineTo(W, y); g.stroke(); }
+    if (mode === "trade") { g.fillStyle = css("--text-muted"); g.font = "10px system-ui, sans-serif"; [hi, (hi + lo) / 2, lo].forEach((v) => g.fillText(v.toFixed(1), W - 40, Y(v) + (v === hi ? 10 : v === lo ? -2 : 3))); }
+    // volume coloured like Nitin's Simple Volume (pocket pivots in blue)
+    const vmax = Math.max(...h.map((x) => x[5] || 0)) || 1;
+    const vc = volColors(all.map((x) => ({ close: x[1], volume: x[5] || 0 })), { blue, green: up, red: dn, orange: "#f0a030", grey: css("--text-muted") }).slice(a0, a1);
+    h.forEach((x, i) => { g.fillStyle = vc[i]; const vh = ((x[5] || 0) / vmax) * (VH - 2); g.fillRect(X(i) - bw * 0.35, Hh - vh, Math.max(1, bw * 0.7), vh); });
+    // candles
+    h.forEach((x, i) => {
+      const c = x[1], o = x[2] || c, hh = x[3] || Math.max(o, c), ll = x[4] || Math.min(o, c), col = c >= o ? up : dn;
+      g.strokeStyle = col; g.fillStyle = col; g.lineWidth = 1;
+      g.beginPath(); g.moveTo(X(i), Y(hh)); g.lineTo(X(i), Y(ll)); g.stroke();
+      const y1 = Y(Math.max(o, c)), y2 = Y(Math.min(o, c)); g.fillRect(X(i) - bw * 0.35, y1, Math.max(1, bw * 0.7), Math.max(1, y2 - y1));
+    });
+    // cost (dotted) from the buy bar to the last sell (or today)
+    const bi = idxOf(t.date), ex = (t.exits || []).map((x) => x.date).sort();
+    const endI = k.openQty === 0 && ex.length ? Math.max(0, idxOf(ex[ex.length - 1])) : n - 1;
+    const x0 = bi >= 0 ? X(bi) - bw / 2 : 0, xEnd = (endI < 0 ? W : X(endI) + bw / 2);
+    g.strokeStyle = ink; g.lineWidth = 1.1; g.setLineDash([2, 2]); g.beginPath(); g.moveTo(x0, Y(k.nbp)); g.lineTo(xEnd, Y(k.nbp)); g.stroke(); g.setLineDash([]);
+    // stop as a step line: each trailing-stop move starts on its own date
+    if (SH.length) {
+      g.strokeStyle = stc; g.lineWidth = 1.6; g.beginPath();
+      SH.forEach((s, j) => {
+        const si = idxOf(s.date), xs = si < 0 ? xEnd : Math.max(x0, X(si) - bw / 2);
+        const nx = SH[j + 1] ? (idxOf(SH[j + 1].date) < 0 ? xEnd : X(idxOf(SH[j + 1].date)) - bw / 2) : xEnd;
+        if (j === 0) g.moveTo(xs, Y(s.price)); else g.lineTo(xs, Y(s.price));
+        g.lineTo(Math.max(xs, nx), Y(s.price));
+      });
+      g.stroke();
+      if (mode === "trade") { g.fillStyle = stc; g.font = "600 10px system-ui, sans-serif"; SH.forEach((s, j) => { if (j) { const si = idxOf(s.date); if (si >= 0) g.fillText(s.price.toFixed(1), X(si) + 2, Y(s.price) + 11); } }); }
+    }
+    // arrows: E1 under the buy bar, X1.. above each sell bar
+    const arrow = (i, yTip, upward, label, col) => {
+      const x = X(i); g.fillStyle = col; g.strokeStyle = col; g.lineWidth = 2;
+      const d = upward ? 1 : -1, y0 = yTip + d * 4;
+      g.beginPath(); g.moveTo(x, y0); g.lineTo(x - 4, y0 + d * 6); g.lineTo(x + 4, y0 + d * 6); g.closePath(); g.fill();
+      g.beginPath(); g.moveTo(x, y0 + d * 6); g.lineTo(x, y0 + d * 13); g.stroke();
+      g.font = "600 10.5px system-ui, sans-serif"; g.textAlign = "right"; g.fillText(label, x - 6, y0 + d * 10 + (upward ? 3 : 0)); g.textAlign = "left";
+    };
+    const full = mode === "trade";
+    if (bi >= 0) arrow(bi, Y(h[bi][4] || h[bi][1]), true, full ? "E1 " + t.price : "E1", ink);
+    (t.exits || []).forEach((x, j) => { const xi = idxOf(x.date); if (xi >= 0) arrow(xi, Y(h[xi][3] || h[xi][1]), false, full ? "X" + (j + 1) + " " + x.price : "X" + (j + 1), +x.price >= k.nbp ? up : dn); });
+    if (full) { g.fillStyle = css("--text-muted"); g.font = "10px system-ui, sans-serif"; g.fillText(fmtDate(h[0][0]), 4, PH + 4); g.textAlign = "right"; g.fillText(fmtDate(h[n - 1][0]), W - 46, PH + 4); g.textAlign = "left"; }
+  }
   function mini(t, k, capNow) {
     const box = $("minis").appendChild(el("div", { class: "mini" }));
     const top = box.appendChild(el("div", { class: "t" })); top.appendChild(el("span", null, t.sym));
@@ -433,49 +533,110 @@ footer { margin-top: 26px; font-size: 12px; color: var(--text-muted); text-align
     const r2 = (v) => (v == null ? null : Math.round(v * 100) / 100);
     bd.appendChild(el("span", { class: "rbadge " + cls(r2(k.r)) }, k.r != null ? rfmt(k.r) + "R" : "–"));
     const ret = capNow ? (k.total / capNow) * 100 : null; bd.appendChild(el("span", { class: cls(r2(ret)) }, pct(ret, 2)));
-    const cv = box.appendChild(el("canvas"));
-    requestAnimationFrame(() => {
-      const [g, W, Hh] = setupCanvas(cv);
-      const all = P.hist[t.sym] || [];
-      const h = all.slice(-60);
-      if (h.length < 2) { g.fillStyle = css("--text-muted"); g.fillText("No price history yet", 4, 14); return; }
-      const up = css("--teal"), dn = css("--clay"), ink = css("--text-primary"), grid = css("--border"), blue = "#1f8fff";
-      const st = +(t.curStop || t.stop) || null;
-      const vals = h.flatMap((x) => [x[3] || x[1], x[4] || x[1]]).concat([k.nbp]).concat(st ? [st] : []);
-      const lo = Math.min(...vals) * 0.99, hi = Math.max(...vals) * 1.01;
-      const VH = Hh * 0.2, PH = Hh - VH - 6, n = h.length, bw = (W - 4) / n;
-      const X = (i) => 2 + bw * (i + 0.5), Y = (v) => 4 + (1 - (v - lo) / (hi - lo)) * (PH - 8);
-      g.strokeStyle = grid; g.lineWidth = 1;
-      for (let q = 1; q < 4; q++) { const y = 4 + (q / 4) * (PH - 8); g.beginPath(); g.moveTo(0, y); g.lineTo(W, y); g.stroke(); }
-      // volume coloured like Nitin's Simple Volume (pocket pivots in blue)
-      const idx0 = all.length - n, vmax = Math.max(...h.map((x) => x[5] || 0)) || 1;
-      const vc = volColors(all.map((x) => ({ close: x[1], volume: x[5] || 0 })), { blue, green: up, red: dn, orange: "#f0a030", grey: css("--text-muted") }).slice(idx0);
-      h.forEach((x, i) => {
-        g.fillStyle = vc[i];
-        const vh = ((x[5] || 0) / vmax) * (VH - 2); g.fillRect(X(i) - bw * 0.35, Hh - vh, Math.max(1, bw * 0.7), vh);
-      });
-      // candles
-      h.forEach((x, i) => {
-        const c = x[1], o = x[2] || c, hh = x[3] || Math.max(o, c), ll = x[4] || Math.min(o, c), col = c >= o ? up : dn;
-        g.strokeStyle = col; g.fillStyle = col; g.lineWidth = 1;
-        g.beginPath(); g.moveTo(X(i), Y(hh)); g.lineTo(X(i), Y(ll)); g.stroke();
-        const y1 = Y(Math.max(o, c)), y2 = Y(Math.min(o, c)); g.fillRect(X(i) - bw * 0.35, y1, Math.max(1, bw * 0.7), Math.max(1, y2 - y1));
-      });
-      // stop (solid) and cost (dotted) lines from the buy bar on
-      let bi = h.findIndex((x) => x[0] >= t.date); const from = bi >= 0 ? X(bi) - bw : 0;
-      const line = (v, dash) => { g.strokeStyle = ink; g.lineWidth = 1.2; g.setLineDash(dash); g.beginPath(); g.moveTo(from, Y(v)); g.lineTo(W, Y(v)); g.stroke(); g.setLineDash([]); };
-      if (st) line(st, []); line(k.nbp, [2, 2]);
-      // arrows: E1 under the buy bar, X1.. above each sell bar
-      const arrow = (i, yTip, upward, label, col) => {
-        const x = X(i); g.fillStyle = col; g.strokeStyle = col; g.lineWidth = 2;
-        const d = upward ? 1 : -1, y0 = yTip + d * 4;
-        g.beginPath(); g.moveTo(x, y0); g.lineTo(x - 4, y0 + d * 6); g.lineTo(x + 4, y0 + d * 6); g.closePath(); g.fill();
-        g.beginPath(); g.moveTo(x, y0 + d * 6); g.lineTo(x, y0 + d * 13); g.stroke();
-        g.font = "600 10.5px system-ui, sans-serif"; g.textAlign = "right"; g.fillText(label, x - 6, y0 + d * 10 + (upward ? 3 : 0)); g.textAlign = "left";
-      };
-      if (bi >= 0) arrow(bi, Y(h[bi][4] || h[bi][1]), true, "E1", ink);
-      (t.exits || []).forEach((ex, j) => { const xi = h.findIndex((x) => x[0] >= ex.date); if (xi >= 0) arrow(xi, Y(h[xi][3] || h[xi][1]), false, "X" + (j + 1), up); });
+    const cv = box.appendChild(el("canvas")); box.style.cursor = "pointer"; box.title = "Open the trade diary"; box.onclick = () => diary(t);
+    requestAnimationFrame(() => drawTrade(cv, t, k, "recent"));
+  }
+  // every trade as a chart card, newest first
+  let tcFilter = "all";
+  function renderTradeCharts() {
+    const G = $("tcharts"); G.textContent = "";
+    const list = J.trades.map((t) => ({ t, k: calc(t) })).filter(({ k }) =>
+      tcFilter === "open" ? k.openQty > 0 : tcFilter === "closed" ? k.openQty === 0 : tcFilter === "win" ? k.openQty === 0 && k.total > 0 : tcFilter === "loss" ? k.openQty === 0 && k.total <= 0 : true)
+      .sort((a, b) => b.t.date.localeCompare(a.t.date));
+    $("tc-count").textContent = list.length + " trades";
+    if (!list.length) { G.appendChild(el("p", { class: "note" }, "No trades here yet.")); return; }
+    list.forEach(({ t, k }) => {
+      const box = G.appendChild(el("div", { class: "mini tc" }));
+      const top = box.appendChild(el("div", { class: "t" }));
+      const nm = top.appendChild(el("span")); nm.appendChild(el("b", null, t.sym)); nm.appendChild(el("small", null, " " + fmtDate(t.date) + (k.openQty ? " · open" : " → " + fmtDate(k.lastSell))));
+      const bd = top.appendChild(el("span", { class: "bd" }));
+      bd.appendChild(el("span", { class: "rbadge " + cls(Math.round((k.r || 0) * 100) / 100) }, k.r != null ? rfmt(k.r) + "R" : "–"));
+      bd.appendChild(el("span", { class: cls(k.roi) }, pct(k.roi)));
+      const tags = [t.entry, ...(t.exits || []).map((x) => x.tactic), t.weak, t.grade ? "Grade " + t.grade : ""].filter(Boolean);
+      const cv = box.appendChild(el("canvas"));
+      box.appendChild(el("div", { class: "tags" }, [...new Set(tags)].join(" · ") || "Tap to add notes"));
+      box.onclick = () => diary(t); box.title = "Open the trade diary";
+      requestAnimationFrame(() => drawTrade(cv, t, k, "trade"));
     });
+  }
+  [...document.querySelectorAll("#tc-filter button")].forEach((b) => (b.onclick = () => {
+    tcFilter = b.dataset.f; document.querySelectorAll("#tc-filter button").forEach((x) => x.setAttribute("aria-pressed", String(x === b))); renderTradeCharts();
+  }));
+
+  // trade diary: big chart + why I bought, plan, stop history, sells, mistakes, lesson
+  function diary(t) {
+    const k = calc(t), O = $("diary"); O.textContent = ""; O.hidden = false; document.body.style.overflow = "hidden";
+    const close = () => { O.hidden = true; O.textContent = ""; document.body.style.overflow = ""; };
+    O.onclick = (e) => { if (e.target === O) close(); };
+    const P_ = O.appendChild(el("div", { class: "dpanel" }));
+    const hd = P_.appendChild(el("div", { class: "dhead" }));
+    const ti = hd.appendChild(el("div")); ti.appendChild(el("h3", null, t.sym + " · " + (k.openQty ? "open" : "closed")));
+    ti.appendChild(el("p", { class: "sub" }, "Bought " + fmtDate(t.date) + " at " + rs2(+t.price) + " × " + t.qty + (k.openQty ? "" : " · sold " + fmtDate(k.lastSell)) + " · " + k.days + " days · P/L Rs " + rs(k.total) + " (" + pct(k.roi) + ", " + (k.r != null ? rfmt(k.r) + "R" : "–") + ")"));
+    const hb = hd.appendChild(el("div"));
+    const ca = hb.appendChild(el("a", { class: "btn", href: "chart.html?s=" + encodeURIComponent(t.sym) }, "Full chart")); ca.style.textDecoration = "none";
+    btn(hb, "Close", close);
+    const cv = P_.appendChild(el("canvas", { class: "dchart" }));
+    requestAnimationFrame(() => drawTrade(cv, t, k, "trade"));
+    P_.appendChild(el("p", { class: "note" }, "E1 = buy, X = sells (green above your cost, red below), orange step line = your stop and every trailing-stop move, dotted = your cost."));
+
+    const f = P_.appendChild(el("div", { class: "form" }));
+    const fld = (label, tag, val, wide, opts) => {
+      const l = f.appendChild(el("label", wide ? { class: "wide" } : null, label)); const i = l.appendChild(el(tag));
+      if (opts) opts.forEach((v) => i.appendChild(el("option", { value: v }, v || "–")));
+      i.value = val || ""; return i;
+    };
+    const fEntry = fld("Entry tactic", "select", t.entry, false, ENTRY);
+    const fGrade = fld("Execution grade", "select", t.grade, false, ["", "A", "B", "C", "D"]);
+    const fWeak = fld("Weak area", "select", t.weak, false, WEAK);
+    const fWhy = fld("Why I bought (setup)", "textarea", t.notes, true);
+    const fPlan = fld("Plan: target, when I sell, add or not", "textarea", t.plan, true);
+    const fWhat = fld("What happened", "textarea", t.happened, true);
+    const fMis = fld("Mistakes", "textarea", t.mistakes, true);
+    const fLes = fld("Lesson", "textarea", t.lesson, true);
+
+    // stop history
+    const sh = P_.appendChild(el("div", { class: "dsec" })); sh.appendChild(el("b", null, "Stop history (trailing stop)"));
+    const st = sh.appendChild(el("table", { class: "mini-t" }));
+    const drawStops = () => {
+      st.textContent = ""; head(st, ["Date", "Stop", "Locks in", ""]);
+      const tb = st.appendChild(el("tbody"));
+      stopHist(t).forEach((s) => {
+        const tr = tb.appendChild(el("tr"));
+        const lk = ((s.price / k.nbp - 1) * 100);
+        cells(tr, [[fmtDate(s.date) + (s.first ? " (first stop)" : ""), "l"], [rs2(s.price)], [(lk >= 0 ? "+" : "") + lk.toFixed(1) + "% vs cost", cls(lk)]]);
+        const td = tr.appendChild(el("td"));
+        if (!s.first) btn(td, "×", () => { t.stops = (t.stops || []).filter((x) => !(x.date === s.date && +x.price === s.price)); t.curStop = t.stops.length ? t.stops[t.stops.length - 1].price : null; save(); drawStops(); });
+      });
+    };
+    drawStops();
+    const addf = sh.appendChild(el("div", { class: "form" }));
+    const l1 = addf.appendChild(el("label", null, "Date")); const sd = l1.appendChild(el("input", { type: "date" })); sd.value = P.lastDate || today();
+    const l2 = addf.appendChild(el("label", null, "New stop")); const sp = l2.appendChild(el("input", { type: "number", step: "0.01" }));
+    const aa = addf.appendChild(el("div", { class: "actions" }));
+    btn(aa, "Add stop move", () => { if (!+sp.value) return; addStop(t, sd.value || today(), +sp.value); sp.value = ""; drawStops(); });
+
+    // sells
+    if ((t.exits || []).length) {
+      const se = P_.appendChild(el("div", { class: "dsec" })); se.appendChild(el("b", null, "Sells"));
+      const tt = se.appendChild(el("table", { class: "mini-t" })); head(tt, ["Date", "Price", "Qty", "Exit tactic"]);
+      const tb = tt.appendChild(el("tbody"));
+      t.exits.forEach((x) => {
+        const tr = tb.appendChild(el("tr")); cells(tr, [[fmtDate(x.date), "l"], [rs2(+x.price)], [x.qty]]);
+        const td = tr.appendChild(el("td")); const s = td.appendChild(el("select")); EXIT.forEach((v) => s.appendChild(el("option", { value: v }, v))); s.value = x.tactic || ""; s.onchange = () => (x.tactic = s.value);
+      });
+    }
+    const a = P_.appendChild(el("div", { class: "actions" }));
+    btn(a, "Save diary", () => {
+      t.entry = fEntry.value; t.grade = fGrade.value; t.weak = fWeak.value; t.notes = fWhy.value.trim(); t.plan = fPlan.value.trim();
+      t.happened = fWhat.value.trim(); t.mistakes = fMis.value.trim(); t.lesson = fLes.value.trim(); save(); close(); render(); toast("Diary saved");
+    });
+    btn(a, "Cancel", close);
+  }
+  function addStop(t, date, price) {
+    t.stops = t.stops || [];
+    if (!t.stops.length && t.curStop && +t.curStop !== +t.stop) t.stops.push({ date: P.lastDate || today(), price: +t.curStop });
+    t.stops.push({ date, price }); t.stops.sort((a, b) => a.date.localeCompare(b.date));
+    t.curStop = t.stops[t.stops.length - 1].price; save(); render();
   }
   function head(tbl, cols) { const tr = tbl.appendChild(el("thead")).appendChild(el("tr")); cols.forEach((c, i) => tr.appendChild(el("th", i === 0 ? { class: "l" } : null, c))); }
   function cells(tr, arr) {
@@ -628,12 +789,14 @@ footer { margin-top: 26px; font-size: 12px; color: var(--text-muted); text-align
   function confirmDel(t) { return window.confirm("Delete the " + t.sym + " trade from " + fmtDate(t.date) + "?"); }
   function moveStop(t) {
     const box = $("sellbox"); box.textContent = ""; const d = box.appendChild(el("div", { class: "sellbox" }));
-    d.appendChild(el("b", null, "Move stop: " + t.sym));
+    d.appendChild(el("b", null, "Move stop (trailing stop): " + t.sym));
     const f = d.appendChild(el("div", { class: "form" }));
+    const l0 = f.appendChild(el("label", null, "Date")); const dt = l0.appendChild(el("input", { type: "date" })); dt.value = P.lastDate || today();
     const lab = f.appendChild(el("label", null, "New stop")); const inp = lab.appendChild(el("input", { type: "number", step: "0.01" })); inp.value = t.curStop || t.stop || "";
     const a = f.appendChild(el("div", { class: "actions" }));
-    btn(a, "Save", () => { t.curStop = inp.value ? +inp.value : null; save(); box.textContent = ""; render(); toast("Stop moved"); });
+    btn(a, "Save", () => { if (!+inp.value) return; addStop(t, dt.value || today(), +inp.value); box.textContent = ""; toast("Stop moved · saved in the stop history"); });
     btn(a, "Cancel", () => (box.textContent = ""));
+    d.appendChild(el("p", { class: "note" }, "Each move is kept, so the trade chart and diary show every trailing stop. Use Sell only when you actually sell."));
   }
   function sellForm(t) {
     const k = calc(t), box = $("sellbox"); box.textContent = "";
@@ -661,17 +824,7 @@ footer { margin-top: 26px; font-size: 12px; color: var(--text-muted); text-align
     btn(a, "Cancel", () => (box.textContent = ""));
     d.scrollIntoView({ behavior: "smooth", block: "nearest" });
   }
-  function review(t) {
-    const box = $("sellbox"); box.textContent = ""; const d = box.appendChild(el("div", { class: "sellbox" }));
-    d.appendChild(el("b", null, "Review " + t.sym));
-    const f = d.appendChild(el("div", { class: "form" }));
-    const l1 = f.appendChild(el("label", null, "Weak area")); const weak = l1.appendChild(el("select")); WEAK.forEach((v) => weak.appendChild(el("option", { value: v }, v || "–"))); weak.value = t.weak || "";
-    const l2 = f.appendChild(el("label", { class: "wide" }, "Lesson")); const les = l2.appendChild(el("textarea")); les.value = t.lesson || "";
-    const a = d.appendChild(el("div", { class: "actions" }));
-    btn(a, "Save", () => { t.weak = weak.value; t.lesson = les.value.trim(); save(); box.textContent = ""; render(); });
-    btn(a, "Cancel", () => (box.textContent = ""));
-    $("open").scrollIntoView({ behavior: "smooth" });
-  }
+
 
   // calculator
   function calcBox() {
@@ -707,9 +860,9 @@ footer { margin-top: 26px; font-size: 12px; color: var(--text-muted); text-align
   function download(name, text, type) { const a = el("a", { href: URL.createObjectURL(new Blob([text], { type })), download: name }); document.body.appendChild(a); a.click(); a.remove(); }
   $("exp").onclick = () => download("journal-backup-" + today() + ".json", JSON.stringify(J, null, 1), "application/json");
   $("expcsv").onclick = () => {
-    const rows = [["Symbol", "Buy Date", "Buy Price", "Qty", "Stop", "Entry", "Sell Date", "Sell Price", "Sell Qty", "Exit", "Net P/L", "Weak", "Lesson"]];
+    const rows = [["Symbol", "Buy Date", "Buy Price", "Qty", "Stop", "Entry", "Sell Date", "Sell Price", "Sell Qty", "Exit", "Net P/L", "Weak", "Lesson", "Why bought", "Plan", "What happened", "Mistakes", "Grade", "Stop moves"]];
     J.trades.forEach((t) => { const k = calc(t); const ex = t.exits.length ? t.exits : [{}];
-      ex.forEach((x) => rows.push([t.sym, t.date, t.price, t.qty, t.stop ?? "", t.entry || "", x.date || "", x.price || "", x.qty || "", x.tactic || "", x._pl != null ? x._pl.toFixed(2) : (k.unreal || 0).toFixed(2), t.weak || "", t.lesson || ""])); });
+      ex.forEach((x) => rows.push([t.sym, t.date, t.price, t.qty, t.stop ?? "", t.entry || "", x.date || "", x.price || "", x.qty || "", x.tactic || "", x._pl != null ? x._pl.toFixed(2) : (k.unreal || 0).toFixed(2), t.weak || "", t.lesson || "", t.notes || "", t.plan || "", t.happened || "", t.mistakes || "", t.grade || "", stopHist(t).slice(1).map((s) => s.date + " " + s.price).join("; ")])); });
     download("journal-trades-" + today() + ".csv", rows.map((r) => r.map((c) => '"' + String(c).replace(/"/g, '""') + '"').join(",")).join("\n"), "text/csv");
   };
   $("imp").addEventListener("change", (e) => {
@@ -775,6 +928,10 @@ footer { margin-top: 26px; font-size: 12px; color: var(--text-muted); text-align
         if (syms.has(sym)) { const p = txt.slice(i, j).split(","); (P.hist[sym] = P.hist[sym] || []).push([p[0], +p[5], +p[2], +p[3], +p[4], +p[7]]); }
         i = j + 1;
       }
+    }).then(() => Promise.all([...syms].filter((s) => J.trades.some((t) => t.sym === s && t.date < "2026-03-01")).map((s) =>
+      fetch("data/chart/" + encodeURIComponent(s) + ".json").then((r) => (r.ok ? r.json() : [])).catch(() => []).then((h) => {
+        P.hist[s] = h.map((x) => [x[0], x[4], x[1], x[2], x[3], x[5]]).concat(P.hist[s] || []);
+      })))).then(() => {
       Object.keys(P.hist).forEach((k) => {
         // a few days have two rows for one stock; keep the one with more volume
         const m = new Map(); P.hist[k].forEach((x) => { const o = m.get(x[0]); if (!o || (x[5] || 0) > (o[5] || 0)) m.set(x[0], x); });
