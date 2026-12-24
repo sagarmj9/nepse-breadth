@@ -108,7 +108,7 @@ kbd { font: 11px ui-monospace, monospace; border: 1px solid var(--border); borde
   <div class="chartbox"><div class="legend" id="legend"></div><div id="chart"></div></div>
   <p class="note">
     Daily data from the Nepal Stock Exchange (2019 to the latest close; updates every trading day). Zoom stays the same when you change stock or refresh.
-    Blue volume = 1.5× the 50-day average or more. RS line = stock ÷ NEPSE, with its 20-period average (dotted).
+    Volume colours follow Finally Nitin's Simple Volume: blue = pocket pivot (up day with more volume than any down day in the last 10), green/red = up/down day above the 50-day average, orange = very dry volume, grey = the rest. RS line = stock ÷ NEPSE, with its 20-period average (dotted).
     Keys: <kbd>←</kbd>/<kbd>→</kbd> step in replay, <kbd>↑</kbd>/<kbd>↓</kbd> previous/next stock. Charts by <a href="https://www.tradingview.com/" target="_blank" rel="noopener">TradingView</a> Lightweight Charts™ (free, Apache 2.0).
   </p>
 </div>
@@ -197,6 +197,22 @@ kbd { font: 11px ui-monospace, monospace; border: 1px solid var(--border); borde
     });
   }
 
+  // Volume colours = Finally Nitin's "Simple Volume with Pocket Pivots" (TradingView):
+  // blue = pocket pivot (up day with more volume than every down day in the last 10),
+  // green / red = up / down day above the 50-day average, orange = dry (1/5 of the average or less,
+  // or the lowest in a quarter), grey = everything else. bars: [{close, volume}]
+  function volColors(bars, C) {
+    return bars.map((b, i) => {
+      const pv = bars[i - 1]; if (!pv) return C.grey;
+      const up = b.close > pv.close, down = b.close < pv.close;
+      const past = bars.slice(Math.max(0, i - 50), i), avg = past.length ? past.reduce((a, x) => a + x.volume, 0) / past.length : 0;
+      if (up) { let mx = -1; for (let k = Math.max(1, i - 10); k < i; k++) if (bars[k].close < bars[k - 1].close) mx = Math.max(mx, bars[k].volume); if (mx >= 0 && b.volume > mx) return C.blue; }
+      if (avg && b.volume > avg) return up ? C.green : down ? C.red : C.grey;
+      const q = bars.slice(Math.max(0, i - 62), i);
+      if ((avg && b.volume <= avg / 5) || (q.length >= 40 && b.volume < Math.min(...q.map((x) => x.volume)))) return C.orange;
+      return C.grey;
+    });
+  }
   // ---------- draw
   function journalTrades() { try { const j = JSON.parse(localStorage.getItem("sagar_journal_v1")); return (j && j.trades) || []; } catch (e) { return []; } }
   function draw(keepRange) {
@@ -206,10 +222,11 @@ kbd { font: 11px ui-monospace, monospace; border: 1px solid var(--border); borde
     bars = full.slice(0, n);
     const up = css("--teal"), dn = css("--clay");
     candles.setData(bars);
-    // volume, blue when >= 1.5x the 50-bar average
+    // volume
     const vs = bars.map((b) => b.volume), va = new Array(bars.length).fill(null);
     sma(vs, 50).forEach(([i, v]) => (va[i] = v));
-    vol.setData(st.vol ? bars.map((b, i) => ({ time: b.time, value: b.volume, color: (va[i - 1] && b.volume >= va[i - 1] * 1.5 ? "#2e9be0" : b.close >= b.open ? up : dn) + "cc" })) : []);
+    const vc = volColors(bars, { blue: "#2e7de0", green: up, red: dn, orange: "#f0a030", grey: css("--text-muted") + "88" });
+    vol.setData(st.vol ? bars.map((b, i) => ({ time: b.time, value: b.volume, color: vc[i] })) : []);
     volAvg.setData(st.vol ? bars.map((b, i) => (va[i] != null ? { time: b.time, value: va[i] } : { time: b.time })) : []);
     // moving averages
     const cl = bars.map((b) => b.close);
