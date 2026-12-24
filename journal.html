@@ -116,7 +116,7 @@ footer { margin-top: 26px; font-size: 12px; color: var(--text-muted); text-align
   <header>
     <div class="brand">
       <h1>Trading Journal <span class="by">· by Sagar</span>
-        <span class="markets"><a href="./">Breadth</a><a href="scan.html">Scanner</a><a href="journal.html" aria-current="page">Journal</a></span></h1>
+        <span class="markets"><a href="./">Breadth</a><a href="scan.html">Scanner</a><a href="journal.html" aria-current="page">Journal</a><a href="chart.html">Chart</a></span></h1>
       <p id="updated">Loading prices…</p>
     </div>
     <div class="themes" id="theme" role="group" aria-label="Colour theme"><button type="button" data-t="light">Light</button><button type="button" data-t="dark">Dark</button><button type="button" data-t="blue">Blue</button></div>
@@ -143,7 +143,7 @@ footer { margin-top: 26px; font-size: 12px; color: var(--text-muted); text-align
     <div class="table-wrap" style="margin-top:12px"><table id="open"></table></div>
     <div id="sellbox"></div>
     <div class="minis" id="minis"></div>
-    <p class="note">Size, open risk and return are % of your capital. Open risk = what you lose if every stop is hit; "breakeven" means the stop is at or above your cost. R = profit ÷ the risk you planned at entry. Charts: last 60 trading days with volume (blue = 1.5× the 50-day average or more). E1 = your buy, X1 = a sell. Solid line = stop, dotted line = your cost.</p>
+    <p class="note">Size, open risk and return are % of your capital. Open risk = what you lose if every stop is hit; "breakeven" means the stop is at or above your cost. R = profit ÷ the risk you planned at entry. Charts: last 60 trading days with volume coloured like Nitin's Simple Volume: blue = pocket pivot, green/red = above the 50-day average, orange = very dry, grey = the rest. E1 = your buy, X1 = a sell. Solid line = stop, dotted line = your cost.</p>
   </section>
 
   <section class="card">
@@ -370,7 +370,7 @@ footer { margin-top: 26px; font-size: 12px; color: var(--text-muted); text-align
         const tr = tb.appendChild(el("tr"));
         const st = t.curStop || t.stop;
         const rTd = tr.appendChild(el("td", { class: "l" })); rTd.appendChild(el("span", { class: "rbadge " + cls(Math.round((k.r || 0) * 100) / 100) }, rfmt(k.r))); sumR += k.r || 0;
-        const nm = tr.appendChild(el("td", { class: "l nm" })); const a = nm.appendChild(el("a", { href: "https://nepsealpha.com/trading/chart?symbol=" + encodeURIComponent(t.sym), target: "_blank", rel: "noopener" }));
+        const nm = tr.appendChild(el("td", { class: "l nm" })); const a = nm.appendChild(el("a", { href: "chart.html?s=" + encodeURIComponent(t.sym) }));
         a.appendChild(el("b", null, t.sym)); a.style.color = "inherit"; a.style.textDecoration = "none"; nm.appendChild(el("small", null, (t.entry || "swing") + " · " + k.days + "D"));
         const orisk = k.openRisk != null ? k.openRisk : null;
         cells(tr, [[k.openQty + (k.soldQty ? " / " + t.qty : "")], [rs2(k.nbp)], [k.close != null ? rs2(k.close) : "–"], [st ? rs2(+st) : "–"],
@@ -410,6 +410,22 @@ footer { margin-top: 26px; font-size: 12px; color: var(--text-muted); text-align
     renderCharts();
     renderDeps();
   }
+  // Volume colours = Finally Nitin's "Simple Volume with Pocket Pivots" (TradingView):
+  // blue = pocket pivot (up day with more volume than every down day in the last 10),
+  // green / red = up / down day above the 50-day average, orange = dry (1/5 of the average or less,
+  // or the lowest in a quarter), grey = everything else. bars: [{close, volume}]
+  function volColors(bars, C) {
+    return bars.map((b, i) => {
+      const pv = bars[i - 1]; if (!pv) return C.grey;
+      const up = b.close > pv.close, down = b.close < pv.close;
+      const past = bars.slice(Math.max(0, i - 50), i), avg = past.length ? past.reduce((a, x) => a + x.volume, 0) / past.length : 0;
+      if (up) { let mx = -1; for (let k = Math.max(1, i - 10); k < i; k++) if (bars[k].close < bars[k - 1].close) mx = Math.max(mx, bars[k].volume); if (mx >= 0 && b.volume > mx) return C.blue; }
+      if (avg && b.volume > avg) return up ? C.green : down ? C.red : C.grey;
+      const q = bars.slice(Math.max(0, i - 62), i);
+      if ((avg && b.volume <= avg / 5) || (q.length >= 40 && b.volume < Math.min(...q.map((x) => x.volume)))) return C.orange;
+      return C.grey;
+    });
+  }
   function mini(t, k, capNow) {
     const box = $("minis").appendChild(el("div", { class: "mini" }));
     const top = box.appendChild(el("div", { class: "t" })); top.appendChild(el("span", null, t.sym));
@@ -431,13 +447,11 @@ footer { margin-top: 26px; font-size: 12px; color: var(--text-muted); text-align
       const X = (i) => 2 + bw * (i + 0.5), Y = (v) => 4 + (1 - (v - lo) / (hi - lo)) * (PH - 8);
       g.strokeStyle = grid; g.lineWidth = 1;
       for (let q = 1; q < 4; q++) { const y = 4 + (q / 4) * (PH - 8); g.beginPath(); g.moveTo(0, y); g.lineTo(W, y); g.stroke(); }
-      // volume, blue when >= 1.5x 50-day average
+      // volume coloured like Nitin's Simple Volume (pocket pivots in blue)
       const idx0 = all.length - n, vmax = Math.max(...h.map((x) => x[5] || 0)) || 1;
+      const vc = volColors(all.map((x) => ({ close: x[1], volume: x[5] || 0 })), { blue, green: up, red: dn, orange: "#f0a030", grey: css("--text-muted") }).slice(idx0);
       h.forEach((x, i) => {
-        const past = all.slice(Math.max(0, idx0 + i - 50), idx0 + i).map((y) => y[5] || 0);
-        const avg = past.length ? past.reduce((a, b) => a + b, 0) / past.length : 0;
-        const o = x[2] || x[1], c = x[1];
-        g.fillStyle = avg && x[5] >= avg * 1.5 ? blue : c >= o ? up : dn;
+        g.fillStyle = vc[i];
         const vh = ((x[5] || 0) / vmax) * (VH - 2); g.fillRect(X(i) - bw * 0.35, Hh - vh, Math.max(1, bw * 0.7), vh);
       });
       // candles
