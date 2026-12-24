@@ -73,6 +73,8 @@ table { border-collapse: separate; border-spacing: 0; width: 100%; font-size: 13
 th, td { padding: 7px 10px; text-align: right; white-space: nowrap; border-bottom: 1px solid var(--border); }
 th:first-child, td:first-child { text-align: left; }
 td.l, th.l { text-align: left; }
+td small.slp { display: block; font-size: 11px; opacity: .8; }
+  td.muted { opacity: .55; font-size: 12px; }
 thead th { position: sticky; top: 0; background: var(--surface-2); font-weight: 600; font-size: 12px; z-index: 1; }
 .up { color: var(--teal); } .down { color: var(--clay); }
 .muted { color: var(--text-muted); }
@@ -388,7 +390,7 @@ footer { margin-top: 26px; font-size: 12px; color: var(--text-muted); text-align
     open.forEach((x) => $("dots").appendChild(el("i", { class: atCost.includes(x) ? "g" : "" })));
     if (!open.length) O.appendChild(el("tbody")).appendChild(el("tr")).appendChild(el("td", { class: "empty" }, "No open trades. Add one below."));
     else {
-      head(O, ["R", "Name", "Qty", "Net buy", "Last", "Stop", "Size", "Open risk", "Return", ""]);
+      head(O, ["R", "Name", "Qty", "Net buy", "Last", "Initial SL", "Trailing SL", "Size", "Open risk", "Return", ""]);
       const tb = O.appendChild(el("tbody"));
       let sumR = 0;
       open.sort((a, b) => (b.k.r ?? -99) - (a.k.r ?? -99)).forEach(({ t, k }) => {
@@ -398,7 +400,9 @@ footer { margin-top: 26px; font-size: 12px; color: var(--text-muted); text-align
         const nm = tr.appendChild(el("td", { class: "l nm" })); const a = nm.appendChild(el("a", { href: "chart.html?s=" + encodeURIComponent(t.sym) }));
         a.appendChild(el("b", null, t.sym)); a.style.color = "inherit"; a.style.textDecoration = "none"; nm.appendChild(el("small", null, (t.entry || "swing") + " · " + k.days + "D"));
         const orisk = k.openRisk != null ? k.openRisk : null;
-        cells(tr, [[k.openQty + (k.soldQty ? " / " + t.qty : "")], [rs2(k.nbp)], [k.close != null ? rs2(k.close) : "–"], [st ? rs2(+st) : "–"],
+        cells(tr, [[k.openQty + (k.soldQty ? " / " + t.qty : "")], [rs2(k.nbp)], [k.close != null ? rs2(k.close) : "–"]]);
+        slCell(tr, t.stop, k.nbp, true); slCell(tr, t.curStop && +t.curStop !== +t.stop ? t.curStop : null, k.nbp, false);
+        cells(tr, [
           [capNow ? ((k.mv / capNow) * 100).toFixed(1) + "%" : "–"]]);
         const orTd = tr.appendChild(el("td"));
         if (orisk == null) orTd.textContent = "no stop"; else if (orisk <= 0) { orTd.textContent = "breakeven"; orTd.className = "be"; } else orTd.textContent = ((orisk / capNow) * 100).toFixed(2) + "%";
@@ -408,7 +412,7 @@ footer { margin-top: 26px; font-size: 12px; color: var(--text-muted); text-align
         mini(t, k, capNow);
       });
       const tf = O.appendChild(el("tfoot")).appendChild(el("tr"));
-      cells(tf, [[rfmt(sumR), "l"], ["book · " + open.length + " open", "l"], [""], [""], [""], [""],
+      cells(tf, [[rfmt(sumR), "l"], ["book · " + open.length + " open", "l"], [""], [""], [""], [""], [""],
         [capNow ? ((mv / capNow) * 100).toFixed(1) + "%" : "–"], [capNow ? ((Math.max(0, openRisk) / capNow) * 100).toFixed(2) + "%" : "–"], [capNow ? pct((unreal / capNow) * 100, 2) : "–", cls(unreal)], [""]]);
     }
 
@@ -416,7 +420,7 @@ footer { margin-top: 26px; font-size: 12px; color: var(--text-muted); text-align
     const C = $("closed"); C.textContent = "";
     if (!closed.length) C.appendChild(el("tbody")).appendChild(el("tr")).appendChild(el("td", { class: "empty" }, "No closed trades yet."));
     else {
-      head(C, ["Stock", "Bought", "Sold", "Days", "Qty", "Size", "Risk", "Net buy", "Avg sell", "P/L (Rs)", "ROI", "On capital", "R", "SL %", "Entry", "Exit", "Weak area", "Lesson", ""]);
+      head(C, ["Stock", "Bought", "Sold", "Days", "Qty", "Size", "Risk", "Net buy", "Avg sell", "P/L (Rs)", "ROI", "On capital", "R", "Initial SL", "Trailing SL", "Entry", "Exit", "Weak area", "Lesson", ""]);
       const tb = C.appendChild(el("tbody"));
       closed.sort((a, b) => b.k.lastSell.localeCompare(a.k.lastSell)).forEach(({ t, k }) => {
         const tr = tb.appendChild(el("tr"));
@@ -426,7 +430,10 @@ footer { margin-top: 26px; font-size: 12px; color: var(--text-muted); text-align
           [t.sym, "l"], [fmtDate(t.date)], [fmtDate(k.lastSell)], [k.days], [t.qty + (t.exits.length > 1 ? " (" + t.exits.length + " sells)" : "")],
           [capB ? ((k.cost / capB) * 100).toFixed(1) + "%" : "–"], [capB && k.risk ? ((k.risk / capB) * 100).toFixed(2) + "%" : "–"], [rs2(k.nbp)], [rs2(avgSell)], [rs(k.total), cls(k.total)],
           [pct(k.roi), cls(k.roi)], [cap ? pct((k.total / cap) * 100, 2) : "–", cls(k.total)], [k.r != null ? k.r.toFixed(1) : "–", cls(k.r)],
-          [k.slPct != null ? k.slPct.toFixed(1) + "%" : "–"], [t.entry || "", "l"], [[...new Set(t.exits.map((x) => x.tactic).filter(Boolean))].join(", "), "l"],
+        ]);
+        slCell(tr, t.stop, k.nbp, true); slCell(tr, t.curStop && +t.curStop !== +t.stop ? t.curStop : null, k.nbp, false);
+        cells(tr, [
+          [t.entry || "", "l"], [[...new Set(t.exits.map((x) => x.tactic).filter(Boolean))].join(", "), "l"],
           [t.weak || "", "l"], [t.lesson || "", "l"],
         ]);
         const td = tr.appendChild(el("td")); btn(td, "Diary", () => diary(t)); btn(td, "Edit", () => editTrade(t)); btn(td, "×", () => delTrade(t));
@@ -436,6 +443,13 @@ footer { margin-top: 26px; font-size: 12px; color: var(--text-muted); text-align
     renderStats(closed, dd);
     renderCharts();
     renderDeps();
+  }
+  // Stop cell: price, then % below cost (initial) or % locked in vs cost (trailing).
+  function slCell(tr, price, nbp, initial) {
+    const td = tr.appendChild(el("td"));
+    if (price == null || price === "" || isNaN(+price)) { td.textContent = initial ? "–" : "not moved"; if (!initial) td.className = "muted"; return; }
+    td.appendChild(document.createTextNode(rs2(+price)));
+    if (nbp) { const d = ((+price - nbp) / nbp) * 100; td.appendChild(el("small", { class: "slp " + (initial ? "" : cls(Math.round(d * 10) / 10)) }, (initial ? "−" + Math.abs(d).toFixed(1) + "%" : (d >= 0 ? "+" : "") + d.toFixed(1) + "% vs cost"))); }
   }
   // Volume colours = Finally Nitin's "Simple Volume with Pocket Pivots" (TradingView):
   // blue = pocket pivot (up day with more volume than every down day in the last 10),
