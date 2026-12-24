@@ -1,0 +1,350 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Chart · by Sagar</title>
+<style>
+:root {
+  color-scheme: light;
+  --bg: #f6f5f2; --surface-1: #fcfcfb; --surface-2: #f0efeb; --border: #e2e0da;
+  --text-primary: #0b0b0b; --text-secondary: #52514e; --text-muted: #7a7973;
+  --teal: #1f9e88; --clay: #df6a42; --accent: #111827; --hl: var(--teal);
+}
+@media (prefers-color-scheme: dark) {
+  :root:where(:not([data-theme="light"]):not([data-theme="blue"])) {
+    color-scheme: dark;
+    --bg: #121211; --surface-1: #1a1a19; --surface-2: #232321; --border: #33322f;
+    --text-primary: #f0efec; --text-secondary: #c3c2b7; --text-muted: #8f8e86;
+    --teal: #7ae6ce; --clay: #ff8e68; --accent: #f0efec;
+  }
+}
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --bg: #121211; --surface-1: #1a1a19; --surface-2: #232321; --border: #33322f;
+  --text-primary: #f0efec; --text-secondary: #c3c2b7; --text-muted: #8f8e86;
+  --teal: #7ae6ce; --clay: #ff8e68; --accent: #f0efec;
+}
+/* Blue theme = Sagar's "Beyond Ordinary Blue" (sky #F5F8FF, navy #122A3F, blue #1784C7, orange #FF8A3D) */
+:root[data-theme="blue"] {
+  color-scheme: dark;
+  --bg: #0E2236; --surface-1: #122A3F; --surface-2: #1A3654; --border: #24476B;
+  --text-primary: #F5F8FF; --text-secondary: #C3D3E6; --text-muted: #8AA3BF;
+  --teal: #7ae6ce; --clay: #ff8e68; --accent: #5BB4EA;
+  --hl: #2E9BE0;
+}
+.themes { display: inline-flex; border: 1px solid var(--border); border-radius: 8px; overflow: hidden; }
+.themes button { border: 0; background: var(--surface-1); color: var(--text-secondary); font: inherit; font-size: 13px; padding: 6px 11px; cursor: pointer; transition: background-color .15s ease, color .15s ease; }
+.themes button + button { border-left: 1px solid var(--border); }
+.themes button:hover { color: var(--text-primary); background: var(--surface-2); }
+.themes button[aria-pressed="true"] { background: var(--accent); color: var(--bg); }
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--text-primary); font: 15px/1.5 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+.wrap { max-width: 1180px; margin: 0 auto; padding: 20px 18px 40px; }
+header { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+.brand h1 { margin: 0; font-size: 24px; letter-spacing: -0.01em; }
+.brand p { margin: 2px 0 0; color: var(--text-secondary); font-size: 13px; }
+.brand .by { color: var(--text-muted); font-weight: 500; }
+.markets { display: inline-flex; gap: 4px; margin-left: 10px; vertical-align: middle; }
+.markets a { font-size: 13px; padding: 3px 10px; border-radius: 999px; border: 1px solid var(--border); color: var(--text-secondary); text-decoration: none; }
+.markets a[aria-current="page"] { background: var(--accent); color: var(--bg); border-color: var(--accent); }
+.bar { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-top: 14px; }
+.bar input[type=text] { font: inherit; font-size: 14px; padding: 6px 10px; border: 1px solid var(--border); border-radius: 8px; background: var(--surface-1); color: var(--text-primary); width: 130px; text-transform: uppercase; }
+.seg { display: inline-flex; border: 1px solid var(--border); border-radius: 8px; overflow: hidden; }
+.seg button { border: 0; background: var(--surface-1); color: var(--text-secondary); font: inherit; font-size: 13px; padding: 6px 10px; cursor: pointer; }
+.seg button + button { border-left: 1px solid var(--border); }
+.seg button[aria-pressed="true"] { background: var(--accent); color: var(--bg); }
+.chk { font-size: 13px; color: var(--text-secondary); display: inline-flex; align-items: center; gap: 4px; cursor: pointer; user-select: none; }
+.chk i { width: 12px; height: 3px; border-radius: 2px; display: inline-block; }
+.btn[aria-pressed="true"] { background: var(--accent); color: var(--bg); border-color: var(--accent); }
+.chartbox { position: relative; margin-top: 12px; border: 1px solid var(--border); border-radius: 12px; overflow: hidden; background: var(--surface-1); }
+#chart { height: min(72vh, 680px); }
+.legend { position: absolute; left: 12px; top: 8px; z-index: 3; font-size: 12.5px; pointer-events: none; line-height: 1.55; font-variant-numeric: tabular-nums; }
+.legend b { font-size: 15px; margin-right: 6px; }
+.legend .up { color: var(--teal); } .legend .down { color: var(--clay); }
+.legend span { margin-right: 8px; }
+.replay { display: none; gap: 6px; align-items: center; margin-top: 10px; font-size: 13px; color: var(--text-secondary); flex-wrap: wrap; }
+.replay.on { display: flex; }
+.note { font-size: 12.5px; color: var(--text-muted); margin-top: 10px; line-height: 1.6; }
+kbd { font: 11px ui-monospace, monospace; border: 1px solid var(--border); border-radius: 4px; padding: 0 4px; background: var(--surface-2); }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="brand">
+      <h1>Chart <span class="by">· by Sagar</span>
+        <span class="markets"><a href="./">Breadth</a><a href="scan.html">Scanner</a><a href="journal.html">Journal</a><a href="chart.html" aria-current="page">Chart</a></span></h1>
+      <p id="upd">Loading…</p>
+    </div>
+    <div class="themes" id="theme" role="group" aria-label="Colour theme"><button type="button" data-t="light">Light</button><button type="button" data-t="dark">Dark</button><button type="button" data-t="blue">Blue</button></div>
+  </header>
+
+  <div class="bar">
+    <button class="btn" id="prev" type="button" title="Previous stock">‹</button>
+    <input type="text" id="sym" list="syms" autocomplete="off" spellcheck="false" aria-label="Stock symbol">
+    <datalist id="syms"></datalist>
+    <button class="btn" id="next" type="button" title="Next stock">›</button>
+    <div class="seg" id="tf"><button type="button" data-tf="D">Daily</button><button type="button" data-tf="W">Weekly</button></div>
+    <span id="mas"></span>
+    <label class="chk"><input type="checkbox" id="c-vol"> Volume</label>
+    <label class="chk"><input type="checkbox" id="c-rs"> RS line</label>
+    <label class="chk"><input type="checkbox" id="c-trades"> My trades</label>
+    <button class="btn" id="hline" type="button" title="Then click on the chart to place a horizontal line">+ Line</button>
+    <button class="btn" id="clear" type="button">Clear lines</button>
+    <button class="btn" id="rp" type="button" title="Hide the future and step forward bar by bar">Bar replay</button>
+  </div>
+  <div class="replay" id="rpbar">
+    <span id="rpinfo"></span>
+    <button class="btn" id="rp-back" type="button">◀ Back</button>
+    <button class="btn" id="rp-fwd" type="button">Next ▶</button>
+    <button class="btn" id="rp-play" type="button">Play</button>
+    <div class="seg" id="rp-speed"><button type="button" data-ms="1000">1×</button><button type="button" data-ms="400">2×</button><button type="button" data-ms="120">5×</button></div>
+    <span>Click a candle to restart the replay from there.</span>
+    <button class="btn" id="rp-exit" type="button">Exit replay</button>
+  </div>
+
+  <div class="chartbox"><div class="legend" id="legend"></div><div id="chart"></div></div>
+  <p class="note">
+    Daily data from the Nepal Stock Exchange (2019 to the latest close; updates every trading day). Zoom stays the same when you change stock or refresh.
+    Blue volume = 1.5× the 50-day average or more. RS line = stock ÷ NEPSE, with its 20-period average (dotted).
+    Keys: <kbd>←</kbd>/<kbd>→</kbd> step in replay, <kbd>↑</kbd>/<kbd>↓</kbd> previous/next stock. Charts by <a href="https://www.tradingview.com/" target="_blank" rel="noopener">TradingView</a> Lightweight Charts™ (free, Apache 2.0).
+  </p>
+</div>
+
+<script src="vendor/lightweight-charts.standalone.production.js"></script>
+<script>
+(() => {
+  "use strict";
+  const root = document.documentElement, $ = (id) => document.getElementById(id);
+  const LS = (k, d) => { try { const v = JSON.parse(localStorage.getItem("chart_" + k)); return v == null ? d : v; } catch (e) { return d; } };
+  const SS = (k, v) => { try { localStorage.setItem("chart_" + k, JSON.stringify(v)); } catch (e) {} };
+  const css = (n) => getComputedStyle(root).getPropertyValue(n).trim();
+
+  // theme (shared with the other pages)
+  try { const t = localStorage.getItem("theme"); if (t) root.setAttribute("data-theme", t); } catch (e) {}
+  const themeBtns = [...document.querySelectorAll("#theme button")];
+  const markTheme = () => { const cur = root.getAttribute("data-theme") || (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light"); themeBtns.forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.t === cur))); };
+  themeBtns.forEach((b) => b.addEventListener("click", () => { root.setAttribute("data-theme", b.dataset.t); try { localStorage.setItem("theme", b.dataset.t); } catch (e) {} markTheme(); applyColors(); draw(true); }));
+  markTheme();
+
+  // settings
+  const MA = { D: [10, 20, 50, 200], W: [10, 30, 40] };
+  const MA_COL = { 10: "#e0a100", 20: "#2e9be0", 30: "#2e9be0", 40: "#9b59b6", 50: "#9b59b6", 200: "#e04f8f" };
+  const st = { sym: LS("sym", "NABIL"), tf: LS("tf", "D"), ma: LS("ma", { 10: true, 20: true, 30: true, 40: true, 50: true, 200: true }),
+    vol: LS("vol", true), rs: LS("rs", true), trades: LS("trades", true), span: LS("span", { D: 140, W: 80 }), lines: LS("lines", {}) };
+  let ALL = [], SYMS = [], P26 = null, IDX = null, bars = [], cut = null, timer = null, placing = false, lineObjs = [];
+
+  // ---------- chart
+  const LW = LightweightCharts;
+  const chart = LW.createChart($("chart"), { autoSize: true, layout: { attributionLogo: false, fontFamily: "system-ui, sans-serif" },
+    rightPriceScale: { borderVisible: false }, timeScale: { borderVisible: false, rightOffset: 6 }, crosshair: { mode: 0 } });
+  const candles = chart.addSeries(LW.CandlestickSeries, { priceLineVisible: false });
+  const vol = chart.addSeries(LW.HistogramSeries, { priceScaleId: "vol", priceFormat: { type: "volume" }, lastValueVisible: false, priceLineVisible: false });
+  const volAvg = chart.addSeries(LW.LineSeries, { priceScaleId: "vol", lineWidth: 1, lastValueVisible: false, priceLineVisible: false, crosshairMarkerVisible: false });
+  chart.priceScale("vol").applyOptions({ scaleMargins: { top: 0.8, bottom: 0 } });
+  candles.priceScale().applyOptions({ scaleMargins: { top: 0.08, bottom: 0.22 } });
+  const maSeries = {};
+  [10, 20, 30, 40, 50, 200].forEach((n) => { maSeries[n] = chart.addSeries(LW.LineSeries, { color: MA_COL[n], lineWidth: n === 200 ? 2 : 1.5, lastValueVisible: false, priceLineVisible: false, crosshairMarkerVisible: false }); });
+  const rsLine = chart.addSeries(LW.LineSeries, { lineWidth: 1.5, lastValueVisible: false, priceLineVisible: false, color: "#2e9be0" }, 1);
+  const rsAvg = chart.addSeries(LW.LineSeries, { lineWidth: 1, lineStyle: 2, lastValueVisible: false, priceLineVisible: false, crosshairMarkerVisible: false }, 1);
+  const markers = LW.createSeriesMarkers(candles, []);
+
+  function applyColors() {
+    const up = css("--teal"), dn = css("--clay"), txt = css("--text-secondary"), grid = css("--border"), bg = css("--surface-1");
+    chart.applyOptions({ layout: { background: { type: "solid", color: bg }, textColor: txt }, grid: { vertLines: { color: grid + "66" }, horzLines: { color: grid + "88" } } });
+    candles.applyOptions({ upColor: up, downColor: dn, borderUpColor: up, borderDownColor: dn, wickUpColor: up, wickDownColor: dn });
+    volAvg.applyOptions({ color: css("--text-muted") });
+    rsAvg.applyOptions({ color: css("--text-muted") });
+  }
+  applyColors();
+
+  // ---------- data
+  const sma = (arr, n) => { const out = []; let s = 0; arr.forEach((v, i) => { s += v; if (i >= n) s -= arr[i - n]; if (i >= n - 1) out.push([i, s / n]); }); return out; };
+  function weekly(d) {
+    const out = []; let cur = null, key = null;
+    d.forEach((b) => {
+      const dt = new Date(b.time + "T00:00:00Z"), k = new Date(dt - ((dt.getUTCDay() + 6) % 7) * 864e5).toISOString().slice(0, 10);
+      if (k !== key) { if (cur) out.push(cur); key = k; cur = { time: b.time, open: b.open, high: b.high, low: b.low, close: b.close, volume: b.volume }; }
+      else { cur.high = Math.max(cur.high, b.high); cur.low = Math.min(cur.low, b.low); cur.close = b.close; cur.volume += b.volume; }
+    });
+    if (cur) out.push(cur); return out;
+  }
+  function loadP26() {
+    if (P26) return Promise.resolve();
+    return fetch("data/prices.csv", { cache: "no-cache" }).then((r) => r.text()).then((txt) => {
+      P26 = {}; const lines = txt.split("\n"); lines.shift();
+      lines.forEach((l) => { if (!l) return; const p = l.split(","); const v = [p[0], +p[2], +p[3], +p[4], +p[5], +p[7] || 0];
+        const m = (P26[p[1]] = P26[p[1]] || {}); if (!m[p[0]] || v[5] > m[p[0]][5]) m[p[0]] = v; });
+    });
+  }
+  function loadIdx() {
+    if (IDX) return Promise.resolve();
+    return Promise.all([fetch("data/chart/_NEPSE.json").then((r) => r.json()).catch(() => []), fetch("data/nepse_index.csv", { cache: "no-cache" }).then((r) => r.text())]).then(([h, txt]) => {
+      IDX = new Map(h); txt.split("\n").slice(1).forEach((l) => { const p = l.split(","); if (p[0] && p[1]) IDX.set(p[0], +p[1]); });
+    });
+  }
+  const cache = {};
+  function loadSym(s) {
+    if (cache[s]) return Promise.resolve(cache[s]);
+    return fetch("data/chart/" + encodeURIComponent(s) + ".json").then((r) => (r.ok ? r.json() : [])).catch(() => []).then((h) => {
+      const m = new Map(); h.forEach((x) => m.set(x[0], x));
+      Object.values((P26 && P26[s]) || {}).forEach((x) => m.set(x[0], x));
+      const d = [...m.values()].sort((a, b) => a[0].localeCompare(b[0])).filter((x) => x[1] > 0 && x[2] > 0 && x[3] > 0 && x[4] > 0)
+        .map((x) => ({ time: x[0], open: x[1], high: x[2], low: x[3], close: x[4], volume: x[5] }));
+      return (cache[s] = d);
+    });
+  }
+
+  // ---------- draw
+  function journalTrades() { try { const j = JSON.parse(localStorage.getItem("sagar_journal_v1")); return (j && j.trades) || []; } catch (e) { return []; } }
+  function draw(keepRange) {
+    const range = chart.timeScale().getVisibleLogicalRange();
+    const full = st.tf === "W" ? weekly(ALL) : ALL;
+    const n = cut == null ? full.length : Math.min(cut, full.length);
+    bars = full.slice(0, n);
+    const up = css("--teal"), dn = css("--clay");
+    candles.setData(bars);
+    // volume, blue when >= 1.5x the 50-bar average
+    const vs = bars.map((b) => b.volume), va = new Array(bars.length).fill(null);
+    sma(vs, 50).forEach(([i, v]) => (va[i] = v));
+    vol.setData(st.vol ? bars.map((b, i) => ({ time: b.time, value: b.volume, color: (va[i - 1] && b.volume >= va[i - 1] * 1.5 ? "#2e9be0" : b.close >= b.open ? up : dn) + "cc" })) : []);
+    volAvg.setData(st.vol ? bars.map((b, i) => (va[i] != null ? { time: b.time, value: va[i] } : { time: b.time })) : []);
+    // moving averages
+    const cl = bars.map((b) => b.close);
+    Object.keys(maSeries).forEach((k) => {
+      const on = MA[st.tf].includes(+k) && st.ma[k];
+      maSeries[k].setData(on ? sma(cl, +k).map(([i, v]) => ({ time: bars[i].time, value: v })) : []);
+    });
+    // RS line = stock / NEPSE
+    if (st.rs && IDX) {
+      let last = null; const rs = [];
+      bars.forEach((b) => { const ix = IDX.get(b.time) || last; if (IDX.get(b.time)) last = IDX.get(b.time); if (ix) rs.push({ time: b.time, value: (b.close / ix) * 1000 }); });
+      rsLine.setData(rs); rsAvg.setData(sma(rs.map((x) => x.value), 20).map(([i, v]) => ({ time: rs[i].time, value: v })));
+      chart.panes()[1] && chart.panes()[1].setHeight(Math.round($("chart").clientHeight * 0.2));
+    } else { rsLine.setData([]); rsAvg.setData([]); }
+    // my trades from the Journal
+    const mk = []; lineObjs.forEach((l) => candles.removePriceLine(l)); lineObjs = [];
+    if (st.trades) {
+      const toBar = (d) => { const b = bars.find((x) => x.time >= d) || null; if (!b) return null; if (st.tf === "W") { const i = bars.findIndex((x) => x.time > d); return i > 0 ? bars[i - 1].time : bars[bars.length - 1].time; } return b.time; };
+      journalTrades().filter((t) => t.sym === st.sym).forEach((t) => {
+        const e = toBar(t.date); if (e && (cut == null || e <= bars[bars.length - 1].time)) mk.push({ time: e, position: "belowBar", shape: "arrowUp", color: up, text: "E " + t.price });
+        (t.exits || []).forEach((x) => { const xt = toBar(x.date); if (xt && xt <= bars[bars.length - 1].time) mk.push({ time: xt, position: "aboveBar", shape: "arrowDown", color: dn, text: "X " + x.price }); });
+        const sold = (t.exits || []).reduce((a, x) => a + x.qty, 0);
+        if (sold < t.qty && cut == null) {
+          const s = +(t.curStop || t.stop); if (s) lineObjs.push(candles.createPriceLine({ price: s, color: dn, lineWidth: 1, lineStyle: 0, axisLabelVisible: true, title: "stop" }));
+          lineObjs.push(candles.createPriceLine({ price: +t.price, color: up, lineWidth: 1, lineStyle: 1, axisLabelVisible: true, title: "buy" }));
+        }
+      });
+    }
+    mk.sort((a, b) => a.time.localeCompare(b.time)); markers.setMarkers(mk);
+    // my horizontal lines
+    (st.lines[st.sym] || []).forEach((p) => lineObjs.push(candles.createPriceLine({ price: p, color: css("--text-secondary"), lineWidth: 1, lineStyle: 2, axisLabelVisible: true, title: "" })));
+    // zoom: keep the same number of bars on screen, anchored to the right edge
+    if (keepRange && range) chart.timeScale().setVisibleLogicalRange(range);
+    else { const span = st.span[st.tf] || 140; chart.timeScale().setVisibleLogicalRange({ from: bars.length - span, to: bars.length + 5 }); }
+    legend(null);
+    $("rpinfo").textContent = cut != null && bars.length ? "Replay at " + bars[bars.length - 1].time + " · " + (full.length - n) + " bars hidden" : "";
+  }
+  chart.timeScale().subscribeVisibleLogicalRangeChange((r) => {
+    if (!r || !bars.length) return; const span = Math.round(r.to - r.from - 5);
+    if (span > 10 && span !== st.span[st.tf]) { st.span[st.tf] = span; SS("span", st.span); }
+  });
+
+  // ---------- legend
+  const f2 = (v) => (v == null ? "–" : v.toLocaleString("en-IN", { minimumFractionDigits: 2, maximumFractionDigits: 2 }));
+  function legend(p) {
+    const L = $("legend"); L.textContent = "";
+    if (!bars.length) { L.textContent = st.sym + ": no data"; return; }
+    let i = bars.length - 1;
+    if (p && p.time) { const j = bars.findIndex((b) => b.time === p.time); if (j >= 0) i = j; }
+    const b = bars[i], pv = bars[i - 1], ch = pv ? (b.close / pv.close - 1) * 100 : 0;
+    const l1 = L.appendChild(document.createElement("div"));
+    const add = (parent, txt, cls) => { const s = parent.appendChild(document.createElement("span")); s.textContent = txt; if (cls) s.className = cls; return s; };
+    const nm = l1.appendChild(document.createElement("b")); nm.textContent = st.sym;
+    add(l1, b.time); add(l1, "O " + f2(b.open)); add(l1, "H " + f2(b.high)); add(l1, "L " + f2(b.low)); add(l1, "C " + f2(b.close));
+    add(l1, (ch >= 0 ? "+" : "") + ch.toFixed(2) + "%", ch >= 0 ? "up" : "down");
+    const l2 = L.appendChild(document.createElement("div"));
+    const cl = bars.slice(0, i + 1).map((x) => x.close);
+    MA[st.tf].filter((n) => st.ma[n]).forEach((n) => { if (cl.length >= n) { const s = add(l2, n + " SMA " + f2(cl.slice(-n).reduce((a, c) => a + c, 0) / n)); s.style.color = MA_COL[n]; } });
+    // ATR(14)
+    if (i >= 14) { let s = 0; for (let k = i - 13; k <= i; k++) { const a = bars[k], q = bars[k - 1]; s += Math.max(a.high - a.low, Math.abs(a.high - q.close), Math.abs(a.low - q.close)); } add(l2, "ATR " + f2(s / 14) + " (" + ((s / 14 / b.close) * 100).toFixed(1) + "%)"); }
+    add(l2, "Vol " + Math.round(b.volume).toLocaleString("en-IN"));
+  }
+  chart.subscribeCrosshairMove((p) => legend(p));
+
+  // ---------- controls
+  function setSym(s, keep) {
+    s = String(s || "").trim().toUpperCase(); if (!s) return;
+    st.sym = s; SS("sym", s); $("sym").value = s; stopPlay(); cut = null; $("rpbar").classList.remove("on"); $("rp").setAttribute("aria-pressed", "false");
+    loadSym(s).then((d) => { ALL = d; draw(false); });
+  }
+  $("sym").addEventListener("change", () => setSym($("sym").value));
+  $("sym").addEventListener("keydown", (e) => { if (e.key === "Enter") setSym($("sym").value); });
+  const step = (d) => { const i = SYMS.indexOf(st.sym); setSym(SYMS[(i + d + SYMS.length) % SYMS.length]); };
+  $("prev").onclick = () => step(-1); $("next").onclick = () => step(1);
+  const tfBtns = [...document.querySelectorAll("#tf button")];
+  const markTf = () => tfBtns.forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.tf === st.tf)));
+  tfBtns.forEach((b) => (b.onclick = () => { st.tf = b.dataset.tf; SS("tf", st.tf); cut = null; stopPlay(); $("rpbar").classList.remove("on"); markTf(); renderMaBoxes(); draw(false); }));
+  function renderMaBoxes() {
+    const M = $("mas"); M.textContent = "";
+    MA[st.tf].forEach((n) => {
+      const lab = M.appendChild(document.createElement("label")); lab.className = "chk"; lab.style.marginRight = "8px";
+      const c = lab.appendChild(document.createElement("input")); c.type = "checkbox"; c.checked = !!st.ma[n];
+      const i = lab.appendChild(document.createElement("i")); i.style.background = MA_COL[n];
+      lab.appendChild(document.createTextNode(" " + n + (st.tf === "W" ? "W" : ""))); c.onchange = () => { st.ma[n] = c.checked; SS("ma", st.ma); draw(true); };
+    });
+  }
+  [["c-vol", "vol"], ["c-rs", "rs"], ["c-trades", "trades"]].forEach(([id, k]) => { $(id).checked = !!st[k]; $(id).onchange = () => { st[k] = $(id).checked; SS(k, st[k]); draw(true); }; });
+
+  // horizontal lines
+  $("hline").onclick = () => { placing = !placing; $("hline").setAttribute("aria-pressed", String(placing)); };
+  $("clear").onclick = () => { delete st.lines[st.sym]; SS("lines", st.lines); draw(true); };
+  chart.subscribeClick((p) => {
+    if (placing && p.point) {
+      const price = candles.coordinateToPrice(p.point.y); if (price == null) return;
+      (st.lines[st.sym] = st.lines[st.sym] || []).push(+price.toFixed(2)); SS("lines", st.lines);
+      placing = false; $("hline").setAttribute("aria-pressed", "false"); draw(true); return;
+    }
+    if (cut != null && p.time) { const full = st.tf === "W" ? weekly(ALL) : ALL; const i = full.findIndex((b) => b.time === p.time); if (i > 0) { cut = i + 1; draw(true); } }
+  });
+
+  // bar replay
+  const fullLen = () => (st.tf === "W" ? weekly(ALL) : ALL).length;
+  $("rp").onclick = () => {
+    if (cut != null) return exitReplay();
+    cut = Math.max(30, fullLen() - (st.tf === "W" ? 26 : 60)); $("rpbar").classList.add("on"); $("rp").setAttribute("aria-pressed", "true"); draw(false);
+  };
+  function exitReplay() { stopPlay(); cut = null; $("rpbar").classList.remove("on"); $("rp").setAttribute("aria-pressed", "false"); draw(false); }
+  const fwd = () => { if (cut == null) return; if (cut >= fullLen()) return stopPlay(); cut++; draw(true); };
+  const back = () => { if (cut == null || cut <= 30) return; cut--; draw(true); };
+  $("rp-fwd").onclick = fwd; $("rp-back").onclick = back; $("rp-exit").onclick = exitReplay;
+  let speed = LS("speed", 400);
+  const spBtns = [...document.querySelectorAll("#rp-speed button")];
+  const markSp = () => spBtns.forEach((b) => b.setAttribute("aria-pressed", String(+b.dataset.ms === speed)));
+  spBtns.forEach((b) => (b.onclick = () => { speed = +b.dataset.ms; SS("speed", speed); markSp(); if (timer) { stopPlay(); play(); } })); markSp();
+  function play() { timer = setInterval(fwd, speed); $("rp-play").textContent = "Pause"; }
+  function stopPlay() { if (timer) clearInterval(timer); timer = null; $("rp-play").textContent = "Play"; }
+  $("rp-play").onclick = () => (timer ? stopPlay() : play());
+  document.addEventListener("keydown", (e) => {
+    if (e.target.tagName === "INPUT") return;
+    if (e.key === "ArrowRight" && cut != null) { fwd(); e.preventDefault(); }
+    else if (e.key === "ArrowLeft" && cut != null) { back(); e.preventDefault(); }
+    else if (e.key === "ArrowDown") { step(1); e.preventDefault(); }
+    else if (e.key === "ArrowUp") { step(-1); e.preventDefault(); }
+  });
+
+  // ---------- start
+  markTf(); renderMaBoxes();
+  const q = new URLSearchParams(location.search).get("s"); if (q) st.sym = q.toUpperCase();
+  Promise.all([fetch("data/stocks.json", { cache: "no-cache" }).then((r) => r.json()), loadP26(), loadIdx()]).then(([j]) => {
+    SYMS = j.stocks.map((s) => s.s).sort();
+    const dl = $("syms"); j.stocks.forEach((s) => { const o = dl.appendChild(document.createElement("option")); o.value = s.s; o.textContent = s.n || ""; });
+    $("upd").textContent = "Daily candles · latest close " + j.date;
+    setSym(SYMS.includes(st.sym) ? st.sym : SYMS[0]);
+  }).catch((e) => { $("upd").textContent = "Could not load data: " + e.message; });
+})();
+</script>
+</body>
+</html>
