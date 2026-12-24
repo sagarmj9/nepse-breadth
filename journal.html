@@ -98,10 +98,13 @@ canvas { width: 100%; height: 260px; display: block; }
 tfoot td { font-weight: 700; border-top: 2px solid var(--border); background: var(--surface-2); }
 #open th:nth-child(2) { text-align: left; }
 .be { color: var(--teal); font-weight: 600; }
-.minis { display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 10px; margin-top: 14px; }
-.mini { border: 1px solid var(--border); border-radius: 10px; padding: 8px 10px 4px; background: var(--surface-2); }
-.mini .t { display: flex; justify-content: space-between; font-size: 12px; font-weight: 700; }
-.mini canvas { height: 90px; }
+.minis { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 12px; margin-top: 16px; }
+.mini { border: 1px solid var(--border); border-radius: 12px; padding: 10px 12px 6px; background: var(--surface); }
+.mini .t { display: flex; justify-content: space-between; align-items: center; gap: 6px; font-size: 14px; font-weight: 800; letter-spacing: .02em; }
+.mini .t .bd { display: flex; gap: 6px; align-items: center; font-size: 12.5px; }
+.mini canvas { height: 190px; margin-top: 6px; }
+section.card h2.hold-title { text-transform: none; font-size: 34px; font-weight: 800; letter-spacing: -.02em; margin: 0; line-height: 1.1; }
+.hold-head { border-bottom: 2px solid var(--text-primary); padding-bottom: 10px; margin-bottom: 12px; }
 .sellbox { margin-top: 12px; padding: 12px; border: 1px dashed var(--border); border-radius: 10px; }
 footer { margin-top: 26px; font-size: 12px; color: var(--text-muted); text-align: center; line-height: 1.7; }
 .toast { position: fixed; bottom: 18px; left: 50%; transform: translateX(-50%); background: var(--accent); color: var(--bg); padding: 8px 14px; border-radius: 8px; font-size: 13px; opacity: 0; transition: opacity .2s; pointer-events: none; }
@@ -135,12 +138,12 @@ footer { margin-top: 26px; font-size: 12px; color: var(--text-muted); text-align
   </section>
 
   <section class="card">
-    <div class="hold-head"><div><h2>Holdings</h2><p class="sub" id="hold-sub">Open positions at the latest close.</p></div><div class="dots" id="dots" title="Green = at cost or better"></div></div>
+    <div class="hold-head"><div><h2 class="hold-title">Holdings</h2><p class="sub" id="hold-sub">Open positions at the latest close.</p></div><div class="dots" id="dots" title="Green = at cost or better"></div></div>
     <div class="tiles" id="htiles"></div>
     <div class="table-wrap" style="margin-top:12px"><table id="open"></table></div>
     <div id="sellbox"></div>
     <div class="minis" id="minis"></div>
-    <p class="note">Size, open risk and return are % of your capital. Open risk = what you lose if every stop is hit; "breakeven" means the stop is at or above your cost. R = profit ÷ the risk you planned at entry. Charts: last 60 days, green line = your buy, red line = stop.</p>
+    <p class="note">Size, open risk and return are % of your capital. Open risk = what you lose if every stop is hit; "breakeven" means the stop is at or above your cost. R = profit ÷ the risk you planned at entry. Charts: last 60 trading days with volume (blue = 1.5× the 50-day average or more). E1 = your buy, X1 = a sell. Solid line = stop, dotted line = your cost.</p>
   </section>
 
   <section class="card">
@@ -222,7 +225,7 @@ footer { margin-top: 26px; font-size: 12px; color: var(--text-muted); text-align
   themeBtns.forEach((b) => b.addEventListener("click", () => {
     root.setAttribute("data-theme", b.dataset.t);
     try { localStorage.setItem("theme", b.dataset.t); } catch (e) {}
-    markTheme(); renderCharts();
+    markTheme(); render();
   }));
   markTheme();
 
@@ -238,8 +241,9 @@ footer { margin-top: 26px; font-size: 12px; color: var(--text-muted); text-align
   const fmtDate = (d) => (d ? d.slice(8, 10) + "/" + d.slice(5, 7) + "/" + d.slice(2, 4) : "–");
   const rs = (v) => (v == null || isNaN(v) ? "–" : (v < 0 ? "−" : "") + Math.abs(Math.round(v)).toLocaleString("en-IN"));
   const rs2 = (v) => (v == null || isNaN(v) ? "–" : v.toLocaleString("en-IN", { minimumFractionDigits: 2, maximumFractionDigits: 2 }));
-  const pct = (v, dp) => (v == null || isNaN(v) || !isFinite(v) ? "–" : (v > 0 ? "+" : v < 0 ? "−" : "") + Math.abs(v).toFixed(dp == null ? 1 : dp) + "%");
-  const cls = (v) => (v > 0 ? "up" : v < 0 ? "down" : "");
+  const pct = (v, dp) => { if (v == null || isNaN(v) || !isFinite(v)) return "–"; const t = Math.abs(v).toFixed(dp == null ? 1 : dp); return (+t === 0 ? "" : v > 0 ? "+" : "−") + t + "%"; };
+  const rfmt = (v) => { if (v == null) return "–"; const t = Math.abs(v).toFixed(2); return (+t === 0 ? "" : v > 0 ? "+" : "−") + t; };
+  const cls = (v) => (v > 0.00005 ? "up" : v < -0.00005 ? "down" : "");
   const daysBetween = (a, b) => Math.round((new Date(b) - new Date(a)) / 864e5);
   function toast(t) { const x = $("toast"); x.textContent = t; x.classList.add("on"); setTimeout(() => x.classList.remove("on"), 1800); }
   const css = (n) => getComputedStyle(root).getPropertyValue(n).trim();
@@ -354,7 +358,8 @@ footer { margin-top: 26px; font-size: 12px; color: var(--text-muted); text-align
     H.appendChild(tile("Invested", capNow ? ((mv / capNow) * 100).toFixed(1) + "%" : "–", "of capital"));
     H.appendChild(tile("Positions", String(open.length), atCost.length + " at cost or better"));
     H.appendChild(tile("Open risk", capNow ? ((Math.max(0, openRisk) / capNow) * 100).toFixed(2) + "%" : "–", "if every stop is hit", openRisk > 0 ? "down" : "up"));
-    H.appendChild(tile("Return", capNow ? pct((unreal / capNow) * 100, 2) : "–", "open P/L on capital", cls(unreal)));
+    const bookR = open.reduce((a, x) => a + (x.k.r || 0), 0);
+    H.appendChild(tile("Return", capNow ? pct((unreal / capNow) * 100, 2) : "–", "on capital · " + rfmt(bookR) + "R", cls(unreal)));
     open.forEach((x) => $("dots").appendChild(el("i", { class: atCost.includes(x) ? "g" : "" })));
     if (!open.length) O.appendChild(el("tbody")).appendChild(el("tr")).appendChild(el("td", { class: "empty" }, "No open trades. Add one below."));
     else {
@@ -364,7 +369,7 @@ footer { margin-top: 26px; font-size: 12px; color: var(--text-muted); text-align
       open.sort((a, b) => (b.k.r ?? -99) - (a.k.r ?? -99)).forEach(({ t, k }) => {
         const tr = tb.appendChild(el("tr"));
         const st = t.curStop || t.stop;
-        const rTd = tr.appendChild(el("td", { class: "l" })); rTd.appendChild(el("span", { class: "rbadge " + cls(k.r) }, k.r != null ? (k.r > 0 ? "+" : "") + k.r.toFixed(2) : "–")); sumR += k.r || 0;
+        const rTd = tr.appendChild(el("td", { class: "l" })); rTd.appendChild(el("span", { class: "rbadge " + cls(Math.round((k.r || 0) * 100) / 100) }, rfmt(k.r))); sumR += k.r || 0;
         const nm = tr.appendChild(el("td", { class: "l nm" })); const a = nm.appendChild(el("a", { href: "https://nepsealpha.com/trading/chart?symbol=" + encodeURIComponent(t.sym), target: "_blank", rel: "noopener" }));
         a.appendChild(el("b", null, t.sym)); a.style.color = "inherit"; a.style.textDecoration = "none"; nm.appendChild(el("small", null, (t.entry || "swing") + " · " + k.days + "D"));
         const orisk = k.openRisk != null ? k.openRisk : null;
@@ -372,13 +377,13 @@ footer { margin-top: 26px; font-size: 12px; color: var(--text-muted); text-align
           [capNow ? ((k.mv / capNow) * 100).toFixed(1) + "%" : "–"]]);
         const orTd = tr.appendChild(el("td"));
         if (orisk == null) orTd.textContent = "no stop"; else if (orisk <= 0) { orTd.textContent = "breakeven"; orTd.className = "be"; } else orTd.textContent = ((orisk / capNow) * 100).toFixed(2) + "%";
-        const ret = capNow ? (k.total / capNow) * 100 : null; cells(tr, [[pct(ret, 2), cls(ret)]]);
+        const ret = capNow ? (k.total / capNow) * 100 : null; cells(tr, [[pct(ret, 2), cls(Math.round((ret || 0) * 100) / 100)]]);
         const td = tr.appendChild(el("td"));
         btn(td, "Sell", () => sellForm(t)); btn(td, "Stop", () => moveStop(t)); btn(td, "Edit", () => editTrade(t)); btn(td, "×", () => delTrade(t));
-        mini(t, k);
+        mini(t, k, capNow);
       });
       const tf = O.appendChild(el("tfoot")).appendChild(el("tr"));
-      cells(tf, [[(sumR > 0 ? "+" : "") + sumR.toFixed(2), "l"], ["book · " + open.length + " open", "l"], [""], [""], [""], [""],
+      cells(tf, [[rfmt(sumR), "l"], ["book · " + open.length + " open", "l"], [""], [""], [""], [""],
         [capNow ? ((mv / capNow) * 100).toFixed(1) + "%" : "–"], [capNow ? ((Math.max(0, openRisk) / capNow) * 100).toFixed(2) + "%" : "–"], [capNow ? pct((unreal / capNow) * 100, 2) : "–", cls(unreal)], [""]]);
     }
 
@@ -405,22 +410,57 @@ footer { margin-top: 26px; font-size: 12px; color: var(--text-muted); text-align
     renderCharts();
     renderDeps();
   }
-  function mini(t, k) {
+  function mini(t, k, capNow) {
     const box = $("minis").appendChild(el("div", { class: "mini" }));
     const top = box.appendChild(el("div", { class: "t" })); top.appendChild(el("span", null, t.sym));
-    const mvPct = k.close != null ? (k.close / t.price - 1) * 100 : null; top.appendChild(el("span", { class: cls(mvPct) }, pct(mvPct)));
+    const bd = top.appendChild(el("span", { class: "bd" }));
+    const r2 = (v) => (v == null ? null : Math.round(v * 100) / 100);
+    bd.appendChild(el("span", { class: "rbadge " + cls(r2(k.r)) }, k.r != null ? rfmt(k.r) + "R" : "–"));
+    const ret = capNow ? (k.total / capNow) * 100 : null; bd.appendChild(el("span", { class: cls(r2(ret)) }, pct(ret, 2)));
     const cv = box.appendChild(el("canvas"));
     requestAnimationFrame(() => {
       const [g, W, Hh] = setupCanvas(cv);
-      const h = (P.hist[t.sym] || []).slice(-60);
+      const all = P.hist[t.sym] || [];
+      const h = all.slice(-60);
       if (h.length < 2) { g.fillStyle = css("--text-muted"); g.fillText("No price history yet", 4, 14); return; }
-      const st = +(t.curStop || t.stop) || null, vals = h.map((x) => x[1]).concat([k.nbp]).concat(st ? [st] : []);
+      const up = css("--teal"), dn = css("--clay"), ink = css("--text-primary"), grid = css("--border"), blue = "#1f8fff";
+      const st = +(t.curStop || t.stop) || null;
+      const vals = h.flatMap((x) => [x[3] || x[1], x[4] || x[1]]).concat([k.nbp]).concat(st ? [st] : []);
       const lo = Math.min(...vals) * 0.99, hi = Math.max(...vals) * 1.01;
-      const X = (i) => 2 + (i / (h.length - 1)) * (W - 4), Y = (v) => 4 + (1 - (v - lo) / (hi - lo)) * (Hh - 8);
-      const hl = (v, col) => { g.strokeStyle = col; g.setLineDash([3, 3]); g.lineWidth = 1; g.beginPath(); g.moveTo(0, Y(v)); g.lineTo(W, Y(v)); g.stroke(); g.setLineDash([]); };
-      hl(k.nbp, css("--teal")); if (st) hl(st, css("--clay"));
-      g.strokeStyle = css("--text-primary"); g.lineWidth = 1.4; g.beginPath(); h.forEach((x, i) => (i ? g.lineTo(X(i), Y(x[1])) : g.moveTo(X(i), Y(x[1])))); g.stroke();
-      const bi = h.findIndex((x) => x[0] >= t.date); if (bi >= 0) { g.fillStyle = css("--teal"); g.beginPath(); g.arc(X(bi), Y(t.price), 3, 0, 7); g.fill(); }
+      const VH = Hh * 0.2, PH = Hh - VH - 6, n = h.length, bw = (W - 4) / n;
+      const X = (i) => 2 + bw * (i + 0.5), Y = (v) => 4 + (1 - (v - lo) / (hi - lo)) * (PH - 8);
+      g.strokeStyle = grid; g.lineWidth = 1;
+      for (let q = 1; q < 4; q++) { const y = 4 + (q / 4) * (PH - 8); g.beginPath(); g.moveTo(0, y); g.lineTo(W, y); g.stroke(); }
+      // volume, blue when >= 1.5x 50-day average
+      const idx0 = all.length - n, vmax = Math.max(...h.map((x) => x[5] || 0)) || 1;
+      h.forEach((x, i) => {
+        const past = all.slice(Math.max(0, idx0 + i - 50), idx0 + i).map((y) => y[5] || 0);
+        const avg = past.length ? past.reduce((a, b) => a + b, 0) / past.length : 0;
+        const o = x[2] || x[1], c = x[1];
+        g.fillStyle = avg && x[5] >= avg * 1.5 ? blue : c >= o ? up : dn;
+        const vh = ((x[5] || 0) / vmax) * (VH - 2); g.fillRect(X(i) - bw * 0.35, Hh - vh, Math.max(1, bw * 0.7), vh);
+      });
+      // candles
+      h.forEach((x, i) => {
+        const c = x[1], o = x[2] || c, hh = x[3] || Math.max(o, c), ll = x[4] || Math.min(o, c), col = c >= o ? up : dn;
+        g.strokeStyle = col; g.fillStyle = col; g.lineWidth = 1;
+        g.beginPath(); g.moveTo(X(i), Y(hh)); g.lineTo(X(i), Y(ll)); g.stroke();
+        const y1 = Y(Math.max(o, c)), y2 = Y(Math.min(o, c)); g.fillRect(X(i) - bw * 0.35, y1, Math.max(1, bw * 0.7), Math.max(1, y2 - y1));
+      });
+      // stop (solid) and cost (dotted) lines from the buy bar on
+      let bi = h.findIndex((x) => x[0] >= t.date); const from = bi >= 0 ? X(bi) - bw : 0;
+      const line = (v, dash) => { g.strokeStyle = ink; g.lineWidth = 1.2; g.setLineDash(dash); g.beginPath(); g.moveTo(from, Y(v)); g.lineTo(W, Y(v)); g.stroke(); g.setLineDash([]); };
+      if (st) line(st, []); line(k.nbp, [2, 2]);
+      // arrows: E1 under the buy bar, X1.. above each sell bar
+      const arrow = (i, yTip, upward, label, col) => {
+        const x = X(i); g.fillStyle = col; g.strokeStyle = col; g.lineWidth = 2;
+        const d = upward ? 1 : -1, y0 = yTip + d * 4;
+        g.beginPath(); g.moveTo(x, y0); g.lineTo(x - 4, y0 + d * 6); g.lineTo(x + 4, y0 + d * 6); g.closePath(); g.fill();
+        g.beginPath(); g.moveTo(x, y0 + d * 6); g.lineTo(x, y0 + d * 13); g.stroke();
+        g.font = "600 10.5px system-ui, sans-serif"; g.textAlign = "right"; g.fillText(label, x - 6, y0 + d * 10 + (upward ? 3 : 0)); g.textAlign = "left";
+      };
+      if (bi >= 0) arrow(bi, Y(h[bi][4] || h[bi][1]), true, "E1", ink);
+      (t.exits || []).forEach((ex, j) => { const xi = h.findIndex((x) => x[0] >= ex.date); if (xi >= 0) arrow(xi, Y(h[xi][3] || h[xi][1]), false, "X" + (j + 1), up); });
     });
   }
   function head(tbl, cols) { const tr = tbl.appendChild(el("thead")).appendChild(el("tr")); cols.forEach((c, i) => tr.appendChild(el("th", i === 0 ? { class: "l" } : null, c))); }
@@ -718,10 +758,14 @@ footer { margin-top: 26px; font-size: 12px; color: var(--text-muted); text-align
       while (i > 0 && i < txt.length) {
         let j = txt.indexOf("\n", i); if (j < 0) j = txt.length;
         const c1 = txt.indexOf(",", i), c2 = txt.indexOf(",", c1 + 1), sym = txt.slice(c1 + 1, c2);
-        if (syms.has(sym)) { const p = txt.slice(i, j).split(","); (P.hist[sym] = P.hist[sym] || []).push([p[0], +p[5]]); }
+        if (syms.has(sym)) { const p = txt.slice(i, j).split(","); (P.hist[sym] = P.hist[sym] || []).push([p[0], +p[5], +p[2], +p[3], +p[4], +p[7]]); }
         i = j + 1;
       }
-      Object.values(P.hist).forEach((h) => h.sort((a, b) => a[0].localeCompare(b[0])));
+      Object.keys(P.hist).forEach((k) => {
+        // a few days have two rows for one stock; keep the one with more volume
+        const m = new Map(); P.hist[k].forEach((x) => { const o = m.get(x[0]); if (!o || (x[5] || 0) > (o[5] || 0)) m.set(x[0], x); });
+        P.hist[k] = [...m.values()].sort((a, b) => a[0].localeCompare(b[0]));
+      });
     });
   }
   Promise.all([
