@@ -150,6 +150,7 @@ kbd { font: 11px ui-monospace, monospace; border: 1px solid var(--border); borde
   const rsLine = chart.addSeries(LW.LineSeries, { lineWidth: 1.5, lastValueVisible: false, priceLineVisible: false, color: "#2e9be0" }, 1);
   const rsAvg = chart.addSeries(LW.LineSeries, { lineWidth: 1, lineStyle: 2, lastValueVisible: false, priceLineVisible: false, crosshairMarkerVisible: false }, 1);
   const markers = LW.createSeriesMarkers(candles, []);
+  const stopLine = chart.addSeries(LW.LineSeries, { color: "#e0662e", lineWidth: 2, lineType: 1, lastValueVisible: false, priceLineVisible: false, crosshairMarkerVisible: false });
 
   function applyColors() {
     const up = css("--teal"), dn = css("--clay"), txt = css("--text-secondary"), grid = css("--border"), bg = css("--surface-1");
@@ -242,20 +243,29 @@ kbd { font: 11px ui-monospace, monospace; border: 1px solid var(--border); borde
       chart.panes()[1] && chart.panes()[1].setHeight(Math.round($("chart").clientHeight * 0.2));
     } else { rsLine.setData([]); rsAvg.setData([]); }
     // my trades from the Journal
-    const mk = []; lineObjs.forEach((l) => candles.removePriceLine(l)); lineObjs = [];
+    const mk = [], stopPts = []; lineObjs.forEach((l) => candles.removePriceLine(l)); lineObjs = [];
     if (st.trades) {
       const toBar = (d) => { const b = bars.find((x) => x.time >= d) || null; if (!b) return null; if (st.tf === "W") { const i = bars.findIndex((x) => x.time > d); return i > 0 ? bars[i - 1].time : bars[bars.length - 1].time; } return b.time; };
       journalTrades().filter((t) => t.sym === st.sym).forEach((t) => {
         const e = toBar(t.date); if (e && (cut == null || e <= bars[bars.length - 1].time)) mk.push({ time: e, position: "belowBar", shape: "arrowUp", color: up, text: "E " + t.price });
         (t.exits || []).forEach((x) => { const xt = toBar(x.date); if (xt && xt <= bars[bars.length - 1].time) mk.push({ time: xt, position: "aboveBar", shape: "arrowDown", color: dn, text: "X " + x.price }); });
         const sold = (t.exits || []).reduce((a, x) => a + x.qty, 0);
+        // stop history as a step line (first stop, then every trailing-stop move) until the last sell or today
+        const sh = []; if (t.stop) sh.push([t.date, +t.stop]);
+        (t.stops || []).slice().sort((a, b) => a.date.localeCompare(b.date)).forEach((x) => sh.push([x.date, +x.price]));
+        if (t.curStop && !(t.stops || []).length && +t.curStop !== +t.stop) sh.push([bars[bars.length - 1].time, +t.curStop]);
+        if (sh.length) {
+          const lastEx = (t.exits || []).map((x) => x.date).sort().pop(), endD = sold >= t.qty && lastEx ? lastEx : bars[bars.length - 1].time;
+          bars.forEach((b) => { if (b.time < t.date || b.time > endD) return; let v = null; sh.forEach(([d, p]) => { if (d <= b.time) v = p; }); if (v != null) stopPts.push({ time: b.time, value: v }); });
+        }
         if (sold < t.qty && cut == null) {
-          const s = +(t.curStop || t.stop); if (s) lineObjs.push(candles.createPriceLine({ price: s, color: dn, lineWidth: 1, lineStyle: 0, axisLabelVisible: true, title: "stop" }));
+          const s = +(t.curStop || t.stop); if (s) lineObjs.push(candles.createPriceLine({ price: s, color: "#e0662e", lineWidth: 1, lineStyle: 2, axisLabelVisible: true, title: "stop" }));
           lineObjs.push(candles.createPriceLine({ price: +t.price, color: up, lineWidth: 1, lineStyle: 1, axisLabelVisible: true, title: "buy" }));
         }
       });
     }
     mk.sort((a, b) => a.time.localeCompare(b.time)); markers.setMarkers(mk);
+    const seen = new Map(); stopPts.forEach((p) => seen.set(p.time, p)); stopLine.setData(st.trades ? [...seen.values()].sort((a, b) => a.time.localeCompare(b.time)) : []);
     // my horizontal lines
     (st.lines[st.sym] || []).forEach((p) => lineObjs.push(candles.createPriceLine({ price: p, color: css("--text-secondary"), lineWidth: 1, lineStyle: 2, axisLabelVisible: true, title: "" })));
     // zoom: keep the same number of bars on screen, anchored to the right edge
