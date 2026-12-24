@@ -216,7 +216,7 @@ footer { margin-top: 26px; font-size: 12px; color: var(--text-muted); text-align
 
   <section class="card" id="closedsec">
     <h2>Closed trades</h2>
-    <p class="sub">Net of all charges and tax. Size = original position and Risk = original risk (cost to first stop), both as % of capital on the buy day. A position sold in parts stays one trade, and R = profit from all its sells ÷ the original risk.</p>
+    <p class="sub">Net of all charges and tax. Size = original position and Risk = original risk (cost to first stop), both as % of capital on the buy day. A position sold in parts stays one trade, and R = profit from all its sells ÷ the original risk. Days for a trade sold in parts = average days held, weighted by shares (first to last sell in brackets); tax uses each sell's own days.</p>
     <div class="table-wrap"><table id="closed"></table></div>
   </section>
 
@@ -371,6 +371,8 @@ footer { margin-top: 26px; font-size: 12px; color: var(--text-muted); text-align
       status: openQty > 0 ? "OPEN" : "CLOSED", total, roi: (total / cost) * 100,
       r: risk ? total / risk : null, slPct: stop != null ? ((nbp1 - stop) / nbp1) * 100 : null,
       days: daysBetween(t.date, openQty > 0 ? today() : lastSell),
+      // average holding days, weighted by the shares in each sell (a closed trade sold in parts)
+      avgDays: soldQty && openQty <= 0 ? (t.exits || []).reduce((a, x) => a + x.qty * daysBetween(t.date, x.date), 0) / soldQty : daysBetween(t.date, openQty > 0 ? today() : lastSell),
     };
   }
   // every buy of a trade: the first buy plus any adds (pyramids), oldest first
@@ -465,7 +467,7 @@ footer { margin-top: 26px; font-size: 12px; color: var(--text-muted); text-align
         const avgSell = t.exits.reduce((a, x) => a + x.price * x.qty, 0) / k.qty;
         const cap = capitalOn(k.lastSell) - k.total, capB = capitalOn(t.date);
         cells(tr, [
-          [t.sym, "l"], [fmtDate(t.date)], [fmtDate(k.lastSell)], [k.days], [k.qty + (k.nbuys > 1 || t.exits.length > 1 ? " (" + [k.nbuys > 1 ? k.nbuys + " buys" : "", t.exits.length > 1 ? t.exits.length + " sells" : ""].filter(Boolean).join(", ") + ")" : "")],
+          [t.sym, "l"], [fmtDate(t.date)], [fmtDate(k.lastSell)], [t.exits.length > 1 ? (Math.round(k.avgDays * 10) / 10) + " avg (" + Math.min(...t.exits.map((x) => daysBetween(t.date, x.date))) + "–" + k.days + ")" : k.days], [k.qty + (k.nbuys > 1 || t.exits.length > 1 ? " (" + [k.nbuys > 1 ? k.nbuys + " buys" : "", t.exits.length > 1 ? t.exits.length + " sells" : ""].filter(Boolean).join(", ") + ")" : "")],
           [capB ? ((k.cost1 / capB) * 100).toFixed(1) + "%" : "–"], [capB && k.risk ? ((k.risk / capB) * 100).toFixed(2) + "%" : "–"], [rs2(k.nbp)], [rs2(avgSell)], [rs(k.total), cls(k.total)],
           [pct(k.roi), cls(k.roi)], [cap ? pct((k.total / cap) * 100, 2) : "–", cls(k.total)], [k.r != null ? k.r.toFixed(1) : "–", cls(k.r)],
         ]);
@@ -625,7 +627,7 @@ footer { margin-top: 26px; font-size: 12px; color: var(--text-muted); text-align
     const P_ = O.appendChild(el("div", { class: "dpanel" }));
     const hd = P_.appendChild(el("div", { class: "dhead" }));
     const ti = hd.appendChild(el("div")); ti.appendChild(el("h3", null, t.sym + " · " + (k.openQty ? "open" : "closed")));
-    ti.appendChild(el("p", { class: "sub" }, "Bought " + fmtDate(t.date) + " at " + rs2(+t.price) + " × " + t.qty + (k.nbuys > 1 ? " + " + (k.nbuys - 1) + " add" + (k.nbuys > 2 ? "s" : "") + " (" + k.qty + " shares, avg cost " + rs2(k.nbp) + ")" : "") + (k.openQty ? "" : " · sold " + fmtDate(k.lastSell)) + " · " + k.days + " days · P/L Rs " + rs(k.total) + " (" + pct(k.roi) + ", " + (k.r != null ? rfmt(k.r) + "R" : "–") + ")"));
+    ti.appendChild(el("p", { class: "sub" }, "Bought " + fmtDate(t.date) + " at " + rs2(+t.price) + " × " + t.qty + (k.nbuys > 1 ? " + " + (k.nbuys - 1) + " add" + (k.nbuys > 2 ? "s" : "") + " (" + k.qty + " shares, avg cost " + rs2(k.nbp) + ")" : "") + (k.openQty ? "" : " · sold " + fmtDate(k.lastSell)) + " · " + (t.exits && t.exits.length > 1 && !k.openQty ? k.days + " days (avg " + (Math.round(k.avgDays * 10) / 10) + " by shares)" : k.days + " days") + " · P/L Rs " + rs(k.total) + " (" + pct(k.roi) + ", " + (k.r != null ? rfmt(k.r) + "R" : "–") + ")"));
     const hb = hd.appendChild(el("div"));
     const ca = hb.appendChild(el("a", { class: "btn", href: "chart.html?s=" + encodeURIComponent(t.sym) }, "Full chart")); ca.style.textDecoration = "none";
     btn(hb, "Close", close);
@@ -694,11 +696,11 @@ footer { margin-top: 26px; font-size: 12px; color: var(--text-muted); text-align
     });
     // sells
     const sx = dg.appendChild(el("div", { class: "dsec" })); sx.appendChild(el("b", null, "Sells (" + k.openQty + " still open)"));
-    const stt = sx.appendChild(el("table", { class: "mini-t" })); head(stt, ["", "Date", "Price", "Qty", "Exit tactic", "P/L", ""]);
+    const stt = sx.appendChild(el("table", { class: "mini-t" })); head(stt, ["", "Date", "Days held", "Price", "Qty", "Exit tactic", "P/L", ""]);
     const stb = stt.appendChild(el("tbody"));
-    if (!(t.exits || []).length) stb.appendChild(el("tr")).appendChild(el("td", { class: "l", colspan: "7" }, "No sells yet."));
+    if (!(t.exits || []).length) stb.appendChild(el("tr")).appendChild(el("td", { class: "l", colspan: "8" }, "No sells yet."));
     (t.exits || []).forEach((x, j) => {
-      const tr = stb.appendChild(el("tr")); cells(tr, [["X" + (j + 1), "l"], [fmtDate(x.date), "l"], [rs2(+x.price)], [x.qty]]);
+      const tr = stb.appendChild(el("tr")); cells(tr, [["X" + (j + 1), "l"], [fmtDate(x.date), "l"], [daysBetween(t.date, x.date)], [rs2(+x.price)], [x.qty]]);
       const td = tr.appendChild(el("td")); const s2 = td.appendChild(el("select")); EXIT.forEach((v) => s2.appendChild(el("option", { value: v }, v || "–"))); s2.value = x.tactic || ""; s2.onchange = () => { x.tactic = s2.value; save(); };
       cells(tr, [[x._pl != null ? rs(x._pl) : "–", cls(x._pl)]]);
       const td2 = tr.appendChild(el("td")); btn(td2, "×", () => { t.exits = t.exits.filter((e) => e !== x); reopen(); });
@@ -746,8 +748,8 @@ footer { margin-top: 26px; font-size: 12px; color: var(--text-muted); text-align
       ["Average win", pct(aw)], ["Average loss", pct(al)], ["Win/loss ratio", aw && al ? (aw / -al).toFixed(2) : "–"],
       ["Expectancy per trade", pct(avg(closed, (x) => x.k.roi), 2)], ["Profit factor", gl ? (gw / gl).toFixed(2) : "–"],
       ["Average R", rs_.length ? avg(rs_, (x) => x.k.r).toFixed(2) : "–"], ["Biggest win", w.length ? pct(Math.max(...w.map((x) => x.k.roi))) : "–"],
-      ["Biggest loss", l.length ? pct(Math.min(...l.map((x) => x.k.roi))) : "–"], ["Avg days, winners", w.length ? Math.round(avg(w, (x) => x.k.days)) : "–"],
-      ["Avg days, losers", l.length ? Math.round(avg(l, (x) => x.k.days)) : "–"], ["Max drawdown", pct(maxDD())], ["Current drawdown", pct(dd)],
+      ["Biggest loss", l.length ? pct(Math.min(...l.map((x) => x.k.roi))) : "–"], ["Avg days, winners", w.length ? Math.round(avg(w, (x) => x.k.avgDays)) : "–"],
+      ["Avg days, losers", l.length ? Math.round(avg(l, (x) => x.k.avgDays)) : "–"], ["Max drawdown", pct(maxDD())], ["Current drawdown", pct(dd)],
       ["Charges + tax paid", rs(totalCharges())],
     ];
     items.forEach(([k, v]) => { const d = S.appendChild(el("div")); d.appendChild(el("span", null, k)); d.appendChild(el("span", null, String(v))); });
