@@ -77,6 +77,21 @@ section.card.collapsed > .hold-head { border: 0; margin: 0; padding-bottom: 0; }
 section.card { background: var(--surface-1); border: 1px solid var(--border); border-radius: 14px; padding: 18px; margin-top: 18px; }
 section.card h2 { margin: 0 0 2px; font-size: 13px; text-transform: uppercase; letter-spacing: .06em; }
 .sub { margin: 0 0 14px; color: var(--text-secondary); font-size: 13px; }
+.capbox { margin-top: 12px; }
+.capgrid { display: grid; grid-template-columns: 1fr 1fr 2fr; gap: 10px; align-items: stretch; }
+@media (max-width: 820px) { .capgrid { grid-template-columns: 1fr 1fr; } .capside { grid-column: span 2; } }
+.capgrid .tile:nth-child(2) { border-color: var(--teal); box-shadow: inset 0 0 0 1px var(--teal); }
+.capside { border: 1px dashed var(--border); border-radius: 12px; padding: 10px 12px; display: flex; flex-direction: column; gap: 6px; justify-content: center; }
+.capmsg { margin: 0; font-size: 14px; font-weight: 600; }
+.capmsg.ok { color: var(--text-secondary); font-weight: 500; }
+.capmsg.up { color: var(--teal); }
+.capmsg.warn { color: var(--clay); }
+.btn.capbtn { color: #fff; font-weight: 600; border: none; }
+.btn.capbtn.gain { background: #1f9e88; }
+.btn.capbtn.loss { background: #E8833A; }
+.capnote { margin: 0; font-size: 12px; color: var(--text-muted); }
+.caprow { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+.caprow input { width: 130px; padding: 6px 8px; border: 1px solid var(--border); border-radius: 8px; background: var(--surface-1); color: var(--text-primary); font: inherit; font-size: 13px; }
 .tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; }
 .tile { border: 1px solid var(--border); background: var(--surface-2); border-radius: 12px; padding: 10px 12px; }
 .tile .k { font-size: 11.5px; color: var(--text-muted); text-transform: uppercase; letter-spacing: .05em; }
@@ -201,6 +216,7 @@ section.card h2.hold-title { font-family: var(--serif); font-weight: 700; letter
     <h2>Portfolio</h2>
     <p class="sub">All numbers are after broker commission, SEBON fee, DP charge and capital gains tax. Open trades are valued at the latest NEPSE close and update every trading day.</p>
     <div class="tiles" id="tiles"></div>
+    <div class="capbox" id="capbox"></div>
   </section>
 
   <section class="card" id="equity">
@@ -219,7 +235,7 @@ section.card h2.hold-title { font-family: var(--serif); font-weight: 700; letter
     <div class="table-wrap" style="margin-top:12px"><table id="open"></table></div>
     <div id="sellbox"></div>
     <div class="minis" id="minis"></div>
-    <p class="note">Size, open risk and return are % of your capital. Open risk = what you lose if every stop is hit; "breakeven" means the stop is at or above your cost. R = profit ÷ the risk you planned at entry. Charts: last 60 trading days with volume coloured like Nitin's Simple Volume: blue = pocket pivot, green/red = above the 50-day average, orange = very dry, grey = the rest. E1 = your buy, X1 = a sell. Solid line = stop, dotted line = your cost.</p>
+    <p class="note">Size, open risk and return are % of your trading capital (see Portfolio). Open risk = what you lose if every stop is hit; "breakeven" means the stop is at or above your cost. R = profit ÷ the risk you planned at entry. Charts: last 60 trading days with volume coloured like Nitin's Simple Volume: blue = pocket pivot, green/red = above the 50-day average, orange = very dry, grey = the rest. E1 = your buy, X1 = a sell. Solid line = stop, dotted line = your cost.</p>
   </section>
 
   <section class="card" id="addtrade">
@@ -276,7 +292,7 @@ section.card h2.hold-title { font-family: var(--serif); font-weight: 700; letter
     <div class="form">
       <label>Starting capital (Rs)<input id="s-cap" type="number" step="1" min="0"></label>
       <label>Start date<input id="s-start" type="date"></label>
-      <label>Deposit (+) / withdraw (−)<input id="s-dep" type="number" step="1"></label>
+      <label title="Real money in or out of your account. It counts in trading capital at once. Never enter profit or loss here.">Deposit (+) / withdraw (−) real money<input id="s-dep" type="number" step="1"></label>
       <label>Date<input id="s-depdate" type="date"></label>
       <div class="actions"><button class="btn" id="s-adddep" type="button">Add cash entry</button></div>
     </div>
@@ -415,6 +431,18 @@ section.card h2.hold-title { font-family: var(--serif); font-weight: 700; letter
   }
   const DIV_TAX = 0.05; // 5% tax withheld on cash dividends
   const BONUS_TYPES = { bonus: "Bonus share", right: "Right share", dividend: "Cash dividend" };
+  // Trading capital = the capital you size from. Real deposits/withdrawals count at once; booked profit or loss
+  // waits until you press "Update trading capital" (J.moves). Everything booked before J.tcStart (the day this
+  // feature first opened) counts as already added, so older trades keep exactly the numbers they had.
+  function tcStart() { if (!J.tcStart) { J.tcStart = today(); save(); } return J.tcStart; }
+  function tradingOn(d) {
+    const s0 = tcStart();
+    if (d <= s0) return capitalOn(d);
+    let c = capitalOn(s0);
+    J.cash.forEach((x) => { if (x.date > s0 && x.date <= d) c += +x.amt; });
+    (J.moves || []).forEach((x) => { if (x.date <= d) c += +x.amt; });
+    return c;
+  }
   function capitalOn(d) { // starting capital + cash + realized P/L up to and including date d
     let c = +J.capital || 0;
     J.cash.forEach((x) => { if (x.date <= d) c += +x.amt; });
@@ -424,6 +452,33 @@ section.card h2.hold-title { font-family: var(--serif); font-weight: 700; letter
   }
 
   // ---------- rendering
+  function renderCapBox(total, trading) {
+    const B = $("capbox"); B.textContent = "";
+    const pend = Math.round((total - trading) * 100) / 100;
+    const g = B.appendChild(el("div", { class: "capgrid" }));
+    g.appendChild(tile("Total capital", "Rs " + rs(total), "updates by itself after every sell"));
+    g.appendChild(tile("Trading capital", "Rs " + rs(trading), "used for position size, % and risk"));
+    const side = g.appendChild(el("div", { class: "capside" }));
+    if (Math.abs(pend) < 1) side.appendChild(el("p", { class: "capmsg ok" }, "Up to date: nothing waiting to be added."));
+    else if (pend > 0) side.appendChild(el("p", { class: "capmsg up" }, "Rs " + rs(pend) + " profit not added yet."));
+    else side.appendChild(el("p", { class: "capmsg warn" }, "Rs " + rs(-pend) + " loss not taken off yet. Your position sizes are bigger than your real capital until you update."));
+    side.appendChild(el("p", { class: "capnote" }, "Nothing moves by itself: trading capital changes only when you press the button (or deposit/withdraw)."));
+    if (Math.abs(pend) >= 1) {
+      const row = side.appendChild(el("div", { class: "caprow" }));
+      const inp = row.appendChild(el("input", { type: "number", step: "1", title: "Amount to move; a loss is negative" })); inp.value = Math.round(pend);
+      const ub = btn(row, "Update trading capital", () => {
+        const a = +inp.value; if (!a) return;
+        if ((pend > 0 && (a < 0 || a > pend + 1)) || (pend < 0 && (a > 0 || a < pend - 1))) { toast("Enter up to " + rs(pend)); return; }
+        J.moves = J.moves || []; J.moves.push({ date: today(), amt: a }); save(); render(); toast("Trading capital updated");
+      });
+      ub.classList.add("capbtn", pend > 0 ? "gain" : "loss");
+    }
+    const m = (J.moves || []).slice(-5);
+    if (m.length) {
+      const u = side.appendChild(el("p", { class: "capnote" }, "Last updates: "));
+      m.forEach((x, i) => { u.appendChild(document.createTextNode((i ? ", " : "") + fmtDate(x.date) + " " + (x.amt > 0 ? "+" : "−") + "Rs " + rs(Math.abs(x.amt)) + " ")); const b2 = u.appendChild(el("button", { type: "button", class: "btn small", title: "Undo this update" }, "undo")); b2.onclick = () => { J.moves = J.moves.filter((y) => y !== x); save(); render(); }; });
+    }
+  }
   function tile(k, v, s, c) {
     const d = el("div", { class: "tile" }); d.appendChild(el("div", { class: "k" }, k));
     d.appendChild(el("div", { class: "v " + (c || "") }, v)); if (s) d.appendChild(el("div", { class: "s" }, s)); return d;
@@ -455,7 +510,8 @@ section.card h2.hold-title { font-family: var(--serif); font-weight: 700; letter
 
     // holdings (Nitin-style snapshot)
     const O = $("open"); O.textContent = ""; $("minis").textContent = ""; $("dots").textContent = ""; $("htiles").textContent = "";
-    const capNow = invested + realized;
+    const capNow = tradingOn(today()); // position size, % and risk all use trading capital
+    renderCapBox(invested + realized, capNow);
     const atCost = open.filter((x) => (x.k.close ?? x.t.price) >= x.k.nbp || ((x.t.curStop || x.t.stop) && +(x.t.curStop || x.t.stop) >= x.k.nbp));
     $("hold-sub").textContent = open.length + " open positions · as of " + fmtDate(P.lastDate) + " close";
     const H = $("htiles");
@@ -515,7 +571,7 @@ section.card h2.hold-title { font-family: var(--serif); font-weight: 700; letter
       closed.sort((a, b) => b.k.lastSell.localeCompare(a.k.lastSell)).forEach(({ t, k }) => {
         const tr = tb.appendChild(el("tr"));
         const avgSell = t.exits.reduce((a, x) => a + x.price * x.qty, 0) / k.qty;
-        const cap = capitalOn(k.lastSell) - k.total, capB = capitalOn(t.date);
+        const cap = capitalOn(k.lastSell) - k.total, capB = tradingOn(t.date);
         cells(tr, [
           [t.sym, "l"], [fmtDate(t.date)], [fmtDate(k.lastSell)], [t.exits.length > 1 ? (Math.round(k.avgDays * 10) / 10) + " avg (" + Math.min(...t.exits.map((x) => daysBetween(t.date, x.date))) + "–" + k.days + ")" : k.days], [k.qty + (k.nbuys > 1 || t.exits.length > 1 ? " (" + [k.nbuys > 1 ? k.nbuys + " buys" : "", t.exits.length > 1 ? t.exits.length + " sells" : ""].filter(Boolean).join(", ") + ")" : "")],
           [capB ? ((k.cost1 / capB) * 100).toFixed(1) + "%" : "–"], [capB && k.risk ? ((k.risk / capB) * 100).toFixed(2) + "%" : "–"], [rs2(k.nbp)], [rs2(avgSell)], [rs(k.total), cls(k.total)],
@@ -823,7 +879,7 @@ section.card h2.hold-title { font-family: var(--serif); font-weight: 700; letter
       if (href) { const a = td.appendChild(el("a", { href, target: "_blank", rel: "noopener" }, v)); a.style.color = "inherit"; a.style.fontWeight = "600"; } else td.textContent = v;
     });
   }
-  function btn(td, label, fn) { const b = td.appendChild(el("button", { class: "btn small", type: "button" }, label)); b.onclick = fn; b.style.marginLeft = "3px"; }
+  function btn(td, label, fn) { const b = td.appendChild(el("button", { class: "btn small", type: "button" }, label)); b.onclick = fn; b.style.marginLeft = "3px"; return b; }
 
   function renderStats(closed, dd) {
     const S = $("stats"); S.textContent = "";
@@ -940,9 +996,9 @@ section.card h2.hold-title { font-family: var(--serif); font-weight: 700; letter
   function liveCalc() {
     const p = +$("f-price").value, q = +$("f-qty").value, st = +$("f-stop").value, out = $("f-calc");
     if (!p || !q) { out.textContent = ""; return; }
-    const cost = buyTotal(p * q), nbp = cost / q, cap = capitalOn($("f-date").value || today()) || 0;
+    const cost = buyTotal(p * q), nbp = cost / q, cap = tradingOn($("f-date").value || today()) || 0;
     let t = "Total cost Rs " + rs2(cost) + " (charges Rs " + rs2(cost - p * q) + "), net buy price Rs " + rs2(nbp) + ".";
-    if (cap) t += " Allocation " + ((cost / cap) * 100).toFixed(1) + "% of Rs " + rs(cap) + ".";
+    if (cap) t += " Allocation " + ((cost / cap) * 100).toFixed(1) + "% of your trading capital Rs " + rs(cap) + ".";
     if (st && st < nbp) t += " Risk to stop Rs " + rs((nbp - st) * q) + " = " + (cap ? (((nbp - st) * q) / cap * 100).toFixed(2) + "% of capital, " : "") + ((1 - st / nbp) * 100).toFixed(1) + "% below entry.";
     out.textContent = t;
   }
