@@ -136,6 +136,7 @@ thead th { position: sticky; top: 0; background: var(--surface-2); font-weight: 
 #open td:first-child, #closed td:first-child { position: sticky; left: 0; background: var(--surface-1); z-index: 1; box-shadow: 1px 0 0 var(--border); }
 #open thead th:first-child, #closed thead th:first-child { position: sticky; left: 0; z-index: 2; box-shadow: 1px 0 0 var(--border); }
 /* Holdings: R badge column has a fixed width so the Name column can stay frozen next to it */
+#open thead th:first-child { white-space: normal; line-height: 1.15; }
 #open th:first-child, #open td:first-child { width: 64px; min-width: 64px; max-width: 64px; box-sizing: border-box; box-shadow: none; }
 #open td:nth-child(2) { position: sticky; left: 64px; background: var(--surface-1); z-index: 1; box-shadow: 1px 0 0 var(--border); }
 #open thead th:nth-child(2) { position: sticky; left: 64px; z-index: 2; box-shadow: 1px 0 0 var(--border); }
@@ -604,7 +605,7 @@ section.card h2.hold-title { font-family: var(--serif); font-weight: 700; letter
     }
     if (!open.length) O.appendChild(el("tbody")).appendChild(el("tr")).appendChild(el("td", { class: "empty" }, "No open trades. Add one below."));
     else {
-      head(O, ["R", "Name", "Qty", "Net buy", "Net buy value", "Break-even", "Last", "Initial SL", "Trailing SL", "Size", "Open risk", "Return", ""]);
+      head(O, ["R-multiple", "Name", "Qty", "Net buy", "Net buy value", "Break-even", "Last price", "Initial SL", "Trailing SL", "Size", "Open risk", "Return", ""]);
       const tb = O.appendChild(el("tbody"));
       let sumR = 0;
       open.sort((a, b) => (b.k.r ?? -99) - (a.k.r ?? -99)).forEach(({ t, k }) => {
@@ -637,7 +638,7 @@ section.card h2.hold-title { font-family: var(--serif); font-weight: 700; letter
     const C = $("closed"); C.textContent = "";
     if (!closed.length) C.appendChild(el("tbody")).appendChild(el("tr")).appendChild(el("td", { class: "empty" }, "No closed trades yet."));
     else {
-      head(C, ["Stock", "Bought", "Sold", "Days", "Qty", "Size", "Risk", "Net buy", "Avg sell", "Net buy value", "Net sell value", "P/L (Rs)", "ROI", "On capital", "R", "Initial SL", "Trailing SL", "Entry", "Exit", "Weak area", "Lesson", ""]);
+      head(C, ["Stock", "Bought", "Sold", "Days", "Qty", "Size", "Risk", "Net buy", "Avg sell", "Net buy value", "Net sell value", "P/L (Rs)", "ROI", "On capital", "R-multiple", "Initial SL", "Trailing SL", "Entry", "Exit", "Weak area", "Lesson", ""]);
       const tb = C.appendChild(el("tbody"));
       closed.sort((a, b) => b.k.lastSell.localeCompare(a.k.lastSell)).forEach(({ t, k }) => {
         const tr = tb.appendChild(el("tr"));
@@ -952,7 +953,8 @@ section.card h2.hold-title { font-family: var(--serif); font-weight: 700; letter
     t.stops.push({ date, price }); t.stops.sort((a, b) => a.date.localeCompare(b.date));
     t.curStop = t.stops[t.stops.length - 1].price; save(); render();
   }
-  function head(tbl, cols) { const tr = tbl.appendChild(el("thead")).appendChild(el("tr")); cols.forEach((c, i) => tr.appendChild(el("th", i === 0 ? { class: "l" } : null, c))); }
+  const TIPS = { "R-multiple": "Profit or loss divided by the risk you planned at entry (first buy price minus initial stop). +2R = you made twice what you risked; −1R = you lost exactly what you planned to risk.", "Last price": "Latest closing price." };
+  function head(tbl, cols) { const tr = tbl.appendChild(el("thead")).appendChild(el("tr")); cols.forEach((c, i) => { const a = i === 0 ? { class: "l" } : {}; if (TIPS[c]) { a.title = TIPS[c]; a.style = "cursor:help;text-decoration:underline dotted"; } tr.appendChild(el("th", a, c)); }); }
   function cells(tr, arr) {
     arr.forEach(([v, c, href]) => {
       const td = tr.appendChild(el("td", c && c !== "l" ? { class: c } : c === "l" ? { class: "l" } : null));
