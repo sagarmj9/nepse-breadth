@@ -160,6 +160,11 @@ canvas { width: 100%; height: 260px; display: block; }
 .dots { display: flex; gap: 4px; flex-wrap: wrap; max-width: 220px; justify-content: flex-end; padding-top: 4px; }
 .dots i { width: 9px; height: 9px; border-radius: 2px; background: var(--clay); }
 .dots i.g { background: var(--teal); }
+.bd { display: none; margin-top: 10px; border: 1px solid var(--border); border-radius: 10px; padding: 10px 12px; background: var(--surface-1); }
+.bdh { display: flex; gap: 10px; align-items: center; margin-bottom: 6px; } .bdh span { color: var(--text-muted); font-size: 13px; margin-left: auto; }
+.bdr { display: grid; grid-template-columns: 90px 1fr 170px; gap: 8px; align-items: center; font-size: 13px; padding: 2px 0; font-variant-numeric: tabular-nums; }
+.bdb { height: 10px; background: var(--surface-2); border-radius: 3px; overflow: hidden; } .bdb i { display: block; height: 100%; } .bdb i.up { background: var(--teal); } .bdb i.down { background: var(--clay); }
+.bdv { text-align: right; }
 .rbadge { display: inline-block; min-width: 52px; text-align: center; font-weight: 700; padding: 1px 6px; border-radius: 5px; font-size: 12px; background: var(--surface-2); }
 .rbadge.up { background: color-mix(in srgb, var(--teal) 22%, transparent); }
 .rbadge.down { background: color-mix(in srgb, var(--clay) 22%, transparent); }
@@ -254,7 +259,7 @@ section.card h2.hold-title { font-family: var(--serif); font-weight: 700; letter
     <p class="sub">Both start at 100 on your first trade day, so you can see if you beat the index. Deposits and withdrawals are taken out.</p>
     <div class="charts">
       <div><canvas id="eq"></canvas><div class="legend"><span><i style="background:var(--teal)"></i>Your portfolio</span><span><i style="background:#ff8a00"></i>20-day average of your curve</span><span><i style="background:var(--text-muted)"></i>NEPSE</span></div><p class="note" id="eqma"></p></div>
-      <div><canvas id="mo"></canvas><div class="legend"><span>Monthly return %</span></div></div>
+      <div><canvas id="mo" style="cursor:pointer" title="Click a month to see which stocks moved your account"></canvas><div class="legend"><span>Monthly return % · click a month for the stocks</span></div><div class="bd" id="mo-detail"></div></div>
     </div>
     <h2 style="margin-top:16px">Returns vs NEPSE</h2>
     <canvas id="hor" style="width:100%;height:250px;display:block;margin-top:6px"></canvas>
@@ -304,8 +309,9 @@ section.card h2.hold-title { font-family: var(--serif); font-weight: 700; letter
     <h2>Statistics</h2>
     <p class="sub">From closed trades (partial sells count when the trade is fully closed).</p>
     <div class="statgrid" id="stats"></div>
-    <h2 style="margin-top:16px">Realised profit by month (Rs)</h2>
-    <canvas id="pbm" style="width:100%;height:190px;display:block"></canvas>
+    <h2 style="margin-top:16px">Realised profit by month (Rs) <small style="font-weight:400;letter-spacing:0;text-transform:none;color:var(--text-muted)">· click a month for the stocks</small></h2>
+    <canvas id="pbm" style="width:100%;height:190px;display:block;cursor:pointer" title="Click a month to see which stocks made or lost the money"></canvas>
+    <div class="bd" id="pbm-detail"></div>
     <h2 style="margin-top:16px">By entry tactic</h2>
     <div class="table-wrap" style="margin-top:8px"><table id="bytactic"></table></div>
   </section>
@@ -1021,15 +1027,55 @@ section.card h2.hold-title { font-family: var(--serif); font-weight: 700; letter
     while (y < y1 || (y === y1 && mo <= m1)) { const k = y + "-" + String(mo).padStart(2, "0"); all.push({ k, v: m[k] || 0 }); mo++; if (mo > 12) { mo = 1; y++; } }
     const amax = Math.max(1, ...all.map((x) => Math.abs(x.v))), mid = (H - 22) / 2 + 4, bw = (W - 10) / all.length;
     g.strokeStyle = grid; g.beginPath(); g.moveTo(0, mid); g.lineTo(W, mid); g.stroke();
+    cv._bars = all.map((x, i) => ({ x0: 5 + i * bw, x1: 5 + (i + 1) * bw, k: x.k, v: x.v })); cv._closed = closed;
     const MN = ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
     all.forEach((x, i) => {
       const h = (Math.abs(x.v) / amax) * (mid - 14), xx = 5 + i * bw + bw * 0.15;
       g.fillStyle = x.v >= 0 ? up : dn; if (x.v) g.fillRect(xx, x.v >= 0 ? mid - h : mid, Math.max(1, bw * 0.7), Math.max(1, h));
+      if (PBM_SEL === x.k && x.v) { g.strokeStyle = css("--text-primary"); g.lineWidth = 1.5; g.strokeRect(xx - 1, (x.v >= 0 ? mid - h : mid) - 1, Math.max(1, bw * 0.7) + 2, Math.max(1, h) + 2); g.lineWidth = 1; }
       g.fillStyle = mut; g.font = "10px system-ui, sans-serif";
       if (bw > 26 && x.v) g.fillText((x.v / 1000).toFixed(0) + "k", xx, x.v >= 0 ? mid - h - 3 : mid + h + 11);
       if (i % Math.ceil(all.length / 12) === 0) g.fillText(MN[+x.k.slice(5) - 1] + " " + x.k.slice(2, 4), xx, H - 4);
     });
   }
+  // ---------- click a month bar: which stocks made or lost the money that month
+  let PBM_SEL = null, MO_SEL = null;
+  const MONTHS = ["January","February","March","April","May","June","July","August","September","October","November","December"];
+  const monthName = (k) => MONTHS[+k.slice(5) - 1] + " " + k.slice(0, 4);
+  function breakdown(box, title, rows, totalTxt, note) {
+    box.textContent = ""; box.style.display = "block";
+    const hd = box.appendChild(el("div", { class: "bdh" })); hd.appendChild(el("b", null, title)); hd.appendChild(el("span", null, totalTxt));
+    const x = hd.appendChild(el("button", { class: "btn del", type: "button", "data-tip": "Close" }, "×")); x.addEventListener("click", () => { box.style.display = "none"; if (box.id === "pbm-detail") { PBM_SEL = null; drawPbm($("pbm")._closed || []); } else { MO_SEL = null; renderCharts(); } });
+    if (!rows.length) { box.appendChild(el("p", { class: "note" }, "Nothing happened in this month.")); return; }
+    const mx = Math.max(...rows.map((r) => Math.abs(r.v)));
+    rows.sort((a, b) => b.v - a.v).forEach((r, i) => {
+      const row = box.appendChild(el("div", { class: "bdr" }));
+      row.appendChild(el("span", { class: "bds" }, (i === 0 && r.v > 0 ? "★ " : "") + r.sym));
+      const bar = row.appendChild(el("span", { class: "bdb" })).appendChild(el("i", { class: r.v >= 0 ? "up" : "down" })); bar.style.width = Math.max(2, (Math.abs(r.v) / mx) * 100) + "%";
+      row.appendChild(el("span", { class: "bdv " + cls(r.v) }, r.txt));
+    });
+    if (note) box.appendChild(el("p", { class: "note" }, note));
+  }
+  function pbmClick(e) {
+    const cv = $("pbm"), r = cv.getBoundingClientRect(), x = e.clientX - r.left, b = (cv._bars || []).find((q) => x >= q.x0 && x < q.x1); if (!b) return;
+    const box = $("pbm-detail");
+    if (PBM_SEL === b.k) { PBM_SEL = null; box.style.display = "none"; drawPbm(cv._closed); return; }
+    PBM_SEL = b.k; drawPbm(cv._closed);
+    const m = {};
+    cv._closed.forEach((q) => { (q.t.exits || []).forEach((ex) => { if (ex.date.slice(0, 7) === b.k) m[q.t.sym] = (m[q.t.sym] || 0) + (ex._pl || 0); }); (q.t.events || []).forEach((ev) => { if (ev.type === "dividend" && ev.date.slice(0, 7) === b.k) m[q.t.sym] = (m[q.t.sym] || 0) + (+ev.amt || 0); }); });
+    const rows = Object.entries(m).filter(([, v]) => v).map(([sym, v]) => ({ sym, v, txt: rs(v) + (b.v ? " · " + Math.round((v / Math.abs(b.v)) * 100) + "% of month" : "") }));
+    breakdown(box, monthName(b.k) + " · realised profit by stock", rows, "Total " + rs(b.v), "Each stock's profit or loss from shares sold this month, after charges and tax. They add up to the bar.");
+  }
+  function moClick(e) {
+    const cv = $("mo"), r = cv.getBoundingClientRect(), x = e.clientX - r.left, b = (cv._bars || []).find((q) => x >= q.x0 && x < q.x1); if (!b) return;
+    const box = $("mo-detail");
+    if (MO_SEL === b.k) { MO_SEL = null; box.style.display = "none"; renderCharts(); return; }
+    MO_SEL = b.k; renderCharts();
+    const s0 = b.s0, e1 = b.e1, base = s0 ? s0.eq : e1.eq; const syms = new Set([...Object.keys((s0 && s0.by) || {}), ...Object.keys(e1.by || {})]);
+    const rows = [...syms].map((sym) => { const v = (e1.by[sym] || 0) - ((s0 && s0.by[sym]) || 0); return { sym, v, txt: rs(v) + " · " + pct((v / base) * 100, 2) }; }).filter((q) => Math.abs(q.v) >= 1);
+    breakdown(box, monthName(b.k) + " · what moved your account", rows, "Month " + pct(b.v, 2), "Rupees each stock added or took away this month, sold or still held (open holdings at that month's closing price), and that as % of your account at the start of the month.");
+  }
+  $("pbm").addEventListener("click", pbmClick); $("mo").addEventListener("click", moClick);
   function totalCharges(list) {
     let c = 0;
     (list ? list.map((x) => x.t) : J.trades).forEach((t) => { const k = calc(t); c += k.cost - buysOf(t).reduce((a, b) => a + b.price * b.qty, 0); (t.exits || []).forEach((x) => { c += x.price * x.qty - x._net; }); });
@@ -1050,21 +1096,23 @@ section.card h2.hold-title { font-family: var(--serif); font-weight: 700; letter
       const d = r.d;
       let eq = (+J.capital || 0), flow = 0;
       J.cash.forEach((x) => { if (x.date <= d) eq += +x.amt; if (x.date === d) flow += +x.amt; });
+      const by = {};
       J.trades.forEach((t) => {
         if (t.date > d || t.hist) return;
-        const k = calc(t); let sold = 0;
-        (t.exits || []).forEach((x) => { if (x.date <= d) { eq += x._pl; sold += x.qty; } });
-        (t.events || []).forEach((e) => { if (e.type === "dividend" && e.date <= d) eq += +e.amt || 0; });
+        const k = calc(t); let sold = 0, tv = 0;
+        (t.exits || []).forEach((x) => { if (x.date <= d) { tv += x._pl; sold += x.qty; } });
+        (t.events || []).forEach((e) => { if (e.type === "dividend" && e.date <= d) tv += +e.amt || 0; });
         const q = buysOf(t).reduce((a, b) => a + (b.date <= d ? b.qty : 0), 0) - sold;
         if (q > 0) {
           const px = priceOn(t.sym, d) ?? t.price;
           const net = sellNetBeforeTax(px * q), basis = k.nbp * q, gain = net - basis;
-          eq += net - (gain > 0 ? gain * cgtRate(d, daysBetween(t.date, d)) : 0) - basis;
+          tv += net - (gain > 0 ? gain * cgtRate(d, daysBetween(t.date, d)) : 0) - basis;
         }
+        eq += tv; by[t.sym] = (by[t.sym] || 0) + tv;
       });
       if (prevEq != null && prevEq > 0) idx *= (eq - flow) / prevEq;
       prevEq = eq;
-      CURVE.push({ d, idx, eq, nepse: (r.c / n0) * 100 });
+      CURVE.push({ d, idx, eq, flow, by, nepse: (r.c / n0) * 100 });
     });
   }
   function renderHorizons() {
@@ -1134,14 +1182,17 @@ section.card h2.hold-title { font-family: var(--serif); font-weight: 700; letter
     // monthly returns
     const cm = $("mo"), [m, w2, h2] = setupCanvas(cm);
     const months = []; let prev = null;
-    CURVE.forEach((c) => { const k = c.d.slice(0, 7); if (!months.length || months[months.length - 1].k !== k) months.push({ k, start: prev ? prev.idx : 100 }); months[months.length - 1].end = c.idx; prev = c; });
-    const mr = months.slice(-12).map((x) => ({ k: x.k, v: (x.end / x.start - 1) * 100 }));
+    CURVE.forEach((c) => { const k = c.d.slice(0, 7); if (!months.length || months[months.length - 1].k !== k) months.push({ k, start: prev ? prev.idx : 100, s0: prev, flows: 0 }); const M = months[months.length - 1]; M.end = c.idx; M.e1 = c; M.flows += c.flow || 0; prev = c; });
+    const mr = months.slice(-12).map((x) => ({ k: x.k, v: (x.end / x.start - 1) * 100, s0: x.s0, e1: x.e1 }));
+    cm._bars = [];
     if (!mr.length) { m.fillStyle = mut; m.fillText("Monthly returns appear here.", 10, 20); return; }
     const amax = Math.max(1, ...mr.map((x) => Math.abs(x.v))), mid = (h2 - 20) / 2 + 4, bw = (w2 - 10) / mr.length;
     m.strokeStyle = grid; m.beginPath(); m.moveTo(0, mid); m.lineTo(w2, mid); m.stroke();
     mr.forEach((x, i) => {
       const hgt = (Math.abs(x.v) / amax) * (mid - 16), xx = 5 + i * bw + bw * 0.15;
       m.fillStyle = x.v >= 0 ? teal : clay; m.fillRect(xx, x.v >= 0 ? mid - hgt : mid, bw * 0.7, Math.max(1, hgt));
+      cm._bars.push({ x0: 5 + i * bw, x1: 5 + (i + 1) * bw, k: x.k, v: x.v, s0: x.s0, e1: x.e1 });
+      if (MO_SEL === x.k) { m.strokeStyle = css("--text-primary"); m.lineWidth = 1.5; m.strokeRect(xx - 1, (x.v >= 0 ? mid - hgt : mid) - 1, bw * 0.7 + 2, Math.max(1, hgt) + 2); m.lineWidth = 1; }
       m.fillStyle = mut; m.fillText(x.v.toFixed(1), xx, x.v >= 0 ? mid - hgt - 3 : mid + hgt + 11);
       m.fillText(["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"][+x.k.slice(5) - 1], xx, h2 - 4);
     });
