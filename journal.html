@@ -78,6 +78,13 @@ section.card { background: var(--surface-1); border: 1px solid var(--border); bo
 section.card h2 { margin: 0 0 2px; font-size: 13px; text-transform: uppercase; letter-spacing: .06em; }
 .sub { margin: 0 0 14px; color: var(--text-secondary); font-size: 13px; }
 .capbox { margin-top: 12px; }
+.riskbox { margin-top: 12px; border: 1px solid var(--border); border-radius: 12px; padding: 10px 14px; }
+.riskbox h3 { margin: 0 0 6px; font-size: 13px; letter-spacing: .04em; text-transform: uppercase; color: var(--text-secondary); }
+.riskbox ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
+.riskbox li { display: flex; gap: 10px; align-items: baseline; font-size: 14px; }
+.riskbox .lv { font-size: 10.5px; font-weight: 700; padding: 2px 7px; border-radius: 6px; color: #fff; flex: none; min-width: 52px; text-align: center; }
+.riskbox .lv.HIGH { background: #d93a3a; } .riskbox .lv.MEDIUM { background: #e8833a; } .riskbox .lv.OK { background: #1f9e88; }
+.riskbox li small { display: block; color: var(--text-muted); font-size: 12px; }
 #closed tr.oldtr td { color: var(--text-secondary); }
 #closed tr.oldtr td:first-child::after { content: " old"; font-size: 10px; color: var(--text-muted); font-weight: 400; }
 .capgrid { display: grid; grid-template-columns: 1fr 1fr 2fr; gap: 10px; align-items: stretch; }
@@ -238,15 +245,18 @@ section.card h2.hold-title { font-family: var(--serif); font-weight: 700; letter
     <p class="sub">All numbers are after broker commission, SEBON fee, DP charge and capital gains tax. Open trades are valued at the latest NEPSE close and update every trading day.</p>
     <div class="tiles" id="tiles"></div>
     <div class="capbox" id="capbox"></div>
+    <div class="riskbox" id="riskbox"></div>
   </section>
 
   <section class="card" id="equity">
     <h2>Equity curve vs NEPSE</h2>
     <p class="sub">Both start at 100 on your first trade day, so you can see if you beat the index. Deposits and withdrawals are taken out.</p>
     <div class="charts">
-      <div><canvas id="eq"></canvas><div class="legend"><span><i style="background:var(--teal)"></i>Your portfolio</span><span><i style="background:var(--text-muted)"></i>NEPSE</span></div></div>
+      <div><canvas id="eq"></canvas><div class="legend"><span><i style="background:var(--teal)"></i>Your portfolio</span><span><i style="background:#ff8a00"></i>20-day average of your curve</span><span><i style="background:var(--text-muted)"></i>NEPSE</span></div><p class="note" id="eqma"></p></div>
       <div><canvas id="mo"></canvas><div class="legend"><span>Monthly return %</span></div></div>
     </div>
+    <h2 style="margin-top:16px">Returns vs NEPSE</h2>
+    <div class="table-wrap" style="margin-top:8px"><table id="hor"></table></div>
   </section>
 
   <section class="card" id="holdings">
@@ -292,6 +302,8 @@ section.card h2.hold-title { font-family: var(--serif); font-weight: 700; letter
     <h2>Statistics</h2>
     <p class="sub">From closed trades (partial sells count when the trade is fully closed).</p>
     <div class="statgrid" id="stats"></div>
+    <h2 style="margin-top:16px">Realised profit by month (Rs)</h2>
+    <canvas id="pbm" style="width:100%;height:190px;display:block"></canvas>
     <h2 style="margin-top:16px">By entry tactic</h2>
     <div class="table-wrap" style="margin-top:8px"><table id="bytactic"></table></div>
   </section>
@@ -505,6 +517,31 @@ section.card h2.hold-title { font-family: var(--serif); font-weight: 700; letter
       m.forEach((x, i) => { u.appendChild(document.createTextNode((i ? ", " : "") + fmtDate(x.date) + " " + (x.amt > 0 ? "+" : "−") + "Rs " + rs(Math.abs(x.amt)) + " ")); const b2 = u.appendChild(el("button", { type: "button", class: "btn small", title: "Undo this update" }, "undo")); b2.onclick = () => { J.moves = J.moves.filter((y) => y !== x); save(); render(); }; });
     }
   }
+  // automatic risk warnings for open positions (idea from NepseAlpha's Risk Review, rules kept simple)
+  function renderRisk(open, closed, cap) {
+    const B = $("riskbox"); B.textContent = ""; const W = [];
+    const pctOf = (v) => (cap ? (v / cap) * 100 : 0);
+    const noStop = open.filter((x) => !(+x.t.curStop || +x.t.stop));
+    if (noStop.length) W.push(["HIGH", "No stop set: " + noStop.map((x) => x.t.sym).join(", "), "Your downside is unknown. Set an initial stop."]);
+    const big = open.filter((x) => pctOf(x.k.mv) > 25);
+    if (big.length) W.push(["HIGH", "Position too big: " + big.map((x) => x.t.sym + " " + pctOf(x.k.mv).toFixed(0) + "%").join(", "), "More than 25% of your trading capital in one stock."]);
+    const deep = open.filter((x) => x.k.close != null && x.k.close <= x.k.nbp * 0.8);
+    if (deep.length) W.push(["HIGH", "20%+ below cost: " + deep.map((x) => x.t.sym + " " + pct(((x.k.close - x.k.nbp) / x.k.nbp) * 100)).join(", "), "The stop was not respected. Decide: exit, or write down why you hold."]);
+    const stale = open.filter((x) => x.k.total < 0 && x.k.days > 60);
+    if (stale.length) W.push(["MEDIUM", "Old losers still held: " + stale.map((x) => x.t.sym + " " + x.k.days + "d").join(", "), "Losing and held more than 60 days. Dead money."]);
+    const below = open.filter((x) => { const h = P.hist[x.t.sym]; if (!h || h.length < 20) return false; let s2 = 0; for (let i = h.length - 20; i < h.length; i++) s2 += h[i][1]; return h[h.length - 1][1] < s2 / 20; });
+    if (below.length) W.push(["MEDIUM", "Below the 20-day average: " + below.map((x) => x.t.sym).join(", "), "Price is under its 20 SMA. Check if the trade still works."]);
+    const sec = {}; open.forEach((x) => { const k = P.sec[x.t.sym] || "Other"; sec[k] = (sec[k] || 0) + x.k.mv; });
+    Object.keys(sec).filter((k) => pctOf(sec[k]) > 25 && open.length > 1).forEach((k) => W.push(["MEDIUM", "Sector too heavy: " + k + " " + pctOf(sec[k]).toFixed(0) + "%", "More than 25% of your trading capital in one sector."]));
+    const orisk = open.reduce((a, x) => a + Math.max(0, x.k.openRisk || 0), 0);
+    if (pctOf(orisk) > 5) W.push(["MEDIUM", "Open risk " + pctOf(orisk).toFixed(1) + "% of capital", "If every stop is hit you lose more than 5%."]);
+    const last = closed.filter((x) => !x.t.hist).sort((a, b) => a.k.lastSell.localeCompare(b.k.lastSell)).slice(-20);
+    if (last.length >= 10) { const e = last.reduce((a, x) => a + x.k.total, 0) / last.length; if (e < 0) W.push(["HIGH", "Your last " + last.length + " trades lose Rs " + rs(-e) + " on average", "Negative expectancy: more trades at this edge means more loss. Trade smaller until it turns."]); }
+    B.appendChild(el("h3", null, "Risk warnings"));
+    const ul = B.appendChild(el("ul"));
+    if (!W.length) { const li = ul.appendChild(el("li")); li.appendChild(el("span", { class: "lv OK" }, "OK")); li.appendChild(el("span", null, "No warnings right now.")); return; }
+    W.sort((a, b) => (a[0] === b[0] ? 0 : a[0] === "HIGH" ? -1 : 1)).forEach(([lv, msg, why]) => { const li = ul.appendChild(el("li")); li.appendChild(el("span", { class: "lv " + lv }, lv)); const d = li.appendChild(el("span", null, msg)); d.appendChild(el("small", null, why)); });
+  }
   function tile(k, v, s, c) {
     const d = el("div", { class: "tile" }); d.appendChild(el("div", { class: "k" }, k));
     d.appendChild(el("div", { class: "v " + (c || "") }, v)); if (s) d.appendChild(el("div", { class: "s" }, s)); return d;
@@ -541,6 +578,7 @@ section.card h2.hold-title { font-family: var(--serif); font-weight: 700; letter
     const O = $("open"); O.textContent = ""; $("minis").textContent = ""; $("dots").textContent = ""; $("htiles").textContent = "";
     const capNow = tradingOn(today()); // position size, % and risk all use trading capital
     renderCapBox(invested + realized, capNow);
+    renderRisk(open.filter((x) => !x.t.hist), closed, capNow);
     const atCost = open.filter((x) => (x.k.close ?? x.t.price) >= x.k.nbp || ((x.t.curStop || x.t.stop) && +(x.t.curStop || x.t.stop) >= x.k.nbp));
     $("hold-sub").textContent = open.length + " open positions · as of " + fmtDate(P.lastDate) + " close";
     const H = $("htiles");
@@ -945,12 +983,19 @@ section.card h2.hold-title { font-family: var(--serif); font-weight: 700; letter
     const items = [
       ["Closed trades", n], ["Winners / losers", w.length + " / " + l.length], ["Win rate", n ? Math.round((w.length / n) * 100) + "%" : "–"],
       ["Average win", pct(aw)], ["Average loss", pct(al)], ["Win/loss ratio", aw && al ? (aw / -al).toFixed(2) : "–"],
-      ["Expectancy per trade", pct(avg(closed, (x) => x.k.roi), 2)], ["Profit factor", gl ? (gw / gl).toFixed(2) : "–"],
+      ["Expectancy per trade", n ? "Rs " + rs(avg(closed, (x) => x.k.total)) + " (" + pct(avg(closed, (x) => x.k.roi), 2) + " avg ROI)" : "–"], ["Profit factor", gl ? (gw / gl).toFixed(2) : "–"],
       ["Average R", rs_.length ? avg(rs_, (x) => x.k.r).toFixed(2) : "–"], ["Biggest win", w.length ? pct(Math.max(...w.map((x) => x.k.roi))) : "–"],
       ["Biggest loss", l.length ? pct(Math.min(...l.map((x) => x.k.roi))) : "–"], ["Avg days, winners", w.length ? Math.round(avg(w, (x) => x.k.avgDays)) : "–"],
       ["Avg days, losers", l.length ? Math.round(avg(l, (x) => x.k.avgDays)) : "–"], ["Max drawdown", pct(maxDD())], ["Current drawdown", pct(dd)],
       ["Charges + tax paid", rs(totalCharges(closed))],
     ];
+    // behaviour (ideas from NepseAlpha's journal review)
+    const seq = closed.slice().sort((a, b) => a.k.lastSell.localeCompare(b.k.lastSell));
+    let ws = 0, ls = 0, cw = 0, cl = 0; seq.forEach((x) => { if (x.k.total > 0) { cw++; cl = 0; } else { cl++; cw = 0; } ws = Math.max(ws, cw); ls = Math.max(ls, cl); });
+    const awRs = w.length ? gw / w.length : 0, alRs = l.length ? gl / l.length : 0, chg = totalCharges(closed);
+    items.push(["Payoff (avg win ÷ avg loss, Rs)", alRs ? (awRs / alRs).toFixed(2) : "–"], ["Longest winning streak", ws], ["Longest losing streak", ls],
+      ["Charges + tax vs gross profit", gw ? Math.round((chg / gw) * 100) + "%" : "–"], ["Gross profit / gross loss", rs(gw) + " / " + rs(gl)]);
+    drawPbm(closed);
     items.forEach(([k, v]) => { const d = S.appendChild(el("div")); d.appendChild(el("span", null, k)); d.appendChild(el("span", null, String(v))); });
     // by tactic
     const B = $("bytactic"); B.textContent = "";
@@ -961,6 +1006,25 @@ section.card h2.hold-title { font-family: var(--serif); font-weight: 700; letter
     Object.keys(g).sort((a, b) => g[b].length - g[a].length).forEach((k) => {
       const a = g[k], ww = a.filter((x) => x.k.total > 0).length, tot = a.reduce((s, x) => s + x.k.total, 0), ar = avg(a, (x) => x.k.roi);
       cells(tb.appendChild(el("tr")), [[k, "l"], [a.length], [Math.round((ww / a.length) * 100) + "%"], [pct(ar), cls(ar)], [rs(tot), cls(tot)]]);
+    });
+  }
+  function drawPbm(closed) {
+    const cv = $("pbm"); if (!cv) return; const [g, W, H] = setupCanvas(cv);
+    const mut = css("--text-muted"), grid = css("--border"), up = css("--teal"), dn = css("--clay");
+    const m = {}; closed.forEach((x) => (x.t.exits || []).forEach((e) => { const k = e.date.slice(0, 7); m[k] = (m[k] || 0) + (e._pl || 0); }));
+    closed.forEach((x) => (x.t.events || []).forEach((e) => { if (e.type === "dividend") { const k = e.date.slice(0, 7); m[k] = (m[k] || 0) + (+e.amt || 0); } }));
+    const keys = Object.keys(m).sort(); if (!keys.length) { g.fillStyle = mut; g.fillText("Appears after your first sell.", 10, 20); return; }
+    const all = []; let [y, mo] = keys[0].split("-").map(Number); const [y1, m1] = keys[keys.length - 1].split("-").map(Number);
+    while (y < y1 || (y === y1 && mo <= m1)) { const k = y + "-" + String(mo).padStart(2, "0"); all.push({ k, v: m[k] || 0 }); mo++; if (mo > 12) { mo = 1; y++; } }
+    const amax = Math.max(1, ...all.map((x) => Math.abs(x.v))), mid = (H - 22) / 2 + 4, bw = (W - 10) / all.length;
+    g.strokeStyle = grid; g.beginPath(); g.moveTo(0, mid); g.lineTo(W, mid); g.stroke();
+    const MN = ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
+    all.forEach((x, i) => {
+      const h = (Math.abs(x.v) / amax) * (mid - 14), xx = 5 + i * bw + bw * 0.15;
+      g.fillStyle = x.v >= 0 ? up : dn; if (x.v) g.fillRect(xx, x.v >= 0 ? mid - h : mid, Math.max(1, bw * 0.7), Math.max(1, h));
+      g.fillStyle = mut; g.font = "10px system-ui, sans-serif";
+      if (bw > 26 && x.v) g.fillText((x.v / 1000).toFixed(0) + "k", xx, x.v >= 0 ? mid - h - 3 : mid + h + 11);
+      if (i % Math.ceil(all.length / 12) === 0) g.fillText(MN[+x.k.slice(5) - 1] + " " + x.k.slice(2, 4), xx, H - 4);
     });
   }
   function totalCharges(list) {
@@ -1000,6 +1064,21 @@ section.card h2.hold-title { font-family: var(--serif); font-weight: 700; letter
       CURVE.push({ d, idx, eq, nepse: (r.c / n0) * 100 });
     });
   }
+  function renderHorizons() {
+    const T = $("hor"); if (!T) return; T.textContent = "";
+    if (CURVE.length < 2) { T.appendChild(el("tbody")).appendChild(el("tr")).appendChild(el("td", { class: "empty" }, "Appears after your first trade.")); return; }
+    head(T, ["Period", "You", "NEPSE", "Difference"]);
+    const tb = T.appendChild(el("tbody")), last = CURVE[CURVE.length - 1], ld = new Date(last.d + "T00:00:00Z");
+    [["1 day", 0, 1], ["1 week", 7], ["1 month", 30], ["3 months", 91], ["6 months", 182], ["1 year", 365], ["Since start", null]].forEach(([lab, days, bars]) => {
+      let base;
+      if (bars) base = CURVE[CURVE.length - 1 - bars];
+      else if (days == null) base = CURVE[0];
+      else { const t0 = new Date(ld); t0.setUTCDate(t0.getUTCDate() - days); const iso = t0.toISOString().slice(0, 10); if (iso < CURVE[0].d) base = null; else base = CURVE.filter((c) => c.d <= iso).pop(); }
+      if (!base) { cells(tb.appendChild(el("tr")), [[lab, "l"], ["–"], ["–"], ["–"]]); return; }
+      const y = (last.idx / base.idx - 1) * 100, n = (last.nepse / base.nepse - 1) * 100;
+      cells(tb.appendChild(el("tr")), [[lab, "l"], [pct(y, 2), cls(Math.round(y * 100) / 100)], [pct(n, 2), cls(Math.round(n * 100) / 100)], [pct(y - n, 2), cls(Math.round((y - n) * 100) / 100)]]);
+    });
+  }
   function priceOn(sym, d) {
     const h = P.hist[sym]; if (!h) return d >= P.lastDate ? P.last[sym] : null;
     let lo = 0, hi = h.length - 1, ans = null;
@@ -1026,7 +1105,15 @@ section.card h2.hold-title { font-family: var(--serif); font-weight: 700; letter
       [0, Math.floor(CURVE.length / 2), CURVE.length - 1].forEach((i) => g.fillText(fmtDate(CURVE[i].d), Math.min(X(i), W - 52), H - 4));
       const line = (f, col, w) => { g.strokeStyle = col; g.lineWidth = w; g.beginPath(); CURVE.forEach((c, i) => (i ? g.lineTo(X(i), Y(f(c))) : g.moveTo(X(i), Y(f(c))))); g.stroke(); };
       g.setLineDash([4, 3]); line((c) => c.nepse, mut, 1.5); g.setLineDash([]); line((c) => c.idx, teal, 2.2);
+      // 20-day average of your own equity curve (orange): trade smaller while the curve is under it
+      const ma = CURVE.map((c, i) => (i < 19 ? null : CURVE.slice(i - 19, i + 1).reduce((a, x) => a + x.idx, 0) / 20));
+      g.strokeStyle = "#ff8a00"; g.lineWidth = 1.6; g.beginPath(); let st0 = false;
+      ma.forEach((v, i) => { if (v == null) return; if (!st0) { g.moveTo(X(i), Y(v)); st0 = true; } else g.lineTo(X(i), Y(v)); }); g.stroke();
+      const lm = ma[ma.length - 1], lc = CURVE[CURVE.length - 1].idx;
+      $("eqma").textContent = lm == null ? "" : lc >= lm ? "Your curve is above its 20-day average: normal size is fine." : "Your curve is below its 20-day average (" + pct((lc / lm - 1) * 100) + "). Trade smaller until it gets back above.";
+      $("eqma").style.color = lm == null ? "" : lc >= lm ? "var(--teal)" : "#e8833a";
     }
+    renderHorizons();
     // monthly returns
     const cm = $("mo"), [m, w2, h2] = setupCanvas(cm);
     const months = []; let prev = null;
