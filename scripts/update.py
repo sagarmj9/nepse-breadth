@@ -230,6 +230,7 @@ def compute():
     last_close = {}
     out = []
     adjustments = 0
+    adj_events = defaultdict(list)  # symbol -> [[date, factor]] bonus/right adjustments, for adjusted charts
     last_highs = {w: set() for w in WINDOWS}
     last_lows = {w: set() for w in WINDOWS}
     traded_days = defaultdict(list)  # symbol -> market-day indexes it traded on
@@ -253,6 +254,7 @@ def compute():
                     e[1] *= f
                     e[2] *= f
                 adjustments += 1
+                adj_events[s].append([d, round(f, 6)])
             last_close[s] = num(r["close"])
             first_day.setdefault(s, i)
             traded_days[s].append(i)
@@ -372,6 +374,8 @@ def compute():
     write_csv(BREADTH, BREADTH_HEADER, out)
     print(f"breadth: {len(out)} rows, {out[-1][0] if out else '-'} .. {out[0][0] if out else '-'}, "
           f"{adjustments} bonus/right price adjustments applied")
+    # factors for the Chart page's adjusted prices: prices before each date are multiplied by its factor
+    write_json(os.path.join(DATA, "adj.json"), {k: v for k, v in sorted(adj_events.items())})
 
 
 RETURN_DAYS = (5, 10, 20, 30, 60, 90, 125, 180, 250)
