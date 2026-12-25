@@ -197,15 +197,23 @@ header { display: flex; align-items: center; justify-content: space-between; gap
 .mgrid.l2 #chart, .mgrid.l2v #chart { height: calc(min(72vh, 680px) + var(--xh, 0px)); }
 .mgrid.l2v #chart { height: calc(min(36vh, 360px) + var(--xh, 0px)); }
 .mgrid.l4 #chart { height: calc(min(36vh, 360px) + var(--xh, 0px)); }
-.mgrid.l2 .ifr { height: calc(min(72vh, 680px) + var(--xh, 0px) + 92px); }
-.mgrid.l2v .ifr, .mgrid.l4 .ifr { height: calc(min(36vh, 360px) + var(--xh, 0px) + 92px); }
+.mgrid.l2 .ifr { height: calc(min(72vh, 680px) + var(--xh, 0px) + 34px); }
+.mgrid.l2v .ifr, .mgrid.l4 .ifr { height: calc(min(36vh, 360px) + var(--xh, 0px) + 34px); }
 /* a chart inside the layout: only the chart and its own small toolbar */
 html.emb body { padding: 0 !important; margin: 0 !important; max-width: none !important; }
+html.emb .wrap { padding: 0 !important; max-width: none !important; } html.emb body { background: var(--surface-1); overflow: hidden; }
 html.emb header, html.emb .wl, html.emb .sb, html.emb .note, html.emb #theme, html.emb .themes, html.emb #layout, html.emb #rp, html.emb #snap, html.emb #fs, html.emb #refresh, html.emb #cmp-btn, html.emb #cfg-btn, html.emb #tpl-quick, html.emb .rule, html.emb hr { display: none !important; }
-html.emb .cw { grid-template-columns: 1fr !important; margin-top: 4px; }
-html.emb .bar { margin: 4px 4px 0; gap: 4px; }
-html.emb .bar .btn, html.emb .bar select, html.emb .bar input { font-size: 12px; padding: 3px 7px; min-height: 26px; }
-html.emb #chart { height: calc(100vh - 92px) !important; }
+html.emb .cw { grid-template-columns: 1fr !important; margin: 0 !important; gap: 0; }
+html.emb .bar, html.emb .ltb, html.emb .rangebar, html.emb .selbar { display: none !important; }
+html.emb .chartbox { padding-left: 0 !important; border: 0 !important; border-radius: 0 !important; }
+html.emb #chart { height: 100vh !important; }
+/* layout mode: one drawing bar for all charts, down the left of the grid, like TradingView */
+.mgrid { position: relative; padding-left: 46px; }
+.mgrid > .ltb { border: 1px solid var(--border); border-radius: 12px; background: var(--surface-1); }
+.mgrid > .chartbox { padding-left: 0; }
+.mgrid .ifr { position: relative; }
+.mgrid .ifr::after, .mgrid > .chartbox::after { content: ""; position: absolute; inset: 0; pointer-events: none; border-radius: 12px; }
+#sync { display: none; } .layout-on #sync { display: inline-flex; }
 .legend { position: absolute; left: 12px; top: 8px; z-index: 3; font-size: 12.5px; pointer-events: none; line-height: 1.55; font-variant-numeric: tabular-nums; }
 .lrow { display: flex; align-items: center; gap: 0; width: max-content; border-radius: 5px; padding: 0 4px 0 0; pointer-events: auto; }
 .lrow:hover { background: color-mix(in srgb, var(--surface-1) 85%, transparent); outline: 1px solid var(--border); }
@@ -287,7 +295,8 @@ button, .btn, input, select, textarea { transition: background-color .15s ease, 
           <input id="tpl-name" placeholder="Template name" maxlength="30"><button class="btn" id="tpl-save" type="button" disabled>Save</button><button class="btn" id="tpl-del" type="button" title="Delete the chosen template" disabled>Delete</button></div>
       </div>
     </div>
-    <select id="layout" class="btn" aria-label="Chart layout" title="Layout: 1, 2 or 4 charts"><option value="1">▣ 1 chart</option><option value="l2">◫ 2 side by side</option><option value="l2v">⊟ 2 stacked</option><option value="l4">⊞ 4 charts</option></select>
+    <button class="btn" id="sync" type="button" aria-pressed="false" title="Sync symbol: every chart shows the same stock (e.g. daily + weekly side by side)">🔗 Sync</button>
+    <select id="layout" class="btn" aria-label="Chart layout" title="Layout: 1, 2 or 4 charts. Click a chart to make it active; the top bar and drawing bar work on the active chart."><option value="1">▣ 1 chart</option><option value="l2">◫ 2 side by side</option><option value="l2v">⊟ 2 stacked</option><option value="l4">⊞ 4 charts</option></select>
     <select id="ctype" class="btn" aria-label="Chart type" title="Chart type"><option value="candles">🕯 Candles</option><option value="ha">Heikin Ashi</option><option value="bars">Bars</option><option value="line">Line</option><option value="area">Area</option></select>
     <select id="tpl-quick" class="btn" aria-label="Indicator template" title="Indicator templates: pick one to switch"><option value="">Templates ▾</option></select>
     <button class="btn" id="refresh" type="button" title="Reload the latest data">⟳</button>
@@ -409,7 +418,7 @@ button, .btn, input, select, textarea { transition: background-color .15s ease, 
     hvLab: true, hvVol: true, hvPct: false, hvAll: false, hvUp: false, lowLab: true, avgLine: true,
     snort: true, snortX: 3, snortTop: 35, snortCol: "#9c27b0", power: true, powerVol: 500000, powerMove: 5, powerUp: "#2e7d32", powerDn: "#c62828", powerDnShow: true,
     info: true, rvolLen: 50, rvolFmt: "pct", udLen: 50, tov: true, tovLen: 20 };
-  const st = { sym: LS("sym", "NABIL"), tf: LS("tf", "D"), ma: LS("ma", { 10: true, 20: true, 30: true, 40: true, 50: true, 200: true }),
+  const st = { sym: LS("sym", "NABIL"), tf: LS("tf", EMB === "1" ? "W" : EMB === "2" ? "M" : "D"), ma: LS("ma", { 10: true, 20: true, 30: true, 40: true, 50: true, 200: true }),
     vol: LS("vol", true), rs: LS("rs", true), ind: LS("ind", { pdot: true, fast: false, w52: true, rvol: false, bforce: false, dma: false, dhl: false }), left: LS("left", true), ctype: LS("ctype", "candles"), adj: LS("adj", true), hid: LS("hid", {}), cmp: LS("cmp", []), cfg: LS("cfg", { up: "", dn: "", grid: true, cross: 0, lastLine: true }), dvs: Object.assign({}, DVS0, LS("dvs", {})), magnet: LS("magnet", false), hideDraw: LS("hideDraw", false), trades: LS("trades", true), info: LS("info", true), draw: LS("draw", {}), span: LS("span", { D: 140, W: 80, M: 60 }), lines: LS("lines", {}) };
   // an indicator is drawn when it is switched on and not hidden with the legend's eye
   const on = (k) => !st.hid[k] && (k === "vol" ? st.vol : k === "rs" ? st.rs : k === "ma" ? true : !!st.ind[k]);
@@ -741,7 +750,8 @@ button, .btn, input, select, textarea { transition: background-color .15s ease, 
   function setSym(s, keep) {
     s = String(s || "").trim().toUpperCase(); if (!s) return;
     st.sym = s; SS("sym", s); $("sym").value = s; if (window.__clearSel) window.__clearSel(); stopPlay(); cut = null; $("rpbar").classList.remove("on"); $("rp").setAttribute("aria-pressed", "false");
-    Promise.all([loadSym(s), loadAdj()]).then(([d]) => { ALL = adjusted(s, d); draw(false); });
+    Promise.all([loadSym(s), loadAdj()]).then(([d]) => { ALL = adjusted(s, d); draw(false); if (EMB && typeof tellState === "function") tellState(); });
+    if (!EMB && typeof broadcastSym === "function") broadcastSym(s);
     if (Object.keys(STK).length) { renderWl(); if (panel === "sec") renderSec(); }
   }
   $("sym").addEventListener("change", () => setSym($("sym").value));
@@ -923,10 +933,24 @@ button, .btn, input, select, textarea { transition: background-color .15s ease, 
   const finish = (pt) => { if (tool === "measure") { meas = { t: "measure", a: pend[0], b: pt }; setTool(null); drawLayer.update(); return; } const q = [...pend, pt]; const d = { t: tool, a: q[0], b: q[1], _at: Date.now() }; if (q[2]) d.c = q[2]; drawsOf().push(d); SS("draw", st.draw); setTool(null); };
   // the chart reports a quick second click as a double-click, so handle both the same way
   chart.subscribeDblClick((p) => {
-    if (tool && NEED[tool] >= 2 && pend.length === NEED[tool] - 1 && p.point) { const pt = ptAt(p); const last = pend[pend.length - 1]; if (pt && (pt[0] !== last[0] || pt[1] !== last[1])) finish(pt); return; }
-    if (!tool && p.point && cut == null) { const h = hitTest(p.point.x, p.point.y); if (h || sel) select(h); }
+    // only count it as handled when it really finished a drawing or selected one; otherwise the browser click does the work
+    if (tool && NEED[tool] >= 2 && pend.length === NEED[tool] - 1 && p.point) { const pt = ptAt(p); const last = pend[pend.length - 1]; if (pt && (pt[0] !== last[0] || pt[1] !== last[1])) { lastLW = Date.now(); finish(pt); } return; }
+    if (!tool && p.point && cut == null) { const h = hitTest(p.point.x, p.point.y); if (h) { lastLW = Date.now(); select(h); } }
   });
-  chart.subscribeClick((p) => {
+  // the chart's own click event is sometimes lost (seen inside the 2 / 4 chart layout), so the browser's click
+  // is used as a back-up; the chart's event wins when both arrive
+  let lastLW = 0;
+  chart.subscribeClick((p) => { lastLW = Date.now(); onChartClick(p); });
+  $("chart").addEventListener("click", (e) => {
+    if (Date.now() - lastLW < 120 || e.button !== 0) return;
+    const r = $("chart").getBoundingClientRect(), x = e.clientX - r.left - leftW(), y = e.clientY - r.top;
+    const pane0 = chart.panes()[0], ph = pane0 && pane0.getHeight ? pane0.getHeight() : r.height;
+    if (x < 0 || x > chart.timeScale().width() || y > ph) return;
+    const logical = chart.timeScale().coordinateToLogical(x); if (logical == null) return;
+    const b = bars[Math.max(0, Math.min(bars.length - 1, Math.round(logical)))];
+    onChartClick({ point: { x, y }, logical, time: b && b.time });
+  });
+  function onChartClick(p) {
     if (justDragged) return;
     if (meas && !tool) { meas = null; drawLayer.update(); return; }
     if (tool === "hline" && p.point) {
@@ -942,7 +966,7 @@ button, .btn, input, select, textarea { transition: background-color .15s ease, 
     }
     if (cut != null && p.time) { const full = tfBars(ALL); const i = full.findIndex((b) => b.time === p.time); if (i > 0) { cut = i + 1; draw(true); } return; }
     if (p.point) { const h = hitTest(p.point.x, p.point.y); if (h || sel) select(h); }
-  });
+  }
   markTools();
 
   // drag a drawing to move it, or drag one of its dots to change that point (like TradingView)
@@ -1217,28 +1241,79 @@ button, .btn, input, select, textarea { transition: background-color .15s ease, 
   function buildLayout() {
     if (EMB) return;
     $("layout").value = layout; const n = { "1": 0, l2: 1, l2v: 1, l4: 3 }[layout];
-    if (!n) { if (mgrid) { cw.insertBefore(cbox, mgrid); mgrid.remove(); mgrid = null; } active = 0; cbox.classList.remove("cell-on"); setTimeout(() => { sizePanes2(); legend(null); }, 60); return; }
-    if (!mgrid) { mgrid = document.createElement("div"); mgrid.className = "mgrid"; cw.insertBefore(mgrid, cbox); mgrid.appendChild(cbox); }
+    document.body.classList.toggle("layout-on", !!n);
+    if (!n) { if (mgrid) { cbox.prepend($("ltb")); cw.insertBefore(cbox, mgrid); mgrid.remove(); mgrid = null; } active = 0; cbox.classList.remove("cell-on"); setTimeout(() => { sizePanes2(); legend(null); }, 60); return; }
+    if (!mgrid) { mgrid = document.createElement("div"); mgrid.className = "mgrid"; cw.insertBefore(mgrid, cbox); mgrid.appendChild($("ltb")); mgrid.appendChild(cbox); }
     mgrid.className = "mgrid " + layout;
     const have = [...mgrid.querySelectorAll(".ifr")];
     have.slice(n).forEach((x) => x.remove());
     for (let k = have.length; k < n; k++) { const d = mgrid.appendChild(document.createElement("div")); d.className = "ifr"; d.dataset.k = k + 1;
-      const f = d.appendChild(document.createElement("iframe")); f.title = "Chart " + (k + 2); f.src = "chart.html?embed=" + (k + 1); f.loading = "lazy"; }
+      const f = d.appendChild(document.createElement("iframe")); f.title = "Chart " + (k + 2); f.src = "chart.html?embed=" + (k + 1) + (sync ? "&s=" + encodeURIComponent(st.sym) : ""); }
     if (active > n) active = 0; markActive();
     setTimeout(() => { sizePanes2(); legend(null); }, 60);
   }
-  function markActive() { if (!mgrid) return; cbox.classList.toggle("cell-on", active === 0); mgrid.querySelectorAll(".ifr").forEach((d) => d.classList.toggle("cell-on", +d.dataset.k === active)); }
+  const frames = () => (mgrid ? [...mgrid.querySelectorAll(".ifr iframe")] : []);
+  const frameOf = (k) => mgrid && mgrid.querySelector('.ifr[data-k="' + k + '"] iframe');
+  const send = (k, msg) => { const f = frameOf(k); if (f && f.contentWindow) f.contentWindow.postMessage(msg, location.origin); };
+  const fstate = {}; // what each extra chart shows, so the top bar can show the active chart's stock and timeframe
+  function markActive() {
+    if (!mgrid) return; cbox.classList.toggle("cell-on", active === 0); mgrid.querySelectorAll(".ifr").forEach((d) => d.classList.toggle("cell-on", +d.dataset.k === active));
+    const S = active === 0 ? { sym: st.sym, tf: st.tf, ctype: st.ctype } : fstate[active];
+    if (S) { $("sym").value = S.sym; tfBtns.forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.tf === S.tf))); if (S.ctype) $("ctype").value = S.ctype; }
+  }
+  let sync = LS("sync", false);
+  // with Sync on, a stock opened on the main chart opens on every chart
+  var broadcastSym = (sym) => { if (mgrid && sync) frames().forEach((f) => f.contentWindow && f.contentWindow.postMessage({ t: "chart-sym", s: sym }, location.origin)); };
+  const markSync = () => $("sync").setAttribute("aria-pressed", String(!!sync));
   if (!EMB) {
     $("layout").addEventListener("change", () => { layout = $("layout").value; SS("layout", layout); buildLayout(); });
+    markSync();
+    $("sync").onclick = () => { sync = !sync; SS("sync", sync); markSync(); if (sync) { const S = active === 0 ? st.sym : (fstate[active] || {}).sym || st.sym; if (S !== st.sym) setSym(S); frames().forEach((f) => f.contentWindow.postMessage({ t: "chart-sym", s: S }, location.origin)); } };
+    // with more than one chart, the top bar and the drawing bar work on the chart you clicked last
+    const fwd = (e) => {
+      if (!mgrid || active === 0) return;
+      const t = e.target.closest("button, select"); if (!t || t.id === "layout" || t.id === "sync" || t.closest("#ind-pop, #cmp-pop, #cfg-pop, #dvs, .wl, .sb")) return;
+      let msg = null;
+      if (t.dataset.tf) msg = { t: "chart-tf", tf: t.dataset.tf };
+      else if (t.dataset.tool) msg = { t: "chart-click", sel: '[data-tool="' + t.dataset.tool + '"]' };
+      else if (t.dataset.r) msg = { t: "chart-click", sel: '[data-r="' + t.dataset.r + '"]' };
+      else if (t.id && (t.closest("#ltb") || ["prev", "next", "rp", "snap"].includes(t.id))) msg = { t: "chart-click", sel: "#" + t.id };
+      if (!msg || t.tagName === "SELECT") return;
+      e.preventDefault(); e.stopImmediatePropagation(); send(active, msg);
+    };
+    document.addEventListener("click", fwd, true);
+    $("ctype").addEventListener("change", (e) => { if (!mgrid || active === 0) return; e.stopImmediatePropagation(); send(active, { t: "chart-ctype", v: $("ctype").value }); st.ctype = LS("ctype", "candles"); }, true);
+    const symTo = (e) => { if (!mgrid || active === 0) return false; e.stopImmediatePropagation(); pick($("sym").value.trim().toUpperCase()); return true; };
+    $("sym").addEventListener("change", (e) => symTo(e), true);
+    $("sym").addEventListener("keydown", (e) => { if (e.key === "Enter") symTo(e); }, true);
+    // keyboard shortcuts (Alt+T, Delete, Ctrl+Z…) go to the active chart too
+    document.addEventListener("keydown", (e) => {
+      if (!mgrid || active === 0 || /INPUT|SELECT|TEXTAREA/.test(e.target.tagName)) return;
+      if (e.altKey || e.ctrlKey || e.metaKey || ["Delete", "Backspace", "Escape"].includes(e.key)) { e.preventDefault(); e.stopImmediatePropagation(); send(active, { t: "chart-key", key: e.key, code: e.code, alt: e.altKey, ctrl: e.ctrlKey, meta: e.metaKey }); }
+    }, true);
+    window.addEventListener("message", (e) => { if (e.origin !== location.origin || !e.data || e.data.t !== "chart-state") return; fstate[+e.data.k] = e.data; if (+e.data.k === active) markActive(); });
     cbox.addEventListener("pointerdown", () => { if (active !== 0) { active = 0; markActive(); } }, true);
     window.addEventListener("message", (e) => { if (e.origin !== location.origin || !e.data || e.data.t !== "chart-active") return; active = +e.data.k || 0; markActive(); });
   } else {
     document.addEventListener("pointerdown", () => parent.postMessage({ t: "chart-active", k: EMB }, location.origin), true);
-    window.addEventListener("message", (e) => { if (e.origin !== location.origin || !e.data || e.data.t !== "chart-sym") return; setSym(e.data.s); });
+    window.addEventListener("message", (e) => {
+      if (e.origin !== location.origin || !e.data) return; const d = e.data;
+      if (d.t === "chart-sym") setSym(d.s);
+      else if (d.t === "chart-tf") { const b = tfBtns.find((x) => x.dataset.tf === d.tf); if (b) b.click(); }
+      else if (d.t === "chart-ctype") { $("ctype").value = d.v; $("ctype").dispatchEvent(new Event("change")); }
+      else if (d.t === "chart-click") { const b = document.querySelector(d.sel); if (b) b.click(); }
+      else if (d.t === "chart-key") document.dispatchEvent(new KeyboardEvent("keydown", { key: d.key, code: d.code, altKey: d.alt, ctrlKey: d.ctrl, metaKey: d.meta, bubbles: true }));
+      tellState();
+    });
+    // tell the main page what this chart shows
+    var tellState = () => parent.postMessage({ t: "chart-state", k: EMB, sym: st.sym, tf: st.tf, ctype: st.ctype }, location.origin);
     window.addEventListener("storage", (e) => { if (e.key === "chart_dvs" || e.key === "chart_ind" || e.key === "chart_ma" || e.key === "chart_cfg") location.reload(); });
   }
   // a stock picked in the watchlist or sectors opens on the chart you clicked last
-  function pick(sym) { if (!mgrid || active === 0) return setSym(sym); const f = mgrid.querySelector('.ifr[data-k="' + active + '"] iframe'); if (f && f.contentWindow) f.contentWindow.postMessage({ t: "chart-sym", s: sym }, location.origin); }
+  function pick(sym) {
+    if (mgrid && sync) return setSym(sym);
+    if (!mgrid || active === 0) return setSym(sym); send(active, { t: "chart-sym", s: sym });
+  }
   // side panels: click an icon to open its panel, click it again to hide the panel
   let panel = LS("panel", "wl");
   const sbBtns = [...document.querySelectorAll(".sb [data-panel]")];
