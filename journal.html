@@ -117,7 +117,13 @@ thead th { position: sticky; top: 0; background: var(--surface-2); font-weight: 
 /* keep the Stock column in place while the table scrolls sideways */
 #open td:first-child, #closed td:first-child { position: sticky; left: 0; background: var(--surface-1); z-index: 1; box-shadow: 1px 0 0 var(--border); }
 #open thead th:first-child, #closed thead th:first-child { position: sticky; left: 0; z-index: 2; box-shadow: 1px 0 0 var(--border); }
-#open tfoot td:first-child { background: var(--surface-2); }
+/* Holdings: R badge column has a fixed width so the Name column can stay frozen next to it */
+#open th:first-child, #open td:first-child { width: 64px; min-width: 64px; max-width: 64px; box-sizing: border-box; box-shadow: none; }
+#open td:nth-child(2) { position: sticky; left: 64px; background: var(--surface-1); z-index: 1; box-shadow: 1px 0 0 var(--border); }
+#open thead th:nth-child(2) { position: sticky; left: 64px; z-index: 2; box-shadow: 1px 0 0 var(--border); }
+#open tfoot td:first-child, #open tfoot td:nth-child(2) { background: var(--surface-2); }
+td.betd { font-weight: 600; }
+td small.slp.up { color: var(--teal); }
 .up { color: var(--teal); } .down { color: var(--clay); }
 .muted { color: var(--text-muted); }
 .empty { color: var(--text-muted); font-size: 13px; padding: 14px; }
@@ -239,7 +245,7 @@ section.card h2.hold-title { font-family: var(--serif); font-weight: 700; letter
     <div class="table-wrap" style="margin-top:12px"><table id="open"></table></div>
     <div id="sellbox"></div>
     <div class="minis" id="minis"></div>
-    <p class="note">Size, open risk and return are % of your trading capital (see Portfolio). Open risk = what you lose if every stop is hit; "breakeven" means the stop is at or above your cost. R = profit ÷ the risk you planned at entry. Charts: last 60 trading days with volume coloured like Nitin's Simple Volume: blue = pocket pivot, green/red = above the 50-day average, orange = very dry, grey = the rest. E1 = your buy, X1 = a sell. Solid line = stop, dotted line = your cost.</p>
+    <p class="note">Size, open risk and return are % of your trading capital (see Portfolio). Open risk = what you lose if every stop is hit; Break-even = the sell price where you get back exactly what you paid, after buy and sell charges; "breakeven" in Open risk means your stop is at or above it. R = profit ÷ the risk you planned at entry. Charts: last 60 trading days with volume coloured like Nitin's Simple Volume: blue = pocket pivot, green/red = above the 50-day average, orange = very dry, grey = the rest. E1 = your buy, X1 = a sell. Solid line = stop, dotted line = your cost.</p>
   </section>
 
   <section class="card" id="addtrade">
@@ -359,6 +365,7 @@ section.card h2.hold-title { font-family: var(--serif); font-weight: 700; letter
   const SEBON = 0.00015, DP = 25;
   const buyTotal = (v) => v + commission(v) + v * SEBON + DP;
   const sellNetBeforeTax = (v) => v - commission(v) - v * SEBON - DP;
+  function beOf(cost, q) { let lo = cost / q, hi = (cost / q) * 1.2 + 1; for (let i = 0; i < 60; i++) { const m = (lo + hi) / 2; if (sellNetBeforeTax(m * q) < cost) lo = m; else hi = m; } return hi; }
   // Capital gains tax for individuals, by sell date (as in the Coda journal)
   function cgtRate(sellDate, held) {
     const long = held > 365;
@@ -410,10 +417,13 @@ section.card h2.hold-title { font-family: var(--serif); font-weight: 700; letter
     const stop = t.stop ? +t.stop : null;
     const risk = stop != null && stop < nbp1 ? (nbp1 - stop) * t.qty : null; // original risk: first buy to first stop (Rs)
     const curStop = t.curStop ? +t.curStop : stop;
-    const openRisk = openQty > 0 && curStop != null ? (nbp - curStop) * openQty : null;
+    // break-even = the sell price where you get back exactly what you paid, after buy AND sell charges (no tax at zero profit)
+    const be = openQty > 0 ? beOf(nbp * openQty, openQty) : null;
+    // open risk = what you lose, after sell charges, if the stop is hit
+    const openRisk = openQty > 0 && curStop != null ? nbp * openQty - sellNetBeforeTax(curStop * openQty) : null;
     const total = realized + (unreal || 0);
     return {
-      cost, cost1: nbp1 * t.qty, nbp, nbp1, qty, nbuys: B.filter((b) => !b.kind).length, div, openQty, soldQty, realized, unreal, mv, risk, openRisk, close, lastSell, proceeds,
+      cost, cost1: nbp1 * t.qty, be, nbp, nbp1, qty, nbuys: B.filter((b) => !b.kind).length, div, openQty, soldQty, realized, unreal, mv, risk, openRisk, close, lastSell, proceeds,
       status: openQty > 0 ? "OPEN" : "CLOSED", total, roi: (total / cost) * 100,
       r: risk ? total / risk : null, slPct: stop != null ? ((nbp1 - stop) / nbp1) * 100 : null,
       days: daysBetween(t.date, openQty > 0 ? today() : lastSell),
@@ -540,7 +550,7 @@ section.card h2.hold-title { font-family: var(--serif); font-weight: 700; letter
     }
     if (!open.length) O.appendChild(el("tbody")).appendChild(el("tr")).appendChild(el("td", { class: "empty" }, "No open trades. Add one below."));
     else {
-      head(O, ["R", "Name", "Qty", "Net buy", "Last", "Initial SL", "Trailing SL", "Size", "Open risk", "Return", ""]);
+      head(O, ["R", "Name", "Qty", "Net buy", "Break-even", "Last", "Initial SL", "Trailing SL", "Size", "Open risk", "Return", ""]);
       const tb = O.appendChild(el("tbody"));
       let sumR = 0;
       open.sort((a, b) => (b.k.r ?? -99) - (a.k.r ?? -99)).forEach(({ t, k }) => {
@@ -550,19 +560,22 @@ section.card h2.hold-title { font-family: var(--serif); font-weight: 700; letter
         const nm = tr.appendChild(el("td", { class: "l nm" })); const a = nm.appendChild(el("a", { href: "chart.html?s=" + encodeURIComponent(t.sym) }));
         a.appendChild(el("b", null, t.sym)); a.style.color = "inherit"; a.style.textDecoration = "none"; nm.appendChild(el("small", null, (t.entry || "swing") + " · " + k.days + "D"));
         const orisk = k.openRisk != null ? k.openRisk : null;
-        cells(tr, [[k.openQty + (k.soldQty ? " / " + k.qty : "")], [rs2(k.nbp)], [k.close != null ? rs2(k.close) : "–"]]);
-        slCell(tr, t.stop, k.nbp1, true); slCell(tr, t.curStop && +t.curStop !== +t.stop ? t.curStop : null, k.nbp, false);
+        cells(tr, [[k.openQty + (k.soldQty ? " / " + k.qty : "")], [rs2(k.nbp)]]);
+        const beTd = tr.appendChild(el("td", { class: "betd", title: "Sell at this price and you get back exactly what you paid, after buy and sell charges. Move your trailing SL here to make the trade risk-free." }, rs2(k.be)));
+        if (k.close != null) beTd.appendChild(el("small", { class: "slp " + (k.close >= k.be ? "up" : "") }, k.close >= k.be ? "last is " + pct(((k.close - k.be) / k.be) * 100) + " above" : "needs " + pct(((k.be - k.close) / k.close) * 100)));
+        cells(tr, [[k.close != null ? rs2(k.close) : "–"]]);
+        slCell(tr, t.stop, k.nbp1, true); slCell(tr, t.curStop && +t.curStop !== +t.stop ? t.curStop : null, k.be, false, "break-even");
         cells(tr, [
           [capNow ? ((k.mv / capNow) * 100).toFixed(1) + "%" : "–"]]);
         const orTd = tr.appendChild(el("td"));
-        if (orisk == null) orTd.textContent = "no stop"; else if (orisk <= 0) { orTd.textContent = "breakeven"; orTd.className = "be"; } else orTd.textContent = ((orisk / capNow) * 100).toFixed(2) + "%";
+        if (orisk == null) orTd.textContent = "no stop"; else if (orisk <= 0.5) { orTd.textContent = "breakeven"; orTd.className = "be"; } else orTd.textContent = ((orisk / capNow) * 100).toFixed(2) + "%";
         const ret = capNow ? (k.total / capNow) * 100 : null; cells(tr, [[pct(ret, 2), cls(Math.round((ret || 0) * 100) / 100)]]);
         const td = tr.appendChild(el("td"));
         btn(td, "Sell", () => sellForm(t)); btn(td, "Stop", () => moveStop(t)); btn(td, "Diary", () => diary(t)); btn(td, "Edit", () => editTrade(t)); btn(td, "×", () => delTrade(t));
         mini(t, k, capNow);
       });
       const tf = O.appendChild(el("tfoot")).appendChild(el("tr"));
-      cells(tf, [[rfmt(sumR), "l"], ["book · " + open.length + " open", "l"], [""], [""], [""], [""], [""],
+      cells(tf, [[rfmt(sumR), "l"], ["book · " + open.length + " open", "l"], [""], [""], [""], [""], [""], [""],
         [capNow ? ((mv / capNow) * 100).toFixed(1) + "%" : "–"], [capNow ? ((Math.max(0, openRisk) / capNow) * 100).toFixed(2) + "%" : "–"], [capNow ? pct((unreal / capNow) * 100, 2) : "–", cls(unreal)], [""]]);
     }
 
@@ -595,11 +608,11 @@ section.card h2.hold-title { font-family: var(--serif); font-weight: 700; letter
     renderDeps();
   }
   // Stop cell: price, then % below cost (initial) or % locked in vs cost (trailing).
-  function slCell(tr, price, nbp, initial) {
+  function slCell(tr, price, nbp, initial, vs) {
     const td = tr.appendChild(el("td"));
     if (price == null || price === "" || isNaN(+price)) { td.textContent = initial ? "–" : "not moved"; if (!initial) td.className = "muted"; return; }
     td.appendChild(document.createTextNode(rs2(+price)));
-    if (nbp) { const d = ((+price - nbp) / nbp) * 100; td.appendChild(el("small", { class: "slp " + (initial ? "" : cls(Math.round(d * 10) / 10)) }, (initial ? "−" + Math.abs(d).toFixed(1) + "%" : (d >= 0 ? "+" : "") + d.toFixed(1) + "% vs cost"))); }
+    if (nbp) { const d = ((+price - nbp) / nbp) * 100; td.appendChild(el("small", { class: "slp " + (initial ? "" : cls(Math.round(d * 10) / 10)) }, (initial ? "−" + Math.abs(d).toFixed(1) + "%" : (d >= 0 ? "+" : "") + d.toFixed(1) + "% vs " + (vs || "cost")))); }
   }
   // Volume colours = Finally Nitin's "Simple Volume with Pocket Pivots" (TradingView):
   // blue = pocket pivot (up day with more volume than every down day in the last 10),
