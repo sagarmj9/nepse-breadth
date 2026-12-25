@@ -41,7 +41,7 @@
 .themes button[aria-pressed="true"] { background: var(--accent); color: var(--bg); }
 * { box-sizing: border-box; }
 body { margin: 0; background: var(--bg); color: var(--text-primary); font: 15px/1.5 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
-.wrap { max-width: 1180px; margin: 0 auto; padding: 20px 18px 40px; }
+.wrap { max-width: 1440px; margin: 0 auto; padding: 20px 18px 40px; }
 header { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
 .brand h1 { margin: 0; font-size: 24px; letter-spacing: -0.01em; }
 .brand p { margin: 2px 0 0; color: var(--text-secondary); font-size: 13px; }
@@ -60,7 +60,25 @@ header { display: flex; align-items: center; justify-content: space-between; gap
 .btn { border: 1px solid var(--border); background: var(--surface-1); color: var(--text-primary); border-radius: 8px; padding: 6px 12px; font: inherit; font-size: 13px; cursor: pointer; }
 .btn:hover { background: var(--surface-2); }
 .btn[aria-pressed="true"] { background: var(--accent); color: var(--bg); border-color: var(--accent); }
-.chartbox { position: relative; margin-top: 12px; border: 1px solid var(--border); border-radius: 12px; overflow: hidden; background: var(--surface-1); }
+.cw { display: grid; grid-template-columns: 1fr 270px; gap: 12px; margin-top: 12px; align-items: start; }
+@media (max-width: 900px) { .cw { grid-template-columns: 1fr; } }
+.wl { border: 1px solid var(--border); border-radius: 12px; background: var(--surface-1); display: flex; flex-direction: column; height: min(72vh, 680px); overflow: hidden; }
+.wlh { display: flex; flex-wrap: wrap; gap: 6px; padding: 8px; border-bottom: 1px solid var(--border); align-items: center; }
+.wlh select { flex: 1; min-width: 0; font: inherit; font-size: 13px; padding: 5px 6px; border: 1px solid var(--border); border-radius: 8px; background: var(--surface-1); color: var(--text-primary); }
+.wlh .btn { padding: 4px 9px; }
+.wlh input { flex: 1; min-width: 0; font: inherit; font-size: 13px; padding: 4px 8px; border: 1px solid var(--border); border-radius: 8px; background: var(--surface-1); color: var(--text-primary); }
+.wlcols, .wlr { display: grid; grid-template-columns: 1fr 72px 62px 18px; gap: 4px; padding: 4px 10px; font-size: 13px; font-variant-numeric: tabular-nums; align-items: center; }
+.wlcols { color: var(--text-muted); font-size: 11.5px; border-bottom: 1px solid var(--border); }
+.wlcols span:nth-child(n+2), .wlr span:nth-child(2), .wlr span:nth-child(3) { text-align: right; }
+#wl-list { overflow: auto; flex: 1; }
+.wlr { cursor: pointer; border-bottom: 1px solid color-mix(in srgb, var(--border) 50%, transparent); }
+.wlr:hover { background: color-mix(in srgb, #1784C7 14%, transparent); }
+.wlr.on { background: color-mix(in srgb, #1784C7 24%, transparent); font-weight: 600; }
+.wlr .up { color: var(--teal); } .wlr .down { color: var(--clay); }
+.wlr .x { border: 0; background: none; color: var(--text-muted); cursor: pointer; font-size: 14px; padding: 0; }
+.wlr .x:hover { color: #c0262d; }
+.wlnote { font-size: 12px; color: var(--text-muted); padding: 10px; }
+.chartbox { position: relative; border: 1px solid var(--border); border-radius: 12px; overflow: hidden; background: var(--surface-1); }
 #chart { height: min(72vh, 680px); }
 .legend { position: absolute; left: 12px; top: 8px; z-index: 3; font-size: 12.5px; pointer-events: none; line-height: 1.55; font-variant-numeric: tabular-nums; }
 .legend b { font-size: 15px; margin-right: 6px; }
@@ -118,10 +136,22 @@ button, .btn, input, select, textarea { transition: background-color .15s ease, 
     <button class="btn" id="rp-exit" type="button">Exit replay</button>
   </div>
 
-  <div class="chartbox"><div class="legend" id="legend"></div><div id="chart"></div></div>
+  <div class="cw">
+    <div class="chartbox"><div class="legend" id="legend"></div><div id="chart"></div></div>
+    <aside class="wl" aria-label="Watchlist">
+      <div class="wlh">
+        <select id="wl-sel" aria-label="Choose a list"></select>
+        <button class="btn" id="wl-add" type="button" title="Add the stock on the chart to this list">+ Add</button>
+        <button class="btn" id="wl-new" type="button" title="Make a new list">New list</button>
+        <span id="wl-newbox" style="display:none;width:100%;gap:6px"><input id="wl-name" placeholder="List name" maxlength="30"><button class="btn" id="wl-ok" type="button">Save</button></span>
+      </div>
+      <div class="wlcols"><span>Symbol</span><span>Last</span><span>Chg%</span><span></span></div>
+      <div id="wl-list"></div>
+    </aside>
+  </div>
   <p class="note">
     Daily data from the Nepal Stock Exchange (2019 to the latest close; updates every trading day). Zoom stays the same when you change stock or refresh.
-    Volume colours follow Finally Nitin's Simple Volume: blue = pocket pivot (up day with more volume than any down day in the last 10), green/red = up/down day above the 50-day average, orange = very dry volume, grey = the rest. RS line = stock ÷ NEPSE, with its 20-period average (dotted).
+    Volume = your Deep Volume script (Finally Nitin style): blue = pocket pivot, or highest volume of the quarter/year/10 years (HVQ/HVY/HVE label); green/red = up/down day above the 50-day average; orange = dry volume (20% of average or less), Y/Q = lowest volume of the year/quarter; grey = the rest. Info line: RVol = today vs 20-day average, U/D vol = up-day volume ÷ down-day volume over 50 days, ADR = average daily range over 20 days. Watchlist on the right: your own lists, your Journal holdings and today's scan lists. RS line = stock ÷ NEPSE, with its 20-period average (dotted).
     Keys: <kbd>←</kbd>/<kbd>→</kbd> step in replay, <kbd>↑</kbd>/<kbd>↓</kbd> previous/next stock. Charts by <a href="https://www.tradingview.com/" target="_blank" rel="noopener">TradingView</a> Lightweight Charts™ (free, Apache 2.0).
   </p>
 </div>
@@ -144,7 +174,7 @@ button, .btn, input, select, textarea { transition: background-color .15s ease, 
 
   // settings
   const MA = { D: [10, 20, 50, 200], W: [10, 30, 40] };
-  const MA_COL = { 10: "#e0a100", 20: "#2e9be0", 30: "#2e9be0", 40: "#9b59b6", 50: "#9b59b6", 200: "#e04f8f" };
+  const MA_COL = { 10: "#1e88e5", 20: "#ff8a00", 30: "#2e9e44", 40: "#8e44ad", 50: "#2e9e44", 200: "#8e44ad" }; // Sagar: 10 blue, 20 orange, 50 green, 200 purple
   const st = { sym: LS("sym", "NABIL"), tf: LS("tf", "D"), ma: LS("ma", { 10: true, 20: true, 30: true, 40: true, 50: true, 200: true }),
     vol: LS("vol", true), rs: LS("rs", true), trades: LS("trades", true), span: LS("span", { D: 140, W: 80 }), lines: LS("lines", {}) };
   let ALL = [], SYMS = [], P26 = null, IDX = null, bars = [], cut = null, timer = null, placing = false, lineObjs = [];
@@ -163,7 +193,8 @@ button, .btn, input, select, textarea { transition: background-color .15s ease, 
   const rsLine = chart.addSeries(LW.LineSeries, { lineWidth: 1.5, lastValueVisible: false, priceLineVisible: false, color: "#2e9be0" }, 1);
   const rsAvg = chart.addSeries(LW.LineSeries, { lineWidth: 1, lineStyle: 2, lastValueVisible: false, priceLineVisible: false, crosshairMarkerVisible: false }, 1);
   const markers = LW.createSeriesMarkers(candles, []);
-  const stopLine = chart.addSeries(LW.LineSeries, { color: "#e0662e", lineWidth: 2, lineType: 1, lastValueVisible: false, priceLineVisible: false, crosshairMarkerVisible: false });
+  const volMarkers = LW.createSeriesMarkers(vol, []);
+  const stopLine = chart.addSeries(LW.LineSeries, { color: "#c0262d", lineWidth: 2, lineType: 1, lastValueVisible: false, priceLineVisible: false, crosshairMarkerVisible: false });
 
   function applyColors() {
     const up = css("--teal"), dn = css("--clay"), txt = css("--text-secondary"), grid = css("--border"), bg = css("--surface-1");
@@ -215,18 +246,32 @@ button, .btn, input, select, textarea { transition: background-color .15s ease, 
   // blue = pocket pivot (up day with more volume than every down day in the last 10),
   // green / red = up / down day above the 50-day average, orange = dry (1/5 of the average or less,
   // or the lowest in a quarter), grey = everything else. bars: [{close, volume}]
-  function volColors(bars, C) {
+  // Volume = Sagar's "Deep Volume - Pocket Pivot" NepseAlpha script (Pine v6), same rules and colours:
+  // IPO/HVE/HVY/HVQ (highest volume in 10y/1y/quarter) blue > lowest in year/quarter orange (Y/Q) > dry (<= 20% of 50d avg) orange
+  // > pocket pivot blue (up day, volume above every down-day volume of the last 10) > above 50d avg green/red > grey
+  const DV = { pp: "rgb(40,150,235)", dry: "rgb(255,145,0)", up: "rgb(70,175,80)", down: "rgb(255,80,85)" };
+  function volInfo(bars, grey) {
+    const V = bars.map((b) => b.volume), n = V.length;
+    const avgAt = (i, len) => { if (i < len - 1) return null; let s = 0; for (let k = i - len + 1; k <= i; k++) s += V[k]; return s / len; };
+    const hiPrev = (i, len) => { if (i < len) return null; let m = -Infinity; for (let k = i - len; k < i; k++) m = Math.max(m, V[k]); return m; };
+    const loPrev = (i, len) => { if (i < len) return null; let m = Infinity; for (let k = i - len; k < i; k++) m = Math.min(m, V[k]); return m; };
     return bars.map((b, i) => {
-      const pv = bars[i - 1]; if (!pv) return C.grey;
-      const up = b.close > pv.close, down = b.close < pv.close;
-      const past = bars.slice(Math.max(0, i - 50), i), avg = past.length ? past.reduce((a, x) => a + x.volume, 0) / past.length : 0;
-      if (up) { let mx = -1; for (let k = Math.max(1, i - 10); k < i; k++) if (bars[k].close < bars[k - 1].close) mx = Math.max(mx, bars[k].volume); if (mx >= 0 && b.volume > mx) return C.blue; }
-      if (avg && b.volume > avg) return up ? C.green : down ? C.red : C.grey;
-      const q = bars.slice(Math.max(0, i - 62), i);
-      if ((avg && b.volume <= avg / 5) || (q.length >= 40 && b.volume < Math.min(...q.map((x) => x.volume)))) return C.orange;
-      return C.grey;
+      const pv = bars[i - 1], v = V[i], avg = avgAt(i, 50);
+      const upD = pv ? b.close > pv.close : false, dnD = pv ? b.close < pv.close : false;
+      if (i === 0) return { c: DV.pp, tag: "IPO" };
+      const hve = hiPrev(i, 2520), hvy = hiPrev(i, 252), hvq = hiPrev(i, 63), lvy = loPrev(i, 252), lvq = loPrev(i, 63);
+      if (hve != null && v > hve) return { c: DV.pp, tag: "HVE" };
+      if (hvy != null && v > hvy) return { c: DV.pp, tag: "HVY" };
+      if (hvq != null && v > hvq) return { c: DV.pp, tag: "HVQ" };
+      if (lvy != null && v < lvy) return { c: DV.dry, tag: "Y" };
+      if (lvq != null && v < lvq) return { c: DV.dry, tag: "Q" };
+      if (avg != null && v <= avg * 0.2) return { c: DV.dry };
+      if (upD) { let mx = 0; for (let k = Math.max(1, i - 10); k < i; k++) if (bars[k].close < bars[k - 1].close) mx = Math.max(mx, V[k]); if (v > mx) return { c: DV.pp }; }
+      if (avg != null && v > avg) { if (upD) return { c: DV.up }; if (dnD) return { c: DV.down }; }
+      return { c: grey };
     });
   }
+  const fmtV = (v) => (v == null ? "–" : v >= 1e6 ? (v / 1e6).toFixed(2) + "M" : v >= 1000 ? Math.round(v / 1000) + "K" : String(Math.round(v)));
   // ---------- draw
   function journalTrades() { try { const j = JSON.parse(localStorage.getItem("sagar_journal_v1")); return (j && j.trades) || []; } catch (e) { return []; } }
   function draw(keepRange) {
@@ -239,8 +284,16 @@ button, .btn, input, select, textarea { transition: background-color .15s ease, 
     // volume
     const vs = bars.map((b) => b.volume), va = new Array(bars.length).fill(null);
     sma(vs, 50).forEach(([i, v]) => (va[i] = v));
-    const vc = volColors(bars, { blue: "#2e7de0", green: up, red: dn, orange: "#f0a030", grey: css("--text-muted") + "88" });
-    vol.setData(st.vol ? bars.map((b, i) => ({ time: b.time, value: b.volume, color: vc[i] })) : []);
+    const vi = volInfo(bars, css("--text-muted") + "99");
+    vol.setData(st.vol ? bars.map((b, i) => ({ time: b.time, value: b.volume, color: vi[i].c })) : []);
+    // labels like the NepseAlpha script: latest HVE / HVY / HVQ with the volume, and Y / Q on new lowest volumes
+    const vm = [];
+    if (st.vol) {
+      ["HVE", "HVY", "HVQ"].forEach((tg) => { for (let i = vi.length - 1; i >= 0; i--) if (vi[i].tag === tg) { vm.push({ time: bars[i].time, position: "aboveBar", shape: "circle", size: 0, color: DV.pp, text: tg + " " + fmtV(bars[i].volume) }); break; } });
+      vi.forEach((x, i) => { if (x.tag === "Y" || x.tag === "Q") vm.push({ time: bars[i].time, position: "aboveBar", shape: "circle", size: 0, color: DV.dry, text: x.tag }); });
+      if (vi[0] && vi[0].tag === "IPO") vm.push({ time: bars[0].time, position: "aboveBar", shape: "circle", size: 0, color: DV.pp, text: "IPO" });
+    }
+    vm.sort((a, b) => a.time.localeCompare(b.time)); volMarkers.setMarkers(vm);
     volAvg.setData(st.vol ? bars.map((b, i) => (va[i] != null ? { time: b.time, value: va[i] } : { time: b.time })) : []);
     // moving averages
     const cl = bars.map((b) => b.close);
@@ -272,7 +325,7 @@ button, .btn, input, select, textarea { transition: background-color .15s ease, 
           bars.forEach((b) => { if (b.time < t.date || b.time > endD) return; let v = null; sh.forEach(([d, p]) => { if (d <= b.time) v = p; }); if (v != null) stopPts.push({ time: b.time, value: v }); });
         }
         if (sold < t.qty && cut == null) {
-          const s = +(t.curStop || t.stop); if (s) lineObjs.push(candles.createPriceLine({ price: s, color: "#e0662e", lineWidth: 1, lineStyle: 2, axisLabelVisible: true, title: "stop" }));
+          const s = +(t.curStop || t.stop); if (s) lineObjs.push(candles.createPriceLine({ price: s, color: "#c0262d", lineWidth: 1, lineStyle: 2, axisLabelVisible: true, title: "stop" }));
           lineObjs.push(candles.createPriceLine({ price: +t.price, color: up, lineWidth: 1, lineStyle: 1, axisLabelVisible: true, title: "buy" }));
         }
       });
@@ -308,9 +361,14 @@ button, .btn, input, select, textarea { transition: background-color .15s ease, 
     const l2 = L.appendChild(document.createElement("div"));
     const cl = bars.slice(0, i + 1).map((x) => x.close);
     MA[st.tf].filter((n) => st.ma[n]).forEach((n) => { if (cl.length >= n) { const s = add(l2, n + " SMA " + f2(cl.slice(-n).reduce((a, c) => a + c, 0) / n)); s.style.color = MA_COL[n]; } });
-    // ATR(14)
-    if (i >= 14) { let s = 0; for (let k = i - 13; k <= i; k++) { const a = bars[k], q = bars[k - 1]; s += Math.max(a.high - a.low, Math.abs(a.high - q.close), Math.abs(a.low - q.close)); } add(l2, "ATR " + f2(s / 14) + " (" + ((s / 14 / b.close) * 100).toFixed(1) + "%)"); }
-    add(l2, "Vol " + Math.round(b.volume).toLocaleString("en-IN"));
+    // ADR(20): average daily range, high/low - 1, in %
+    if (i >= 19) { let s = 0; for (let k = i - 19; k <= i; k++) s += bars[k].high / bars[k].low - 1; const ad = add(l2, "ADR " + ((s / 20) * 100).toFixed(2) + "%"); ad.style.color = "#ff8a00"; }
+    // info strip like the NepseAlpha script: Vol | Avg vol (50) | RVol (20) | Up/Down vol (50)
+    const vAvg = (len) => (i >= len - 1 ? bars.slice(i - len + 1, i + 1).reduce((a, x) => a + x.volume, 0) / len : null);
+    const a50 = vAvg(50), a20 = vAvg(20);
+    add(l2, "Vol " + fmtV(b.volume)); add(l2, "Avg vol " + fmtV(a50));
+    if (a20) add(l2, "RVol " + Math.round((b.volume / a20) * 100) + "%");
+    if (i >= 50) { let u = 0, d = 0; for (let k = i - 49; k <= i; k++) { if (bars[k].close > bars[k - 1].close) u += bars[k].volume; else if (bars[k].close < bars[k - 1].close) d += bars[k].volume; } if (d) add(l2, "U/D vol " + (u / d).toFixed(2) + "x"); }
   }
   chart.subscribeCrosshairMove((p) => legend(p));
 
@@ -319,10 +377,11 @@ button, .btn, input, select, textarea { transition: background-color .15s ease, 
     s = String(s || "").trim().toUpperCase(); if (!s) return;
     st.sym = s; SS("sym", s); $("sym").value = s; stopPlay(); cut = null; $("rpbar").classList.remove("on"); $("rp").setAttribute("aria-pressed", "false");
     loadSym(s).then((d) => { ALL = d; draw(false); });
+    if (Object.keys(STK).length) renderWl();
   }
   $("sym").addEventListener("change", () => setSym($("sym").value));
   $("sym").addEventListener("keydown", (e) => { if (e.key === "Enter") setSym($("sym").value); });
-  const step = (d) => { const i = SYMS.indexOf(st.sym); setSym(SYMS[(i + d + SYMS.length) % SYMS.length]); };
+  const step = (d) => { const L = (typeof wlSyms === "function" && wlSyms().length) ? wlSyms() : SYMS; const i = L.indexOf(st.sym); setSym(L[(i + d + L.length) % L.length]); };
   $("prev").onclick = () => step(-1); $("next").onclick = () => step(1);
   const tfBtns = [...document.querySelectorAll("#tf button")];
   const markTf = () => tfBtns.forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.tf === st.tf)));
@@ -375,14 +434,70 @@ button, .btn, input, select, textarea { transition: background-color .15s ease, 
     else if (e.key === "ArrowUp") { step(-1); e.preventDefault(); }
   });
 
+  // ---------- watchlist panel (like TradingView's): your own lists + your holdings + today's scan lists
+  const WL_SCANS = [
+    ["1M High", (x) => x.hi.includes(20) && x.a50 && x.a200], ["3M High", (x) => x.hi.includes(60) && x.a50 && x.a200],
+    ["6M High", (x) => x.hi.includes(120) && x.a50 && x.a200], ["52W High", (x) => x.hi.includes(250)],
+    ["Up 20% in 1M", (x) => x.ret["20"] != null && x.ret["20"] >= 20], ["Up 30% in 3M", (x) => x.ret["60"] != null && x.ret["60"] >= 30],
+    ["Up 100% in 1Y", (x) => x.ret["250"] != null && x.ret["250"] >= 100], ["RS 80+", (x) => x.rs != null && x.rs >= 80],
+    ["RS 20MA", (x) => x.rsm === true], ["RS Line", (x) => x.rsl === true], ["IPO 6M", (x) => x.days != null && x.days <= 125],
+    ["Raging Bulls", (x) => x.chg != null && x.chg >= 3 && x.vx != null && x.vx >= 3],
+  ];
+  let STK = {}, STOCKS = [];
+  const wl = LS("wl", { lists: { "My watchlist": [] }, cur: "My watchlist" });
+  const saveWl = () => SS("wl", wl);
+  function wlSyms(key) {
+    if (!key) key = wl.cur;
+    if (key.startsWith("u:")) return (wl.lists[key.slice(2)] || []).filter((s) => STK[s]);
+    if (key === "hold") { const set = new Set(journalTrades().filter((t) => !t.hist && (t.exits || []).reduce((a, x) => a + x.qty, 0) < t.qty + (t.adds || []).reduce((a, x) => a + x.qty, 0)).map((t) => t.sym)); return [...set].filter((s) => STK[s]); }
+    if (key.startsWith("s:")) { const f = WL_SCANS.find((x) => x[0] === key.slice(2)); return f ? STOCKS.filter(f[1]).sort((a, b) => (b.rs || 0) - (a.rs || 0)).map((x) => x.s) : []; }
+    return SYMS;
+  }
+  function renderWlSel() {
+    const sel = $("wl-sel"); sel.textContent = "";
+    const grp = (label) => { const g = sel.appendChild(document.createElement("optgroup")); g.label = label; return g; };
+    const opt = (g, v, t) => { const o = g.appendChild(document.createElement("option")); o.value = v; o.textContent = t; };
+    const g1 = grp("My lists"); Object.keys(wl.lists).forEach((n) => opt(g1, "u:" + n, n + " (" + wl.lists[n].length + ")"));
+    opt(g1, "hold", "My holdings (Journal)");
+    const g2 = grp("Today's scans"); WL_SCANS.forEach(([n]) => opt(g2, "s:" + n, n + " (" + STOCKS.filter(WL_SCANS.find((x) => x[0] === n)[1]).length + ")"));
+    opt(grp("Everything"), "all", "All stocks");
+    if (wl.cur && !wl.cur.includes(":") && wl.cur !== "hold" && wl.cur !== "all") wl.cur = "u:" + wl.cur;
+    if (![...sel.options].some((o) => o.value === wl.cur)) wl.cur = "u:" + Object.keys(wl.lists)[0];
+    sel.value = wl.cur;
+  }
+  function renderWl() {
+    const L = $("wl-list"); L.textContent = "";
+    const own = wl.cur.startsWith("u:"); $("wl-add").disabled = !own;
+    const syms = wlSyms();
+    if (!syms.length) { L.appendChild(document.createElement("div")).className = "wlnote"; L.lastChild.textContent = own ? "Empty list. Open a stock and press + Add." : "No stocks in this list today."; return; }
+    syms.forEach((sy) => {
+      const x = STK[sy], r = L.appendChild(document.createElement("div")); r.className = "wlr" + (sy === st.sym ? " on" : ""); r.title = x.n || sy;
+      const a = r.appendChild(document.createElement("span")); a.textContent = sy;
+      const c = r.appendChild(document.createElement("span")); c.textContent = f2(x.c);
+      const ch = r.appendChild(document.createElement("span")); ch.textContent = x.chg == null ? "–" : (x.chg >= 0 ? "+" : "") + x.chg.toFixed(2) + "%"; ch.className = x.chg > 0 ? "up" : x.chg < 0 ? "down" : "";
+      const d = r.appendChild(document.createElement("span"));
+      if (own) { const b = d.appendChild(document.createElement("button")); b.className = "x"; b.type = "button"; b.textContent = "×"; b.title = "Remove from list";
+        b.addEventListener("click", (e) => { e.stopPropagation(); const l = wl.lists[wl.cur.slice(2)]; l.splice(l.indexOf(sy), 1); saveWl(); renderWlSel(); renderWl(); }); }
+      r.addEventListener("click", () => setSym(sy));
+    });
+    const on = L.querySelector(".wlr.on"); if (on) on.scrollIntoView({ block: "nearest" });
+  }
+  $("wl-sel").addEventListener("change", (e) => { wl.cur = e.target.value; saveWl(); renderWl(); });
+  $("wl-add").addEventListener("click", () => { if (!wl.cur.startsWith("u:")) return; const l = wl.lists[wl.cur.slice(2)]; if (!l.includes(st.sym)) { l.push(st.sym); saveWl(); renderWlSel(); renderWl(); } });
+  $("wl-new").addEventListener("click", () => { const b = $("wl-newbox"); b.style.display = b.style.display === "none" ? "flex" : "none"; $("wl-name").focus(); });
+  const newList = () => { const n = $("wl-name").value.trim(); if (!n) return; if (!wl.lists[n]) wl.lists[n] = []; wl.cur = "u:" + n; saveWl(); $("wl-name").value = ""; $("wl-newbox").style.display = "none"; renderWlSel(); renderWl(); };
+  $("wl-ok").addEventListener("click", newList); $("wl-name").addEventListener("keydown", (e) => { if (e.key === "Enter") newList(); e.stopPropagation(); });
+
   // ---------- start
   markTf(); renderMaBoxes();
   const q = new URLSearchParams(location.search).get("s"); if (q) st.sym = q.toUpperCase();
   Promise.all([fetch("data/stocks.json", { cache: "no-cache" }).then((r) => r.json()), loadP26(), loadIdx()]).then(([j]) => {
-    SYMS = j.stocks.map((s) => s.s).sort();
+    SYMS = j.stocks.map((s) => s.s).sort(); STOCKS = j.stocks; j.stocks.forEach((x) => (STK[x.s] = x));
+    renderWlSel();
     const dl = $("syms"); j.stocks.forEach((s) => { const o = dl.appendChild(document.createElement("option")); o.value = s.s; o.textContent = s.n || ""; });
     $("upd").textContent = "Daily candles · latest close " + j.date;
     setSym(SYMS.includes(st.sym) ? st.sym : SYMS[0]);
+    renderWl();
   }).catch((e) => { $("upd").textContent = "Could not load data: " + e.message; });
 })();
 </script>
