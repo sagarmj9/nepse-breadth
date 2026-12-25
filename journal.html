@@ -86,6 +86,9 @@ section.card h2 { margin: 0 0 2px; font-size: 13px; text-transform: uppercase; l
 .capmsg.ok { color: var(--text-secondary); font-weight: 500; }
 .capmsg.up { color: var(--teal); }
 .capmsg.warn { color: var(--clay); }
+.btn.capbtn { color: #fff; font-weight: 600; border: none; }
+.btn.capbtn.gain { background: #1f9e88; }
+.btn.capbtn.loss { background: #E8833A; }
 .capnote { margin: 0; font-size: 12px; color: var(--text-muted); }
 .caprow { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
 .caprow input { width: 130px; padding: 6px 8px; border: 1px solid var(--border); border-radius: 8px; background: var(--surface-1); color: var(--text-primary); font: inherit; font-size: 13px; }
@@ -429,16 +432,17 @@ section.card h2.hold-title { font-family: var(--serif); font-weight: 700; letter
   const DIV_TAX = 0.05; // 5% tax withheld on cash dividends
   const BONUS_TYPES = { bonus: "Bonus share", right: "Right share", dividend: "Cash dividend" };
   // Trading capital = the capital you size from. Real deposits/withdrawals count at once; booked profit or loss
-  // waits until you press "Update trading capital" (J.moves), and anything still waiting moves in on the 1st of each month.
-  function dayBefore(d) { const x = new Date(d + "T00:00:00Z"); x.setUTCDate(x.getUTCDate() - 1); return x.toISOString().slice(0, 10); }
+  // waits until you press "Update trading capital" (J.moves). Everything booked before J.tcStart (the day this
+  // feature first opened) counts as already added, so older trades keep exactly the numbers they had.
+  function tcStart() { if (!J.tcStart) { J.tcStart = today(); save(); } return J.tcStart; }
   function tradingOn(d) {
-    const m1 = d.slice(0, 8) + "01";
-    let c = capitalOn(dayBefore(m1)); // everything booked before this month was moved in on the 1st
-    J.cash.forEach((x) => { if (x.date >= m1 && x.date <= d) c += +x.amt; });
-    (J.moves || []).forEach((x) => { if (x.date >= m1 && x.date <= d) c += +x.amt; });
+    const s0 = tcStart();
+    if (d <= s0) return capitalOn(d);
+    let c = capitalOn(s0);
+    J.cash.forEach((x) => { if (x.date > s0 && x.date <= d) c += +x.amt; });
+    (J.moves || []).forEach((x) => { if (x.date <= d) c += +x.amt; });
     return c;
   }
-  function nextFirst(d) { const x = new Date(d.slice(0, 8) + "01T00:00:00Z"); x.setUTCMonth(x.getUTCMonth() + 1); return x.toISOString().slice(0, 10); }
   function capitalOn(d) { // starting capital + cash + realized P/L up to and including date d
     let c = +J.capital || 0;
     J.cash.forEach((x) => { if (x.date <= d) c += +x.amt; });
@@ -458,19 +462,20 @@ section.card h2.hold-title { font-family: var(--serif); font-weight: 700; letter
     if (Math.abs(pend) < 1) side.appendChild(el("p", { class: "capmsg ok" }, "Up to date: nothing waiting to be added."));
     else if (pend > 0) side.appendChild(el("p", { class: "capmsg up" }, "Rs " + rs(pend) + " profit not added yet."));
     else side.appendChild(el("p", { class: "capmsg warn" }, "Rs " + rs(-pend) + " loss not taken off yet. Your position sizes are bigger than your real capital until you update."));
-    side.appendChild(el("p", { class: "capnote" }, "Anything still waiting moves in by itself on " + fmtDate(nextFirst(today())) + "."));
+    side.appendChild(el("p", { class: "capnote" }, "Nothing moves by itself: trading capital changes only when you press the button (or deposit/withdraw)."));
     if (Math.abs(pend) >= 1) {
       const row = side.appendChild(el("div", { class: "caprow" }));
       const inp = row.appendChild(el("input", { type: "number", step: "1", title: "Amount to move; a loss is negative" })); inp.value = Math.round(pend);
-      btn(row, "Update trading capital", () => {
+      const ub = btn(row, "Update trading capital", () => {
         const a = +inp.value; if (!a) return;
         if ((pend > 0 && (a < 0 || a > pend + 1)) || (pend < 0 && (a > 0 || a < pend - 1))) { toast("Enter up to " + rs(pend)); return; }
         J.moves = J.moves || []; J.moves.push({ date: today(), amt: a }); save(); render(); toast("Trading capital updated");
       });
+      ub.classList.add("capbtn", pend > 0 ? "gain" : "loss");
     }
-    const m = (J.moves || []).filter((x) => x.date.slice(0, 7) === today().slice(0, 7));
+    const m = (J.moves || []).slice(-5);
     if (m.length) {
-      const u = side.appendChild(el("p", { class: "capnote" }, "This month: "));
+      const u = side.appendChild(el("p", { class: "capnote" }, "Last updates: "));
       m.forEach((x, i) => { u.appendChild(document.createTextNode((i ? ", " : "") + fmtDate(x.date) + " " + (x.amt > 0 ? "+" : "−") + "Rs " + rs(Math.abs(x.amt)) + " ")); const b2 = u.appendChild(el("button", { type: "button", class: "btn small", title: "Undo this update" }, "undo")); b2.onclick = () => { J.moves = J.moves.filter((y) => y !== x); save(); render(); }; });
     }
   }
@@ -874,7 +879,7 @@ section.card h2.hold-title { font-family: var(--serif); font-weight: 700; letter
       if (href) { const a = td.appendChild(el("a", { href, target: "_blank", rel: "noopener" }, v)); a.style.color = "inherit"; a.style.fontWeight = "600"; } else td.textContent = v;
     });
   }
-  function btn(td, label, fn) { const b = td.appendChild(el("button", { class: "btn small", type: "button" }, label)); b.onclick = fn; b.style.marginLeft = "3px"; }
+  function btn(td, label, fn) { const b = td.appendChild(el("button", { class: "btn small", type: "button" }, label)); b.onclick = fn; b.style.marginLeft = "3px"; return b; }
 
   function renderStats(closed, dd) {
     const S = $("stats"); S.textContent = "";
