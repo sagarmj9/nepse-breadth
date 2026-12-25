@@ -245,7 +245,7 @@ section.card h2.hold-title { font-family: var(--serif); font-weight: 700; letter
     <div class="table-wrap" style="margin-top:12px"><table id="open"></table></div>
     <div id="sellbox"></div>
     <div class="minis" id="minis"></div>
-    <p class="note">Size, open risk and return are % of your trading capital (see Portfolio). Open risk = what you lose if every stop is hit; Break-even = the sell price where you get back exactly what you paid, after buy and sell charges; "breakeven" in Open risk means your stop is at or above it. R = profit ÷ the risk you planned at entry. Charts: last 60 trading days with volume coloured like Nitin's Simple Volume: blue = pocket pivot, green/red = above the 50-day average, orange = very dry, grey = the rest. E1 = your buy, X1 = a sell. Solid line = stop, dotted line = your cost.</p>
+    <p class="note">Size, open risk and return are % of your trading capital (see Portfolio). Open risk = what you lose if every stop is hit; Break-even = the sell price where you get back exactly what you paid, after buy and sell charges; "breakeven" in Open risk means your stop is at or above it. R = profit ÷ the risk you planned at entry. Charts: last 60 trading days with volume coloured like Nitin's Simple Volume: blue = pocket pivot, green/red = above the 50-day average, orange = very dry, grey = the rest. E1 = your buy, X1 = a sell. Red line = stop, orange line = 20-day moving average, dotted line = your cost.</p>
   </section>
 
   <section class="card" id="addtrade">
@@ -651,7 +651,9 @@ section.card h2.hold-title { font-family: var(--serif); font-weight: 700; letter
     }
     const h = all.slice(a0, a1);
     if (h.length < 2) { g.fillStyle = css("--text-muted"); g.fillText(all.length ? "No price data for this period" : "No price history yet", 6, 16); return; }
-    const up = css("--teal"), dn = css("--clay"), ink = css("--text-primary"), grid = css("--border"), blue = "#1f8fff", stc = "#e0662e";
+    const up = css("--teal"), dn = css("--clay"), ink = css("--text-primary"), grid = css("--border"), blue = "#1f8fff", stc = "#c0262d", maC = "#ff8a00";
+    // 20-day simple moving average (orange), from the full history so it is right from the first bar shown
+    const ma = all.map((x, i) => { if (i < 19) return null; let s = 0; for (let j = i - 19; j <= i; j++) s += all[j][1]; return s / 20; }).slice(a0, a1);
     const SH = stopHist(t);
     const vals = h.flatMap((x) => [x[3] || x[1], x[4] || x[1]]).concat([k.nbp], SH.map((s) => s.price), (t.exits || []).map((x) => +x.price));
     const lo = Math.min(...vals) * 0.985, hi = Math.max(...vals) * 1.015;
@@ -673,6 +675,11 @@ section.card h2.hold-title { font-family: var(--serif); font-weight: 700; letter
       g.beginPath(); g.moveTo(X(i), Y(hh)); g.lineTo(X(i), Y(ll)); g.stroke();
       const y1 = Y(Math.max(o, c)), y2 = Y(Math.min(o, c)); g.fillRect(X(i) - bw * 0.35, y1, Math.max(1, bw * 0.7), Math.max(1, y2 - y1));
     });
+    // 20 SMA line
+    g.strokeStyle = maC; g.lineWidth = 1.6; g.beginPath(); let mv0 = false;
+    ma.forEach((v, i) => { if (v == null || v < lo || v > hi) { mv0 = false; return; } if (!mv0) { g.moveTo(X(i), Y(v)); mv0 = true; } else g.lineTo(X(i), Y(v)); });
+    g.stroke();
+    if (mode === "trade") { g.fillStyle = maC; g.font = "600 10px system-ui, sans-serif"; g.fillText("20 SMA", 4, 12); }
     // cost (dotted) from the buy bar to the last sell (or today)
     const bi = idxOf(t.date), ex = (t.exits || []).map((x) => x.date).sort();
     const endI = k.openQty === 0 && ex.length ? Math.max(0, idxOf(ex[ex.length - 1])) : n - 1;
