@@ -81,7 +81,8 @@ header { display: flex; align-items: center; justify-content: space-between; gap
 .wlr { cursor: pointer; border-bottom: 1px solid color-mix(in srgb, var(--border) 50%, transparent); }
 .wlr:hover { background: color-mix(in srgb, #1784C7 14%, transparent); }
 .wlr.on { background: color-mix(in srgb, #1784C7 24%, transparent); font-weight: 600; }
-.wlr .up { color: var(--teal); } .wlr .down { color: var(--clay); }
+.wlr .up { color: var(--wl-up, #089981); } .wlr .down { color: var(--wl-dn, #f23645); }
+.wlcolor { display: none; width: 100%; gap: 10px; align-items: center; font-size: 12.5px; color: var(--text-secondary); } .wlcolor.on { display: flex; } .wlcolor input { width: 34px; height: 22px; border: 0; padding: 0; background: none; cursor: pointer; }
 .wlr .x { border: 0; background: none; color: var(--text-muted); cursor: pointer; font-size: 14px; padding: 0; }
 .wlr .x:hover { color: #c0262d; }
 .wlnote { font-size: 12px; color: var(--text-muted); padding: 10px; }
@@ -143,6 +144,10 @@ button, .btn, input, select, textarea { transition: background-color .15s ease, 
       <button type="button" data-tool="hline" title="Horizontal line: click a price">— Line</button>
       <button type="button" data-tool="box" title="Box: click one corner, then the opposite corner">▭ Box</button>
     </div>
+    <div class="seg" id="zoom" role="group" aria-label="Zoom">
+      <button type="button" id="z-in" title="Zoom in">＋</button><button type="button" id="z-out" title="Zoom out">－</button><button type="button" id="z-fit" title="Auto: fit price and show the default range">Auto</button><button type="button" id="z-all" title="Show all history">All</button>
+    </div>
+    <button class="btn" id="refresh" type="button" title="Reload the latest data">⟳</button>
     <button class="btn" id="undo" type="button" title="Remove the last drawing on this stock">↶ Undo</button>
     <button class="btn" id="clear" type="button" title="Remove all drawings on this stock">Clear drawings</button>
     <button class="btn" id="rp" type="button" title="Hide the future and step forward bar by bar">Bar replay</button>
@@ -164,6 +169,8 @@ button, .btn, input, select, textarea { transition: background-color .15s ease, 
         <select id="wl-sel" aria-label="Choose a list"></select>
         <button class="btn" id="wl-add" type="button" title="Add the stock on the chart to this list">+ Add</button>
         <button class="btn" id="wl-new" type="button" title="Make a new list">New list</button>
+        <button class="btn" id="wl-col" type="button" title="Change the up / down colours">🎨</button>
+        <span class="wlcolor" id="wl-colbox">Up <input type="color" id="wl-up"> Down <input type="color" id="wl-dn"> <button class="btn" id="wl-colreset" type="button">Reset</button></span>
         <span id="wl-newbox" style="display:none;width:100%;gap:6px"><input id="wl-name" placeholder="List name" maxlength="30"><button class="btn" id="wl-ok" type="button">Save</button></span>
       </div>
       <div class="wlcols"><span>Symbol</span><span>Last</span><span>Chg%</span><span></span></div>
@@ -205,14 +212,16 @@ button, .btn, input, select, textarea { transition: background-color .15s ease, 
   const chart = LW.createChart($("chart"), { autoSize: true, layout: { attributionLogo: false, fontFamily: "system-ui, sans-serif" },
     rightPriceScale: { borderVisible: false }, timeScale: { borderVisible: false, rightOffset: 6 }, crosshair: { mode: 0 } });
   const candles = chart.addSeries(LW.CandlestickSeries, { priceLineVisible: false });
-  const vol = chart.addSeries(LW.HistogramSeries, { priceScaleId: "vol", priceFormat: { type: "volume" }, lastValueVisible: false, priceLineVisible: false });
-  const volAvg = chart.addSeries(LW.LineSeries, { priceScaleId: "vol", lineWidth: 1, lastValueVisible: false, priceLineVisible: false, crosshairMarkerVisible: false });
-  chart.priceScale("vol").applyOptions({ scaleMargins: { top: 0.8, bottom: 0 } });
-  candles.priceScale().applyOptions({ scaleMargins: { top: 0.08, bottom: 0.22 } });
+  // volume has its own panel, so its scale shows 1K / 2K / 1M (not prices)
+  const volFmt = { type: "custom", minMove: 1, formatter: (v) => fmtV(Math.max(0, v)) };
+  const vol = chart.addSeries(LW.HistogramSeries, { priceFormat: volFmt, lastValueVisible: true, priceLineVisible: false }, 1);
+  const volAvg = chart.addSeries(LW.LineSeries, { priceFormat: volFmt, lineWidth: 1, lastValueVisible: false, priceLineVisible: false, crosshairMarkerVisible: false }, 1);
+  vol.priceScale().applyOptions({ scaleMargins: { top: 0.18, bottom: 0 } });
+  candles.priceScale().applyOptions({ scaleMargins: { top: 0.08, bottom: 0.04 } });
   const maSeries = {};
   [10, 20, 30, 40, 50, 200].forEach((n) => { maSeries[n] = chart.addSeries(LW.LineSeries, { color: MA_COL[n], lineWidth: n === 200 ? 2 : 1.5, lastValueVisible: false, priceLineVisible: false, crosshairMarkerVisible: false }); });
-  const rsLine = chart.addSeries(LW.LineSeries, { lineWidth: 1.5, lastValueVisible: false, priceLineVisible: false, color: "#2e9be0" }, 1);
-  const rsAvg = chart.addSeries(LW.LineSeries, { lineWidth: 1, lineStyle: 2, lastValueVisible: false, priceLineVisible: false, crosshairMarkerVisible: false }, 1);
+  const rsLine = chart.addSeries(LW.LineSeries, { lineWidth: 1.5, lastValueVisible: false, priceLineVisible: false, color: "#2e9be0" }, 2);
+  const rsAvg = chart.addSeries(LW.LineSeries, { lineWidth: 1, lineStyle: 2, lastValueVisible: false, priceLineVisible: false, crosshairMarkerVisible: false }, 2);
   const markers = LW.createSeriesMarkers(candles, []);
   const volMarkers = LW.createSeriesMarkers(vol, []);
   const stopLine = chart.addSeries(LW.LineSeries, { color: "#c0262d", lineWidth: 2, lineType: 1, lastValueVisible: false, priceLineVisible: false, crosshairMarkerVisible: false });
@@ -328,8 +337,9 @@ button, .btn, input, select, textarea { transition: background-color .15s ease, 
       let last = null; const rs = [];
       bars.forEach((b) => { const ix = IDX.get(b.time) || last; if (IDX.get(b.time)) last = IDX.get(b.time); if (ix) rs.push({ time: b.time, value: (b.close / ix) * 1000 }); });
       rsLine.setData(rs); rsAvg.setData(sma(rs.map((x) => x.value), 20).map(([i, v]) => ({ time: rs[i].time, value: v })));
-      chart.panes()[1] && chart.panes()[1].setHeight(Math.round($("chart").clientHeight * 0.2));
     } else { rsLine.setData([]); rsAvg.setData([]); }
+    // panel heights: price ~64%, volume ~18%, RS ~18% (a hidden panel shrinks to a thin strip)
+    { const H = $("chart").clientHeight, P = chart.panes(); if (P[1]) P[1].setHeight(Math.round(H * (st.vol ? 0.18 : 0.03))); if (P[2]) P[2].setHeight(Math.round(H * (st.rs ? 0.18 : 0.03))); }
     // my trades from the Journal
     const mk = [], stopPts = []; lineObjs.forEach((l) => candles.removePriceLine(l)); lineObjs = [];
     if (st.trades) {
@@ -388,7 +398,7 @@ button, .btn, input, select, textarea { transition: background-color .15s ease, 
     // info strip like the NepseAlpha script: Vol | Avg vol (50) | RVol (20) | Up/Down vol (50)
     const VL = $("vlab"); VL.textContent = "";
     if (!st.vol || !st.info) return;
-    const pane0 = chart.panes()[0]; const ph = pane0 && pane0.getHeight ? pane0.getHeight() : $("chart").clientHeight; VL.style.top = Math.round(ph * 0.8 - 18) + "px";
+    const pane0 = chart.panes()[0]; const ph = pane0 && pane0.getHeight ? pane0.getHeight() : $("chart").clientHeight; VL.style.top = Math.round(ph + 6) + "px";
     // volume info sits on top of the volume bars, like Nitin's label
     const vAvg = (len) => (i >= len - 1 ? bars.slice(i - len + 1, i + 1).reduce((a, x) => a + x.volume, 0) / len : null);
     const a50 = vAvg(50), a20 = vAvg(20);
@@ -422,6 +432,13 @@ button, .btn, input, select, textarea { transition: background-color .15s ease, 
     });
   }
   [["c-vol", "vol"], ["c-rs", "rs"], ["c-trades", "trades"], ["c-info", "info"]].forEach(([id, k]) => { $(id).checked = !!st[k]; $(id).onchange = () => { st[k] = $(id).checked; SS(k, st[k]); draw(true); }; });
+
+  // zoom / auto / refresh
+  const zoom = (f) => { const ts = chart.timeScale(), r = ts.getVisibleLogicalRange(); if (!r) return; const w = (r.to - r.from) * f, to = r.to; ts.setVisibleLogicalRange({ from: to - w, to }); };
+  $("z-in").onclick = () => zoom(0.7); $("z-out").onclick = () => zoom(1.4);
+  $("z-fit").onclick = () => { candles.priceScale().applyOptions({ autoScale: true }); vol.priceScale().applyOptions({ autoScale: true }); const span = ({ D: 140, W: 80, M: 60 })[st.tf]; st.span[st.tf] = span; SS("span", st.span); chart.timeScale().setVisibleLogicalRange({ from: bars.length - span, to: bars.length + 5 }); };
+  $("z-all").onclick = () => chart.timeScale().fitContent();
+  $("refresh").onclick = () => { P26 = null; IDX = null; $("refresh").disabled = true; Promise.all([loadP26(), loadIdx()]).then(() => { setSym(st.sym); $("refresh").disabled = false; }).catch(() => { $("refresh").disabled = false; }); };
 
   // indicators menu
   $("ind-btn").onclick = (e) => { e.stopPropagation(); const on = $("ind-pop").classList.toggle("on"); $("ind-btn").setAttribute("aria-expanded", String(on)); };
@@ -552,6 +569,13 @@ button, .btn, input, select, textarea { transition: background-color .15s ease, 
     });
     const on = L.querySelector(".wlr.on"); if (on) on.scrollIntoView({ block: "nearest" });
   }
+  const wlc = LS("wlcol", { up: "#089981", dn: "#f23645" }); // TradingView-style green / red by default
+  const applyWlc = () => { root.style.setProperty("--wl-up", wlc.up); root.style.setProperty("--wl-dn", wlc.dn); $("wl-up").value = wlc.up; $("wl-dn").value = wlc.dn; };
+  applyWlc();
+  $("wl-col").onclick = () => $("wl-colbox").classList.toggle("on");
+  $("wl-up").oninput = (e) => { wlc.up = e.target.value; SS("wlcol", wlc); applyWlc(); };
+  $("wl-dn").oninput = (e) => { wlc.dn = e.target.value; SS("wlcol", wlc); applyWlc(); };
+  $("wl-colreset").onclick = () => { wlc.up = "#089981"; wlc.dn = "#f23645"; SS("wlcol", wlc); applyWlc(); };
   $("wl-sel").addEventListener("change", (e) => { wl.cur = e.target.value; saveWl(); renderWl(); });
   $("wl-add").addEventListener("click", () => { if (!wl.cur.startsWith("u:")) return; const l = wl.lists[wl.cur.slice(2)]; if (!l.includes(st.sym)) { l.push(st.sym); saveWl(); renderWlSel(); renderWl(); } });
   $("wl-new").addEventListener("click", () => { const b = $("wl-newbox"); b.style.display = b.style.display === "none" ? "flex" : "none"; $("wl-name").focus(); });
