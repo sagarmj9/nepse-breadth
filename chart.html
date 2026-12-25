@@ -132,7 +132,7 @@ header { display: flex; align-items: center; justify-content: space-between; gap
 .wlnote { font-size: 12px; color: var(--text-muted); padding: 10px; }
 .chartbox { position: relative; border: 1px solid var(--border); border-radius: 12px; overflow: hidden; background: var(--surface-1); padding-left: 44px; }
 /* left drawing bar, like TradingView's (our own style) */
-.ltb { position: absolute; left: 0; top: 0; bottom: 0; width: 44px; z-index: 5; display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 6px 0; border-right: 1px solid var(--border); background: var(--surface-1); overflow-y: auto; }
+.ltb { position: absolute; left: 0; top: 0; bottom: 0; width: 44px; z-index: 5; overflow-y: auto; scrollbar-width: none; display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 6px 0; border-right: 1px solid var(--border); background: var(--surface-1); overflow-y: auto; }
 .ltb button { border: 0; background: none; color: var(--text-primary); width: 36px; height: 32px; border-radius: 7px; font: inherit; font-size: 15px; cursor: pointer; padding: 0; flex: none; }
 .ltb button[data-tool="fib"], .ltb button[data-tool="fibx"] { font-size: 11.5px; font-weight: 600; }
 .ltb button:hover:not(:disabled) { background: color-mix(in srgb, #1784C7 18%, transparent); }
@@ -162,6 +162,50 @@ header { display: flex; align-items: center; justify-content: space-between; gap
 #chart { height: calc(min(72vh, 680px) + var(--xh, 0px)); }
 .vlab { position: absolute; left: 12px; z-index: 3; font-size: 12px; pointer-events: none; font-variant-numeric: tabular-nums; display: flex; gap: 10px; color: var(--text-secondary); }
 .vlab b { font-weight: 600; color: var(--text-primary); }
+.vlab .dvgear { pointer-events: auto; border: 0; background: none; cursor: pointer; font-size: 12px; padding: 0 4px; color: var(--text-muted); border-radius: 4px; }
+.vlab .dvgear:hover { background: color-mix(in srgb, #1784C7 18%, transparent); color: var(--text-primary); }
+.btn.mini { font-size: 11.5px; padding: 1px 7px; min-height: 0; margin-left: 6px; }
+/* Deep Volume settings window */
+.dvs { position: fixed; z-index: 60; left: 50%; top: 70px; transform: translateX(-50%); width: min(460px, 94vw); max-height: calc(100vh - 100px); overflow: auto; border: 1px solid var(--border); border-radius: 12px; background: var(--surface-1); box-shadow: 0 18px 50px rgba(0,0,0,.25); font-size: 13px; }
+.dvs[hidden] { display: none; }
+.dvs header { position: sticky; top: 0; display: flex; align-items: center; justify-content: space-between; padding: 12px 16px; border-bottom: 1px solid var(--border); background: var(--surface-1); margin: 0; }
+.dvs header b { font-size: 15px; }
+.dvs .tabs { display: flex; gap: 4px; padding: 8px 16px 0; }
+.dvs .tabs button { border: 0; background: none; padding: 6px 10px; border-radius: 7px; cursor: pointer; color: var(--text-secondary); font: inherit; }
+.dvs .tabs button[aria-pressed=true] { background: color-mix(in srgb, #1784C7 14%, transparent); color: var(--text-primary); font-weight: 600; }
+.dvs .body { padding: 10px 16px 14px; display: grid; gap: 9px; }
+.dvs .row { display: flex; align-items: center; justify-content: space-between; gap: 12px; color: var(--text-secondary); }
+.dvs .row input[type=number] { width: 84px; font: inherit; padding: 3px 6px; border: 1px solid var(--border); border-radius: 6px; background: var(--surface-1); color: var(--text-primary); }
+.dvs .row select { font: inherit; padding: 3px 6px; border: 1px solid var(--border); border-radius: 6px; background: var(--surface-1); color: var(--text-primary); }
+.dvs .row input[type=color] { width: 36px; height: 24px; border: 1px solid var(--border); border-radius: 5px; padding: 0; background: none; cursor: pointer; }
+.dvs .h { font-weight: 600; color: var(--text-primary); margin-top: 6px; font-size: 12.5px; }
+.dvs .hint { font-size: 11.5px; color: var(--text-muted); margin-top: -5px; }
+.dvs footer { display: flex; justify-content: space-between; gap: 8px; padding: 10px 16px; border-top: 1px solid var(--border); position: sticky; bottom: 0; background: var(--surface-1); }
+/* A and L on the price scale, like TradingView */
+.scbtns { position: absolute; z-index: 6; display: flex; gap: 3px; }
+.scbtns button { font: 600 11px system-ui, sans-serif; width: 22px; height: 20px; border: 1px solid var(--border); border-radius: 5px; background: var(--surface-1); color: var(--text-secondary); cursor: pointer; padding: 0; }
+.scbtns button[aria-pressed=true] { background: #1784C7; border-color: #1784C7; color: #fff; }
+.scbtns button:hover { border-color: #1784C7; }
+/* stock details now have their own side panel */
+#det-panel .det { border-bottom: 0; }
+/* 2 / 4 chart layouts */
+.mgrid { display: grid; gap: 8px; min-width: 0; }
+.mgrid.l2 { grid-template-columns: 1fr 1fr; } .mgrid.l2v { grid-template-columns: 1fr; } .mgrid.l4 { grid-template-columns: 1fr 1fr; }
+.mgrid .ifr { border: 1px solid var(--border); border-radius: 12px; overflow: hidden; background: var(--surface-1); min-width: 0; }
+.mgrid .ifr iframe { width: 100%; height: 100%; border: 0; display: block; }
+.mgrid .cell-on { outline: 2px solid #1784C7; outline-offset: -1px; }
+.mgrid.l2 #chart, .mgrid.l2v #chart { height: calc(min(72vh, 680px) + var(--xh, 0px)); }
+.mgrid.l2v #chart { height: calc(min(36vh, 360px) + var(--xh, 0px)); }
+.mgrid.l4 #chart { height: calc(min(36vh, 360px) + var(--xh, 0px)); }
+.mgrid.l2 .ifr { height: calc(min(72vh, 680px) + var(--xh, 0px) + 92px); }
+.mgrid.l2v .ifr, .mgrid.l4 .ifr { height: calc(min(36vh, 360px) + var(--xh, 0px) + 92px); }
+/* a chart inside the layout: only the chart and its own small toolbar */
+html.emb body { padding: 0 !important; margin: 0 !important; max-width: none !important; }
+html.emb header, html.emb .wl, html.emb .sb, html.emb .note, html.emb #theme, html.emb .themes, html.emb #layout, html.emb #rp, html.emb #snap, html.emb #fs, html.emb #refresh, html.emb #cmp-btn, html.emb #cfg-btn, html.emb #tpl-quick, html.emb .rule, html.emb hr { display: none !important; }
+html.emb .cw { grid-template-columns: 1fr !important; margin-top: 4px; }
+html.emb .bar { margin: 4px 4px 0; gap: 4px; }
+html.emb .bar .btn, html.emb .bar select, html.emb .bar input { font-size: 12px; padding: 3px 7px; min-height: 26px; }
+html.emb #chart { height: calc(100vh - 92px) !important; }
 .legend { position: absolute; left: 12px; top: 8px; z-index: 3; font-size: 12.5px; pointer-events: none; line-height: 1.55; font-variant-numeric: tabular-nums; }
 .lrow { display: flex; align-items: center; gap: 0; width: max-content; border-radius: 5px; padding: 0 4px 0 0; pointer-events: auto; }
 .lrow:hover { background: color-mix(in srgb, var(--surface-1) 85%, transparent); outline: 1px solid var(--border); }
@@ -225,10 +269,10 @@ button, .btn, input, select, textarea { transition: background-color .15s ease, 
       <div class="indpop" id="ind-pop">
         <div class="k">Moving averages</div><div id="mas"></div>
         <div class="k">Panels</div>
-        <label class="chk"><input type="checkbox" id="c-vol"> Deep Volume (Nitin style)</label>
+        <label class="chk"><input type="checkbox" id="c-vol"> Deep Volume (Nitin style) <button type="button" class="btn mini" id="dvs-open" title="Deep Volume settings">⚙ Settings</button></label>
         <label class="chk"><input type="checkbox" id="c-rs"> RS line vs NEPSE</label>
         <label class="chk"><input type="checkbox" id="c-trades"> My trades (buy/sell arrows, stop)</label>
-        <label class="chk"><input type="checkbox" id="c-info"> Volume label + ADR (Vol, Avg vol, RVol, U/D)</label>
+        
         <div class="k">My indicators (from NepseAlpha)</div>
         <label class="chk"><input type="checkbox" data-ind="pdot"> <i style="background:#9c27b0"></i> Purple Dot (move 5%+ on 200K+ volume)</label>
         <label class="chk"><input type="checkbox" data-ind="fast"> <i style="background:#089981"></i> Fast movers with volume (±5%, 2× avg vol)</label>
@@ -243,6 +287,7 @@ button, .btn, input, select, textarea { transition: background-color .15s ease, 
           <input id="tpl-name" placeholder="Template name" maxlength="30"><button class="btn" id="tpl-save" type="button" disabled>Save</button><button class="btn" id="tpl-del" type="button" title="Delete the chosen template" disabled>Delete</button></div>
       </div>
     </div>
+    <select id="layout" class="btn" aria-label="Chart layout" title="Layout: 1, 2 or 4 charts"><option value="1">▣ 1 chart</option><option value="l2">◫ 2 side by side</option><option value="l2v">⊟ 2 stacked</option><option value="l4">⊞ 4 charts</option></select>
     <select id="ctype" class="btn" aria-label="Chart type" title="Chart type"><option value="candles">🕯 Candles</option><option value="ha">Heikin Ashi</option><option value="bars">Bars</option><option value="line">Line</option><option value="area">Area</option></select>
     <select id="tpl-quick" class="btn" aria-label="Indicator template" title="Indicator templates: pick one to switch"><option value="">Templates ▾</option></select>
     <button class="btn" id="refresh" type="button" title="Reload the latest data">⟳</button>
@@ -292,6 +337,7 @@ button, .btn, input, select, textarea { transition: background-color .15s ease, 
         <button type="button" id="redo" title="Redo (Ctrl+Y)">↷</button>
         <button type="button" id="clear" title="Remove all drawings on this stock">🗑</button>
       </div>
+      <div class="scbtns" id="scbtns"><button type="button" id="sc-a" title="Auto: fit the data to the screen">A</button><button type="button" id="sc-l" title="Logarithmic price scale">L</button></div>
       <div class="legend" id="legend"></div><div class="vlab" id="vlab"></div><div id="chart"></div>
       <div class="selbar" id="selbar" role="toolbar" aria-label="Selected drawing"></div>
       <input id="textbox" class="textbox" maxlength="60" placeholder="Type, then Enter" hidden>
@@ -305,9 +351,11 @@ button, .btn, input, select, textarea { transition: background-color .15s ease, 
         <button class="btn" id="wl-new" type="button" title="Make a new list">New list</button>
         <span id="wl-newbox" style="display:none;width:100%;gap:6px"><input id="wl-name" placeholder="List name" maxlength="30"><button class="btn" id="wl-ok" type="button">Save</button></span>
       </div>
-      <div class="det" id="det"></div>
       <div class="wlcols"><span></span><span>Symbol</span><span>Last</span><span>Chg%</span><span></span></div>
       <div id="wl-list"></div>
+    </aside>
+    <aside class="wl" id="det-panel" aria-label="Stock details" hidden>
+      <div class="det" id="det"></div>
     </aside>
     <aside class="wl" id="sec-panel" aria-label="Sectors" hidden>
       <div class="wlh"><b style="font-size:13px">Sectors</b><span class="n" style="font-size:12px;color:var(--text-muted)">tap a sector to see its stocks</span></div>
@@ -315,13 +363,20 @@ button, .btn, input, select, textarea { transition: background-color .15s ease, 
     </aside>
     <nav class="sb" aria-label="Side panels">
       <button type="button" data-panel="wl" title="Watchlist">☰<small>List</small></button>
+      <button type="button" data-panel="det" title="Stock details">ⓘ<small>Details</small></button>
       <button type="button" data-panel="sec" title="Sectors">▦<small>Sector</small></button>
     </nav>
+    <section class="dvs" id="dvs" hidden role="dialog" aria-label="Deep Volume settings">
+      <header><b>Deep Volume settings</b><button class="btn" id="dvs-x" type="button" title="Close">✕</button></header>
+      <div class="tabs"><button type="button" data-t="style" aria-pressed="true">Style</button><button type="button" data-t="rules">Rules</button><button type="button" data-t="labels">Labels</button><button type="button" data-t="extra">Bull Snort / Power</button><button type="button" data-t="info">Info line</button></div>
+      <div class="body" id="dvs-body"></div>
+      <footer><button class="btn" id="dvs-reset" type="button">Reset to default</button><button class="btn" id="dvs-ok" type="button">Done</button></footer>
+    </section>
     <div class="flagpop" id="flagpop" role="dialog" aria-label="Colour flag"></div>
   </div>
   <p class="note">
     Daily data from the Nepal Stock Exchange (2019 to the latest close; updates every trading day). Prices are adjusted for bonus and right shares by default (adj at the bottom right; off = original NEPSE prices); the open is NEPSE's official open (no pre-open). Zoom stays the same when you change stock or refresh.
-    Volume = your Deep Volume script (Finally Nitin style): blue = pocket pivot, or highest volume of the quarter/year/10 years (HVQ/HVY/HVE label); green/red = up/down day above the 50-day average; orange = dry volume (20% of average or less), Y/Q = lowest volume of the year/quarter; grey = the rest. Volume label: RVol = today vs 20-day average, U/D vol = up-day volume ÷ down-day volume over 50 days, ADR = average daily range over 20 days. Right side: icons open the Watchlist (your lists, holdings, scans and colour flags: tap the small square on a row to flag it) or the Sectors panel; tap the icon again to hide it. Drawing bar on the left: trend, line, box, text, Fib retracement, Fib extension; ➤ then click a drawing to select it and press Delete. auto / log at the bottom right of the price scale. ƒx Indicators also holds your NepseAlpha indicators and saved templates. RS line = stock ÷ NEPSE, with its 20-period average (dotted).
+    Volume = your Deep Volume script (Finally Nitin style): blue = pocket pivot, or highest volume of the quarter/year/10 years (HVQ/HVY/HVE label); green/red = up/down day above the 50-day average; orange = dry volume (20% of average or less), Y/Q = lowest volume of the year/quarter; grey = the rest. Volume info line (shows with volume): Vol, Avg vol, RVol = today vs the 50-day average, average turnover, U/D = up-day ÷ down-day volume; purple square + background = Bull Snort, green/red background = power volume. ⚙ on that line opens the Deep Volume settings (colours, lookbacks, labels, Bull Snort, power volume). Right side: icons open the Watchlist (your lists, holdings, scans and colour flags), stock Details, or the Sectors panel; tap the icon again to hide it. Layout (1, 2 or 4 charts): click a chart, then a stock in the watchlist opens on that chart. Drawing bar on the left: trend, line, box, text, Fib retracement, Fib extension; ➤ then click a drawing to select it and press Delete. A (auto fit) and L (log) sit at the bottom of the price scale. ƒx Indicators also holds your NepseAlpha indicators and saved templates. RS line = stock ÷ NEPSE, with its 20-period average (dotted).
     Keys: <kbd>←</kbd>/<kbd>→</kbd> step in replay, <kbd>↑</kbd>/<kbd>↓</kbd> previous/next stock. Charts by <a href="https://www.tradingview.com/" target="_blank" rel="noopener">TradingView</a> Lightweight Charts™ (free, Apache 2.0).
   </p>
 </div>
@@ -331,8 +386,12 @@ button, .btn, input, select, textarea { transition: background-color .15s ease, 
 (() => {
   "use strict";
   const root = document.documentElement, $ = (id) => document.getElementById(id);
-  const LS = (k, d) => { try { const v = JSON.parse(localStorage.getItem("chart_" + k)); return v == null ? d : v; } catch (e) { return d; } };
-  const SS = (k, v) => { try { localStorage.setItem("chart_" + k, JSON.stringify(v)); } catch (e) {} };
+  const EMB = new URLSearchParams(location.search).get("embed"); // "1".."3" = extra chart in the 2 / 4 chart layout
+  if (EMB) document.documentElement.classList.add("emb");
+  const OWN = ["sym", "tf", "cmp", "ps", "ctype"]; // each layout chart keeps these for itself
+  const key = (k) => "chart_" + (EMB && OWN.includes(k) ? "e" + EMB + "_" : "") + k;
+  const LS = (k, d) => { try { const v = JSON.parse(localStorage.getItem(key(k))); return v == null ? d : v; } catch (e) { return d; } };
+  const SS = (k, v) => { try { localStorage.setItem(key(k), JSON.stringify(v)); } catch (e) {} };
   const css = (n) => getComputedStyle(root).getPropertyValue(n).trim();
 
   // theme (shared with the other pages)
@@ -345,8 +404,13 @@ button, .btn, input, select, textarea { transition: background-color .15s ease, 
   // settings
   const MA = { D: [10, 20, 50, 200], W: [10, 30, 40], M: [10, 20] };
   const MA_COL = { 10: "#1e88e5", 20: "#ff8a00", 30: "#2e9e44", 40: "#8e44ad", 50: "#2e9e44", 200: "#8e44ad" }; // Sagar: 10 blue, 20 orange, 50 green, 200 purple
+  // Deep Volume settings (like the indicator settings in TradingView); defaults = Nitin's / Sagar's script
+  const DVS0 = { pp: "#2896eb", up: "#46af50", down: "#ff5055", dry: "#ff9100", hv: "#2896eb", grey: "", ppLen: 10, avgLen: 50, dryFrac: 0.2,
+    hvLab: true, hvVol: true, hvPct: false, hvAll: false, hvUp: false, lowLab: true, avgLine: true,
+    snort: true, snortX: 3, snortTop: 35, snortCol: "#9c27b0", power: true, powerVol: 500000, powerMove: 5, powerUp: "#2e7d32", powerDn: "#c62828", powerDnShow: true,
+    info: true, rvolLen: 50, rvolFmt: "pct", udLen: 50, tov: true, tovLen: 20 };
   const st = { sym: LS("sym", "NABIL"), tf: LS("tf", "D"), ma: LS("ma", { 10: true, 20: true, 30: true, 40: true, 50: true, 200: true }),
-    vol: LS("vol", true), rs: LS("rs", true), ind: LS("ind", { pdot: true, fast: false, w52: true, rvol: false, bforce: false, dma: false, dhl: false }), left: LS("left", true), ctype: LS("ctype", "candles"), adj: LS("adj", true), hid: LS("hid", {}), cmp: LS("cmp", []), cfg: LS("cfg", { up: "", dn: "", grid: true, cross: 0, lastLine: true }), magnet: LS("magnet", false), hideDraw: LS("hideDraw", false), trades: LS("trades", true), info: LS("info", true), draw: LS("draw", {}), span: LS("span", { D: 140, W: 80, M: 60 }), lines: LS("lines", {}) };
+    vol: LS("vol", true), rs: LS("rs", true), ind: LS("ind", { pdot: true, fast: false, w52: true, rvol: false, bforce: false, dma: false, dhl: false }), left: LS("left", true), ctype: LS("ctype", "candles"), adj: LS("adj", true), hid: LS("hid", {}), cmp: LS("cmp", []), cfg: LS("cfg", { up: "", dn: "", grid: true, cross: 0, lastLine: true }), dvs: Object.assign({}, DVS0, LS("dvs", {})), magnet: LS("magnet", false), hideDraw: LS("hideDraw", false), trades: LS("trades", true), info: LS("info", true), draw: LS("draw", {}), span: LS("span", { D: 140, W: 80, M: 60 }), lines: LS("lines", {}) };
   // an indicator is drawn when it is switched on and not hidden with the legend's eye
   const on = (k) => !st.hid[k] && (k === "vol" ? st.vol : k === "rs" ? st.rs : k === "ma" ? true : !!st.ind[k]);
   let ALL = [], SYMS = [], P26 = null, IDX = null, bars = [], cut = null, timer = null, placing = false, lineObjs = [];
@@ -359,6 +423,8 @@ button, .btn, input, select, textarea { transition: background-color .15s ease, 
   // volume has its own panel, so its scale shows 1K / 2K / 1M (not prices)
   const volFmt = { type: "custom", minMove: 1, formatter: (v) => fmtV(Math.max(0, v)) };
   const vol = chart.addSeries(LW.HistogramSeries, { priceFormat: volFmt, lastValueVisible: true, priceLineVisible: false }, 1);
+  const volBg = chart.addSeries(LW.HistogramSeries, { priceScaleId: "vbg", lastValueVisible: false, priceLineVisible: false, base: 0 }, 1);
+  volBg.priceScale().applyOptions({ scaleMargins: { top: 0, bottom: 0 }, visible: false });
   const volAvg = chart.addSeries(LW.LineSeries, { priceFormat: volFmt, lineWidth: 1, lastValueVisible: false, priceLineVisible: false, crosshairMarkerVisible: false }, 1);
   vol.priceScale().applyOptions({ scaleMargins: { top: 0.18, bottom: 0 } });
   candles.priceScale().applyOptions({ scaleMargins: { top: 0.08, bottom: 0.04 } });
@@ -446,19 +512,23 @@ button, .btn, input, select, textarea { transition: background-color .15s ease, 
     const hiPrev = (i, len) => { if (i < len) return null; let m = -Infinity; for (let k = i - len; k < i; k++) m = Math.max(m, V[k]); return m; };
     const loPrev = (i, len) => { if (i < len) return null; let m = Infinity; for (let k = i - len; k < i; k++) m = Math.min(m, V[k]); return m; };
     return bars.map((b, i) => {
-      const pv = bars[i - 1], v = V[i], avg = avgAt(i, 50);
+      const S = st.dvs, pv = bars[i - 1], v = V[i], avg = avgAt(i, S.avgLen);
       const upD = pv ? b.close > pv.close : false, dnD = pv ? b.close < pv.close : false;
-      if (i === 0) return { c: DV.pp, tag: "IPO" };
-      const hve = hiPrev(i, 2520), hvy = hiPrev(i, 252), hvq = hiPrev(i, 63), lvy = loPrev(i, 252), lvq = loPrev(i, 63);
-      if (hve != null && v > hve) return { c: DV.pp, tag: "HVE" };
-      if (hvy != null && v > hvy) return { c: DV.pp, tag: "HVY" };
-      if (hvq != null && v > hvq) return { c: DV.pp, tag: "HVQ" };
-      if (lvy != null && v < lvy) return { c: DV.dry, tag: "Y" };
-      if (lvq != null && v < lvq) return { c: DV.dry, tag: "Q" };
-      if (avg != null && v <= avg * 0.2) return { c: DV.dry };
-      if (upD) { let mx = 0; for (let k = Math.max(1, i - 10); k < i; k++) if (bars[k].close < bars[k - 1].close) mx = Math.max(mx, V[k]); if (v > mx) return { c: DV.pp }; }
-      if (avg != null && v > avg) { if (upD) return { c: DV.up }; if (dnD) return { c: DV.down }; }
-      return { c: grey };
+      const g = S.grey || grey, mv = pv ? Math.abs(b.close / pv.close - 1) * 100 : 0, rng = b.high - b.low;
+      const ex = { snort: S.snort && avg != null && v >= avg * S.snortX && pv && b.close > pv.close && (rng <= 0 || (b.close - b.low) / rng >= 1 - S.snortTop / 100),
+        power: S.power && v >= S.powerVol && mv >= S.powerMove ? (upD ? "up" : "dn") : null, avg };
+      const o = (c, tag) => Object.assign({ c, tag }, ex);
+      if (i === 0) return o(S.hv, "IPO");
+      const hve = hiPrev(i, 2520), hvy = hiPrev(i, 252), hvq = hiPrev(i, 63), lvy = loPrev(i, 252), lvq = loPrev(i, 63), hvOk = !S.hvUp || upD;
+      if (hvOk && hve != null && v > hve) return o(S.hv, "HVE");
+      if (hvOk && hvy != null && v > hvy) return o(S.hv, "HVY");
+      if (hvOk && hvq != null && v > hvq) return o(S.hv, "HVQ");
+      if (lvy != null && v < lvy) return o(S.dry, "Y");
+      if (lvq != null && v < lvq) return o(S.dry, "Q");
+      if (avg != null && v <= avg * S.dryFrac) return o(S.dry);
+      if (upD) { let mx = 0; for (let k = Math.max(1, i - S.ppLen); k < i; k++) if (bars[k].close < bars[k - 1].close) mx = Math.max(mx, V[k]); if (v > mx) return o(S.pp, "PP"); }
+      if (avg != null && v > avg) { if (upD) return o(S.up); if (dnD) return o(S.down); }
+      return o(g);
     });
   }
   const fmtV = (v) => (v == null ? "–" : v >= 1e6 ? (v / 1e6).toFixed(2) + "M" : v >= 1000 ? Math.round(v / 1000) + "K" : String(Math.round(v)));
@@ -477,18 +547,23 @@ button, .btn, input, select, textarea { transition: background-color .15s ease, 
     altArea.setData(st.ctype === "area" ? bars.map((b) => ({ time: b.time, value: b.close })) : []);
     altBars.setData(st.ctype === "bars" ? bars : []);
     // volume
-    const vs = bars.map((b) => b.volume), va = new Array(bars.length).fill(null);
-    sma(vs, 50).forEach(([i, v]) => (va[i] = v));
+    const vs = bars.map((b) => b.volume), va = new Array(bars.length).fill(null), AVL = st.dvs.avgLen;
+    sma(vs, AVL).forEach(([i, v]) => (va[i] = v));
     const vi = volInfo(bars, css("--text-muted") + "99");
     vol.setData(on("vol") ? bars.map((b, i) => ({ time: b.time, value: b.volume, color: vi[i].c })) : []);
     // labels like the NepseAlpha script: latest HVE / HVY / HVQ with the volume, and Y / Q on new lowest volumes
     const vm = [];
     if (on("vol")) {
-      ["HVE", "HVY", "HVQ"].forEach((tg) => { for (let i = vi.length - 1; i >= 0; i--) if (vi[i].tag === tg) { vm.push({ time: bars[i].time, position: "aboveBar", shape: "circle", size: 0, color: DV.pp, text: tg + " " + fmtV(bars[i].volume) }); break; } });
-      vi.forEach((x, i) => { if (x.tag === "Y" || x.tag === "Q") vm.push({ time: bars[i].time, position: "aboveBar", shape: "circle", size: 0, color: DV.dry, text: x.tag }); });
-      if (vi[0] && vi[0].tag === "IPO") vm.push({ time: bars[0].time, position: "aboveBar", shape: "circle", size: 0, color: DV.pp, text: "IPO" });
+      const S = st.dvs, hvTxt = (i) => { const x = vi[i], t = [x.tag]; if (S.hvVol) t.push(fmtV(bars[i].volume)); if (S.hvPct && x.avg) t.push(Math.round((bars[i].volume / x.avg) * 100) + "%"); return t.join(" "); };
+      if (S.hvLab) ["HVE", "HVY", "HVQ"].forEach((tg) => { for (let i = vi.length - 1; i >= 0; i--) if (vi[i].tag === tg) { vm.push({ time: bars[i].time, position: "aboveBar", shape: "circle", size: 0, color: S.hv, text: hvTxt(i) }); if (!S.hvAll) break; } });
+      if (S.lowLab) vi.forEach((x, i) => { if (x.tag === "Y" || x.tag === "Q") vm.push({ time: bars[i].time, position: "aboveBar", shape: "circle", size: 0, color: S.dry, text: x.tag }); });
+      if (vi[0] && vi[0].tag === "IPO") vm.push({ time: bars[0].time, position: "aboveBar", shape: "circle", size: 0, color: S.hv, text: "IPO" });
+      if (S.snort) vi.forEach((x, i) => { if (x.snort) vm.push({ time: bars[i].time, position: "belowBar", shape: "square", size: 0.6, color: S.snortCol }); });
     }
     vm.sort((a, b) => a.time.localeCompare(b.time)); volMarkers.setMarkers(vm);
+    { const S = st.dvs, a = (c, al) => { const h = c.replace("#", ""); return "rgba(" + parseInt(h.slice(0, 2), 16) + "," + parseInt(h.slice(2, 4), 16) + "," + parseInt(h.slice(4, 6), 16) + "," + al + ")"; };
+      volBg.setData(on("vol") ? bars.map((b, i) => { const x = vi[i]; let c = null; if (x.snort) c = a(S.snortCol, 0.16); else if (x.power === "up") c = a(S.powerUp, 0.13); else if (x.power === "dn" && S.powerDnShow) c = a(S.powerDn, 0.13); return c ? { time: b.time, value: 1, color: c } : { time: b.time }; }) : []); }
+    volAvg.applyOptions({ visible: st.dvs.avgLine });
     volAvg.setData(on("vol") ? bars.map((b, i) => (va[i] != null ? { time: b.time, value: va[i] } : { time: b.time })) : []);
     // moving averages
     const cl = bars.map((b) => b.close);
@@ -637,8 +712,6 @@ button, .btn, input, select, textarea { transition: background-color .15s ease, 
     const maOn = MA[st.tf].filter((n) => st.ma[n]);
     const l2 = maOn.length ? row("ma", "SMA", () => { maOn.forEach((n) => (st.ma[n] = false)); SS("ma", st.ma); }) : L.appendChild(document.createElement("div"));
     if (!st.hid.ma) maOn.forEach((n) => { if (cl.length >= n) { const s = add(l2, n + " " + f2(cl.slice(-n).reduce((a, c) => a + c, 0) / n)); s.style.color = MA_COL[n]; } });
-    // ADR(20): average daily range, high/low - 1, in %
-    if (st.info && i >= 19) { let s = 0; for (let k = i - 19; k <= i; k++) s += bars[k].high / bars[k].low - 1; const ad = add(l2, "ADR " + ((s / 20) * 100).toFixed(2) + "%"); ad.style.color = "#ff8a00"; }
     // 52W distance (Sagar's script): close vs highest high / lowest low of the last 252 days (52 weeks / 12 months)
     if (on("w52")) { const nB = ({ D: 252, W: 52, M: 12 })[st.tf], j0 = Math.max(0, i - nB + 1); let hi = -Infinity, lo = Infinity; for (let k = j0; k <= i; k++) { hi = Math.max(hi, bars[k].high); lo = Math.min(lo, bars[k].low); }
       const dh = add(l2, "52W H " + Math.round((b.close / hi - 1) * 100) + "%"); dh.style.color = "#f23645"; const dl = add(l2, "52W L +" + Math.round((b.close / lo - 1) * 100) + "%"); dl.style.color = "#089981"; }
@@ -650,14 +723,17 @@ button, .btn, input, select, textarea { transition: background-color .15s ease, 
       const ic = r.appendChild(document.createElement("span")); ic.className = "lic"; const x = ic.appendChild(document.createElement("button")); x.type = "button"; x.textContent = "✕"; x.title = "Remove compare"; x.onclick = (e) => { e.stopPropagation(); st.cmp.splice(k, 1); SS("cmp", st.cmp); drawCmp(); legend(null); }; });
     // info strip like the NepseAlpha script: Vol | Avg vol (50) | RVol (20) | Up/Down vol (50)
     const VL = $("vlab"); VL.textContent = "";
-    if (!on("vol") || !st.info) return;
+    placeScaleBtns();
+    if (!on("vol") || !st.dvs.info) return;
     const pane0 = chart.panes()[0]; const ph = pane0 && pane0.getHeight ? pane0.getHeight() : $("chart").clientHeight; VL.style.top = Math.round(ph + 6) + "px";
     // volume info sits on top of the volume bars, like Nitin's label
     const vAvg = (len) => (i >= len - 1 ? bars.slice(i - len + 1, i + 1).reduce((a, x) => a + x.volume, 0) / len : null);
-    const a50 = vAvg(50), a20 = vAvg(20);
-    const vv = add(VL, "Vol " + fmtV(b.volume)); vv.style.fontWeight = "600"; add(VL, "Avg vol (50) " + fmtV(a50));
-    if (a20) add(VL, "RVol (20) " + Math.round((b.volume / a20) * 100) + "%");
-    if (i >= 50) { let u = 0, d = 0; for (let k = i - 49; k <= i; k++) { if (bars[k].close > bars[k - 1].close) u += bars[k].volume; else if (bars[k].close < bars[k - 1].close) d += bars[k].volume; } if (d) add(VL, "U/D (50) " + (u / d).toFixed(2) + "x"); }
+    const S = st.dvs, aV = vAvg(S.avgLen), aR = vAvg(S.rvolLen), U = S.udLen;
+    const vv = add(VL, "Vol " + fmtV(b.volume)); vv.style.fontWeight = "600"; add(VL, "Avg vol (" + S.avgLen + ") " + fmtV(aV));
+    if (aR) { const r = b.volume / aR, t = add(VL, "RVol (" + S.rvolLen + ") " + (S.rvolFmt === "x" ? r.toFixed(2) + "x" : Math.round(r * 100) + "%")); t.style.color = r >= 1.5 ? S.up : r <= S.dryFrac ? S.dry : ""; }
+    if (S.tov && i >= S.tovLen - 1) { let t = 0; for (let k = i - S.tovLen + 1; k <= i; k++) t += bars[k].close * bars[k].volume; t /= S.tovLen; add(VL, "Avg turnover (" + S.tovLen + ") Rs " + (t >= 1e7 ? (t / 1e7).toFixed(2) + " Cr" : (t / 1e5).toFixed(1) + " L")); }
+    if (i >= U) { let u = 0, d = 0; for (let k = i - U + 1; k <= i; k++) { if (bars[k].close > bars[k - 1].close) u += bars[k].volume; else if (bars[k].close < bars[k - 1].close) d += bars[k].volume; } if (d) { const t = add(VL, "U/D (" + U + ") " + (u / d).toFixed(2) + "x"); t.style.color = u / d >= 1 ? S.up : S.down; } }
+    const gear = VL.appendChild(document.createElement("button")); gear.type = "button"; gear.className = "dvgear"; gear.textContent = "⚙"; gear.title = "Deep Volume settings"; gear.onclick = (e) => { e.stopPropagation(); openDvs(); };
   }
   chart.subscribeCrosshairMove((p) => legend(p));
 
@@ -684,10 +760,10 @@ button, .btn, input, select, textarea { transition: background-color .15s ease, 
       lab.appendChild(document.createTextNode(" " + n + (st.tf === "D" ? "" : st.tf))); c.onchange = () => { st.ma[n] = c.checked; SS("ma", st.ma); draw(true); };
     });
   }
-  [["c-vol", "vol"], ["c-rs", "rs"], ["c-trades", "trades"], ["c-info", "info"]].forEach(([id, k]) => { $(id).checked = !!st[k]; $(id).onchange = () => { st[k] = $(id).checked; SS(k, st[k]); draw(true); }; });
+  [["c-vol", "vol"], ["c-rs", "rs"], ["c-trades", "trades"]].forEach(([id, k]) => { $(id).checked = !!st[k]; $(id).onchange = () => { st[k] = $(id).checked; SS(k, st[k]); draw(true); }; });
 
   const indBoxes = [...document.querySelectorAll("[data-ind]")];
-  const syncBoxes = () => { indBoxes.forEach((c) => (c.checked = !!st.ind[c.dataset.ind])); [["c-vol", "vol"], ["c-rs", "rs"], ["c-trades", "trades"], ["c-info", "info"], ["c-left", "left"]].forEach(([id, k]) => ($(id).checked = !!st[k])); renderMaBoxes(); };
+  const syncBoxes = () => { indBoxes.forEach((c) => (c.checked = !!st.ind[c.dataset.ind])); [["c-vol", "vol"], ["c-rs", "rs"], ["c-trades", "trades"], ["c-left", "left"]].forEach(([id, k]) => ($(id).checked = !!st[k])); renderMaBoxes(); };
   $("c-left").checked = !!st.left; $("c-left").onchange = () => { st.left = $("c-left").checked; SS("left", st.left); draw(true); };
   indBoxes.forEach((c) => (c.onchange = () => { st.ind[c.dataset.ind] = c.checked; SS("ind", st.ind); draw(true); }));
   // indicator templates: save the whole set (MAs, panels, my indicators) under a name
@@ -697,7 +773,7 @@ button, .btn, input, select, textarea { transition: background-color .15s ease, 
   $("tpl-quick").onchange = () => { const n = $("tpl-quick").value; if (!n) return; $("tpl-sel").value = n; $("tpl-sel").onchange(); $("tpl-quick").value = ""; };
   $("tpl-name").addEventListener("input", () => ($("tpl-save").disabled = !$("tpl-name").value.trim()));
   $("tpl-name").addEventListener("keydown", (e) => { e.stopPropagation(); if (e.key === "Enter") $("tpl-save").click(); });
-  $("tpl-save").onclick = () => { const n = $("tpl-name").value.trim(); if (!n) return; tpls[n] = JSON.parse(JSON.stringify({ ma: st.ma, vol: st.vol, rs: st.rs, trades: st.trades, info: st.info, ind: st.ind, left: st.left })); SS("tpl", tpls); $("tpl-name").value = ""; $("tpl-save").disabled = true; renderTpl(); $("tpl-sel").value = n; $("tpl-del").disabled = false; };
+  $("tpl-save").onclick = () => { const n = $("tpl-name").value.trim(); if (!n) return; tpls[n] = JSON.parse(JSON.stringify({ ma: st.ma, vol: st.vol, rs: st.rs, trades: st.trades, dvs: st.dvs, ind: st.ind, left: st.left })); SS("tpl", tpls); $("tpl-name").value = ""; $("tpl-save").disabled = true; renderTpl(); $("tpl-sel").value = n; $("tpl-del").disabled = false; };
   $("tpl-sel").onchange = () => { const t = tpls[$("tpl-sel").value]; $("tpl-del").disabled = !t; if (!t) return; ["ma", "vol", "rs", "trades", "info", "ind", "left"].forEach((k) => { if (t[k] != null) { st[k] = JSON.parse(JSON.stringify(t[k])); SS(k, st[k]); } }); syncBoxes(); draw(true); };
   $("tpl-del").onclick = () => { const n = $("tpl-sel").value; if (!n) return; delete tpls[n]; SS("tpl", tpls); renderTpl(); };
   syncBoxes(); renderTpl();
@@ -961,10 +1037,15 @@ button, .btn, input, select, textarea { transition: background-color .15s ease, 
 
   // price scale: Auto (fit data to screen) and Log, like TradingView's bottom-right buttons
   var ps = LS("ps", { auto: true, log: false, pct: false });
-  function applyPs() { const pct = ps.pct || (st.cmp && st.cmp.length); candles.priceScale().applyOptions({ autoScale: !!ps.auto, mode: pct ? 2 : ps.log ? 1 : 0 }); $("ps-auto").setAttribute("aria-pressed", String(!!ps.auto)); $("ps-log").setAttribute("aria-pressed", String(!!ps.log && !pct)); $("ps-pct").setAttribute("aria-pressed", String(!!pct)); }
+  function applyPs() { const pct = ps.pct || (st.cmp && st.cmp.length); candles.priceScale().applyOptions({ autoScale: !!ps.auto, mode: pct ? 2 : ps.log ? 1 : 0 }); $("ps-auto").setAttribute("aria-pressed", String(!!ps.auto)); $("ps-log").setAttribute("aria-pressed", String(!!ps.log && !pct)); $("ps-pct").setAttribute("aria-pressed", String(!!pct)); $("sc-a").setAttribute("aria-pressed", String(!!ps.auto)); $("sc-l").setAttribute("aria-pressed", String(!!ps.log && !pct)); }
   $("ps-pct").onclick = () => { ps.pct = !ps.pct; SS("ps", ps); applyPs(); };
   $("ps-auto").onclick = () => { ps.auto = !ps.auto; SS("ps", ps); applyPs(); };
   $("ps-log").onclick = () => { ps.log = !ps.log; SS("ps", ps); applyPs(); };
+  // A and L on the price scale itself (bottom of the price pane, like TradingView)
+  $("sc-a").onclick = () => { ps.auto = !ps.auto; SS("ps", ps); applyPs(); };
+  $("sc-l").onclick = () => { ps.log = !ps.log; if (ps.log) ps.pct = false; SS("ps", ps); applyPs(); };
+  // dragging the price scale switches Auto off in the chart; show that on the buttons
+  $("chart").addEventListener("pointerup", () => setTimeout(() => { const a = !!candles.priceScale().options().autoScale; if (a !== !!ps.auto) { ps.auto = a; SS("ps", ps); applyPs(); } }, 30));
   const markAdj = () => $("ps-adj").setAttribute("aria-pressed", String(!!st.adj));
   $("ps-adj").onclick = () => { st.adj = !st.adj; SS("adj", st.adj); markAdj(); loadSym(st.sym).then((d) => { ALL = adjusted(st.sym, d); draw(true); }); };
   markAdj();
@@ -1056,7 +1137,7 @@ button, .btn, input, select, textarea { transition: background-color .15s ease, 
       const d = r.appendChild(document.createElement("span"));
       if (own) { const b = d.appendChild(document.createElement("button")); b.className = "x"; b.type = "button"; b.textContent = "×"; b.title = "Remove from list";
         b.addEventListener("click", (e) => { e.stopPropagation(); const l = wl.lists[wl.cur.slice(2)]; l.splice(l.indexOf(sy), 1); saveWl(); renderWlSel(); renderWl(); }); }
-      r.addEventListener("click", () => setSym(sy));
+      r.addEventListener("click", () => pick(sy));
     });
     const on = L.querySelector(".wlr.on"); if (on) on.scrollIntoView({ block: "nearest" });
   }
@@ -1080,16 +1161,90 @@ button, .btn, input, select, textarea { transition: background-color .15s ease, 
         const fb = r.appendChild(document.createElement("span")); if (flags[x.s]) { fb.className = "flag set"; fb.style.background = FLAGC[flags[x.s]]; fb.style.display = "inline-block"; }
         [x.s, f2(x.c), x.chg == null ? "–" : (x.chg >= 0 ? "+" : "") + x.chg.toFixed(2) + "%"].forEach((t, k) => { const sp = r.appendChild(document.createElement("span")); sp.textContent = t; if (k === 2) sp.className = x.chg > 0 ? "up" : x.chg < 0 ? "down" : ""; });
         r.appendChild(document.createElement("span"));
-        r.addEventListener("click", () => setSym(x.s));
+        r.addEventListener("click", () => pick(x.s));
       });
     });
   }
+
+  // ---------- A / L buttons sit at the bottom right of the price pane, over the price scale
+  function placeScaleBtns() {
+    const B = $("scbtns"); if (!B) return; let rw = 60; try { rw = chart.priceScale("right").width(); } catch (e) {}
+    const pane0 = chart.panes()[0]; const ph = pane0 && pane0.getHeight ? pane0.getHeight() : $("chart").clientHeight;
+    B.style.top = Math.max(4, ph - 26) + "px"; B.style.right = Math.max(4, rw / 2 - 24) + "px";
+  }
+
+  // ---------- Deep Volume settings window
+  const DVS_FORM = {
+    style: [["h", "Bar colours"], ["c", "pp", "Pocket pivot (blue)"], ["c", "up", "Up day above average (green)"], ["c", "down", "Down day above average (red)"], ["c", "dry", "Dry volume / lowest Q, Y (orange)"], ["c", "hv", "HVE / HVY / HVQ / IPO"], ["cg", "grey", "Other bars (blank = theme grey)"], ["b", "avgLine", "Show the volume average line"]],
+    rules: [["h", "How bars are coloured"], ["s", "ppLen", "Pocket pivot lookback", [[5, "5 days"], [10, "10 days"], [20, "20 days"]]], ["hint", "Up day with more volume than every down day in this many days."],
+      ["n", "avgLen", "Volume average length", 5, 200, 1], ["s", "dryFrac", "Dry volume is at or below", [[0.1, "1/10 of average"], [0.2, "1/5 of average"], [0.25, "1/4 of average"], [0.33, "1/3 of average"]]], ["b", "hvUp", "HVE / HVY / HVQ on up days only"]],
+    labels: [["h", "Highest volume labels"], ["b", "hvLab", "Show HVE / HVY / HVQ labels"], ["b", "hvVol", "Add the volume (e.g. 243K)"], ["b", "hvPct", "Add % of average (e.g. 512%)"], ["b", "hvAll", "Show past ones too (not only the latest)"],
+      ["h", "Lowest volume labels"], ["b", "lowLab", "Show Q / Y on the lowest volume of the quarter / year"]],
+    extra: [["h", "Bull Snort"], ["b", "snort", "Show Bull Snort (purple square + background)"], ["n", "snortX", "Volume at least × average", 1.5, 10, 0.5], ["n", "snortTop", "Close in the top % of the day's range", 10, 60, 5], ["c", "snortCol", "Colour"], ["hint", "Also needs a close above yesterday's close."],
+      ["h", "Power volume"], ["b", "power", "Show power volume background"], ["n", "powerVol", "Volume at least (shares)", 10000, 10000000, 10000], ["n", "powerMove", "Price move at least %", 1, 15, 0.5], ["c", "powerUp", "Up day colour"], ["c", "powerDn", "Down day colour"], ["b", "powerDnShow", "Show down-day power volume"]],
+    info: [["h", "Info line above the volume bars"], ["b", "info", "Show the info line (always with volume)"], ["n", "rvolLen", "RVol average length", 5, 100, 1], ["s", "rvolFmt", "RVol shown as", [["pct", "Percent (150%)"], ["x", "Times (1.50x)"]]],
+      ["n", "udLen", "U/D volume lookback", 10, 100, 1], ["b", "tov", "Show average turnover (Rs)"], ["n", "tovLen", "Turnover average length", 5, 100, 1]],
+  };
+  let dvsTab = "style";
+  function renderDvs() {
+    const B = $("dvs-body"); B.textContent = ""; const S = st.dvs;
+    document.querySelectorAll("#dvs .tabs button").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.t === dvsTab)));
+    const save = () => { SS("dvs", S); draw(true); };
+    DVS_FORM[dvsTab].forEach((f) => {
+      if (f[0] === "h") { const d = B.appendChild(document.createElement("div")); d.className = "h"; d.textContent = f[1]; return; }
+      if (f[0] === "hint") { const d = B.appendChild(document.createElement("div")); d.className = "hint"; d.textContent = f[1]; return; }
+      const row = B.appendChild(document.createElement("label")); row.className = "row"; const t = row.appendChild(document.createElement("span")); t.textContent = f[2]; const k = f[1]; let inp;
+      if (f[0] === "c" || f[0] === "cg") { inp = row.appendChild(document.createElement("input")); inp.type = "color"; inp.value = S[k] || (css("--text-muted") || "#9aa0a6").trim().slice(0, 7); inp.oninput = () => { S[k] = inp.value; save(); };
+        if (f[0] === "cg") { const r = row.appendChild(document.createElement("button")); r.type = "button"; r.className = "btn mini"; r.textContent = "Theme"; r.onclick = (e) => { e.preventDefault(); S[k] = ""; save(); renderDvs(); }; } }
+      else if (f[0] === "b") { inp = row.appendChild(document.createElement("input")); inp.type = "checkbox"; inp.checked = !!S[k]; inp.onchange = () => { S[k] = inp.checked; save(); }; }
+      else if (f[0] === "n") { inp = row.appendChild(document.createElement("input")); inp.type = "number"; inp.min = f[3]; inp.max = f[4]; inp.step = f[5]; inp.value = S[k]; inp.onchange = () => { const v = +inp.value; if (isFinite(v) && v >= f[3] && v <= f[4]) { S[k] = v; save(); } else inp.value = S[k]; }; }
+      else if (f[0] === "s") { inp = row.appendChild(document.createElement("select")); f[3].forEach(([v, l]) => { const o = inp.appendChild(document.createElement("option")); o.value = v; o.textContent = l; }); inp.value = String(S[k]); inp.onchange = () => { S[k] = isNaN(+inp.value) ? inp.value : +inp.value; save(); }; }
+      inp.addEventListener("keydown", (e) => e.stopPropagation());
+    });
+  }
+  function openDvs() { $("ind-pop").classList.remove("on"); $("dvs").hidden = false; renderDvs(); }
+  $("dvs-open").addEventListener("click", (e) => { e.preventDefault(); e.stopPropagation(); openDvs(); });
+  document.querySelectorAll("#dvs .tabs button").forEach((b) => (b.onclick = () => { dvsTab = b.dataset.t; renderDvs(); }));
+  $("dvs-x").onclick = $("dvs-ok").onclick = () => ($("dvs").hidden = true);
+  $("dvs-reset").onclick = () => { st.dvs = Object.assign({}, DVS0); SS("dvs", st.dvs); renderDvs(); draw(true); };
+  $("dvs").addEventListener("click", (e) => e.stopPropagation());
+  document.addEventListener("keydown", (e) => { if (e.key === "Escape" && !$("dvs").hidden) $("dvs").hidden = true; });
+
+  // ---------- 2 / 4 chart layouts: the main chart plus 1 or 3 more charts, each with its own stock
+  let layout = EMB ? "1" : LS("layout", "1"), active = 0;
+  const cw = document.querySelector(".cw"), cbox = $("chartbox");
+  let mgrid = null;
+  function buildLayout() {
+    if (EMB) return;
+    $("layout").value = layout; const n = { "1": 0, l2: 1, l2v: 1, l4: 3 }[layout];
+    if (!n) { if (mgrid) { cw.insertBefore(cbox, mgrid); mgrid.remove(); mgrid = null; } active = 0; cbox.classList.remove("cell-on"); setTimeout(() => { sizePanes2(); legend(null); }, 60); return; }
+    if (!mgrid) { mgrid = document.createElement("div"); mgrid.className = "mgrid"; cw.insertBefore(mgrid, cbox); mgrid.appendChild(cbox); }
+    mgrid.className = "mgrid " + layout;
+    const have = [...mgrid.querySelectorAll(".ifr")];
+    have.slice(n).forEach((x) => x.remove());
+    for (let k = have.length; k < n; k++) { const d = mgrid.appendChild(document.createElement("div")); d.className = "ifr"; d.dataset.k = k + 1;
+      const f = d.appendChild(document.createElement("iframe")); f.title = "Chart " + (k + 2); f.src = "chart.html?embed=" + (k + 1); f.loading = "lazy"; }
+    if (active > n) active = 0; markActive();
+    setTimeout(() => { sizePanes2(); legend(null); }, 60);
+  }
+  function markActive() { if (!mgrid) return; cbox.classList.toggle("cell-on", active === 0); mgrid.querySelectorAll(".ifr").forEach((d) => d.classList.toggle("cell-on", +d.dataset.k === active)); }
+  if (!EMB) {
+    $("layout").addEventListener("change", () => { layout = $("layout").value; SS("layout", layout); buildLayout(); });
+    cbox.addEventListener("pointerdown", () => { if (active !== 0) { active = 0; markActive(); } }, true);
+    window.addEventListener("message", (e) => { if (e.origin !== location.origin || !e.data || e.data.t !== "chart-active") return; active = +e.data.k || 0; markActive(); });
+  } else {
+    document.addEventListener("pointerdown", () => parent.postMessage({ t: "chart-active", k: EMB }, location.origin), true);
+    window.addEventListener("message", (e) => { if (e.origin !== location.origin || !e.data || e.data.t !== "chart-sym") return; setSym(e.data.s); });
+    window.addEventListener("storage", (e) => { if (e.key === "chart_dvs" || e.key === "chart_ind" || e.key === "chart_ma" || e.key === "chart_cfg") location.reload(); });
+  }
+  // a stock picked in the watchlist or sectors opens on the chart you clicked last
+  function pick(sym) { if (!mgrid || active === 0) return setSym(sym); const f = mgrid.querySelector('.ifr[data-k="' + active + '"] iframe'); if (f && f.contentWindow) f.contentWindow.postMessage({ t: "chart-sym", s: sym }, location.origin); }
   // side panels: click an icon to open its panel, click it again to hide the panel
   let panel = LS("panel", "wl");
   const sbBtns = [...document.querySelectorAll(".sb [data-panel]")];
   function showPanel() {
     sbBtns.forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.panel === panel)));
-    $("wl-panel").hidden = panel !== "wl"; $("sec-panel").hidden = panel !== "sec";
+    $("wl-panel").hidden = panel !== "wl"; $("sec-panel").hidden = panel !== "sec"; $("det-panel").hidden = panel !== "det";
     document.querySelector(".cw").classList.toggle("nopanel", !panel);
     if (panel === "sec" && STOCKS.length) renderSec();
   }
@@ -1108,7 +1263,7 @@ button, .btn, input, select, textarea { transition: background-color .15s ease, 
     renderWlSel();
     const dl = $("syms"); j.stocks.forEach((s) => { const o = dl.appendChild(document.createElement("option")); o.value = s.s; o.textContent = s.n || ""; });
     $("upd").textContent = "Daily candles · latest close " + j.date;
-    setSym(SYMS.includes(st.sym) ? st.sym : SYMS[0]);
+    setSym(SYMS.includes(st.sym) ? st.sym : SYMS[0]); buildLayout();
     renderWl(); showPanel();
   }).catch((e) => { $("upd").textContent = "Could not load data: " + e.message; });
 })();
