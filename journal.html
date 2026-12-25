@@ -123,6 +123,14 @@ canvas { width: 100%; height: 260px; display: block; }
 tfoot td { font-weight: 700; border-top: 2px solid var(--border); background: var(--surface-2); }
 #open th:nth-child(2) { text-align: left; }
 .be { color: var(--teal); font-weight: 600; }
+.secbar { margin-top: 12px; display: grid; gap: 5px; max-width: 640px; }
+.secbar .k { font-size: 11.5px; color: var(--text-muted); text-transform: uppercase; letter-spacing: .05em; }
+.secbar .sr { display: grid; grid-template-columns: 170px 1fr 56px; gap: 10px; align-items: center; font-size: 13px; }
+.secbar .sn { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.secbar .sb { height: 9px; background: var(--surface-2); border-radius: 5px; overflow: hidden; }
+.secbar .sb i { display: block; height: 100%; background: var(--teal); border-radius: 5px; }
+.secbar .sb i.hot { background: var(--clay); }
+.secbar .sv { text-align: right; font-variant-numeric: tabular-nums; }
 .minis { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 12px; margin-top: 16px; }
 .mini { border: 1px solid var(--border); border-radius: 12px; padding: 10px 12px 6px; background: var(--surface); }
 .mini .t { display: flex; justify-content: space-between; align-items: center; gap: 6px; font-size: 14px; font-weight: 800; letter-spacing: .02em; }
@@ -207,6 +215,7 @@ section.card h2.hold-title { font-family: var(--serif); font-weight: 700; letter
   <section class="card" id="holdings">
     <div class="hold-head"><div><h2 class="hold-title">Holdings</h2><p class="sub" id="hold-sub">Open positions at the latest close.</p></div><div class="dots" id="dots" title="Green = at cost or better"></div></div>
     <div class="tiles" id="htiles"></div>
+    <div class="secbar" id="hsec"></div>
     <div class="table-wrap" style="margin-top:12px"><table id="open"></table></div>
     <div id="sellbox"></div>
     <div class="minis" id="minis"></div>
@@ -351,12 +360,12 @@ section.card h2.hold-title { font-family: var(--serif); font-weight: 700; letter
   function save() { localStorage.setItem(KEY, JSON.stringify(J)); }
   const uid = () => Math.random().toString(36).slice(2, 10);
 
-  const P = { last: {}, lastDate: "", hist: {}, nepse: [], names: {} };
+  const P = { last: {}, lastDate: "", hist: {}, nepse: [], names: {}, sec: {} };
 
   // ---------- trade maths
   function calc(t) {
     const B = buysOf(t); let cost = 0, qty = 0;
-    B.forEach((b) => { cost += buyTotal(b.price * b.qty); qty += b.qty; });
+    B.forEach((b) => { cost += buyCost(b); qty += b.qty; });
     const nbp = cost / qty, nbp1 = buyTotal(t.price * t.qty) / t.qty; // average cost of all buys, and of the first buy
     let soldQty = 0, realized = 0, proceeds = 0, lastSell = "";
     (t.exits || []).forEach((x) => {
@@ -367,6 +376,8 @@ section.card h2.hold-title { font-family: var(--serif); font-weight: 700; letter
       soldQty += x.qty; realized += x._pl; proceeds += x._net;
       if (x.date > lastSell) lastSell = x.date;
     });
+    const div = (t.events || []).filter((e) => e.type === "dividend").reduce((a, e) => a + (+e.amt || 0), 0);
+    realized += div;
     const openQty = qty - soldQty;
     const close = P.last[t.sym];
     let unreal = null, mv = 0;
@@ -382,7 +393,7 @@ section.card h2.hold-title { font-family: var(--serif); font-weight: 700; letter
     const openRisk = openQty > 0 && curStop != null ? (nbp - curStop) * openQty : null;
     const total = realized + (unreal || 0);
     return {
-      cost, cost1: nbp1 * t.qty, nbp, nbp1, qty, nbuys: B.length, openQty, soldQty, realized, unreal, mv, risk, openRisk, close, lastSell, proceeds,
+      cost, cost1: nbp1 * t.qty, nbp, nbp1, qty, nbuys: B.filter((b) => !b.kind).length, div, openQty, soldQty, realized, unreal, mv, risk, openRisk, close, lastSell, proceeds,
       status: openQty > 0 ? "OPEN" : "CLOSED", total, roi: (total / cost) * 100,
       r: risk ? total / risk : null, slPct: stop != null ? ((nbp1 - stop) / nbp1) * 100 : null,
       days: daysBetween(t.date, openQty > 0 ? today() : lastSell),
@@ -392,12 +403,23 @@ section.card h2.hold-title { font-family: var(--serif); font-weight: 700; letter
   }
   // every buy of a trade: the first buy plus any adds (pyramids), oldest first
   function buysOf(t) {
-    return [{ date: t.date, price: +t.price, qty: +t.qty, first: true }].concat((t.adds || []).map((a) => ({ date: a.date, price: +a.price, qty: +a.qty })).sort((a, b) => a.date.localeCompare(b.date)));
+    const more = (t.adds || []).map((a) => ({ date: a.date, price: +a.price, qty: +a.qty }))
+      .concat((t.events || []).filter((e) => e.type === "bonus" || e.type === "right").map((e) => ({ date: e.date, price: +e.price || 0, qty: +e.qty, kind: e.type, ev: e })));
+    return [{ date: t.date, price: +t.price, qty: +t.qty, first: true }].concat(more.sort((a, b) => a.date.localeCompare(b.date)));
   }
+  // cost of one buy: normal buys pay broker commission, SEBON and DP; bonus and right shares only cost what you paid for them
+  function buyCost(b) { return b.kind ? b.price * b.qty : buyTotal(b.price * b.qty); }
+  // shares held at the end of date d (before any bonus/right on that date is added)
+  function heldOn(t, d) {
+    return buysOf(t).reduce((a, b) => a + (b.date <= d && !(b.kind && b.date === d) ? b.qty : 0), 0) - (t.exits || []).reduce((a, x) => a + (x.date <= d ? x.qty : 0), 0);
+  }
+  const DIV_TAX = 0.05; // 5% tax withheld on cash dividends
+  const BONUS_TYPES = { bonus: "Bonus share", right: "Right share", dividend: "Cash dividend" };
   function capitalOn(d) { // starting capital + cash + realized P/L up to and including date d
     let c = +J.capital || 0;
     J.cash.forEach((x) => { if (x.date <= d) c += +x.amt; });
-    J.trades.forEach((t) => { const k = calc(t); (t.exits || []).forEach((x) => { if (x.date <= d) c += x._pl; }); });
+    J.trades.forEach((t) => { const k = calc(t); (t.exits || []).forEach((x) => { if (x.date <= d) c += x._pl; });
+      (t.events || []).forEach((e) => { if (e.type === "dividend" && e.date <= d) c += +e.amt || 0; }); });
     return c;
   }
 
@@ -443,6 +465,19 @@ section.card h2.hold-title { font-family: var(--serif); font-weight: 700; letter
     const bookR = open.reduce((a, x) => a + (x.k.r || 0), 0);
     H.appendChild(tile("Return", capNow ? pct((unreal / capNow) * 100, 2) : "–", "on capital · " + rfmt(bookR) + "R", cls(unreal)));
     open.forEach((x) => $("dots").appendChild(el("i", { class: atCost.includes(x) ? "g" : "" })));
+    // sector exposure: market value by sector as % of capital
+    const HS = $("hsec"); HS.textContent = "";
+    if (open.length && capNow) {
+      const bySec = {}; open.forEach(({ t, k }) => { const sc = P.sec[t.sym] || "Other"; bySec[sc] = (bySec[sc] || 0) + k.mv; });
+      const rowsS = Object.entries(bySec).sort((a, b) => b[1] - a[1]); const top = Math.max(...rowsS.map((r) => r[1]));
+      HS.appendChild(el("div", { class: "k" }, "Sector exposure · % of capital"));
+      rowsS.forEach(([sc, v]) => {
+        const r = HS.appendChild(el("div", { class: "sr" })); r.appendChild(el("span", { class: "sn" }, sc));
+        const b = r.appendChild(el("span", { class: "sb" })).appendChild(el("i")); b.style.width = (v / top) * 100 + "%";
+        if (v / capNow > 0.25) b.className = "hot";
+        r.appendChild(el("span", { class: "sv" }, ((v / capNow) * 100).toFixed(1) + "%"));
+      });
+    }
     if (!open.length) O.appendChild(el("tbody")).appendChild(el("tr")).appendChild(el("td", { class: "empty" }, "No open trades. Add one below."));
     else {
       head(O, ["R", "Name", "Qty", "Net buy", "Last", "Initial SL", "Trailing SL", "Size", "Open risk", "Return", ""]);
@@ -456,7 +491,7 @@ section.card h2.hold-title { font-family: var(--serif); font-weight: 700; letter
         a.appendChild(el("b", null, t.sym)); a.style.color = "inherit"; a.style.textDecoration = "none"; nm.appendChild(el("small", null, (t.entry || "swing") + " · " + k.days + "D"));
         const orisk = k.openRisk != null ? k.openRisk : null;
         cells(tr, [[k.openQty + (k.soldQty ? " / " + k.qty : "")], [rs2(k.nbp)], [k.close != null ? rs2(k.close) : "–"]]);
-        slCell(tr, t.stop, k.nbp, true); slCell(tr, t.curStop && +t.curStop !== +t.stop ? t.curStop : null, k.nbp, false);
+        slCell(tr, t.stop, k.nbp1, true); slCell(tr, t.curStop && +t.curStop !== +t.stop ? t.curStop : null, k.nbp, false);
         cells(tr, [
           [capNow ? ((k.mv / capNow) * 100).toFixed(1) + "%" : "–"]]);
         const orTd = tr.appendChild(el("td"));
@@ -486,7 +521,7 @@ section.card h2.hold-title { font-family: var(--serif); font-weight: 700; letter
           [capB ? ((k.cost1 / capB) * 100).toFixed(1) + "%" : "–"], [capB && k.risk ? ((k.risk / capB) * 100).toFixed(2) + "%" : "–"], [rs2(k.nbp)], [rs2(avgSell)], [rs(k.total), cls(k.total)],
           [pct(k.roi), cls(k.roi)], [cap ? pct((k.total / cap) * 100, 2) : "–", cls(k.total)], [k.r != null ? k.r.toFixed(1) : "–", cls(k.r)],
         ]);
-        slCell(tr, t.stop, k.nbp, true); slCell(tr, t.curStop && +t.curStop !== +t.stop ? t.curStop : null, k.nbp, false);
+        slCell(tr, t.stop, k.nbp1, true); slCell(tr, t.curStop && +t.curStop !== +t.stop ? t.curStop : null, k.nbp, false);
         cells(tr, [
           [t.entry || "", "l"], [[...new Set(t.exits.map((x) => x.tactic).filter(Boolean))].join(", "), "l"],
           [t.weak || "", "l"], [t.lesson || "", "l"],
@@ -697,9 +732,10 @@ section.card h2.hold-title { font-family: var(--serif); font-weight: 700; letter
     const bt = bx.appendChild(el("table", { class: "mini-t" })); head(bt, ["", "Date", "Price", "Qty", "Cost with charges", ""]);
     const btb = bt.appendChild(el("tbody"));
     buysOf(t).forEach((b, j) => {
-      const tr = btb.appendChild(el("tr")); cells(tr, [["E" + (j + 1), "l"], [fmtDate(b.date), "l"], [rs2(b.price)], [b.qty], [rs2(buyTotal(b.price * b.qty))]]);
+      const tr = btb.appendChild(el("tr")); cells(tr, [[b.kind ? (b.kind === "bonus" ? "Bonus" : "Right") : "E" + (j + 1), "l"], [fmtDate(b.date), "l"], [rs2(b.price)], [b.qty], [rs2(buyCost(b))]]);
       const td = tr.appendChild(el("td"));
-      if (!b.first) btn(td, "×", () => { t.adds = (t.adds || []).filter((x) => !(x.date === b.date && +x.price === b.price && +x.qty === b.qty)); reopen(); });
+      if (b.kind) btn(td, "×", () => { t.events = (t.events || []).filter((e) => e !== b.ev); reopen(); });
+      else if (!b.first) btn(td, "×", () => { t.adds = (t.adds || []).filter((x) => !(x.date === b.date && +x.price === b.price && +x.qty === b.qty)); reopen(); });
     });
     const bf = mkf(bx), bd = bf("Date", { type: "date" }, P.lastDate || today()), bp = bf("Price", { type: "number", step: "0.01" }, k.close ?? ""), bq = bf("Quantity", { type: "number", step: "1" });
     const bo = bx.appendChild(el("div", { class: "calc" }));
@@ -732,6 +768,44 @@ section.card h2.hold-title { font-family: var(--serif); font-weight: 700; letter
         t.exits = t.exits || []; t.exits.push({ date: sd2.value, price: p, qty: q, tactic: stc.value }); toast("Sell added"); reopen();
       });
     }
+    // bonus, right and cash dividend (book closure)
+    const cx = P_.appendChild(el("div", { class: "dsec" })); cx.appendChild(el("b", null, "Bonus, right and dividend"));
+    cx.appendChild(el("p", { class: "note" }, "Add a book closure here so your share count, average cost and profit stay right. Bonus and right shares are added to the position; a cash dividend is added to this trade's profit after 5% tax. % is of the Rs 100 face value, as announced."));
+    const evs = (t.events || []).slice().sort((a2, b2) => a2.date.localeCompare(b2.date));
+    if (evs.length) {
+      const ct = cx.appendChild(el("table", { class: "mini-t" })); head(ct, ["Book close", "Type", "%", "Shares", "Amount", ""]);
+      const ctb = ct.appendChild(el("tbody"));
+      evs.forEach((e) => {
+        const tr = ctb.appendChild(el("tr"));
+        cells(tr, [[fmtDate(e.date), "l"], [BONUS_TYPES[e.type] || e.type, "l"], [e.pct + "%"], [e.type === "dividend" ? "–" : "+" + e.qty],
+          [e.type === "dividend" ? "Rs " + rs2(+e.amt) + " received" : e.type === "right" ? "Rs " + rs2(e.qty * e.price) + " paid" : (+e.price ? "Rs " + rs2(e.qty * e.price) + " paid" : "free"), e.type === "dividend" ? "up" : ""]]);
+        btn(tr.appendChild(el("td")), "×", () => { t.events = (t.events || []).filter((x) => x !== e); reopen(); });
+      });
+    }
+    const cf = mkf(cx);
+    const cType = cf("Type", { tag: "select" }); Object.entries(BONUS_TYPES).forEach(([v, n]) => cType.appendChild(el("option", { value: v }, n)));
+    const cDate = cf("Book close date", { type: "date" }, k.openQty ? P.lastDate || today() : t.date);
+    const cPct = cf("% announced", { type: "number", step: "0.01", min: "0" });
+    const cPrice = cf("Price per share you paid", { type: "number", step: "0.01", min: "0" }, 0);
+    const cOut = cx.appendChild(el("div", { class: "calc" }));
+    const cUpd = () => {
+      const ty = cType.value; cPrice.parentElement.style.display = ty === "dividend" ? "none" : "";
+      if (ty === "right" && !+cPrice.value) cPrice.value = 100;
+      const held = cDate.value ? heldOn(t, cDate.value) : 0, pc = +cPct.value || 0;
+      if (!held) { cOut.textContent = "You held no shares of " + t.sym + " on that date."; return; }
+      if (!pc) { cOut.textContent = "You held " + held + " shares on that date."; return; }
+      if (ty === "dividend") { const g = held * 100 * pc / 100; cOut.textContent = "You held " + held + " shares: dividend Rs " + rs2(g) + ", after 5% tax Rs " + rs2(g * (1 - DIV_TAX)) + "."; }
+      else { const q = Math.floor(held * pc / 100); cOut.textContent = "You held " + held + " shares: +" + q + " " + (ty === "bonus" ? "bonus" : "right") + " shares" + (+cPrice.value ? " for Rs " + rs2(q * +cPrice.value) : "") + "."; }
+    };
+    [cType, cDate, cPct, cPrice].forEach((i) => { i.addEventListener("input", cUpd); i.addEventListener("change", cUpd); }); cUpd();
+    btn(cx.appendChild(el("div", { class: "actions" })), "Add book closure", () => {
+      const ty = cType.value, d = cDate.value, pc = +cPct.value, held = d ? heldOn(t, d) : 0;
+      if (!d || !pc || !held) { toast("Enter the date and %, on a day you held the shares"); return; }
+      const e = { date: d, type: ty, pct: pc };
+      if (ty === "dividend") e.amt = Math.round(held * pc * (1 - DIV_TAX) * 100) / 100;
+      else { e.qty = Math.floor(held * pc / 100); e.price = +cPrice.value || 0; if (!e.qty) { toast("That gives less than 1 share"); return; } }
+      t.events = t.events || []; t.events.push(e); toast(BONUS_TYPES[ty] + " added"); reopen();
+    });
     const a = P_.appendChild(el("div", { class: "actions" }));
     btn(a, "Save diary", () => { keepText(); save(); close(); render(); toast("Diary saved"); });
     btn(a, "Cancel", close);
@@ -803,6 +877,7 @@ section.card h2.hold-title { font-family: var(--serif); font-weight: 700; letter
         if (t.date > d) return;
         const k = calc(t); let sold = 0;
         (t.exits || []).forEach((x) => { if (x.date <= d) { eq += x._pl; sold += x.qty; } });
+        (t.events || []).forEach((e) => { if (e.type === "dividend" && e.date <= d) eq += +e.amt || 0; });
         const q = buysOf(t).reduce((a, b) => a + (b.date <= d ? b.qty : 0), 0) - sold;
         if (q > 0) {
           const px = priceOn(t.sym, d) ?? t.price;
@@ -1045,7 +1120,7 @@ section.card h2.hold-title { font-family: var(--serif); font-weight: 700; letter
   }
   Promise.all([
     fetch("data/stocks.json", { cache: "no-cache" }).then((r) => r.json()).then((j) => {
-      P.lastDate = j.date; j.stocks.forEach((s) => { P.last[s.s] = s.c; P.names[s.s] = s.n; });
+      P.lastDate = j.date; j.stocks.forEach((s) => { P.last[s.s] = s.c; P.names[s.s] = s.n; P.sec[s.s] = s.sec; });
       const dl = $("syms"); j.stocks.forEach((s) => dl.appendChild(el("option", { value: s.s }, s.n)));
     }),
     fetch("data/nepse_index.csv", { cache: "no-cache" }).then((r) => r.text()).then((t) => {
