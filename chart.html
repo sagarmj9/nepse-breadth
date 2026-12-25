@@ -117,7 +117,35 @@ header { display: flex; align-items: center; justify-content: space-between; gap
 .wlr .x { border: 0; background: none; color: var(--text-muted); cursor: pointer; font-size: 14px; padding: 0; }
 .wlr .x:hover { color: #c0262d; }
 .wlnote { font-size: 12px; color: var(--text-muted); padding: 10px; }
-.chartbox { position: relative; border: 1px solid var(--border); border-radius: 12px; overflow: hidden; background: var(--surface-1); }
+.chartbox { position: relative; border: 1px solid var(--border); border-radius: 12px; overflow: hidden; background: var(--surface-1); padding-left: 44px; }
+/* left drawing bar, like TradingView's (our own style) */
+.ltb { position: absolute; left: 0; top: 0; bottom: 0; width: 44px; z-index: 5; display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 6px 0; border-right: 1px solid var(--border); background: var(--surface-1); overflow-y: auto; }
+.ltb button { border: 0; background: none; color: var(--text-primary); width: 36px; height: 32px; border-radius: 7px; font: inherit; font-size: 15px; cursor: pointer; padding: 0; flex: none; }
+.ltb button[data-tool="fib"], .ltb button[data-tool="fibx"] { font-size: 11.5px; font-weight: 600; }
+.ltb button:hover:not(:disabled) { background: color-mix(in srgb, #1784C7 18%, transparent); }
+.ltb button[aria-pressed="true"] { background: #1784C7; color: #fff; }
+.ltb button:disabled { color: var(--text-muted); opacity: .45; cursor: default; }
+.ltb hr { width: 26px; border: 0; border-top: 1px solid var(--border); margin: 3px 0; }
+.textbox { position: absolute; z-index: 7; font: inherit; font-size: 13px; padding: 3px 6px; border: 1px solid #1784C7; border-radius: 6px; background: var(--surface-1); color: var(--text-primary); width: 160px; }
+.rangebar { display: flex; justify-content: space-between; align-items: center; border-top: 1px solid var(--border); padding: 3px 8px; }
+#ranges { display: flex; gap: 2px; }
+#ranges button { border: 0; background: none; color: var(--text-secondary); font: inherit; font-size: 12.5px; padding: 2px 8px; border-radius: 5px; cursor: pointer; }
+#ranges button:hover { background: color-mix(in srgb, #1784C7 16%, transparent); color: var(--text-primary); }
+#ranges button[aria-pressed="true"] { color: #1784C7; font-weight: 600; }
+.psb { display: flex; gap: 2px; }
+.det { padding: 8px 10px 6px; border-bottom: 1px solid var(--border); font-size: 12.5px; font-variant-numeric: tabular-nums; }
+.det .t { display: flex; justify-content: space-between; align-items: baseline; gap: 6px; }
+.det .t b { font-size: 15px; } .det .nm { color: var(--text-muted); font-size: 12px; margin: 1px 0 4px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.det .px { font-size: 19px; font-weight: 600; } .det .up { color: #089981; } .det .down { color: #f23645; }
+.det dl { display: grid; grid-template-columns: auto 1fr auto 1fr; gap: 2px 8px; margin: 6px 0 0; }
+.det dt { color: var(--text-muted); } .det dd { margin: 0; text-align: right; }
+.det .rng { height: 4px; border-radius: 2px; background: var(--border); position: relative; margin: 6px 0 2px; }
+.det .rng i { position: absolute; top: -3px; width: 2px; height: 10px; background: var(--text-primary); }
+.cw:fullscreen { background: var(--bg); padding: 10px; margin: 0; height: 100vh; box-sizing: border-box; }
+.cw:fullscreen #chart { height: calc(100vh - 70px); } .cw:fullscreen .wl { height: calc(100vh - 22px); }
+.psb button { border: 0; background: var(--surface-1); color: var(--text-secondary); font: inherit; font-size: 12px; padding: 2px 6px; border-radius: 5px; cursor: pointer; }
+.psb button:hover { background: color-mix(in srgb, #1784C7 16%, transparent); }
+.psb button[aria-pressed="true"] { color: #1784C7; font-weight: 600; }
 #chart { height: calc(min(72vh, 680px) + var(--xh, 0px)); }
 .vlab { position: absolute; left: 12px; z-index: 3; font-size: 12px; pointer-events: none; font-variant-numeric: tabular-nums; display: flex; gap: 10px; color: var(--text-secondary); }
 .vlab b { font-weight: 600; color: var(--text-primary); }
@@ -182,7 +210,11 @@ button, .btn, input, select, textarea { transition: background-color .15s ease, 
           <input id="tpl-name" placeholder="Template name" maxlength="30"><button class="btn" id="tpl-save" type="button" disabled>Save</button><button class="btn" id="tpl-del" type="button" title="Delete the chosen template" disabled>Delete</button></div>
       </div>
     </div>
+    <select id="ctype" class="btn" aria-label="Chart type" title="Chart type"><option value="candles">🕯 Candles</option><option value="ha">Heikin Ashi</option><option value="bars">Bars</option><option value="line">Line</option><option value="area">Area</option></select>
+    <select id="tpl-quick" class="btn" aria-label="Indicator template" title="Indicator templates: pick one to switch"><option value="">Templates ▾</option></select>
     <button class="btn" id="refresh" type="button" title="Reload the latest data">⟳</button>
+    <button class="btn" id="snap" type="button" title="Save a picture of the chart (PNG)">📷</button>
+    <button class="btn" id="fs" type="button" title="Full screen (Esc to leave)">⛶</button>
     <button class="btn" id="rp" type="button" title="Hide the future and step forward bar by bar">Bar replay</button>
   </div>
   <div class="replay" id="rpbar">
@@ -196,21 +228,32 @@ button, .btn, input, select, textarea { transition: background-color .15s ease, 
   </div>
 
   <div class="cw">
-    <div class="chartbox" id="chartbox"><div class="legend" id="legend"></div><div class="vlab" id="vlab"></div><div id="chart"></div>
-      <div class="ftb" id="ftb" role="toolbar" aria-label="Drawing tools">
-        <div class="grip" id="ftb-grip" title="Drag to move · double-click to turn">⋮⋮</div>
+    <div class="chartbox" id="chartbox">
+      <div class="ltb" id="ltb" role="toolbar" aria-label="Drawing tools">
+        <button type="button" data-tool="cursor" title="Select: click a drawing, then Delete">➤</button>
+        <hr>
         <button type="button" data-tool="trend" title="Trend line: click start, then click end">╱</button>
-        <button type="button" data-tool="hline" title="Horizontal line: click a price">—</button>
-        <button type="button" data-tool="box" title="Box: click one corner, then the opposite corner">▭</button>
+        <button type="button" data-tool="hline" title="Horizontal line: click a price">―</button>
+        <button type="button" data-tool="box" title="Rectangle: click one corner, then the opposite corner">▭</button>
+        <button type="button" data-tool="text" title="Text: click where it goes, type, then Enter">T</button>
+        <button type="button" data-tool="fib" title="Fib retracement: click the swing start, then the swing end">Fib</button>
+        <button type="button" data-tool="fibx" title="Fib extension: click 3 points (start, end of the move, end of the pullback)">FibX</button>
         <hr>
         <button type="button" id="z-in" title="Zoom in">＋</button>
         <button type="button" id="z-out" title="Zoom out">－</button>
-        <button type="button" id="z-fit" title="Auto: fit price and show the default range">A</button>
+        <button type="button" id="z-fit" title="Reset: normal zoom and fit the price">⟲</button>
         <button type="button" id="z-all" title="Show all history">⤢</button>
         <hr>
-        <button type="button" id="undo" title="Remove the last drawing on this stock">↶</button>
+        <button type="button" id="magnet" title="Magnet: drawing points snap to the candle's open / high / low / close">🧲</button>
+        <button type="button" id="hidedraw" title="Hide / show all drawings">👁</button>
+        <button type="button" id="del" title="Delete the selected drawing (or press Delete)" disabled>✕</button>
+        <button type="button" id="undo" title="Undo the last drawing">↶</button>
         <button type="button" id="clear" title="Remove all drawings on this stock">🗑</button>
       </div>
+      <div class="legend" id="legend"></div><div class="vlab" id="vlab"></div><div id="chart"></div>
+      <input id="textbox" class="textbox" maxlength="60" placeholder="Type, then Enter" hidden>
+      <div class="rangebar"><div id="ranges"><button type="button" data-r="1M">1M</button><button type="button" data-r="3M">3M</button><button type="button" data-r="6M">6M</button><button type="button" data-r="YTD">YTD</button><button type="button" data-r="1Y">1Y</button><button type="button" data-r="2Y">2Y</button><button type="button" data-r="5Y">5Y</button><button type="button" data-r="ALL">All</button></div>
+        <div class="psb"><button type="button" id="ps-auto" title="Auto: fit the price to the screen">auto</button><button type="button" id="ps-log" title="Logarithmic price scale">log</button><button type="button" id="ps-adj" title="Adjusted for bonus / right shares (standard). Off = original NEPSE prices">adj</button></div></div>
     </div>
     <aside class="wl" id="wl-panel" aria-label="Watchlist">
       <div class="wlh">
@@ -219,6 +262,7 @@ button, .btn, input, select, textarea { transition: background-color .15s ease, 
         <button class="btn" id="wl-new" type="button" title="Make a new list">New list</button>
         <span id="wl-newbox" style="display:none;width:100%;gap:6px"><input id="wl-name" placeholder="List name" maxlength="30"><button class="btn" id="wl-ok" type="button">Save</button></span>
       </div>
+      <div class="det" id="det"></div>
       <div class="wlcols"><span></span><span>Symbol</span><span>Last</span><span>Chg%</span><span></span></div>
       <div id="wl-list"></div>
     </aside>
@@ -233,8 +277,8 @@ button, .btn, input, select, textarea { transition: background-color .15s ease, 
     <div class="flagpop" id="flagpop" role="dialog" aria-label="Colour flag"></div>
   </div>
   <p class="note">
-    Daily data from the Nepal Stock Exchange (2019 to the latest close; updates every trading day). Zoom stays the same when you change stock or refresh.
-    Volume = your Deep Volume script (Finally Nitin style): blue = pocket pivot, or highest volume of the quarter/year/10 years (HVQ/HVY/HVE label); green/red = up/down day above the 50-day average; orange = dry volume (20% of average or less), Y/Q = lowest volume of the year/quarter; grey = the rest. Volume label: RVol = today vs 20-day average, U/D vol = up-day volume ÷ down-day volume over 50 days, ADR = average daily range over 20 days. Right side: icons open the Watchlist (your lists, holdings, scans and colour flags: tap the small square on a row to flag it) or the Sectors panel; tap the icon again to hide it. Drawing toolbar floats on the chart: drag it by ⋮⋮, double-click ⋮⋮ to lay it flat. ƒx Indicators also holds your NepseAlpha indicators and saved templates. RS line = stock ÷ NEPSE, with its 20-period average (dotted).
+    Daily data from the Nepal Stock Exchange (2019 to the latest close; updates every trading day). Prices are adjusted for bonus and right shares by default (adj at the bottom right; off = original NEPSE prices); the open is NEPSE's official open (no pre-open). Zoom stays the same when you change stock or refresh.
+    Volume = your Deep Volume script (Finally Nitin style): blue = pocket pivot, or highest volume of the quarter/year/10 years (HVQ/HVY/HVE label); green/red = up/down day above the 50-day average; orange = dry volume (20% of average or less), Y/Q = lowest volume of the year/quarter; grey = the rest. Volume label: RVol = today vs 20-day average, U/D vol = up-day volume ÷ down-day volume over 50 days, ADR = average daily range over 20 days. Right side: icons open the Watchlist (your lists, holdings, scans and colour flags: tap the small square on a row to flag it) or the Sectors panel; tap the icon again to hide it. Drawing bar on the left: trend, line, box, text, Fib retracement, Fib extension; ➤ then click a drawing to select it and press Delete. auto / log at the bottom right of the price scale. ƒx Indicators also holds your NepseAlpha indicators and saved templates. RS line = stock ÷ NEPSE, with its 20-period average (dotted).
     Keys: <kbd>←</kbd>/<kbd>→</kbd> step in replay, <kbd>↑</kbd>/<kbd>↓</kbd> previous/next stock. Charts by <a href="https://www.tradingview.com/" target="_blank" rel="noopener">TradingView</a> Lightweight Charts™ (free, Apache 2.0).
   </p>
 </div>
@@ -259,7 +303,7 @@ button, .btn, input, select, textarea { transition: background-color .15s ease, 
   const MA = { D: [10, 20, 50, 200], W: [10, 30, 40], M: [10, 20] };
   const MA_COL = { 10: "#1e88e5", 20: "#ff8a00", 30: "#2e9e44", 40: "#8e44ad", 50: "#2e9e44", 200: "#8e44ad" }; // Sagar: 10 blue, 20 orange, 50 green, 200 purple
   const st = { sym: LS("sym", "NABIL"), tf: LS("tf", "D"), ma: LS("ma", { 10: true, 20: true, 30: true, 40: true, 50: true, 200: true }),
-    vol: LS("vol", true), rs: LS("rs", true), ind: LS("ind", { pdot: true, fast: false, w52: true, rvol: false, bforce: false, dma: false, dhl: false }), left: LS("left", true), trades: LS("trades", true), info: LS("info", true), draw: LS("draw", {}), span: LS("span", { D: 140, W: 80, M: 60 }), lines: LS("lines", {}) };
+    vol: LS("vol", true), rs: LS("rs", true), ind: LS("ind", { pdot: true, fast: false, w52: true, rvol: false, bforce: false, dma: false, dhl: false }), left: LS("left", true), ctype: LS("ctype", "candles"), adj: LS("adj", true), magnet: LS("magnet", false), hideDraw: LS("hideDraw", false), trades: LS("trades", true), info: LS("info", true), draw: LS("draw", {}), span: LS("span", { D: 140, W: 80, M: 60 }), lines: LS("lines", {}) };
   let ALL = [], SYMS = [], P26 = null, IDX = null, bars = [], cut = null, timer = null, placing = false, lineObjs = [];
 
   // ---------- chart
@@ -274,9 +318,13 @@ button, .btn, input, select, textarea { transition: background-color .15s ease, 
   vol.priceScale().applyOptions({ scaleMargins: { top: 0.18, bottom: 0 } });
   candles.priceScale().applyOptions({ scaleMargins: { top: 0.08, bottom: 0.04 } });
   const maSeries = {};
-  [10, 20, 30, 40, 50, 200].forEach((n) => { maSeries[n] = chart.addSeries(LW.LineSeries, { color: MA_COL[n], lineWidth: n === 200 ? 2 : 1.5, lastValueVisible: false, priceLineVisible: false, crosshairMarkerVisible: false }); });
+  [10, 20, 30, 40, 50, 200].forEach((n) => { maSeries[n] = chart.addSeries(LW.LineSeries, { color: MA_COL[n], lineWidth: n === 200 ? 2 : 1.5, lastValueVisible: true, priceLineVisible: false, crosshairMarkerVisible: false }); });
   const rsLine = chart.addSeries(LW.LineSeries, { lineWidth: 1.5, lastValueVisible: false, priceLineVisible: false, color: "#2e9be0" }, 2);
   const rsAvg = chart.addSeries(LW.LineSeries, { lineWidth: 1, lineStyle: 2, lastValueVisible: false, priceLineVisible: false, crosshairMarkerVisible: false }, 2);
+  // other chart types draw on top of the (then see-through) candles, so markers, lines and drawings keep working
+  const altLine = chart.addSeries(LW.LineSeries, { lineWidth: 2, priceLineVisible: false, lastValueVisible: false, crosshairMarkerVisible: true });
+  const altArea = chart.addSeries(LW.AreaSeries, { lineWidth: 2, priceLineVisible: false, lastValueVisible: false });
+  const altBars = chart.addSeries(LW.BarSeries, { priceLineVisible: false, lastValueVisible: false, thinBars: false });
   const markers = LW.createSeriesMarkers(candles, []);
   const volMarkers = LW.createSeriesMarkers(vol, []);
   const stopLine = chart.addSeries(LW.LineSeries, { color: "#c0262d", lineWidth: 2, lineType: 1, lastValueVisible: false, priceLineVisible: false, crosshairMarkerVisible: false });
@@ -284,7 +332,9 @@ button, .btn, input, select, textarea { transition: background-color .15s ease, 
   function applyColors() {
     const up = css("--teal"), dn = css("--clay"), txt = css("--text-secondary"), grid = css("--border"), bg = css("--surface-1");
     chart.applyOptions({ layout: { background: { type: "solid", color: bg }, textColor: txt }, grid: { vertLines: { color: grid + "66" }, horzLines: { color: grid + "88" } } });
-    candles.applyOptions({ upColor: up, downColor: dn, borderUpColor: up, borderDownColor: dn, wickUpColor: up, wickDownColor: dn });
+    const see = st.ctype === "candles" || st.ctype === "ha", T = "rgba(0,0,0,0)";
+    candles.applyOptions(see ? { upColor: up, downColor: dn, borderUpColor: up, borderDownColor: dn, wickUpColor: up, wickDownColor: dn, lastValueVisible: true } : { upColor: T, downColor: T, borderUpColor: T, borderDownColor: T, wickUpColor: T, wickDownColor: T, lastValueVisible: true });
+    altLine.applyOptions({ color: "#1784C7" }); altArea.applyOptions({ lineColor: "#1784C7", topColor: "rgba(23,132,199,.35)", bottomColor: "rgba(23,132,199,.02)" }); altBars.applyOptions({ upColor: up, downColor: dn });
     volAvg.applyOptions({ color: css("--text-muted") });
     rsAvg.applyOptions({ color: css("--text-muted") });
   }
@@ -315,6 +365,14 @@ button, .btn, input, select, textarea { transition: background-color .15s ease, 
     return Promise.all([fetch("data/chart/_NEPSE.json").then((r) => r.json()).catch(() => []), fetch("data/nepse_index.csv", { cache: "no-cache" }).then((r) => r.text())]).then(([h, txt]) => {
       IDX = new Map(h); txt.split("\n").slice(1).forEach((l) => { const p = l.split(","); if (p[0] && p[1]) IDX.set(p[0], +p[1]); });
     });
+  }
+  // bonus / right adjustment factors (data/adj.json, made by the daily update): prices before a date x factor, volume ÷ factor
+  let ADJ = null;
+  const loadAdj = () => (ADJ ? Promise.resolve() : fetch("data/adj.json", { cache: "no-cache" }).then((r) => (r.ok ? r.json() : {})).catch(() => ({})).then((j) => { ADJ = j || {}; }));
+  const adjF = (s, d) => { let f = 1; if (st.adj && ADJ && ADJ[s]) ADJ[s].forEach(([ed, k]) => { if (d < ed) f *= k; }); return f; };
+  function adjusted(s, raw) {
+    if (!st.adj || !ADJ || !ADJ[s] || !ADJ[s].length) return raw;
+    return raw.map((b) => { const f = adjF(s, b.time); return f === 1 ? b : { time: b.time, open: b.open * f, high: b.high * f, low: b.low * f, close: b.close * f, volume: b.volume / f }; });
   }
   const cache = {};
   function loadSym(s) {
@@ -366,7 +424,12 @@ button, .btn, input, select, textarea { transition: background-color .15s ease, 
     const n = cut == null ? full.length : Math.min(cut, full.length);
     bars = full.slice(0, n);
     const up = css("--teal"), dn = css("--clay");
-    candles.setData(bars);
+    // Heikin Ashi smooths the candles (display only; the top line and all maths use the real prices)
+    let ha = null; if (st.ctype === "ha") { ha = []; bars.forEach((b, i) => { const c = (b.open + b.high + b.low + b.close) / 4, o = i ? (ha[i - 1].open + ha[i - 1].close) / 2 : (b.open + b.close) / 2; ha.push({ time: b.time, open: o, close: c, high: Math.max(b.high, o, c), low: Math.min(b.low, o, c) }); }); }
+    candles.setData(ha || bars);
+    altLine.setData(st.ctype === "line" ? bars.map((b) => ({ time: b.time, value: b.close })) : []);
+    altArea.setData(st.ctype === "area" ? bars.map((b) => ({ time: b.time, value: b.close })) : []);
+    altBars.setData(st.ctype === "bars" ? bars : []);
     // volume
     const vs = bars.map((b) => b.volume), va = new Array(bars.length).fill(null);
     sma(vs, 50).forEach(([i, v]) => (va[i] = v));
@@ -401,6 +464,7 @@ button, .btn, input, select, textarea { transition: background-color .15s ease, 
     if (st.trades) {
       const toBar = (d) => { const b = bars.find((x) => x.time >= d) || null; if (!b) return null; if (st.tf !== "D") { const i = bars.findIndex((x) => x.time > d); return i > 0 ? bars[i - 1].time : bars[bars.length - 1].time; } return b.time; };
       journalTrades().filter((t) => t.sym === st.sym).forEach((t) => {
+        const F = (d) => adjF(st.sym, d); // trade prices are original NEPSE prices; scale them like the candles
         const e = toBar(t.date); if (e && (cut == null || e <= bars[bars.length - 1].time)) mk.push({ time: e, position: "belowBar", shape: "arrowUp", color: up, text: "E " + t.price });
         (t.exits || []).forEach((x) => { const xt = toBar(x.date); if (xt && xt <= bars[bars.length - 1].time) mk.push({ time: xt, position: "aboveBar", shape: "arrowDown", color: dn, text: "X " + x.price }); });
         const sold = (t.exits || []).reduce((a, x) => a + x.qty, 0);
@@ -410,11 +474,11 @@ button, .btn, input, select, textarea { transition: background-color .15s ease, 
         if (t.curStop && !(t.stops || []).length && +t.curStop !== +t.stop) sh.push([bars[bars.length - 1].time, +t.curStop]);
         if (sh.length) {
           const lastEx = (t.exits || []).map((x) => x.date).sort().pop(), endD = sold >= t.qty && lastEx ? lastEx : bars[bars.length - 1].time;
-          bars.forEach((b) => { if (b.time < t.date || b.time > endD) return; let v = null; sh.forEach(([d, p]) => { if (d <= b.time) v = p; }); if (v != null) stopPts.push({ time: b.time, value: v }); });
+          bars.forEach((b) => { if (b.time < t.date || b.time > endD) return; let v = null; sh.forEach(([d, p]) => { if (d <= b.time) v = p; }); if (v != null) stopPts.push({ time: b.time, value: v * F(b.time) }); });
         }
         if (sold < t.qty && cut == null) {
-          const s = +(t.curStop || t.stop); if (s) lineObjs.push(candles.createPriceLine({ price: s, color: "#c0262d", lineWidth: 1, lineStyle: 2, axisLabelVisible: true, title: "stop" }));
-          lineObjs.push(candles.createPriceLine({ price: +t.price, color: up, lineWidth: 1, lineStyle: 1, axisLabelVisible: true, title: "buy" }));
+          const s = +(t.curStop || t.stop) * F(((t.stops || []).map((x) => x.date).sort().pop()) || t.date); if (s) lineObjs.push(candles.createPriceLine({ price: s, color: "#c0262d", lineWidth: 1, lineStyle: 2, axisLabelVisible: true, title: "stop" }));
+          lineObjs.push(candles.createPriceLine({ price: +t.price * F(t.date), color: up, lineWidth: 1, lineStyle: 1, axisLabelVisible: true, title: "buy" }));
         }
       });
     }
@@ -432,17 +496,35 @@ button, .btn, input, select, textarea { transition: background-color .15s ease, 
     mk.sort((a, b) => a.time.localeCompare(b.time)); markers.setMarkers(mk);
     const seen = new Map(); stopPts.forEach((p) => seen.set(p.time, p)); stopLine.setData(st.trades ? [...seen.values()].sort((a, b) => a.time.localeCompare(b.time)) : []);
     // my horizontal lines
-    (st.lines[st.sym] || []).forEach((p) => lineObjs.push(candles.createPriceLine({ price: p, color: css("--text-secondary"), lineWidth: 1, lineStyle: 2, axisLabelVisible: true, title: "" })));
+    if (!st.hideDraw) (st.lines[st.sym] || []).forEach((p, i) => { const on = typeof sel !== "undefined" && sel && sel.k === "h" && sel.i === i; lineObjs.push(candles.createPriceLine({ price: p, color: on ? "#1784C7" : css("--text-secondary"), lineWidth: on ? 2 : 1, lineStyle: on ? 0 : 2, axisLabelVisible: true, title: "" })); });
     // zoom: keep the same number of bars on screen, anchored to the right edge
     if (keepRange && range) chart.timeScale().setVisibleLogicalRange(range);
     else { const span = st.span[st.tf] || 140; chart.timeScale().setVisibleLogicalRange({ from: bars.length - span, to: bars.length + 5 }); }
-    legend(null);
+    legend(null); renderDet();
     $("rpinfo").textContent = cut != null && bars.length ? "Replay at " + bars[bars.length - 1].time + " · " + (full.length - n) + " bars hidden" : "";
   }
   chart.timeScale().subscribeVisibleLogicalRangeChange((r) => {
     if (!r || !bars.length) return; const span = Math.round(r.to - r.from - 5);
     if (span > 10 && span !== st.span[st.tf]) { st.span[st.tf] = span; SS("span", st.span); }
   });
+
+  // ---------- symbol details (top of the watchlist, like TradingView's details panel)
+  function renderDet() {
+    const D = $("det"); if (!D) return; D.textContent = ""; if (!bars.length) return;
+    const x = (typeof STK !== "undefined" && STK[st.sym]) || {}, b = bars[bars.length - 1], pv = bars[bars.length - 2], ch = pv ? (b.close / pv.close - 1) * 100 : 0;
+    const el = (tag, cls, txt, par) => { const e = (par || D).appendChild(document.createElement(tag)); if (cls) e.className = cls; if (txt != null) e.textContent = txt; return e; };
+    const t = el("div", "t"); el("b", "", st.sym, t); el("span", "", x.sec || "", t).style.cssText = "color:var(--text-muted);font-size:11.5px";
+    el("div", "nm", x.n || "");
+    const pr = el("div", "t"); el("span", "px", f2(b.close), pr); el("span", ch >= 0 ? "up" : "down", (ch >= 0 ? "+" : "") + f2(b.close - (pv ? pv.close : b.close)) + "  " + (ch >= 0 ? "+" : "") + ch.toFixed(2) + "%", pr);
+    const nD = ({ D: 252, W: 52, M: 12 })[st.tf], seg = bars.slice(-nD); const hi = Math.max(...seg.map((q) => q.high)), lo = Math.min(...seg.map((q) => q.low));
+    const rg = el("div", "rng"); const mk = el("i", "", null, rg); mk.style.left = Math.max(0, Math.min(100, ((b.close - lo) / (hi - lo || 1)) * 100)) + "%";
+    const rl = el("div", "t"); el("span", "", "52W L " + f2(lo), rl).style.color = "var(--text-muted)"; el("span", "", "52W H " + f2(hi), rl).style.color = "var(--text-muted)";
+    const a50 = bars.length >= 50 ? bars.slice(-50).reduce((a, q) => a + q.volume, 0) / 50 : null;
+    let adr = null; if (bars.length >= 20) { let sm = 0; bars.slice(-20).forEach((q) => (sm += q.high / q.low - 1)); adr = (sm / 20) * 100; }
+    const dl = el("dl");
+    [["Open", f2(b.open)], ["Vol", fmtV(b.volume)], ["High", f2(b.high)], ["Avg 50", fmtV(a50)], ["Low", f2(b.low)], ["ADR", adr == null ? "–" : adr.toFixed(2) + "%"], ["RS", x.rs == null ? "–" : Math.round(x.rs)], ["From H", Math.round((b.close / hi - 1) * 100) + "%"]]
+      .forEach(([k, v]) => { el("dt", "", k, dl); el("dd", "", v, dl); });
+  }
 
   // ---------- indicator panels (our own maths, same formulas as Sagar's NepseAlpha scripts)
   const OSC = [
@@ -487,7 +569,7 @@ button, .btn, input, select, textarea { transition: background-color .15s ease, 
   const f2 = (v) => (v == null ? "–" : v.toLocaleString("en-IN", { minimumFractionDigits: 2, maximumFractionDigits: 2 }));
   function legend(p) {
     const L = $("legend"); L.textContent = "";
-    { let lw = 0; try { lw = chart.options().leftPriceScale.visible ? chart.priceScale("left").width() : 0; } catch (e) {} L.style.left = $("vlab").style.left = (lw + 12) + "px"; }
+    { let lw = 0; try { lw = chart.options().leftPriceScale.visible ? chart.priceScale("left").width() : 0; } catch (e) {} L.style.left = (lw + 56) + "px"; let rw = 60; try { rw = chart.priceScale("right").width(); } catch (e) {} $("vlab").style.right = (rw + 12) + "px"; $("vlab").style.left = "auto"; }
     if (!bars.length) { L.textContent = st.sym + ": no data"; return; }
     let i = bars.length - 1;
     if (p && p.time) { const j = bars.findIndex((b) => b.time === p.time); if (j >= 0) i = j; }
@@ -522,7 +604,7 @@ button, .btn, input, select, textarea { transition: background-color .15s ease, 
   function setSym(s, keep) {
     s = String(s || "").trim().toUpperCase(); if (!s) return;
     st.sym = s; SS("sym", s); $("sym").value = s; stopPlay(); cut = null; $("rpbar").classList.remove("on"); $("rp").setAttribute("aria-pressed", "false");
-    loadSym(s).then((d) => { ALL = d; draw(false); });
+    Promise.all([loadSym(s), loadAdj()]).then(([d]) => { ALL = adjusted(s, d); draw(false); });
     if (Object.keys(STK).length) { renderWl(); if (panel === "sec") renderSec(); }
   }
   $("sym").addEventListener("change", () => setSym($("sym").value));
@@ -549,7 +631,9 @@ button, .btn, input, select, textarea { transition: background-color .15s ease, 
   indBoxes.forEach((c) => (c.onchange = () => { st.ind[c.dataset.ind] = c.checked; SS("ind", st.ind); draw(true); }));
   // indicator templates: save the whole set (MAs, panels, my indicators) under a name
   const tpls = LS("tpl", {});
-  const renderTpl = () => { const sel = $("tpl-sel"); sel.length = 1; Object.keys(tpls).forEach((n) => { const o = sel.appendChild(document.createElement("option")); o.value = n; o.textContent = n; }); $("tpl-del").disabled = !sel.value; };
+  const renderTpl = () => { ["tpl-sel", "tpl-quick"].forEach((id) => { const sl = $(id); sl.length = 1; Object.keys(tpls).forEach((n) => { const o = sl.appendChild(document.createElement("option")); o.value = n; o.textContent = n; }); });
+    const sv = $("tpl-quick").options[0]; sv.textContent = Object.keys(tpls).length ? "Templates ▾" : "Templates (save in ƒx)"; $("tpl-del").disabled = !$("tpl-sel").value; };
+  $("tpl-quick").onchange = () => { const n = $("tpl-quick").value; if (!n) return; $("tpl-sel").value = n; $("tpl-sel").onchange(); $("tpl-quick").value = ""; };
   $("tpl-name").addEventListener("input", () => ($("tpl-save").disabled = !$("tpl-name").value.trim()));
   $("tpl-name").addEventListener("keydown", (e) => { e.stopPropagation(); if (e.key === "Enter") $("tpl-save").click(); });
   $("tpl-save").onclick = () => { const n = $("tpl-name").value.trim(); if (!n) return; tpls[n] = JSON.parse(JSON.stringify({ ma: st.ma, vol: st.vol, rs: st.rs, trades: st.trades, info: st.info, ind: st.ind, left: st.left })); SS("tpl", tpls); $("tpl-name").value = ""; $("tpl-save").disabled = true; renderTpl(); $("tpl-sel").value = n; $("tpl-del").disabled = false; };
@@ -557,23 +641,12 @@ button, .btn, input, select, textarea { transition: background-color .15s ease, 
   $("tpl-del").onclick = () => { const n = $("tpl-sel").value; if (!n) return; delete tpls[n]; SS("tpl", tpls); renderTpl(); };
   syncBoxes(); renderTpl();
 
-  // floating drawing toolbar: drag by the handle, double-click the handle to lay it flat / upright; position saved
-  const ftb = $("ftb"), fpos = LS("ftb", { x: 10, y: 70, row: false });
-  const placeFtb = () => { const box = $("chartbox"); fpos.x = Math.max(0, Math.min(fpos.x, box.clientWidth - ftb.offsetWidth)); fpos.y = Math.max(0, Math.min(fpos.y, box.clientHeight - ftb.offsetHeight)); ftb.style.left = fpos.x + "px"; ftb.style.top = fpos.y + "px"; ftb.classList.toggle("row", !!fpos.row); };
-  placeFtb();
-  $("ftb-grip").addEventListener("pointerdown", (e) => {
-    e.preventDefault(); const sx = e.clientX - fpos.x, sy = e.clientY - fpos.y; $("ftb-grip").setPointerCapture(e.pointerId);
-    const mv = (ev) => { fpos.x = ev.clientX - sx; fpos.y = ev.clientY - sy; placeFtb(); };
-    const up = () => { $("ftb-grip").removeEventListener("pointermove", mv); $("ftb-grip").removeEventListener("pointerup", up); SS("ftb", fpos); };
-    $("ftb-grip").addEventListener("pointermove", mv); $("ftb-grip").addEventListener("pointerup", up);
-  });
-  $("ftb-grip").addEventListener("dblclick", () => { fpos.row = !fpos.row; placeFtb(); SS("ftb", fpos); });
-  addEventListener("resize", placeFtb);
+  const placeFtb = () => {}; // (drawing tools now sit in the left bar)
 
   // zoom / auto / refresh
   const zoom = (f) => { const ts = chart.timeScale(), r = ts.getVisibleLogicalRange(); if (!r) return; const w = (r.to - r.from) * f, to = r.to; ts.setVisibleLogicalRange({ from: to - w, to }); };
   $("z-in").onclick = () => zoom(0.7); $("z-out").onclick = () => zoom(1.4);
-  $("z-fit").onclick = () => { candles.priceScale().applyOptions({ autoScale: true }); vol.priceScale().applyOptions({ autoScale: true }); const span = ({ D: 140, W: 80, M: 60 })[st.tf]; st.span[st.tf] = span; SS("span", st.span); chart.timeScale().setVisibleLogicalRange({ from: bars.length - span, to: bars.length + 5 }); };
+  $("z-fit").onclick = () => { candles.priceScale().applyOptions({ autoScale: true }); if (typeof ps !== "undefined") { ps.auto = true; SS("ps", ps); applyPs(); } vol.priceScale().applyOptions({ autoScale: true }); const span = ({ D: 140, W: 80, M: 60 })[st.tf]; st.span[st.tf] = span; SS("span", st.span); chart.timeScale().setVisibleLogicalRange({ from: bars.length - span, to: bars.length + 5 }); };
   $("z-all").onclick = () => chart.timeScale().fitContent();
   $("refresh").onclick = () => { P26 = null; IDX = null; $("refresh").disabled = true; Promise.all([loadP26(), loadIdx()]).then(() => { setSym(st.sym); $("refresh").disabled = false; }).catch(() => { $("refresh").disabled = false; }); };
 
@@ -582,14 +655,22 @@ button, .btn, input, select, textarea { transition: background-color .15s ease, 
   $("ind-pop").addEventListener("click", (e) => e.stopPropagation());
   document.addEventListener("click", () => { $("ind-pop").classList.remove("on"); $("ind-btn").setAttribute("aria-expanded", "false"); });
 
-  // drawing tools (our own code on the free library's primitive API): trend line, horizontal line, box. Saved per stock.
-  let tool = null, pend = null, hover = null;
-  const toolBtns = [...document.querySelectorAll("#ftb [data-tool]")];
-  const setTool = (t) => { tool = tool === t ? null : t; pend = null; hover = null; toolBtns.forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.tool === tool))); $("chart").classList.toggle("drawing", !!tool); drawLayer.update(); };
+  // drawing tools down the left side (our own code on the free library's primitive API).
+  // Trend line, horizontal line, box, text, Fibonacci retracement (2 clicks), Fibonacci extension (3 clicks).
+  // Arrow = select: click a drawing to select it, then Delete / Backspace or the bin removes only that one. Saved per stock.
+  let tool = null, pend = [], hover = null, sel = null;
+  const NEED = { trend: 2, box: 2, fib: 2, fibx: 3, text: 1 };
+  const FIB_R = [0, 0.236, 0.382, 0.5, 0.618, 0.786, 1], FIB_X = [0, 0.618, 1, 1.272, 1.618, 2, 2.618];
+  const FIB_C = ["#787b86", "#f23645", "#ff9800", "#4caf50", "#089981", "#00bcd4", "#787b86"];
+  const toolBtns = [...document.querySelectorAll("#ltb [data-tool]")];
+  const markTools = () => toolBtns.forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.tool === (tool || "cursor"))));
+  const setTool = (t) => { tool = !t || t === "cursor" || tool === t ? null : t; pend = []; hover = null; markTools(); $("chart").classList.toggle("drawing", !!tool); hideTextBox(); drawLayer.update(); };
   toolBtns.forEach((b) => (b.onclick = () => setTool(b.dataset.tool)));
   const drawsOf = () => (st.draw[st.sym] = st.draw[st.sym] || []);
-  const ptAt = (p) => { if (!p.point || p.logical == null) return null; const price = candles.coordinateToPrice(p.point.y); if (price == null || !bars.length) return null; const i = Math.max(0, Math.min(bars.length - 1, Math.round(p.logical))); return [bars[i].time, +price.toFixed(2)]; };
+  const ptAt = (p) => { if (!p.point || p.logical == null) return null; const price = candles.coordinateToPrice(p.point.y); if (price == null || !bars.length) return null; const i = Math.max(0, Math.min(bars.length - 1, Math.round(p.logical))); let v = price; if (st.magnet) { const b = bars[i]; v = [b.open, b.high, b.low, b.close].reduce((a, c) => (Math.abs(c - price) < Math.abs(a - price) ? c : a)); } return [bars[i].time, +v.toFixed(2)]; };
   const idxOf = (d) => { let lo = 0, hi = bars.length - 1, a = 0; while (lo <= hi) { const m = (lo + hi) >> 1; if (bars[m].time <= d) { a = m; lo = m + 1; } else hi = m - 1; } return a; };
+  const cx = (d) => chart.timeScale().logicalToCoordinate(idxOf(d)), cy = (v) => candles.priceToCoordinate(v);
+  const fibLevels = (d) => d.t === "fib" ? FIB_R.map((k) => [k, d.b[1] - (d.b[1] - d.a[1]) * k]) : FIB_X.map((k) => [k, d.c[1] + (d.b[1] - d.a[1]) * k]);
   const drawLayer = {
     _req: null,
     attached(p) { this._req = p.requestUpdate; }, detached() { this._req = null; },
@@ -597,41 +678,134 @@ button, .btn, input, select, textarea { transition: background-color .15s ease, 
     paneViews() {
       return [{ renderer: () => ({ draw: (target) => target.useBitmapCoordinateSpace((sc) => {
         if (!bars.length) return;
-        const ctx = sc.context, hr = sc.horizontalPixelRatio, vr = sc.verticalPixelRatio, ts = chart.timeScale();
-        const X = (d) => { const c = ts.logicalToCoordinate(idxOf(d)); return c == null ? null : c * hr; }, Y = (v) => { const c = candles.priceToCoordinate(v); return c == null ? null : c * vr; };
+        const ctx = sc.context, hr = sc.horizontalPixelRatio, vr = sc.verticalPixelRatio, W = sc.bitmapSize.width;
+        const X = (d) => { const c = cx(d); return c == null ? null : c * hr; }, Y = (v) => { const c = cy(v); return c == null ? null : c * vr; };
         const col = css("--text-primary");
-        const one = (d, temp) => {
-          const x1 = X(d.a[0]), y1 = Y(d.a[1]), x2 = X(d.b[0]), y2 = Y(d.b[1]); if ([x1, y1, x2, y2].some((v) => v == null)) return;
-          ctx.save(); ctx.strokeStyle = d.t === "box" ? "#1784C7" : col; ctx.lineWidth = 1.6 * hr; if (temp) ctx.setLineDash([5 * hr, 4 * hr]);
+        const one = (d, temp, isSel) => {
+          ctx.save(); ctx.lineWidth = (isSel ? 2.6 : 1.6) * hr; if (temp) ctx.setLineDash([5 * hr, 4 * hr]);
+          const dot = (x, y) => { ctx.beginPath(); ctx.arc(x, y, (isSel ? 4 : 2.5) * hr, 0, 7); ctx.fillStyle = isSel ? "#1784C7" : col; ctx.fill(); };
+          if (d.t === "text") { const x = X(d.a[0]), y = Y(d.a[1]); if (x == null || y == null) return ctx.restore();
+            ctx.font = (13 * vr) + "px system-ui, sans-serif"; ctx.fillStyle = col; ctx.textBaseline = "middle"; ctx.fillText(d.txt || "", x, y);
+            if (isSel) { const w = ctx.measureText(d.txt || "").width; ctx.strokeStyle = "#1784C7"; ctx.lineWidth = 1 * hr; ctx.strokeRect(x - 3 * hr, y - 10 * vr, w + 6 * hr, 20 * vr); }
+            return ctx.restore(); }
+          if (d.t === "fib" || d.t === "fibx") {
+            const pts = [d.a, d.b, d.c].filter(Boolean).map((q) => [X(q[0]), Y(q[1])]); if (pts.some((q) => q[0] == null || q[1] == null)) return ctx.restore();
+            ctx.strokeStyle = col; ctx.setLineDash([4 * hr, 4 * hr]); ctx.lineWidth = 1 * hr; ctx.beginPath(); pts.forEach((q, k) => (k ? ctx.lineTo(q[0], q[1]) : ctx.moveTo(q[0], q[1]))); ctx.stroke(); ctx.setLineDash(temp ? [5 * hr, 4 * hr] : []);
+            if (d.t === "fibx" && !d.c) { pts.forEach((q) => dot(q[0], q[1])); return ctx.restore(); }
+            const x1 = Math.min(...pts.map((q) => q[0])), x2 = W - 4 * hr;
+            ctx.font = (11 * vr) + "px system-ui, sans-serif"; ctx.textBaseline = "bottom";
+            fibLevels(d).forEach(([k, v], j) => { const y = Y(v); if (y == null) return; const c = FIB_C[j % FIB_C.length];
+              ctx.strokeStyle = c; ctx.lineWidth = (isSel ? 2 : 1.2) * hr; ctx.beginPath(); ctx.moveTo(x1, y); ctx.lineTo(x2, y); ctx.stroke();
+              ctx.fillStyle = c; ctx.fillText(k + " (" + f2(v) + ")", x1 + 4 * hr, y - 2 * vr); });
+            pts.forEach((q) => dot(q[0], q[1])); return ctx.restore();
+          }
+          const x1 = X(d.a[0]), y1 = Y(d.a[1]), x2 = X(d.b[0]), y2 = Y(d.b[1]); if ([x1, y1, x2, y2].some((v) => v == null)) return ctx.restore();
+          ctx.strokeStyle = d.t === "box" ? "#1784C7" : col;
           if (d.t === "box") { ctx.fillStyle = "rgba(23,132,199,.12)"; ctx.fillRect(Math.min(x1, x2), Math.min(y1, y2), Math.abs(x2 - x1), Math.abs(y2 - y1)); ctx.strokeRect(Math.min(x1, x2), Math.min(y1, y2), Math.abs(x2 - x1), Math.abs(y2 - y1)); }
-          else { ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x2, y2); ctx.stroke(); [[x1, y1], [x2, y2]].forEach(([x, y]) => { ctx.beginPath(); ctx.arc(x, y, 2.5 * hr, 0, 7); ctx.fillStyle = col; ctx.fill(); }); }
+          else { ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x2, y2); ctx.stroke(); }
+          [[x1, y1], [x2, y2]].forEach(([x, y]) => dot(x, y));
           ctx.restore();
         };
-        (st.draw[st.sym] || []).forEach((d) => one(d));
-        if (pend && hover) one({ t: tool, a: pend, b: hover }, true);
+        if (!st.hideDraw) (st.draw[st.sym] || []).forEach((d, i) => one(d, false, sel && sel.k === "d" && sel.i === i));
+        if (tool && pend.length && hover) { const q = [...pend, hover]; one({ t: tool, a: q[0], b: q[1], c: q[2] }, true); }
       }) }) }];
     },
   };
   candles.attachPrimitive(drawLayer);
-  chart.subscribeCrosshairMove((p) => { if (tool && pend) { hover = ptAt(p); drawLayer.update(); } });
+  chart.subscribeCrosshairMove((p) => { if (tool && pend.length) { hover = ptAt(p); drawLayer.update(); } });
+  // hit test in screen pixels: which drawing (or horizontal line) is under the click?
+  function hitTest(px, py) {
+    const segD = (x1, y1, x2, y2) => { const dx = x2 - x1, dy = y2 - y1, L = dx * dx + dy * dy; let t = L ? ((px - x1) * dx + (py - y1) * dy) / L : 0; t = Math.max(0, Math.min(1, t)); return Math.hypot(px - (x1 + t * dx), py - (y1 + t * dy)); };
+    const L = st.draw[st.sym] || [];
+    for (let i = L.length - 1; i >= 0; i--) {
+      const d = L[i];
+      if (d.t === "text") { const x = cx(d.a[0]), y = cy(d.a[1]); if (x != null && px >= x - 4 && px <= x + 8 * (d.txt || "").length + 8 && Math.abs(py - y) < 11) return { k: "d", i }; continue; }
+      if (d.t === "fib" || d.t === "fibx") { const xs = [d.a, d.b, d.c].filter(Boolean).map((q) => cx(q[0])); if (xs.some((x) => x == null) || px < Math.min(...xs) - 6) continue; if (fibLevels(d).some(([, v]) => Math.abs(cy(v) - py) < 5)) return { k: "d", i }; continue; }
+      const x1 = cx(d.a[0]), y1 = cy(d.a[1]), x2 = cx(d.b[0]), y2 = cy(d.b[1]); if ([x1, y1, x2, y2].some((v) => v == null)) continue;
+      if (d.t === "box") { const inX = px >= Math.min(x1, x2) - 5 && px <= Math.max(x1, x2) + 5, inY = py >= Math.min(y1, y2) - 5 && py <= Math.max(y1, y2) + 5; if (inX && inY) return { k: "d", i }; continue; }
+      if (segD(x1, y1, x2, y2) < 6) return { k: "d", i };
+    }
+    const H = st.lines[st.sym] || [];
+    for (let i = H.length - 1; i >= 0; i--) { const y = cy(H[i]); if (y != null && Math.abs(y - py) < 6) return { k: "h", i }; }
+    return null;
+  }
+  const select = (s) => { sel = s; $("del").disabled = !sel; draw(true); drawLayer.update(); };
+  function deleteSel() {
+    if (!sel) return;
+    if (sel.k === "d") drawsOf().splice(sel.i, 1); else (st.lines[st.sym] || []).splice(sel.i, 1);
+    SS("draw", st.draw); SS("lines", st.lines); select(null);
+  }
+  $("del").onclick = deleteSel;
   $("undo").onclick = () => { const L = drawsOf(), H = st.lines[st.sym] || []; const lastD = L.length ? L[L.length - 1]._at || 0 : -1, lastH = H._at || -1;
-    if (L.length && (!H.length || lastD >= lastH)) L.pop(); else if (H.length) H.pop(); SS("draw", st.draw); SS("lines", st.lines); draw(true); drawLayer.update(); };
-  $("clear").onclick = () => { delete st.lines[st.sym]; delete st.draw[st.sym]; SS("lines", st.lines); SS("draw", st.draw); draw(true); drawLayer.update(); };
-  document.addEventListener("keydown", (e) => { if (e.key === "Escape" && tool) setTool(tool); });
-  chart.subscribeDblClick((p) => { if ((tool === "trend" || tool === "box") && pend && p.point) { const pt = ptAt(p); if (pt && (pt[0] !== pend[0] || pt[1] !== pend[1])) { drawsOf().push({ t: tool, a: pend, b: pt, _at: Date.now() }); SS("draw", st.draw); setTool(null); } } });
+    if (L.length && (!H.length || lastD >= lastH)) L.pop(); else if (H.length) H.pop(); SS("draw", st.draw); SS("lines", st.lines); select(null); };
+  $("clear").onclick = () => { delete st.lines[st.sym]; delete st.draw[st.sym]; SS("lines", st.lines); SS("draw", st.draw); select(null); };
+  document.addEventListener("keydown", (e) => {
+    if (e.target.tagName === "INPUT") return;
+    if (e.key === "Escape") { if (tool) setTool(null); else if (sel) select(null); }
+    if ((e.key === "Delete" || e.key === "Backspace") && sel) { deleteSel(); e.preventDefault(); e.stopImmediatePropagation(); }
+  }, true);
+  // text: click where it goes, type, Enter
+  const tb = $("textbox");
+  function hideTextBox() { tb.hidden = true; tb.value = ""; tb._pt = null; }
+  function askText(pt, p) { tb._pt = pt; tb.hidden = false; tb.style.left = (p.point.x + $("chart").offsetLeft) + "px"; tb.style.top = (p.point.y + $("chart").offsetTop - 12) + "px"; setTimeout(() => tb.focus(), 0); }
+  tb.addEventListener("keydown", (e) => { e.stopPropagation(); if (e.key === "Escape") return setTool(null); if (e.key !== "Enter") return; const t = tb.value.trim(); if (t && tb._pt) { drawsOf().push({ t: "text", a: tb._pt, txt: t, _at: Date.now() }); SS("draw", st.draw); } setTool(null); });
+  const finish = (pt) => { const q = [...pend, pt]; const d = { t: tool, a: q[0], b: q[1], _at: Date.now() }; if (q[2]) d.c = q[2]; drawsOf().push(d); SS("draw", st.draw); setTool(null); };
+  // the chart reports a quick second click as a double-click, so handle both the same way
+  chart.subscribeDblClick((p) => {
+    if (tool && NEED[tool] >= 2 && pend.length === NEED[tool] - 1 && p.point) { const pt = ptAt(p); const last = pend[pend.length - 1]; if (pt && (pt[0] !== last[0] || pt[1] !== last[1])) finish(pt); return; }
+    if (!tool && p.point && cut == null) { const h = hitTest(p.point.x, p.point.y); if (h || sel) select(h); }
+  });
   chart.subscribeClick((p) => {
     if (tool === "hline" && p.point) {
       const price = candles.coordinateToPrice(p.point.y); if (price == null) return;
-      (st.lines[st.sym] = st.lines[st.sym] || []).push(+price.toFixed(2)); SS("lines", st.lines);
+      const H = (st.lines[st.sym] = st.lines[st.sym] || []); H.push(+price.toFixed(2)); H._at = Date.now(); SS("lines", st.lines);
       setTool(null); draw(true); return;
     }
-    if ((tool === "trend" || tool === "box") && p.point) {
+    if (tool === "text" && p.point) { const pt = ptAt(p); if (pt) askText(pt, p); return; }
+    if (tool && NEED[tool] && p.point) {
       const pt = ptAt(p); if (!pt) return;
-      if (!pend) { pend = pt; hover = pt; drawLayer.update(); return; }
-      drawsOf().push({ t: tool, a: pend, b: pt, _at: Date.now() }); SS("draw", st.draw); setTool(null); return;
+      if (pend.length < NEED[tool] - 1) { pend.push(pt); hover = pt; drawLayer.update(); return; }
+      return finish(pt);
     }
-    if (cut != null && p.time) { const full = tfBars(ALL); const i = full.findIndex((b) => b.time === p.time); if (i > 0) { cut = i + 1; draw(true); } }
+    if (cut != null && p.time) { const full = tfBars(ALL); const i = full.findIndex((b) => b.time === p.time); if (i > 0) { cut = i + 1; draw(true); } return; }
+    if (p.point) { const h = hitTest(p.point.x, p.point.y); if (h || sel) select(h); }
   });
+  markTools();
+
+  // magnet + hide drawings
+  const markMH = () => { $("magnet").setAttribute("aria-pressed", String(!!st.magnet)); $("hidedraw").setAttribute("aria-pressed", String(!!st.hideDraw)); $("hidedraw").textContent = st.hideDraw ? "🚫" : "👁"; };
+  $("magnet").onclick = () => { st.magnet = !st.magnet; SS("magnet", st.magnet); markMH(); };
+  $("hidedraw").onclick = () => { st.hideDraw = !st.hideDraw; SS("hideDraw", st.hideDraw); markMH(); select(null); };
+  markMH();
+  // chart type
+  $("ctype").value = st.ctype;
+  $("ctype").onchange = () => { st.ctype = $("ctype").value; SS("ctype", st.ctype); applyColors(); draw(true); };
+  // date ranges under the chart (like TradingView's bottom bar)
+  const rBtns = [...document.querySelectorAll("#ranges button")];
+  rBtns.forEach((b) => (b.onclick = () => {
+    if (!bars.length) return; const last = new Date(bars[bars.length - 1].time + "T00:00:00Z"), r = b.dataset.r;
+    let from = 0;
+    if (r !== "ALL") { const d = new Date(last); if (r === "YTD") { d.setUTCMonth(0, 1); } else { const m = { "1M": 1, "3M": 3, "6M": 6, "1Y": 12, "2Y": 24, "5Y": 60 }[r]; d.setUTCMonth(d.getUTCMonth() - m); } from = idxOf(d.toISOString().slice(0, 10)); }
+    candles.priceScale().applyOptions({ autoScale: true });
+    chart.timeScale().setVisibleLogicalRange({ from, to: bars.length + 3 }); rBtns.forEach((x) => x.setAttribute("aria-pressed", String(x === b)));
+  }));
+  chart.timeScale().subscribeVisibleLogicalRangeChange(() => { if (!document.activeElement || !document.activeElement.closest || !document.activeElement.closest("#ranges")) rBtns.forEach((x) => x.setAttribute("aria-pressed", "false")); });
+  // snapshot + full screen
+  $("snap").onclick = () => { const c = chart.takeScreenshot(); const a = document.createElement("a"); a.download = st.sym + "-" + (bars.length ? bars[bars.length - 1].time : "chart") + ".png"; a.href = c.toDataURL("image/png"); a.click(); };
+  $("fs").onclick = () => { const el = document.querySelector(".cw"); if (document.fullscreenElement) document.exitFullscreen(); else if (el.requestFullscreen) el.requestFullscreen(); };
+  // type a letter anywhere to jump to the symbol box (like TradingView)
+  document.addEventListener("keydown", (e) => { if (e.ctrlKey || e.metaKey || e.altKey || /INPUT|SELECT|TEXTAREA/.test(e.target.tagName) || !/^[a-z0-9]$/i.test(e.key)) return; const i = $("sym"); i.value = ""; i.focus(); });
+  $("sym").addEventListener("focus", () => $("sym").select());
+
+  // price scale: Auto (fit data to screen) and Log, like TradingView's bottom-right buttons
+  const ps = LS("ps", { auto: true, log: false });
+  const applyPs = () => { candles.priceScale().applyOptions({ autoScale: !!ps.auto, mode: ps.log ? 1 : 0 }); $("ps-auto").setAttribute("aria-pressed", String(!!ps.auto)); $("ps-log").setAttribute("aria-pressed", String(!!ps.log)); };
+  $("ps-auto").onclick = () => { ps.auto = !ps.auto; SS("ps", ps); applyPs(); };
+  $("ps-log").onclick = () => { ps.log = !ps.log; SS("ps", ps); applyPs(); };
+  const markAdj = () => $("ps-adj").setAttribute("aria-pressed", String(!!st.adj));
+  $("ps-adj").onclick = () => { st.adj = !st.adj; SS("adj", st.adj); markAdj(); loadSym(st.sym).then((d) => { ALL = adjusted(st.sym, d); draw(true); }); };
+  markAdj();
+  applyPs();
 
   // bar replay
   const fullLen = () => tfBars(ALL).length;
