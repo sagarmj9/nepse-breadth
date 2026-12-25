@@ -173,9 +173,10 @@ button, .btn, input, select, textarea { transition: background-color .15s ease, 
         <label class="chk"><input type="checkbox" data-ind="fast"> <i style="background:#089981"></i> Fast movers with volume (±5%, 2× avg vol)</label>
         <label class="chk"><input type="checkbox" data-ind="w52"> 52W distance (from high / low) in the top line</label>
         <label class="chk"><input type="checkbox" data-ind="rvol"> <i style="background:#ff5722"></i> RVOL panel (volume ÷ 20-day avg)</label>
-        <label class="chk"><input type="checkbox" data-ind="bforce"> <i style="background:#2e9e44"></i> Buying Force panel (% above 66-day low)</label>
-        <label class="chk"><input type="checkbox" data-ind="dma"> <i style="background:#1e88e5"></i> Distance from 10 MA panel (%)</label>
-        <label class="chk"><input type="checkbox" data-ind="dhl"> <i style="background:#f23645"></i> Distance high / low panel (52 bars)</label>
+        <label class="chk"><input type="checkbox" data-ind="bforce"> <i style="background:#c2185b"></i> Buying Force (% above 66-day low)</label>
+        <label class="chk"><input type="checkbox" data-ind="dma"> <i style="background:#00acc1"></i> Distance from 10 MA (%)</label>
+        <label class="chk"><input type="checkbox" data-ind="dhl"> <i style="background:#e53935"></i> Distance from high / low (52 bars)</label>
+        <label class="chk"><input type="checkbox" id="c-left"> Put the % lines (Buying Force, distances) on the price chart with a left % scale</label>
         <div class="k">Templates</div>
         <div class="tpl"><select id="tpl-sel" aria-label="Indicator template"><option value="">Load a template…</option></select>
           <input id="tpl-name" placeholder="Template name" maxlength="30"><button class="btn" id="tpl-save" type="button" disabled>Save</button><button class="btn" id="tpl-del" type="button" title="Delete the chosen template" disabled>Delete</button></div>
@@ -258,7 +259,7 @@ button, .btn, input, select, textarea { transition: background-color .15s ease, 
   const MA = { D: [10, 20, 50, 200], W: [10, 30, 40], M: [10, 20] };
   const MA_COL = { 10: "#1e88e5", 20: "#ff8a00", 30: "#2e9e44", 40: "#8e44ad", 50: "#2e9e44", 200: "#8e44ad" }; // Sagar: 10 blue, 20 orange, 50 green, 200 purple
   const st = { sym: LS("sym", "NABIL"), tf: LS("tf", "D"), ma: LS("ma", { 10: true, 20: true, 30: true, 40: true, 50: true, 200: true }),
-    vol: LS("vol", true), rs: LS("rs", true), ind: LS("ind", { pdot: true, fast: false, w52: true, rvol: false, bforce: false, dma: false, dhl: false }), trades: LS("trades", true), info: LS("info", true), draw: LS("draw", {}), span: LS("span", { D: 140, W: 80, M: 60 }), lines: LS("lines", {}) };
+    vol: LS("vol", true), rs: LS("rs", true), ind: LS("ind", { pdot: true, fast: false, w52: true, rvol: false, bforce: false, dma: false, dhl: false }), left: LS("left", true), trades: LS("trades", true), info: LS("info", true), draw: LS("draw", {}), span: LS("span", { D: 140, W: 80, M: 60 }), lines: LS("lines", {}) };
   let ALL = [], SYMS = [], P26 = null, IDX = null, bars = [], cut = null, timer = null, placing = false, lineObjs = [];
 
   // ---------- chart
@@ -446,21 +447,26 @@ button, .btn, input, select, textarea { transition: background-color .15s ease, 
   // ---------- indicator panels (our own maths, same formulas as Sagar's NepseAlpha scripts)
   const OSC = [
     { k: "rvol", t: "RVOL", lines: (B) => { const a = []; sma(B.map((b) => b.volume), 20).forEach(([i, v]) => a.push({ time: B[i].time, value: v ? (B[i].volume / v) * 100 : 0 })); return [{ c: "#ff5722", d: a }]; }, base: 100 },
-    { k: "bforce", t: "Buying Force", lines: (B) => { const a = []; B.forEach((b, i) => { if (i < 65) return; let lo = Infinity; for (let j = i - 65; j <= i; j++) lo = Math.min(lo, B[j].low); a.push({ time: b.time, value: ((b.close - lo) / lo) * 100 }); }); return [{ c: "#2e9e44", d: a }]; }, base: 0 },
-    { k: "dma", t: "Dist 10 MA", lines: (B) => { const a = []; sma(B.map((b) => b.close), 10).forEach(([i, v]) => a.push({ time: B[i].time, value: ((B[i].close - v) / v) * 100 })); return [{ c: "#1e88e5", d: a }]; }, base: 0 },
-    { k: "dhl", t: "Dist H/L", lines: (B) => { const h = [], l = []; B.forEach((b, i) => { if (i < 51) return; let hi = -Infinity, lo = Infinity; for (let j = i - 51; j <= i; j++) { hi = Math.max(hi, B[j].high); lo = Math.min(lo, B[j].low); } h.push({ time: b.time, value: -((hi - b.close) / hi) * 100 }); l.push({ time: b.time, value: ((b.close - lo) / lo) * 100 }); }); return [{ c: "#f23645", d: h, t: "from high" }, { c: "#089981", d: l, t: "from low" }]; }, base: 0 },
+    { k: "bforce", t: "Buying Force", lines: (B) => { const a = []; B.forEach((b, i) => { if (i < 65) return; let lo = Infinity; for (let j = i - 65; j <= i; j++) lo = Math.min(lo, B[j].low); a.push({ time: b.time, value: ((b.close - lo) / lo) * 100 }); }); return [{ c: "#c2185b", d: a }]; }, base: 0 },
+    { k: "dma", t: "Dist 10 MA", lines: (B) => { const a = []; sma(B.map((b) => b.close), 10).forEach(([i, v]) => a.push({ time: B[i].time, value: ((B[i].close - v) / v) * 100 })); return [{ c: "#00acc1", d: a }]; }, base: 0 },
+    { k: "dhl", t: "Dist H/L", lines: (B) => { const h = [], l = []; B.forEach((b, i) => { if (i < 51) return; let hi = -Infinity, lo = Infinity; for (let j = i - 51; j <= i; j++) { hi = Math.max(hi, B[j].high); lo = Math.min(lo, B[j].low); } h.push({ time: b.time, value: -((hi - b.close) / hi) * 100 }); l.push({ time: b.time, value: ((b.close - lo) / lo) * 100 }); }); return [{ c: "#e53935", d: h, t: "from 52-bar high" }, { c: "#795548", d: l, t: "from 52-bar low" }]; }, base: 0 },
   ];
   let oscSeries = [], oscKey = "";
   function drawOsc() {
-    const on = OSC.filter((o) => st.ind[o.k]), key = on.map((o) => o.k).join(",");
+    const on = OSC.filter((o) => st.ind[o.k]), key = on.map((o) => o.k).join(",") + (st.left ? "|L" : "");
+    const isLeft = (o) => st.left && o.k !== "rvol"; // RVOL (100-700%) would squash the small % lines, so it keeps its own panel
     if (key !== oscKey) { // rebuild the panels below RS
       oscSeries.forEach((x) => chart.removeSeries(x.s)); oscSeries = [];
       for (let i = chart.panes().length - 1; i >= 3; i--) { try { chart.removePane(i); } catch (e) {} }
-      on.forEach((o, n) => o.lines(bars).forEach((ln) => {
-        const s = chart.addSeries(LW.LineSeries, { color: ln.c, lineWidth: 1.5, priceLineVisible: false, lastValueVisible: true, title: ln.t || o.t, crosshairMarkerVisible: false, priceFormat: { type: "custom", minMove: 0.01, formatter: (v) => v.toFixed(o.k === "rvol" ? 0 : 1) + "%" } }, 3 + n);
-        s.createPriceLine({ price: o.base, color: css("--text-muted"), lineWidth: 1, lineStyle: 2, axisLabelVisible: false });
+      let n = 0;
+      on.forEach((o) => { const left = isLeft(o), pane = left ? 0 : 3 + n++; o.lines(bars).forEach((ln) => {
+        const s = chart.addSeries(LW.LineSeries, { color: ln.c, lineWidth: left ? 1.2 : 1.5, priceLineVisible: false, lastValueVisible: true, title: ln.t || o.t, crosshairMarkerVisible: false, priceScaleId: left ? "left" : "right", priceFormat: { type: "custom", minMove: 0.01, formatter: (v) => v.toFixed(o.k === "rvol" ? 0 : 1) + "%" } }, pane);
+        if (!left || o.k === "dma") s.createPriceLine({ price: o.base, color: left ? ln.c + "88" : css("--text-muted"), lineWidth: 1, lineStyle: 2, axisLabelVisible: false });
         oscSeries.push({ s, o, c: ln.c, t: ln.t });
-      }));
+      }); });
+      const anyLeft = on.some(isLeft);
+      chart.applyOptions({ leftPriceScale: { visible: anyLeft, borderVisible: false } });
+      if (anyLeft) chart.priceScale("left").applyOptions({ scaleMargins: { top: 0.1, bottom: 0.06 } });
       oscKey = key;
     }
     const cache2 = {};
@@ -481,6 +487,7 @@ button, .btn, input, select, textarea { transition: background-color .15s ease, 
   const f2 = (v) => (v == null ? "–" : v.toLocaleString("en-IN", { minimumFractionDigits: 2, maximumFractionDigits: 2 }));
   function legend(p) {
     const L = $("legend"); L.textContent = "";
+    { let lw = 0; try { lw = chart.options().leftPriceScale.visible ? chart.priceScale("left").width() : 0; } catch (e) {} L.style.left = $("vlab").style.left = (lw + 12) + "px"; }
     if (!bars.length) { L.textContent = st.sym + ": no data"; return; }
     let i = bars.length - 1;
     if (p && p.time) { const j = bars.findIndex((b) => b.time === p.time); if (j >= 0) i = j; }
@@ -537,15 +544,16 @@ button, .btn, input, select, textarea { transition: background-color .15s ease, 
   [["c-vol", "vol"], ["c-rs", "rs"], ["c-trades", "trades"], ["c-info", "info"]].forEach(([id, k]) => { $(id).checked = !!st[k]; $(id).onchange = () => { st[k] = $(id).checked; SS(k, st[k]); draw(true); }; });
 
   const indBoxes = [...document.querySelectorAll("[data-ind]")];
-  const syncBoxes = () => { indBoxes.forEach((c) => (c.checked = !!st.ind[c.dataset.ind])); [["c-vol", "vol"], ["c-rs", "rs"], ["c-trades", "trades"], ["c-info", "info"]].forEach(([id, k]) => ($(id).checked = !!st[k])); renderMaBoxes(); };
+  const syncBoxes = () => { indBoxes.forEach((c) => (c.checked = !!st.ind[c.dataset.ind])); [["c-vol", "vol"], ["c-rs", "rs"], ["c-trades", "trades"], ["c-info", "info"], ["c-left", "left"]].forEach(([id, k]) => ($(id).checked = !!st[k])); renderMaBoxes(); };
+  $("c-left").checked = !!st.left; $("c-left").onchange = () => { st.left = $("c-left").checked; SS("left", st.left); draw(true); };
   indBoxes.forEach((c) => (c.onchange = () => { st.ind[c.dataset.ind] = c.checked; SS("ind", st.ind); draw(true); }));
   // indicator templates: save the whole set (MAs, panels, my indicators) under a name
   const tpls = LS("tpl", {});
   const renderTpl = () => { const sel = $("tpl-sel"); sel.length = 1; Object.keys(tpls).forEach((n) => { const o = sel.appendChild(document.createElement("option")); o.value = n; o.textContent = n; }); $("tpl-del").disabled = !sel.value; };
   $("tpl-name").addEventListener("input", () => ($("tpl-save").disabled = !$("tpl-name").value.trim()));
   $("tpl-name").addEventListener("keydown", (e) => { e.stopPropagation(); if (e.key === "Enter") $("tpl-save").click(); });
-  $("tpl-save").onclick = () => { const n = $("tpl-name").value.trim(); if (!n) return; tpls[n] = JSON.parse(JSON.stringify({ ma: st.ma, vol: st.vol, rs: st.rs, trades: st.trades, info: st.info, ind: st.ind })); SS("tpl", tpls); $("tpl-name").value = ""; $("tpl-save").disabled = true; renderTpl(); $("tpl-sel").value = n; $("tpl-del").disabled = false; };
-  $("tpl-sel").onchange = () => { const t = tpls[$("tpl-sel").value]; $("tpl-del").disabled = !t; if (!t) return; ["ma", "vol", "rs", "trades", "info", "ind"].forEach((k) => { if (t[k] != null) { st[k] = JSON.parse(JSON.stringify(t[k])); SS(k, st[k]); } }); syncBoxes(); draw(true); };
+  $("tpl-save").onclick = () => { const n = $("tpl-name").value.trim(); if (!n) return; tpls[n] = JSON.parse(JSON.stringify({ ma: st.ma, vol: st.vol, rs: st.rs, trades: st.trades, info: st.info, ind: st.ind, left: st.left })); SS("tpl", tpls); $("tpl-name").value = ""; $("tpl-save").disabled = true; renderTpl(); $("tpl-sel").value = n; $("tpl-del").disabled = false; };
+  $("tpl-sel").onchange = () => { const t = tpls[$("tpl-sel").value]; $("tpl-del").disabled = !t; if (!t) return; ["ma", "vol", "rs", "trades", "info", "ind", "left"].forEach((k) => { if (t[k] != null) { st[k] = JSON.parse(JSON.stringify(t[k])); SS(k, st[k]); } }); syncBoxes(); draw(true); };
   $("tpl-del").onclick = () => { const n = $("tpl-sel").value; if (!n) return; delete tpls[n]; SS("tpl", tpls); renderTpl(); };
   syncBoxes(); renderTpl();
 
