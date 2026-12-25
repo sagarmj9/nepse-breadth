@@ -105,6 +105,12 @@ section.card h2 { margin: 0 0 2px; font-size: 13px; text-transform: uppercase; l
 .form textarea { min-height: 38px; resize: vertical; }
 .form .wide { grid-column: span 2; }
 .btn.primary { background: var(--accent); color: var(--bg); border-color: var(--accent); }
+/* every clickable button lights up blue under the mouse; × buttons turn red and say "Delete" */
+.btn { transition: background .15s, color .15s, border-color .15s, box-shadow .15s; }
+.btn:not(:disabled):hover, .themes button:hover, .seg button:hover { background: #1784C7; color: #fff; border-color: #1784C7; box-shadow: 0 0 0 3px rgba(23,132,199,.25); }
+.btn.del { position: relative; }
+.btn.del:hover { background: #d93a3a; border-color: #d93a3a; color: #fff; box-shadow: 0 0 0 3px rgba(217,58,58,.25); }
+.btn.del[data-tip]:hover::after { content: attr(data-tip); position: absolute; bottom: calc(100% + 6px); left: 50%; transform: translateX(-50%); background: #d93a3a; color: #fff; font-size: 11px; font-weight: 600; padding: 3px 8px; border-radius: 6px; white-space: nowrap; pointer-events: none; z-index: 5; }
 .btn.arm:disabled, .btn.primary.arm:disabled { background: var(--surface-2); color: var(--text-muted); border-color: var(--border); cursor: not-allowed; opacity: .7; }
 .btn.arm.ready { background: #1f9e88; color: #fff; border-color: #1f9e88; font-weight: 600; box-shadow: 0 0 0 3px rgba(31,158,136,.22); animation: armpulse 1.6s ease-out 2; }
 @keyframes armpulse { 0% { box-shadow: 0 0 0 0 rgba(31,158,136,.55); } 100% { box-shadow: 0 0 0 10px rgba(31,158,136,0); } }
@@ -317,7 +323,7 @@ section.card h2.hold-title { font-family: var(--serif); font-weight: 700; letter
       <button class="btn" id="exp" type="button">Export backup (JSON)</button>
       <button class="btn" id="expcsv" type="button">Export trades (CSV)</button>
       <label class="btn" style="display:inline-block">Import backup / Coda CSV<input id="imp" type="file" accept=".json,.csv" hidden></label>
-      <button class="btn" id="wipe" type="button">Delete all</button>
+      <button class="btn del" id="wipe" type="button">Delete all</button>
     </div>
   </section>
 
@@ -920,7 +926,7 @@ section.card h2.hold-title { font-family: var(--serif); font-weight: 700; letter
     const chk = () => { const ok = inputs.every((i) => String(i.value).trim() !== "" && (i.type !== "number" || +i.value !== 0)); b.disabled = !ok; b.classList.toggle("ready", ok); };
     inputs.forEach((i) => { i.addEventListener("input", chk); i.addEventListener("change", chk); }); chk(); b._arm = chk; return b;
   }
-  function btn(td, label, fn) { const b = td.appendChild(el("button", { class: "btn small", type: "button" }, label)); b.onclick = fn; b.style.marginLeft = "3px"; return b; }
+  function btn(td, label, fn) { const b = td.appendChild(el("button", { class: "btn small" + (label === "×" ? " del" : ""), type: "button" }, label)); if (label === "×") { b.dataset.tip = "Delete"; b.setAttribute("aria-label", "Delete"); } b.onclick = fn; b.style.marginLeft = "3px"; return b; }
 
   function renderStats(closedAll, dd) {
     const S = $("stats"); S.textContent = "";
