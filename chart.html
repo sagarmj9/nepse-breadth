@@ -130,6 +130,12 @@ header { display: flex; align-items: center; justify-content: space-between; gap
 .wlr .x { border: 0; background: none; color: var(--text-muted); cursor: pointer; font-size: 14px; padding: 0; }
 .wlr .x:hover { color: #c0262d; }
 .wlnote { font-size: 12px; color: var(--text-muted); padding: 10px; }
+.evl { position: absolute; height: 0; z-index: 4; pointer-events: none; }
+.evd { position: absolute; width: 16px; height: 16px; margin: -8px 0 0 -8px; border-radius: 50%; font: 700 9.5px/16px system-ui, sans-serif; text-align: center; color: #fff; pointer-events: auto; cursor: default; box-shadow: 0 0 0 1.5px var(--surface-1); }
+.evd.up { background: var(--surface-1) !important; border: 1.5px dashed currentColor; line-height: 13px; width: 16px; height: 16px; box-sizing: border-box; box-shadow: none; }
+.evd:hover { transform: scale(1.25); }
+.evtip { position: absolute; z-index: 30; display: none; max-width: 260px; padding: 7px 9px; border-radius: 8px; background: var(--surface-1); border: 1px solid var(--border); box-shadow: 0 4px 14px rgba(0,0,0,.18); font-size: 12px; line-height: 1.45; pointer-events: none; }
+.evtip b { font-weight: 650; } .evtip .k { color: var(--text-secondary); font-size: 11px; }
 .chartbox { position: relative; border: 1px solid var(--border); border-radius: 12px; overflow: hidden; background: var(--surface-1); padding-left: 44px; }
 /* left drawing bar, like TradingView's (our own style) */
 .ltb { position: absolute; left: 0; top: 0; bottom: 0; width: 44px; z-index: 5; overflow-y: auto; scrollbar-width: none; display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 6px 0; border-right: 1px solid var(--border); background: var(--surface-1); overflow-y: auto; }
@@ -280,6 +286,7 @@ button, .btn, input, select, textarea { transition: background-color .15s ease, 
         <label class="chk"><input type="checkbox" id="c-vol"> Deep Volume (Nitin style) <button type="button" class="btn mini" id="dvs-open" title="Deep Volume settings">⚙ Settings</button></label>
         <label class="chk"><input type="checkbox" id="c-rs"> RS line vs NEPSE</label>
         <label class="chk"><input type="checkbox" id="c-trades"> My trades (buy/sell arrows, stop)</label>
+        <label class="chk"><input type="checkbox" id="c-ev"> Events: dividend, bonus, right (bottom of chart)</label>
         
         <div class="k">My indicators (from NepseAlpha)</div>
         <label class="chk"><input type="checkbox" data-ind="pdot"> <i style="background:#9c27b0"></i> Purple Dot (move 5%+ on 200K+ volume)</label>
@@ -347,7 +354,7 @@ button, .btn, input, select, textarea { transition: background-color .15s ease, 
         <button type="button" id="clear" title="Remove all drawings on this stock">🗑</button>
       </div>
       <div class="scbtns" id="scbtns"><button type="button" id="sc-a" title="Auto: fit the data to the screen">A</button><button type="button" id="sc-l" title="Logarithmic price scale">L</button></div>
-      <div class="legend" id="legend"></div><div class="vlab" id="vlab"></div><div id="chart"></div>
+      <div class="legend" id="legend"></div><div class="vlab" id="vlab"></div><div id="chart"></div><div class="evl" id="evl"></div><div class="evtip" id="evtip"></div>
       <div class="selbar" id="selbar" role="toolbar" aria-label="Selected drawing"></div>
       <input id="textbox" class="textbox" maxlength="60" placeholder="Type, then Enter" hidden>
       <div class="rangebar"><div id="ranges"><button type="button" data-r="1M">1M</button><button type="button" data-r="3M">3M</button><button type="button" data-r="6M">6M</button><button type="button" data-r="YTD">YTD</button><button type="button" data-r="1Y">1Y</button><button type="button" data-r="2Y">2Y</button><button type="button" data-r="5Y">5Y</button><button type="button" data-r="ALL">All</button></div>
@@ -419,7 +426,7 @@ button, .btn, input, select, textarea { transition: background-color .15s ease, 
     snort: true, snortX: 3, snortTop: 35, snortCol: "#9c27b0", power: true, powerVol: 500000, powerMove: 5, powerUp: "#2e7d32", powerDn: "#c62828", powerDnShow: true,
     info: true, rvolLen: 50, rvolFmt: "pct", udLen: 50, tov: true, tovLen: 20 };
   const st = { sym: LS("sym", "NABIL"), tf: LS("tf", EMB === "1" ? "W" : EMB === "2" ? "M" : "D"), ma: LS("ma", { 10: true, 20: true, 30: true, 40: true, 50: true, 200: true }),
-    vol: LS("vol", true), rs: LS("rs", true), ind: LS("ind", { pdot: true, fast: false, w52: true, rvol: false, bforce: false, dma: false, dhl: false }), left: LS("left", true), ctype: LS("ctype", "candles"), adj: LS("adj", true), hid: LS("hid", {}), cmp: LS("cmp", []), cfg: LS("cfg", { up: "", dn: "", grid: true, cross: 0, lastLine: true }), dvs: Object.assign({}, DVS0, LS("dvs", {})), magnet: LS("magnet", false), hideDraw: LS("hideDraw", false), trades: LS("trades", true), info: LS("info", true), draw: LS("draw", {}), span: LS("span", { D: 140, W: 80, M: 60 }), lines: LS("lines", {}) };
+    vol: LS("vol", true), rs: LS("rs", true), ev: LS("ev", true), ind: LS("ind", { pdot: true, fast: false, w52: true, rvol: false, bforce: false, dma: false, dhl: false }), left: LS("left", true), ctype: LS("ctype", "candles"), adj: LS("adj", true), hid: LS("hid", {}), cmp: LS("cmp", []), cfg: LS("cfg", { up: "", dn: "", grid: true, cross: 0, lastLine: true }), dvs: Object.assign({}, DVS0, LS("dvs", {})), magnet: LS("magnet", false), hideDraw: LS("hideDraw", false), trades: LS("trades", true), info: LS("info", true), draw: LS("draw", {}), span: LS("span", { D: 140, W: 80, M: 60 }), lines: LS("lines", {}) };
   // an indicator is drawn when it is switched on and not hidden with the legend's eye
   const on = (k) => !st.hid[k] && (k === "vol" ? st.vol : k === "rs" ? st.rs : k === "ma" ? true : !!st.ind[k]);
   let ALL = [], SYMS = [], P26 = null, IDX = null, bars = [], cut = null, timer = null, placing = false, lineObjs = [];
@@ -491,6 +498,49 @@ button, .btn, input, select, textarea { transition: background-color .15s ease, 
   let ADJ = null;
   const loadAdj = () => (ADJ ? Promise.resolve() : fetch("data/adj.json", { cache: "no-cache" }).then((r) => (r.ok ? r.json() : {})).catch(() => ({})).then((j) => { ADJ = j || {}; }));
   const adjF = (s, d) => { let f = 1; if (st.adj && ADJ && ADJ[s]) ADJ[s].forEach(([ed, k]) => { if (d < ed) f *= k; }); return f; };
+  // corporate events (data/events.json, made by the daily events job from ShareSansar): small dots along the bottom of the price pane
+  let EVD = null;
+  const loadEv = () => (EVD ? Promise.resolve(EVD) : fetch("data/events.json", { cache: "no-cache" }).then((r) => (r.ok ? r.json() : {})).catch(() => ({})).then((j) => (EVD = (j && j.ev) || {})));
+  const EVC = { D: "#1565c0", B: "#7b1fa2", R: "#e65100" };
+  const fmtD = (d) => { if (!d) return ""; const [y, m, dd] = d.split("-"); return +dd + " " + "Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec".split(" ")[+m - 1] + " " + y; };
+  const wdays = (a, b) => { let n = 0; const d = new Date(a + "T00:00:00Z"), e = new Date(b + "T00:00:00Z"); while (d < e) { d.setUTCDate(d.getUTCDate() + 1); const w = d.getUTCDay(); if (w !== 0 && w !== 6) n++; } return n; };
+  function evText(e, up) {
+    const [bc, k] = e; let h;
+    if (k === "D") { const parts = []; if (e[2]) parts.push(e[2] + "% bonus"); if (e[3]) parts.push(e[3] + "% cash"); h = "<b>" + (e[2] ? "Bonus" + (e[3] ? " + cash dividend" : "") : "Cash dividend") + "</b><br>" + parts.join(" + ") + (e[5] ? ' <span class="k">FY ' + e[5] + "</span>" : ""); }
+    else h = "<b>Right share " + e[2] + "</b><br>at Rs " + e[3] + (e[4] ? '<br><span class="k">Apply ' + fmtD(e[4]) + (e[5] ? " to " + fmtD(e[5]) : "") + "</span>" : "");
+    h += "<br>" + (bc ? (up ? "<b>Coming:</b> book close " : "Book close ") + fmtD(bc) : "<b>Coming:</b> book close date not set yet" + (k === "D" && e[4] ? '<br><span class="k">Announced ' + fmtD(e[4]) + "</span>" : ""));
+    return h;
+  }
+  function evDraw() {
+    const L = $("evl"), tip = $("evtip"); if (!L) return; L.textContent = ""; tip.style.display = "none";
+    if (!st.ev || !bars.length || !ALL.length) return;
+    if (!EVD) { loadEv().then(() => evDraw()); return; }
+    const list = EVD[st.sym]; if (!list || !list.length) return;
+    const ce = $("chart"); L.style.left = ce.offsetLeft + "px"; L.style.top = ce.offsetTop + "px"; L.style.width = ce.clientWidth + "px";
+    const ts = chart.timeScale(), lw = chart.priceScale("left").width() || 0, pw = ts.width();
+    const pane0 = chart.panes()[0], ph = pane0 && pane0.getHeight ? pane0.getHeight() : ce.clientHeight;
+    const lastAll = ALL[ALL.length - 1].time, n = bars.length, per = st.tf === "W" ? 5 : st.tf === "M" ? 21 : 1;
+    const stale = (() => { const d = new Date(lastAll + "T00:00:00Z"); d.setUTCDate(d.getUTCDate() - 150); return d.toISOString().slice(0, 10); })();
+    const stack = {};
+    list.forEach((e) => {
+      const [bc, k] = e; const ann = k === "D" ? e[4] : e[4];
+      if (!bc && (!ann || ann < stale)) return; // an old announcement that never got a date
+      const up = !bc || bc > lastAll; let idx;
+      if (!up) { if (bc < bars[0].time || bc > bars[n - 1].time) { if (bc > bars[n - 1].time) idx = n - 1; else return; } else { let lo = 0, hi = n - 1; while (lo < hi) { const m = (lo + hi + 1) >> 1; if (bars[m].time <= bc) lo = m; else hi = m - 1; } idx = lo; } }
+      else idx = n - 1 + Math.max(1, Math.ceil((bc ? wdays(lastAll, bc) : 3) / per)) + (cut != null ? 0 : 0);
+      if (cut != null && up) return; // replay: the future is hidden
+      const x = ts.logicalToCoordinate(idx); if (x == null || x < 0 || x > pw) return;
+      const lvl = (stack[idx] = (stack[idx] || 0) + 1) - 1 + (x > pw - 70 ? 1 : 0); // keep clear of the A / L buttons
+      const kind = k === "R" ? "R" : e[2] ? "B" : "D";
+      const d = document.createElement("div"); d.className = "evd" + (up ? " up" : ""); d.textContent = kind;
+      d.style.left = Math.round(lw + x) + "px"; d.style.top = Math.round(ph - 12 - lvl * 19) + "px";
+      if (up) d.style.color = EVC[kind]; else d.style.background = EVC[kind];
+      d.onmouseenter = () => { tip.innerHTML = evText(e, up); tip.style.display = "block"; const bx = d.offsetLeft + L.offsetLeft, by = d.offsetTop + L.offsetTop; const tw = tip.offsetWidth, th = tip.offsetHeight, W = L.parentElement.clientWidth; tip.style.left = Math.max(4, Math.min(W - tw - 4, bx - tw / 2)) + "px"; tip.style.top = Math.max(4, by - th - 14) + "px"; };
+      d.onmouseleave = () => (tip.style.display = "none");
+      L.appendChild(d);
+    });
+  }
+  { let raf = 0; const again = () => { if (raf) return; raf = requestAnimationFrame(() => { raf = 0; evDraw(); }); }; window.__evAgain = again; window.addEventListener("resize", again); }
   function adjusted(s, raw) {
     if (!st.adj || !ADJ || !ADJ[s] || !ADJ[s].length) return raw;
     return raw.map((b) => { const f = adjF(s, b.time); return f === 1 ? b : { time: b.time, open: b.open * f, high: b.high * f, low: b.low * f, close: b.close * f, volume: b.volume / f }; });
@@ -631,10 +681,11 @@ button, .btn, input, select, textarea { transition: background-color .15s ease, 
     if (keepRange && range) chart.timeScale().setVisibleLogicalRange(range);
     else { const span = st.span[st.tf] || 140; chart.timeScale().setVisibleLogicalRange({ from: bars.length - span, to: bars.length + 5 }); }
     if (typeof drawCmp === "function" && st.cmp.length) drawCmp();
-    legend(null); renderDet();
+    legend(null); renderDet(); if (typeof evDraw === "function") evDraw();
     $("rpinfo").textContent = cut != null && bars.length ? "Replay at " + bars[bars.length - 1].time + " · " + (full.length - n) + " bars hidden" : "";
   }
   chart.timeScale().subscribeVisibleLogicalRangeChange((r) => {
+    if (window.__evAgain) window.__evAgain();
     if (!r || !bars.length) return; const span = Math.round(r.to - r.from - 5);
     if (span > 10 && span !== st.span[st.tf]) { st.span[st.tf] = span; SS("span", st.span); }
   });
@@ -770,10 +821,10 @@ button, .btn, input, select, textarea { transition: background-color .15s ease, 
       lab.appendChild(document.createTextNode(" " + n + (st.tf === "D" ? "" : st.tf))); c.onchange = () => { st.ma[n] = c.checked; SS("ma", st.ma); draw(true); };
     });
   }
-  [["c-vol", "vol"], ["c-rs", "rs"], ["c-trades", "trades"]].forEach(([id, k]) => { $(id).checked = !!st[k]; $(id).onchange = () => { st[k] = $(id).checked; SS(k, st[k]); draw(true); }; });
+  [["c-vol", "vol"], ["c-rs", "rs"], ["c-trades", "trades"], ["c-ev", "ev"]].forEach(([id, k]) => { $(id).checked = !!st[k]; $(id).onchange = () => { st[k] = $(id).checked; SS(k, st[k]); draw(true); }; });
 
   const indBoxes = [...document.querySelectorAll("[data-ind]")];
-  const syncBoxes = () => { indBoxes.forEach((c) => (c.checked = !!st.ind[c.dataset.ind])); [["c-vol", "vol"], ["c-rs", "rs"], ["c-trades", "trades"], ["c-left", "left"]].forEach(([id, k]) => ($(id).checked = !!st[k])); renderMaBoxes(); };
+  const syncBoxes = () => { indBoxes.forEach((c) => (c.checked = !!st.ind[c.dataset.ind])); [["c-vol", "vol"], ["c-rs", "rs"], ["c-trades", "trades"], ["c-ev", "ev"], ["c-left", "left"]].forEach(([id, k]) => ($(id).checked = !!st[k])); renderMaBoxes(); };
   $("c-left").checked = !!st.left; $("c-left").onchange = () => { st.left = $("c-left").checked; SS("left", st.left); draw(true); };
   indBoxes.forEach((c) => (c.onchange = () => { st.ind[c.dataset.ind] = c.checked; SS("ind", st.ind); draw(true); }));
   // indicator templates: save the whole set (MAs, panels, my indicators) under a name

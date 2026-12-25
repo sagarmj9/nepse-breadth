@@ -4,9 +4,6 @@ on:
   schedule:
     - cron: '30 12 * * *'   # 18:15 Nepal time, after the daily price update
   workflow_dispatch:
-  push:
-    branches: [chart-events]
-    paths: ['scripts/events.py', '.github/workflows/events.yml']
 
 permissions:
   contents: write
