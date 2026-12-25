@@ -105,6 +105,9 @@ section.card h2 { margin: 0 0 2px; font-size: 13px; text-transform: uppercase; l
 .form textarea { min-height: 38px; resize: vertical; }
 .form .wide { grid-column: span 2; }
 .btn.primary { background: var(--accent); color: var(--bg); border-color: var(--accent); }
+.btn.arm:disabled, .btn.primary.arm:disabled { background: var(--surface-2); color: var(--text-muted); border-color: var(--border); cursor: not-allowed; opacity: .7; }
+.btn.arm.ready { background: #1f9e88; color: #fff; border-color: #1f9e88; font-weight: 600; box-shadow: 0 0 0 3px rgba(31,158,136,.22); animation: armpulse 1.6s ease-out 2; }
+@keyframes armpulse { 0% { box-shadow: 0 0 0 0 rgba(31,158,136,.55); } 100% { box-shadow: 0 0 0 10px rgba(31,158,136,0); } }
 .btn.small { padding: 2px 8px; font-size: 12px; }
 .calc { margin-top: 10px; font-size: 13px; color: var(--text-secondary); }
 .calc b { color: var(--text-primary); }
@@ -807,7 +810,7 @@ section.card h2.hold-title { font-family: var(--serif); font-weight: 700; letter
     const l1 = addf.appendChild(el("label", null, "Date")); const sd = l1.appendChild(el("input", { type: "date" })); sd.value = P.lastDate || today();
     const l2 = addf.appendChild(el("label", null, "New stop")); const sp = l2.appendChild(el("input", { type: "number", step: "0.01" }));
     const aa = addf.appendChild(el("div", { class: "actions" }));
-    btn(aa, "Add stop move", () => { if (!+sp.value) return; addStop(t, sd.value || today(), +sp.value); sp.value = ""; drawStops(); });
+    armBtn(btn(aa, "Add stop move", () => { if (!+sp.value) return; addStop(t, sd.value || today(), +sp.value); sp.value = ""; drawStops(); }), [sd, sp]);
 
     // buys and sells side by side
     const keepText = () => { t.entry = fEntry.value; t.grade = fGrade.value; t.weak = fWeak.value; t.notes = fWhy.value.trim(); t.plan = fPlan.value.trim();
@@ -829,10 +832,10 @@ section.card h2.hold-title { font-family: var(--serif); font-weight: 700; letter
     const bo = bx.appendChild(el("div", { class: "calc" }));
     const bupd = () => { const v = +bp.value * +bq.value; bo.textContent = v ? "Costs Rs " + rs2(buyTotal(v)) + " with charges. New average cost " + rs2((k.cost + buyTotal(v)) / (k.qty + +bq.value)) + "." : ""; };
     [bp, bq].forEach((i) => i.addEventListener("input", bupd));
-    btn(bx.appendChild(el("div", { class: "actions" })), "Add buy", () => {
+    armBtn(btn(bx.appendChild(el("div", { class: "actions" })), "Add buy", () => {
       const p = +bp.value, q = Math.round(+bq.value); if (!p || !q || !bd.value) { toast("Enter date, price and quantity"); return; }
       t.adds = t.adds || []; t.adds.push({ date: bd.value, price: p, qty: q }); toast("Buy added"); reopen();
-    });
+    }), [bd, bp, bq]);
     // sells
     const sx = dg.appendChild(el("div", { class: "dsec" })); sx.appendChild(el("b", null, "Sells (" + k.openQty + " still open)"));
     const stt = sx.appendChild(el("table", { class: "mini-t" })); head(stt, ["", "Date", "Days held", "Price", "Qty", "Exit tactic", "P/L", ""]);
@@ -851,10 +854,10 @@ section.card h2.hold-title { font-family: var(--serif); font-weight: 700; letter
         const net = sellNetBeforeTax(p * q), basis = k.nbp * q, gain = net - basis, tax = gain > 0 ? gain * cgtRate(sd2.value, daysBetween(t.date, sd2.value)) : 0;
         so.textContent = "You receive Rs " + rs2(net - tax) + ". Profit on this sell: Rs " + rs(net - tax - basis) + "."; };
       [sp2, sq2, sd2].forEach((i) => i.addEventListener("input", supd)); supd();
-      btn(sx.appendChild(el("div", { class: "actions" })), "Add sell", () => {
+      armBtn(btn(sx.appendChild(el("div", { class: "actions" })), "Add sell", () => {
         const p = +sp2.value, q = Math.round(+sq2.value); if (!p || !q || q > k.openQty || !sd2.value) { toast("Check price and quantity"); return; }
         t.exits = t.exits || []; t.exits.push({ date: sd2.value, price: p, qty: q, tactic: stc.value }); toast("Sell added"); reopen();
-      });
+      }), [sd2, sp2, sq2]);
     }
     // bonus, right and cash dividend (book closure)
     const cx = P_.appendChild(el("div", { class: "dsec" })); cx.appendChild(el("b", null, "Bonus, right and dividend"));
@@ -910,6 +913,12 @@ section.card h2.hold-title { font-family: var(--serif); font-weight: 700; letter
       const td = tr.appendChild(el("td", c && c !== "l" ? { class: c } : c === "l" ? { class: "l" } : null));
       if (href) { const a = td.appendChild(el("a", { href, target: "_blank", rel: "noopener" }, v)); a.style.color = "inherit"; a.style.fontWeight = "600"; } else td.textContent = v;
     });
+  }
+  // a button that stays grey and unclickable until every input it needs has a value, then turns green
+  function armBtn(b, inputs) {
+    b.classList.add("arm");
+    const chk = () => { const ok = inputs.every((i) => String(i.value).trim() !== "" && (i.type !== "number" || +i.value !== 0)); b.disabled = !ok; b.classList.toggle("ready", ok); };
+    inputs.forEach((i) => { i.addEventListener("input", chk); i.addEventListener("change", chk); }); chk(); b._arm = chk; return b;
   }
   function btn(td, label, fn) { const b = td.appendChild(el("button", { class: "btn small", type: "button" }, label)); b.onclick = fn; b.style.marginLeft = "3px"; return b; }
 
@@ -1053,9 +1062,9 @@ section.card h2.hold-title { font-family: var(--serif); font-weight: 700; letter
     save(); resetForm(); render(); toast("Trade saved");
   });
   $("f-cancel").onclick = resetForm;
-  function resetForm() { editing = null; $("tradeForm").reset(); $("f-date").value = today(); $("formTitle").textContent = "Add a trade"; $("f-cancel").hidden = true; $("f-calc").textContent = ""; }
+  function resetForm() { editing = null; $("tradeForm").reset(); $("f-date").value = today(); $("formTitle").textContent = "Add a trade"; $("f-cancel").hidden = true; $("f-calc").textContent = ""; if ($("f-save")._arm) $("f-save")._arm(); }
   function editTrade(t) {
-    editing = t; $("f-sym").value = t.sym; $("f-date").value = t.date; $("f-price").value = t.price; $("f-qty").value = t.qty;
+    editing = t; $("f-sym").value = t.sym; $("f-date").value = t.date; $("f-price").value = t.price; $("f-qty").value = t.qty; if ($("f-save")._arm) $("f-save")._arm();
     $("f-stop").value = t.stop ?? ""; $("f-entry").value = t.entry || "SS"; $("f-notes").value = t.notes || "";
     $("formTitle").textContent = "Edit trade: " + t.sym; $("f-cancel").hidden = false; liveCalc(); $("tradeForm").scrollIntoView({ behavior: "smooth" });
   }
@@ -1068,7 +1077,7 @@ section.card h2.hold-title { font-family: var(--serif); font-weight: 700; letter
     const l0 = f.appendChild(el("label", null, "Date")); const dt = l0.appendChild(el("input", { type: "date" })); dt.value = P.lastDate || today();
     const lab = f.appendChild(el("label", null, "New stop")); const inp = lab.appendChild(el("input", { type: "number", step: "0.01" })); inp.value = t.curStop || t.stop || "";
     const a = f.appendChild(el("div", { class: "actions" }));
-    btn(a, "Save", () => { if (!+inp.value) return; addStop(t, dt.value || today(), +inp.value); box.textContent = ""; toast("Stop moved · saved in the stop history"); });
+    armBtn(btn(a, "Save", () => { if (!+inp.value) return; addStop(t, dt.value || today(), +inp.value); box.textContent = ""; toast("Stop moved · saved in the stop history"); }), [dt, inp]);
     btn(a, "Cancel", () => (box.textContent = ""));
     d.appendChild(el("p", { class: "note" }, "Each move is kept, so the trade chart and diary show every trailing stop. Use Sell only when you actually sell."));
   }
@@ -1089,12 +1098,13 @@ section.card h2.hold-title { font-family: var(--serif); font-weight: 700; letter
     };
     [price, qty, date].forEach((i) => i.addEventListener("input", upd)); upd();
     const a = d.appendChild(el("div", { class: "actions" }));
-    btn(a, "Save sell", () => {
+    const sellB = btn(a, "Save sell", () => {
       const q = Math.round(+qty.value), p = +price.value;
       if (!p || !q || q > k.openQty) { toast("Check price and quantity"); return; }
       t.exits = t.exits || []; t.exits.push({ date: date.value, price: p, qty: q, tactic: tac.value });
       t.weak = weak.value; t.lesson = les.value.trim(); save(); box.textContent = ""; render(); toast("Sell saved");
     });
+    armBtn(sellB, [date, price, qty]);
     btn(a, "Cancel", () => (box.textContent = ""));
     d.scrollIntoView({ behavior: "smooth", block: "nearest" });
   }
@@ -1121,7 +1131,9 @@ section.card h2.hold-title { font-family: var(--serif); font-weight: 700; letter
   $("s-cap").addEventListener("change", () => { J.capital = +$("s-cap").value || 0; save(); render(); });
   $("s-start").addEventListener("change", () => { J.start = $("s-start").value; save(); render(); });
   $("s-depdate").value = today();
-  $("s-adddep").onclick = () => { const a = +$("s-dep").value; if (!a) return; J.cash.push({ date: $("s-depdate").value || today(), amt: a }); $("s-dep").value = ""; save(); render(); };
+  $("s-adddep").onclick = () => { const a = +$("s-dep").value; if (!a) return; J.cash.push({ date: $("s-depdate").value || today(), amt: a }); $("s-dep").value = ""; $("s-adddep")._arm(); save(); render(); };
+  armBtn($("s-adddep"), [$("s-dep"), $("s-depdate")]);
+  armBtn($("f-save"), [$("f-sym"), $("f-price"), $("f-qty")]);
   function renderDeps() {
     const d = $("deps"); d.textContent = "";
     if (!J.cash.length) { d.textContent = "No deposits or withdrawals yet."; return; }
