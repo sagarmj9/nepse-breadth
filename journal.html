@@ -256,7 +256,8 @@ section.card h2.hold-title { font-family: var(--serif); font-weight: 700; letter
       <div><canvas id="mo"></canvas><div class="legend"><span>Monthly return %</span></div></div>
     </div>
     <h2 style="margin-top:16px">Returns vs NEPSE</h2>
-    <div class="table-wrap" style="margin-top:8px"><table id="hor"></table></div>
+    <canvas id="hor" style="width:100%;height:250px;display:block;margin-top:6px"></canvas>
+    <div class="legend"><span><i style="background:var(--teal)"></i>You (red when negative)</span><span><i style="background:#9a9a94"></i>NEPSE</span></div>
   </section>
 
   <section class="card" id="holdings">
@@ -1065,18 +1066,32 @@ section.card h2.hold-title { font-family: var(--serif); font-weight: 700; letter
     });
   }
   function renderHorizons() {
-    const T = $("hor"); if (!T) return; T.textContent = "";
-    if (CURVE.length < 2) { T.appendChild(el("tbody")).appendChild(el("tr")).appendChild(el("td", { class: "empty" }, "Appears after your first trade.")); return; }
-    head(T, ["Period", "You", "NEPSE", "Difference"]);
-    const tb = T.appendChild(el("tbody")), last = CURVE[CURVE.length - 1], ld = new Date(last.d + "T00:00:00Z");
-    [["1 day", 0, 1], ["1 week", 7], ["1 month", 30], ["3 months", 91], ["6 months", 182], ["1 year", 365], ["Since start", null]].forEach(([lab, days, bars]) => {
+    const cv = $("hor"); if (!cv) return; const [g, W, H] = setupCanvas(cv);
+    const mut = css("--text-muted"), grid = css("--border"), up = css("--teal"), dn = css("--clay"), ink = css("--text-primary"), ng = "#9a9a94";
+    if (CURVE.length < 2) { g.fillStyle = mut; g.fillText("Appears after your first trade.", 10, 20); return; }
+    const last = CURVE[CURVE.length - 1], ld = new Date(last.d + "T00:00:00Z");
+    const rows = [["1D", 0, 1], ["1W", 7], ["1M", 30], ["3M", 91], ["6M", 182], ["1Y", 365], ["Since start", null]].map(([lab, days, bars]) => {
       let base;
       if (bars) base = CURVE[CURVE.length - 1 - bars];
       else if (days == null) base = CURVE[0];
-      else { const t0 = new Date(ld); t0.setUTCDate(t0.getUTCDate() - days); const iso = t0.toISOString().slice(0, 10); if (iso < CURVE[0].d) base = null; else base = CURVE.filter((c) => c.d <= iso).pop(); }
-      if (!base) { cells(tb.appendChild(el("tr")), [[lab, "l"], ["–"], ["–"], ["–"]]); return; }
-      const y = (last.idx / base.idx - 1) * 100, n = (last.nepse / base.nepse - 1) * 100;
-      cells(tb.appendChild(el("tr")), [[lab, "l"], [pct(y, 2), cls(Math.round(y * 100) / 100)], [pct(n, 2), cls(Math.round(n * 100) / 100)], [pct(y - n, 2), cls(Math.round((y - n) * 100) / 100)]]);
+      else { const t0 = new Date(ld); t0.setUTCDate(t0.getUTCDate() - days); const iso = t0.toISOString().slice(0, 10); base = iso < CURVE[0].d ? null : CURVE.filter((c) => c.d <= iso).pop(); }
+      return base ? { lab, y: (last.idx / base.idx - 1) * 100, n: (last.nepse / base.nepse - 1) * 100 } : { lab, y: null, n: null };
+    });
+    const vals = rows.flatMap((r) => [r.y, r.n]).filter((v) => v != null);
+    const mx = Math.max(1, ...vals.map(Math.abs)) * 1.2, T = 16, B = 34, L = 40;
+    const Y = (v) => T + ((mx - v) / (2 * mx)) * (H - T - B), gw = (W - L) / rows.length;
+    g.font = "10px system-ui, sans-serif";
+    const step = mx > 10 ? 5 : mx > 4 ? 2 : 1;
+    for (let v = -Math.floor(mx / step) * step; v <= mx; v += step) { g.strokeStyle = v ? grid : mut; g.beginPath(); g.moveTo(L - 4, Y(v)); g.lineTo(W, Y(v)); g.stroke(); g.fillStyle = mut; g.fillText(v + "%", 2, Y(v) + 3); }
+    rows.forEach((r, i) => {
+      const x = L + i * gw, bw = Math.min(42, gw * 0.32);
+      g.fillStyle = ink; g.font = "600 12px system-ui, sans-serif"; g.textAlign = "center"; g.fillText(r.lab, x + gw / 2, H - 12);
+      if (r.y == null) { g.fillStyle = mut; g.font = "11px system-ui, sans-serif"; g.fillText("not enough history", x + gw / 2, Y(0) - 6); g.textAlign = "left"; return; }
+      [[r.y, r.y >= 0 ? up : dn, x + gw / 2 - bw - 2], [r.n, ng, x + gw / 2 + 2]].forEach(([v, col, xx]) => {
+        g.fillStyle = col; const y0 = Y(0), y1 = Y(v); g.fillRect(xx, Math.min(y0, y1), bw, Math.max(1, Math.abs(y1 - y0)));
+        g.fillStyle = mut; g.font = "10px system-ui, sans-serif"; g.fillText((v > 0 ? "+" : v < 0 ? "−" : "") + Math.abs(v).toFixed(2), xx + bw / 2, v >= 0 ? y1 - 4 : y1 + 11);
+      });
+      g.textAlign = "left";
     });
   }
   function priceOn(sym, d) {
