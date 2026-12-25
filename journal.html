@@ -419,13 +419,13 @@ section.card h2.hold-title { font-family: var(--serif); font-weight: 700; letter
     const B = buysOf(t); let cost = 0, qty = 0;
     B.forEach((b) => { cost += buyCost(b); qty += b.qty; });
     const nbp = cost / qty, nbp1 = buyTotal(t.price * t.qty) / t.qty; // average cost of all buys, and of the first buy
-    let soldQty = 0, realized = 0, proceeds = 0, lastSell = "";
+    let soldQty = 0, realized = 0, proceeds = 0, sellNet = 0, lastSell = "";
     (t.exits || []).forEach((x) => {
       const v = x.price * x.qty, basis = nbp * x.qty, net = sellNetBeforeTax(v);
       const held = daysBetween(t.date, x.date), gain = net - basis;
       const tax = gain > 0 ? gain * cgtRate(x.date, held) : 0;
       x._pl = net - tax - basis; x._net = net - tax;
-      soldQty += x.qty; realized += x._pl; proceeds += x._net;
+      soldQty += x.qty; realized += x._pl; proceeds += x._net; sellNet += net;
       if (x.date > lastSell) lastSell = x.date;
     });
     const div = (t.events || []).filter((e) => e.type === "dividend").reduce((a, e) => a + (+e.amt || 0), 0);
@@ -448,7 +448,7 @@ section.card h2.hold-title { font-family: var(--serif); font-weight: 700; letter
     const openRisk = openQty > 0 && curStop != null ? nbp * openQty - sellNetBeforeTax(curStop * openQty) : null;
     const total = realized + (unreal || 0);
     return {
-      cost, cost1: nbp1 * t.qty, be, nbp, nbp1, qty, nbuys: B.filter((b) => !b.kind).length, div, openQty, soldQty, realized, unreal, mv, risk, openRisk, close, lastSell, proceeds,
+      cost, cost1: nbp1 * t.qty, be, nbp, nbp1, qty, nbuys: B.filter((b) => !b.kind).length, div, openQty, soldQty, realized, unreal, mv, risk, openRisk, close, lastSell, proceeds, sellNet, openCost: nbp * openQty,
       status: openQty > 0 ? "OPEN" : "CLOSED", total, roi: (total / cost) * 100,
       r: risk ? total / risk : null, slPct: stop != null ? ((nbp1 - stop) / nbp1) * 100 : null,
       days: daysBetween(t.date, openQty > 0 ? today() : lastSell),
@@ -524,15 +524,15 @@ section.card h2.hold-title { font-family: var(--serif); font-weight: 700; letter
     const pctOf = (v) => (cap ? (v / cap) * 100 : 0);
     const noStop = open.filter((x) => !(+x.t.curStop || +x.t.stop));
     if (noStop.length) W.push(["HIGH", "No stop set: " + noStop.map((x) => x.t.sym).join(", "), "Your downside is unknown. Set an initial stop."]);
-    const big = open.filter((x) => pctOf(x.k.mv) > 25);
-    if (big.length) W.push(["HIGH", "Position too big: " + big.map((x) => x.t.sym + " " + pctOf(x.k.mv).toFixed(0) + "%").join(", "), "More than 25% of your trading capital in one stock."]);
+    const big = open.filter((x) => pctOf(x.k.openCost) > 25);
+    if (big.length) W.push(["HIGH", "Position too big: " + big.map((x) => x.t.sym + " " + pctOf(x.k.openCost).toFixed(0) + "%").join(", "), "More than 25% of your trading capital in one stock."]);
     const deep = open.filter((x) => x.k.close != null && x.k.close <= x.k.nbp * 0.8);
     if (deep.length) W.push(["HIGH", "20%+ below cost: " + deep.map((x) => x.t.sym + " " + pct(((x.k.close - x.k.nbp) / x.k.nbp) * 100)).join(", "), "The stop was not respected. Decide: exit, or write down why you hold."]);
     const stale = open.filter((x) => x.k.total < 0 && x.k.days > 60);
     if (stale.length) W.push(["MEDIUM", "Old losers still held: " + stale.map((x) => x.t.sym + " " + x.k.days + "d").join(", "), "Losing and held more than 60 days. Dead money."]);
     const below = open.filter((x) => { const h = P.hist[x.t.sym]; if (!h || h.length < 20) return false; let s2 = 0; for (let i = h.length - 20; i < h.length; i++) s2 += h[i][1]; return h[h.length - 1][1] < s2 / 20; });
     if (below.length) W.push(["MEDIUM", "Below the 20-day average: " + below.map((x) => x.t.sym).join(", "), "Price is under its 20 SMA. Check if the trade still works."]);
-    const sec = {}; open.forEach((x) => { const k = P.sec[x.t.sym] || "Other"; sec[k] = (sec[k] || 0) + x.k.mv; });
+    const sec = {}; open.forEach((x) => { const k = P.sec[x.t.sym] || "Other"; sec[k] = (sec[k] || 0) + x.k.openCost; });
     Object.keys(sec).filter((k) => pctOf(sec[k]) > 25 && open.length > 1).forEach((k) => W.push(["MEDIUM", "Sector too heavy: " + k + " " + pctOf(sec[k]).toFixed(0) + "%", "More than 25% of your trading capital in one sector."]));
     const orisk = open.reduce((a, x) => a + Math.max(0, x.k.openRisk || 0), 0);
     if (pctOf(orisk) > 5) W.push(["MEDIUM", "Open risk " + pctOf(orisk).toFixed(1) + "% of capital", "If every stop is hit you lose more than 5%."]);
@@ -583,18 +583,18 @@ section.card h2.hold-title { font-family: var(--serif); font-weight: 700; letter
     const atCost = open.filter((x) => (x.k.close ?? x.t.price) >= x.k.nbp || ((x.t.curStop || x.t.stop) && +(x.t.curStop || x.t.stop) >= x.k.nbp));
     $("hold-sub").textContent = open.length + " open positions · as of " + fmtDate(P.lastDate) + " close";
     const H = $("htiles");
-    H.appendChild(tile("Invested", capNow ? ((mv / capNow) * 100).toFixed(1) + "%" : "–", "of capital"));
+    H.appendChild(tile("Invested", capNow ? ((openCost / capNow) * 100).toFixed(1) + "%" : "–", "Rs " + rs(openCost) + " put in · worth " + (capNow ? ((mv / capNow) * 100).toFixed(1) + "%" : "–") + " today"));
     H.appendChild(tile("Positions", String(open.length), atCost.length + " at cost or better"));
     H.appendChild(tile("Open risk", capNow ? ((Math.max(0, openRisk) / capNow) * 100).toFixed(2) + "%" : "–", "if every stop is hit", openRisk > 0 ? "down" : "up"));
     const bookR = open.reduce((a, x) => a + (x.k.r || 0), 0);
     H.appendChild(tile("Return", capNow ? pct((unreal / capNow) * 100, 2) : "–", "on capital · " + rfmt(bookR) + "R", cls(unreal)));
     open.forEach((x) => $("dots").appendChild(el("i", { class: atCost.includes(x) ? "g" : "" })));
-    // sector exposure: market value by sector as % of capital
+    // sector exposure: money put in (net buy value) by sector as % of capital
     const HS = $("hsec"); HS.textContent = "";
     if (open.length && capNow) {
-      const bySec = {}; open.forEach(({ t, k }) => { const sc = P.sec[t.sym] || "Other"; bySec[sc] = (bySec[sc] || 0) + k.mv; });
+      const bySec = {}; open.forEach(({ t, k }) => { const sc = P.sec[t.sym] || "Other"; bySec[sc] = (bySec[sc] || 0) + k.openCost; });
       const rowsS = Object.entries(bySec).sort((a, b) => b[1] - a[1]); const top = Math.max(...rowsS.map((r) => r[1]));
-      HS.appendChild(el("div", { class: "k" }, "Sector exposure · % of capital"));
+      HS.appendChild(el("div", { class: "k" }, "Sector exposure · money put in, % of capital"));
       rowsS.forEach(([sc, v]) => {
         const r = HS.appendChild(el("div", { class: "sr" })); r.appendChild(el("span", { class: "sn" }, sc));
         const b = r.appendChild(el("span", { class: "sb" })).appendChild(el("i")); b.style.width = (v / top) * 100 + "%";
@@ -604,7 +604,7 @@ section.card h2.hold-title { font-family: var(--serif); font-weight: 700; letter
     }
     if (!open.length) O.appendChild(el("tbody")).appendChild(el("tr")).appendChild(el("td", { class: "empty" }, "No open trades. Add one below."));
     else {
-      head(O, ["R", "Name", "Qty", "Net buy", "Break-even", "Last", "Initial SL", "Trailing SL", "Size", "Open risk", "Return", ""]);
+      head(O, ["R", "Name", "Qty", "Net buy", "Net buy value", "Break-even", "Last", "Initial SL", "Trailing SL", "Size", "Open risk", "Return", ""]);
       const tb = O.appendChild(el("tbody"));
       let sumR = 0;
       open.sort((a, b) => (b.k.r ?? -99) - (a.k.r ?? -99)).forEach(({ t, k }) => {
@@ -614,13 +614,13 @@ section.card h2.hold-title { font-family: var(--serif); font-weight: 700; letter
         const nm = tr.appendChild(el("td", { class: "l nm" })); const a = nm.appendChild(el("a", { href: "chart.html?s=" + encodeURIComponent(t.sym) }));
         a.appendChild(el("b", null, t.sym)); a.style.color = "inherit"; a.style.textDecoration = "none"; nm.appendChild(el("small", null, (t.entry || "swing") + " · " + k.days + "D"));
         const orisk = k.openRisk != null ? k.openRisk : null;
-        cells(tr, [[k.openQty + (k.soldQty ? " / " + k.qty : "")], [rs2(k.nbp)]]);
+        cells(tr, [[k.openQty + (k.soldQty ? " / " + k.qty : "")], [rs2(k.nbp)], [rs(k.openCost)]]);
         const beTd = tr.appendChild(el("td", { class: "betd", title: "Sell at this price and you get back exactly what you paid, after buy and sell charges. Move your trailing SL here to make the trade risk-free." }, rs2(k.be)));
         if (k.close != null) beTd.appendChild(el("small", { class: "slp " + (k.close >= k.be ? "up" : "") }, k.close >= k.be ? "last is " + pct(((k.close - k.be) / k.be) * 100) + " above" : "needs " + pct(((k.be - k.close) / k.close) * 100)));
         cells(tr, [[k.close != null ? rs2(k.close) : "–"]]);
         slCell(tr, t.stop, k.nbp1, true); slCell(tr, t.curStop && +t.curStop !== +t.stop ? t.curStop : null, k.be, false, "break-even");
-        cells(tr, [
-          [capNow ? ((k.mv / capNow) * 100).toFixed(1) + "%" : "–"]]);
+        const szTd = tr.appendChild(el("td", { title: "Money put in (net buy value) as % of trading capital. Small line = what it is worth at today's price." }, capNow ? ((k.openCost / capNow) * 100).toFixed(1) + "%" : "–"));
+        if (capNow && k.close != null) szTd.appendChild(el("small", { class: "slp" }, "now " + ((k.mv / capNow) * 100).toFixed(1) + "%"));
         const orTd = tr.appendChild(el("td"));
         if (orisk == null) orTd.textContent = "no stop"; else if (orisk <= 0.5) { orTd.textContent = "breakeven"; orTd.className = "be"; } else orTd.textContent = ((orisk / capNow) * 100).toFixed(2) + "%";
         const ret = capNow ? (k.total / capNow) * 100 : null; cells(tr, [[pct(ret, 2), cls(Math.round((ret || 0) * 100) / 100)]]);
@@ -629,15 +629,15 @@ section.card h2.hold-title { font-family: var(--serif); font-weight: 700; letter
         mini(t, k, capNow);
       });
       const tf = O.appendChild(el("tfoot")).appendChild(el("tr"));
-      cells(tf, [[rfmt(sumR), "l"], ["book · " + open.length + " open", "l"], [""], [""], [""], [""], [""], [""],
-        [capNow ? ((mv / capNow) * 100).toFixed(1) + "%" : "–"], [capNow ? ((Math.max(0, openRisk) / capNow) * 100).toFixed(2) + "%" : "–"], [capNow ? pct((unreal / capNow) * 100, 2) : "–", cls(unreal)], [""]]);
+      cells(tf, [[rfmt(sumR), "l"], ["book · " + open.length + " open", "l"], [""], [""], ["Rs " + rs(openCost)], [""], [""], [""], [""],
+        [capNow ? ((openCost / capNow) * 100).toFixed(1) + "%" : "–"], [capNow ? ((Math.max(0, openRisk) / capNow) * 100).toFixed(2) + "%" : "–"], [capNow ? pct((unreal / capNow) * 100, 2) : "–", cls(unreal)], [""]]);
     }
 
     // closed
     const C = $("closed"); C.textContent = "";
     if (!closed.length) C.appendChild(el("tbody")).appendChild(el("tr")).appendChild(el("td", { class: "empty" }, "No closed trades yet."));
     else {
-      head(C, ["Stock", "Bought", "Sold", "Days", "Qty", "Size", "Risk", "Net buy", "Avg sell", "P/L (Rs)", "ROI", "On capital", "R", "Initial SL", "Trailing SL", "Entry", "Exit", "Weak area", "Lesson", ""]);
+      head(C, ["Stock", "Bought", "Sold", "Days", "Qty", "Size", "Risk", "Net buy", "Avg sell", "Net buy value", "Net sell value", "P/L (Rs)", "ROI", "On capital", "R", "Initial SL", "Trailing SL", "Entry", "Exit", "Weak area", "Lesson", ""]);
       const tb = C.appendChild(el("tbody"));
       closed.sort((a, b) => b.k.lastSell.localeCompare(a.k.lastSell)).forEach(({ t, k }) => {
         const tr = tb.appendChild(el("tr"));
@@ -646,7 +646,7 @@ section.card h2.hold-title { font-family: var(--serif); font-weight: 700; letter
         if (t.hist) tr.className = "oldtr";
         cells(tr, [
           [t.sym, "l"], [fmtDate(t.date)], [fmtDate(k.lastSell)], [t.exits.length > 1 ? (Math.round(k.avgDays * 10) / 10) + " avg (" + Math.min(...t.exits.map((x) => daysBetween(t.date, x.date))) + "–" + k.days + ")" : k.days], [k.qty + (k.nbuys > 1 || t.exits.length > 1 ? " (" + [k.nbuys > 1 ? k.nbuys + " buys" : "", t.exits.length > 1 ? t.exits.length + " sells" : ""].filter(Boolean).join(", ") + ")" : "")],
-          [capB ? ((k.cost1 / capB) * 100).toFixed(1) + "%" : "–"], [capB && k.risk ? ((k.risk / capB) * 100).toFixed(2) + "%" : "–"], [rs2(k.nbp)], [rs2(avgSell)], [rs(k.total), cls(k.total)],
+          [capB ? ((k.cost1 / capB) * 100).toFixed(1) + "%" : "–"], [capB && k.risk ? ((k.risk / capB) * 100).toFixed(2) + "%" : "–"], [rs2(k.nbp)], [rs2(avgSell)], [rs(k.cost)], [rs(k.sellNet)], [rs(k.total), cls(k.total)],
           [pct(k.roi), cls(k.roi)], [cap ? pct((k.total / cap) * 100, 2) : "–", cls(k.total)], [k.r != null ? k.r.toFixed(1) : "–", cls(k.r)],
         ]);
         slCell(tr, t.stop, k.nbp1, true); slCell(tr, t.curStop && +t.curStop !== +t.stop ? t.curStop : null, k.nbp, false);
