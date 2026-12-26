@@ -180,7 +180,7 @@ header { display: flex; align-items: center; justify-content: space-between; gap
 .vlab .dvgear:hover { background: color-mix(in srgb, #1784C7 18%, transparent); color: var(--text-primary); }
 .btn.mini { font-size: 11.5px; padding: 1px 7px; min-height: 0; margin-left: 6px; }
 /* Deep Volume settings window */
-.dvs { position: fixed; z-index: 60; left: 50%; top: 70px; transform: translateX(-50%); width: min(460px, 94vw); max-height: calc(100vh - 100px); overflow: auto; border: 1px solid var(--border); border-radius: 12px; background: var(--surface-1); box-shadow: 0 18px 50px rgba(0,0,0,.25); font-size: 13px; }
+.dvs { position: fixed; z-index: 60; left: 50%; top: 70px; transform: translateX(-50%); width: min(460px, 94vw); max-height: calc(100vh - 100px); overflow: auto; border: 1px solid var(--border); border-radius: 12px; background: var(--surface-1); box-shadow: 0 18px 50px rgba(0,0,0,.25); font-size: 14px; color: var(--text-primary); }
 .dvs[hidden] { display: none; }
 .dvs header { position: sticky; top: 0; display: flex; align-items: center; justify-content: space-between; padding: 12px 16px; border-bottom: 1px solid var(--border); background: var(--surface-1); margin: 0; }
 .dvs header b { font-size: 15px; }
@@ -188,11 +188,12 @@ header { display: flex; align-items: center; justify-content: space-between; gap
 .dvs .tabs button { border: 0; background: none; padding: 6px 10px; border-radius: 7px; cursor: pointer; color: var(--text-secondary); font: inherit; }
 .dvs .tabs button[aria-pressed=true] { background: color-mix(in srgb, #1784C7 14%, transparent); color: var(--text-primary); font-weight: 600; }
 .dvs .body { padding: 10px 16px 14px; display: grid; gap: 9px; }
-.dvs .row { display: flex; align-items: center; justify-content: space-between; gap: 12px; color: var(--text-secondary); }
+.dvs .row { display: flex; align-items: center; justify-content: space-between; gap: 12px; color: var(--text-primary); }
+.dvs .row input[type=checkbox] { width: 17px; height: 17px; accent-color: #1784C7; }
 .dvs .row input[type=number] { width: 84px; font: inherit; padding: 3px 6px; border: 1px solid var(--border); border-radius: 6px; background: var(--surface-1); color: var(--text-primary); }
 .dvs .row select { font: inherit; padding: 3px 6px; border: 1px solid var(--border); border-radius: 6px; background: var(--surface-1); color: var(--text-primary); }
 .dvs .row input[type=color] { width: 36px; height: 24px; border: 1px solid var(--border); border-radius: 5px; padding: 0; background: none; cursor: pointer; }
-.dvs .h { font-weight: 600; color: var(--text-primary); margin-top: 6px; font-size: 12.5px; }
+.dvs .h { font-weight: 600; color: var(--text-primary); margin-top: 8px; font-size: 13px; text-transform: uppercase; letter-spacing: .04em; opacity: .8; }
 .dvs .hint { font-size: 11.5px; color: var(--text-muted); margin-top: -5px; }
 .dvs footer { display: flex; justify-content: space-between; gap: 8px; padding: 10px 16px; border-top: 1px solid var(--border); position: sticky; bottom: 0; background: var(--surface-1); }
 /* A and L on the price scale, like TradingView */
@@ -469,7 +470,7 @@ button, .btn, input, select, textarea { transition: background-color .15s ease, 
 
   function applyColors() {
     const up = st.cfg.up || css("--cup"), dn = st.cfg.dn || css("--cdn"), txt = css("--text-secondary"), grid = css("--border"), bg = css("--surface-1");
-    chart.applyOptions({ layout: { background: { type: "solid", color: bg }, textColor: txt }, grid: { vertLines: { color: grid + "66", visible: st.cfg.grid !== false }, horzLines: { color: grid + "88", visible: st.cfg.grid !== false } }, crosshair: { mode: st.cfg.cross || 0 } });
+    chart.applyOptions({ layout: { background: { type: "solid", color: bg }, textColor: txt, fontSize: 12, panes: { separatorColor: grid, separatorHoverColor: "rgba(23,132,199,.35)", enableResize: true } }, grid: { vertLines: { color: grid + "66", visible: st.cfg.grid !== false }, horzLines: { color: grid + "88", visible: st.cfg.grid !== false } }, crosshair: { mode: st.cfg.cross || 0 } });
     const see = st.ctype === "candles" || st.ctype === "ha", T = "rgba(0,0,0,0)";
     candles.applyOptions({ priceLineVisible: st.cfg.lastLine !== false, priceLineStyle: 2 });
     candles.applyOptions(see ? { upColor: up, downColor: dn, borderUpColor: up, borderDownColor: dn, wickUpColor: up, wickDownColor: dn, lastValueVisible: true } : { upColor: T, downColor: T, borderUpColor: T, borderDownColor: T, wickUpColor: T, wickDownColor: T, lastValueVisible: true });
