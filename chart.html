@@ -125,13 +125,17 @@ header { display: flex; align-items: center; justify-content: space-between; gap
 .wl[hidden] { display: none !important; }
 .wl { border: 1px solid var(--border); border-radius: 12px; background: var(--surface-1); display: flex; flex-direction: column; height: calc(var(--fitH, 72vh) + var(--fx, 36px) + var(--xh, 0px)); overflow: hidden; }
 .wlh { display: flex; flex-wrap: wrap; gap: 6px; padding: 8px; border-bottom: 1px solid var(--border); align-items: center; }
-.wlh select { flex: 1; min-width: 0; font: inherit; font-size: 13px; padding: 5px 6px; border: 1px solid var(--border); border-radius: 8px; background: var(--surface-1); color: var(--text-primary); }
+.wlh select { flex: 1 1 100%; min-width: 0; font: inherit; font-size: 13px; padding: 5px 6px; border: 1px solid var(--border); border-radius: 8px; background: var(--surface-1); color: var(--text-primary); }
 .wlh .btn { padding: 4px 9px; }
 .wlh input { flex: 1; min-width: 0; font: inherit; font-size: 13px; padding: 4px 8px; border: 1px solid var(--border); border-radius: 8px; background: var(--surface-1); color: var(--text-primary); }
 .wlcols, .wlr { display: grid; grid-template-columns: 14px 1fr 70px 60px 16px; gap: 4px; padding: 4px 10px; font-size: 13px; font-variant-numeric: tabular-nums; align-items: center; }
 .objr { display: flex; align-items: center; gap: 8px; padding: 6px 10px; border-bottom: 1px solid var(--border); cursor: pointer; font-size: 13px; } .objr:hover { background: color-mix(in srgb, #1784C7 10%, transparent); } .objr.on { background: color-mix(in srgb, #1784C7 18%, transparent); }
 .objr i { width: 10px; height: 10px; border-radius: 3px; flex: none; } .objr span { flex: 1; } .objr small { color: var(--text-muted); } .objr.hid span { opacity: .45; text-decoration: line-through; }
 .objr button { border: 0; background: none; cursor: pointer; padding: 1px 4px; border-radius: 4px; color: var(--text-secondary); } .objr button:hover { background: #1784C7; color: #fff; }
+.wlsec { display: flex; align-items: center; gap: 6px; padding: 5px 8px; font-size: 11.5px; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; color: var(--text-secondary); background: color-mix(in srgb, var(--text-primary) 5%, transparent); border-bottom: 1px solid var(--border); cursor: pointer; }
+.wlsec span { flex: 1; } .wlsec small { font-weight: 400; color: var(--text-muted); } .wlsec .wlfold { border: 0; background: none; cursor: pointer; color: inherit; padding: 0 2px; } .wlsec .x { border: 0; background: none; cursor: pointer; color: var(--text-muted); opacity: 0; } .wlsec:hover .x { opacity: 1; }
+.wlsecin { font: inherit; text-transform: none; flex: 1; padding: 1px 4px; border: 1px solid #1784C7; border-radius: 4px; background: var(--surface-1); color: var(--text-primary); }
+.wlr.dragging { opacity: .4; } .dropto { box-shadow: inset 0 2px 0 #1784C7; }
 .wlcols [data-sort] { cursor: pointer; user-select: none; } .wlcols [data-sort]:hover { color: #1784C7; }
 .wlcols { color: var(--text-muted); font-size: 11.5px; border-bottom: 1px solid var(--border); }
 .wlcols span:nth-child(n+3), .wlr span:nth-child(3), .wlr span:nth-child(4) { text-align: right; }
@@ -246,7 +250,9 @@ html.emb #chart { height: 100vh !important; }
 .mgrid > .chartbox { padding-left: 0; }
 .mgrid .ifr { position: relative; }
 .mgrid .ifr::after, .mgrid > .chartbox::after { content: ""; position: absolute; inset: 0; pointer-events: none; border-radius: 12px; }
-#sync { display: none; } .layout-on #sync { display: inline-flex; }
+.favbar { display: inline-flex; gap: 3px; } .favbar:empty { display: none; } .favbar .fq { padding: 4px 8px; min-width: 0; } .favbar .fq.cur { background: #1784C7; color: #fff; border-color: #1784C7; }
+.mlist .mstar { margin-left: auto; padding: 0 4px; color: var(--text-muted); cursor: pointer; } .mlist .mstar.on { color: #f5a623; } .mlist button { display: flex; align-items: center; gap: 8px; width: 100%; }
+#sync-wrap { display: none; } .layout-on #sync-wrap { display: inline-flex; } #sync-pop { min-width: 260px; right: 0; left: auto; } #sync-pop label { display: flex; gap: 8px; align-items: center; padding: 3px 0; }
 .legend { position: absolute; left: 12px; top: 8px; z-index: 3; font-size: 12.5px; pointer-events: none; line-height: 1.55; font-variant-numeric: tabular-nums; }
 .lrow { display: flex; align-items: center; gap: 0; width: max-content; border-radius: 5px; padding: 0 4px 0 0; pointer-events: auto; }
 .lrow:hover { background: color-mix(in srgb, var(--surface-1) 85%, transparent); outline: 1px solid var(--border); }
@@ -339,6 +345,7 @@ button, .btn, input, select, textarea { transition: background-color .15s ease, 
         <div class="k">Moving averages</div><div id="mas"></div>
         <div class="k">Panels</div>
         <label class="chk"><input type="checkbox" id="c-vol"> Deep Volume (Nitin style) <button type="button" class="btn mini" id="dvs-open" title="Deep Volume settings">⚙ Settings</button></label>
+        <label class="chk"><input type="checkbox" data-ind="pvol"> Volume (plain, TradingView default: green / red bars)</label>
         <label class="chk"><input type="checkbox" id="c-rs"> RS line vs NEPSE</label>
         <label class="chk"><input type="checkbox" id="c-trades"> My trades (buy/sell arrows, stop)</label>
         <label class="chk"><input type="checkbox" id="c-ev"> Events: dividend, bonus, right (bottom of chart)</label>
@@ -357,7 +364,12 @@ button, .btn, input, select, textarea { transition: background-color .15s ease, 
           <input id="tpl-name" placeholder="Template name" maxlength="30"><button class="btn" id="tpl-save" type="button" disabled>Save</button><button class="btn" id="tpl-del" type="button" title="Delete the chosen template" disabled>Delete</button></div>
       </div>
     </div>
-    <button class="btn" id="sync" type="button" aria-pressed="false" title="Sync symbol across charts">🔗</button>
+    <span class="rel" id="sync-wrap"><button class="btn" id="sync" type="button" aria-pressed="false" title="Sync between charts (like TradingView)">🔗</button>
+      <div class="pop2" id="sync-pop"><div class="k" style="margin:0 0 4px">Sync in layout</div>
+        <label><input type="checkbox" data-sync="sym"> Symbol</label><label><input type="checkbox" data-sync="tf"> Interval (D / W / M)</label>
+        <label><input type="checkbox" data-sync="xh"> Crosshair</label><label><input type="checkbox" data-sync="time"> Time (scroll and zoom)</label>
+        <label><input type="checkbox" data-sync="range"> Date range (1M, 3M…)</label><label><input type="checkbox" data-sync="draw"> Drawings (show at once on the other charts)</label>
+        <div class="hint">Each chart keeps its own indicators and settings. Click a chart first: the top bar and ƒx Indicators then work on that chart.</div></div></span>
     <select id="layout" class="btn" aria-label="Chart layout" title="Layout: 1, 2 or 4 charts"><option value="1">▣ 1 chart</option><option value="l2">◫ 2 side by side</option><option value="l2v">⊟ 2 stacked</option><option value="l4">⊞ 4 charts</option></select>
     <select id="ctype" class="btn" aria-label="Chart type" title="Chart type"><option value="candles">🕯 Candles</option><option value="ha">Heikin Ashi</option><option value="bars">Bars</option><option value="line">Line</option><option value="area">Area</option></select>
     <select id="tpl-quick" class="btn" aria-label="Indicator template" title="Indicator templates: pick one to switch"><option value="">Templates ▾</option></select>
@@ -425,6 +437,7 @@ button, .btn, input, select, textarea { transition: background-color .15s ease, 
         <select id="wl-sel" aria-label="Choose a list"></select>
         <button class="btn" id="wl-add" type="button" title="Add the stock on the chart to this list">+ Add</button>
         <button class="btn" id="wl-new" type="button" title="Make a new list">New list</button>
+        <button class="btn" id="wl-sec" type="button" title="Add a section title to this list (drag stocks under it)">+ Section</button>
         <span id="wl-newbox" style="display:none;width:100%;gap:6px"><input id="wl-name" placeholder="List name" maxlength="30"><button class="btn" id="wl-ok" type="button">Save</button></span>
       </div>
       <div class="wlcols"><span></span><span data-sort="s" title="Sort by symbol">Symbol</span><span data-sort="c" title="Sort by last price">Last</span><span data-sort="chg" title="Sort by change %">Chg%</span><span></span></div>
@@ -470,10 +483,14 @@ button, .btn, input, select, textarea { transition: background-color .15s ease, 
   const root = document.documentElement, $ = (id) => document.getElementById(id);
   const EMB = new URLSearchParams(location.search).get("embed"); // "1".."3" = extra chart in the 2 / 4 chart layout
   if (EMB) document.documentElement.classList.add("emb");
-  const OWN = ["sym", "tf", "cmp", "ps", "ctype"]; // each layout chart keeps these for itself
+  // each chart of a 2 / 4 chart layout keeps these for itself, like TradingView: stock, timeframe, type, and its own indicators + settings
+  const boxSel = (i) => (i.dataset.ind ? '[data-ind="' + i.dataset.ind + '"]' : i.dataset.ma ? '[data-ma="' + i.dataset.ma + '"]' : i.id ? "#" + i.id : null);
+  const OWN = ["sym", "tf", "cmp", "ps", "ctype", "ma", "vol", "rs", "trades", "ev", "info", "ind", "hid", "place", "ip", "porder", "pscale", "pside", "dvs", "left", "lfold", "pcol", "psz", "maLab", "adj", "pvolMa"];
   const key = (k) => "chart_" + (EMB && OWN.includes(k) ? "e" + EMB + "_" : "") + k;
-  const LS = (k, d) => { try { const v = JSON.parse(localStorage.getItem(key(k))); return v == null ? d : v; } catch (e) { return d; } };
-  const SS = (k, v) => { try { localStorage.setItem(key(k), JSON.stringify(v)); } catch (e) {} if (k === "draw" && window.__objR) setTimeout(window.__objR, 0); };
+  const LS = (k, d) => { try { let v = JSON.parse(localStorage.getItem(key(k)));
+      if (v == null && EMB && OWN.includes(k) && !["sym", "tf"].includes(k)) v = JSON.parse(localStorage.getItem("chart_" + k)); // a new extra chart starts with the main chart's indicators
+      return v == null ? d : v; } catch (e) { return d; } };
+  const SS = (k, v) => { try { localStorage.setItem(key(k), JSON.stringify(v)); } catch (e) {} if (k === "draw" && window.__objR) setTimeout(window.__objR, 0); if ((k === "draw" || k === "lines") && window.__drSync) window.__drSync(); };
   const css = (n) => getComputedStyle(root).getPropertyValue(n).trim();
 
   // theme (shared with the other pages)
@@ -495,7 +512,7 @@ button, .btn, input, select, textarea { transition: background-color .15s ease, 
     paint: false, paintPP: true, paintHV: true, paintUp: true, paintDn: true, paintDry: true, paintKeep: true, snort: true, snortBg: false, snortX: 3, snortTop: 35, snortCol: "#9c27b0", snortBgCol: "#9c27b0", power: true, powerVol: 500000, powerMove: 5, powerOp: 13, powerUp: "#2e7d32", powerDn: "#c62828", powerDnShow: true,
     info: true, rvolLen: 50, rvolFmt: "pct", udLen: 50, tov: true, tovLen: 20 };
   const st = { sym: LS("sym", "NABIL"), tf: LS("tf", EMB === "1" ? "W" : EMB === "2" ? "M" : "D"), ma: LS("ma", { 10: true, 20: true, 30: true, 40: true, 50: true, 200: true }),
-    vol: LS("vol", true), rs: LS("rs", true), ev: LS("ev", true), ind: LS("ind", { pdot: true, fast: false, w52: true, rvol: false, bforce: false, dma: false, dhl: false }), left: LS("left", true), maLab: LS("maLab", true), lfold: LS("lfold", false), psz: LS("psz", {}), pcol: LS("pcol", {}), pmax: null, wmark: LS("wmark", true), place: LS("place", { rvol: "left", bforce: "left" }), ip: migIp(LS("ip", {}), LS("ocol", {})), porder: LS("porder", []), pscale: LS("pscale", {}), pside: LS("pside", {}), ofade: LS("ofade", 0.55), ctype: LS("ctype", "candles"), adj: LS("adj", true), hid: LS("hid", {}), cmp: LS("cmp", []), cfg: LS("cfg", { up: "", dn: "", grid: true, cross: 0, lastLine: true }), dvs: migDvs(Object.assign({}, DVS0, LS("dvs", {}))), magnet: LS("magnet", false), hideDraw: LS("hideDraw", false), trades: LS("trades", true), info: LS("info", true), draw: LS("draw", {}), span: LS("span", { D: 140, W: 80, M: 60 }), lines: LS("lines", {}) };
+    vol: LS("vol", true), rs: LS("rs", true), ev: LS("ev", true), ind: LS("ind", { pdot: true, fast: false, w52: true, rvol: false, bforce: false, dma: false, dhl: false }), left: LS("left", true), maLab: LS("maLab", true), pvolMa: LS("pvolMa", false), lfold: LS("lfold", false), psz: LS("psz", {}), pcol: LS("pcol", {}), pmax: null, wmark: LS("wmark", true), place: LS("place", { rvol: "left", bforce: "left" }), ip: migIp(LS("ip", {}), LS("ocol", {})), porder: LS("porder", []), pscale: LS("pscale", {}), pside: LS("pside", {}), ofade: LS("ofade", 0.55), ctype: LS("ctype", "candles"), adj: LS("adj", true), hid: LS("hid", {}), cmp: LS("cmp", []), cfg: LS("cfg", { up: "", dn: "", grid: true, cross: 0, lastLine: true }), dvs: migDvs(Object.assign({}, DVS0, LS("dvs", {}))), magnet: LS("magnet", false), hideDraw: LS("hideDraw", false), trades: LS("trades", true), info: LS("info", true), draw: LS("draw", {}), span: LS("span", { D: 140, W: 80, M: 60 }), lines: LS("lines", {}) };
   // an indicator is drawn when it is switched on and not hidden with the legend's eye
   const on = (k) => !st.hid[k] && (k === "vol" ? st.vol : k === "rs" ? st.rs : k === "ma" ? true : !!st.ind[k]);
   let paneKeys = ["price", "vol"], lastF = [];
@@ -692,7 +709,8 @@ button, .btn, input, select, textarea { transition: background-color .15s ease, 
       const src = ha || bars, painted = src.map((b, i) => { const k = kind(vi[i]); const c = k && S["paint" + k] ? vi[i].c : S.paintKeep ? null : grey; return c ? Object.assign({}, b, { color: c, borderColor: c, wickColor: c }) : b; });
       if (st.ctype === "bars") altBars.setData(painted.map((b) => (b.color ? { time: b.time, open: b.open, high: b.high, low: b.low, close: b.close, color: b.color } : b))); else candles.setData(painted);
     }
-    vol.setData(on("vol") ? bars.map((b, i) => ({ time: b.time, value: b.volume, color: vi[i].c })) : []);
+    const pv = !on("vol") && on("pvol"); // TradingView's plain Volume: green up day / red down day, optional 20-day average
+    vol.setData(on("vol") ? bars.map((b, i) => ({ time: b.time, value: b.volume, color: vi[i].c })) : pv ? bars.map((b, i) => ({ time: b.time, value: b.volume, color: b.close >= (i ? bars[i - 1].close : b.open) ? "rgba(8,153,129,.5)" : "rgba(242,54,69,.5)" })) : []);
     // labels like the NepseAlpha script: latest HVE / HVY / HVQ with the volume, and Y / Q on new lowest volumes
     const vm = [];
     if (on("vol")) {
@@ -705,7 +723,8 @@ button, .btn, input, select, textarea { transition: background-color .15s ease, 
     vm.sort((a, b) => a.time.localeCompare(b.time)); volMarkers.setMarkers(vm);
     { const S = st.dvs, a = (c, al) => { const h = c.replace("#", ""); return "rgba(" + parseInt(h.slice(0, 2), 16) + "," + parseInt(h.slice(2, 4), 16) + "," + parseInt(h.slice(4, 6), 16) + "," + al + ")"; };
       volBg.setData(on("vol") ? bars.map((b, i) => { const x = vi[i]; let c = null; if (x.snort && S.snortBg) c = a(S.snortBgCol || S.snortCol, 0.16); else if (x.power === "up") c = a(S.powerUp, (S.powerOp || 13) / 100); else if (x.power === "dn" && S.powerDnShow) c = a(S.powerDn, (S.powerOp || 13) / 100); return c ? { time: b.time, value: 1, color: c } : { time: b.time }; }) : []); }
-    volAvg.applyOptions({ visible: st.dvs.avgLine });
+    volAvg.applyOptions({ visible: pv ? !!st.pvolMa : st.dvs.avgLine });
+    if (pv) { const n = 20, out = bars.map((b, i) => { if (i < n - 1) return { time: b.time }; let t = 0; for (let k = i - n + 1; k <= i; k++) t += bars[k].volume; return { time: b.time, value: t / n }; }); volAvg.setData(out); } else
     volAvg.setData(on("vol") ? bars.map((b, i) => (va[i] != null ? { time: b.time, value: va[i] } : { time: b.time })) : []);
     // moving averages
     const cl = bars.map((b) => b.close);
@@ -872,7 +891,7 @@ button, .btn, input, select, textarea { transition: background-color .15s ease, 
   function sizePanes2() { // stretch factors: volume ~18%, RS ~11% (only when on), each indicator panel 110px, price gets the rest
     const H = $("chart").clientHeight, PN = chart.panes(), rsOn = on("rs"), nx = Math.max(0, PN.length - 2 - (rsOn ? 1 : 0));
     const each = nx ? Math.max(56, Math.min(110, H * 0.32 / nx)) : 0;
-    const vol = on("vol") ? Math.max(60, H * (nx > 2 ? 0.14 : 0.18)) : 4, rs = rsOn ? Math.max(46, H * 0.1) : 0;
+    const vol = on("vol") || on("pvol") ? Math.max(60, H * (nx > 2 ? 0.14 : 0.18)) : 4, rs = rsOn ? Math.max(46, H * 0.1) : 0;
     const f = PN.map((_, i) => (i === 0 ? 0 : i === 1 ? vol : rsOn && i === 2 ? rs : each));
     PN.forEach((_, i) => { const u = st.psz[paneKeys[i]]; if (i && u) f[i] = Math.min(u, H * 0.6); if (i && st.pcol[paneKeys[i]]) f[i] = 22; });
     f[0] = Math.max(120, H - f.slice(1).reduce((a, c) => a + c, 0));
@@ -981,6 +1000,8 @@ button, .btn, input, select, textarea { transition: background-color .15s ease, 
     const indRow = (k, label, val, col) => { if (!st.ind[k]) return; const r = row(k, label, () => { st.ind[k] = false; SS("ind", st.ind); }); if (val != null && !st.hid[k]) { const v = add(r, val); if (col) v.style.color = col; } };
     // ⚙ on hover opens that indicator's settings (Inputs / Style / Placement), double-click the name does the same, like TradingView
     const igear = (k) => { const r = L.lastChild, ic = r && r.querySelector(".lic"); if (!ic) return; const g = document.createElement("button"); g.type = "button"; g.textContent = "⚙"; g.title = "Settings"; g.onclick = (e) => { e.stopPropagation(); openInd(k); }; ic.insertBefore(g, ic.firstChild); const nm = r.querySelector(".ln"); if (nm) nm.ondblclick = () => openInd(k); return ic; };
+    if (st.ind.pvol) { indRow("pvol", on("vol") ? "Volume (hidden while Deep Volume is on)" : "Volume", st.hid.pvol ? null : fmtV(b.volume)); const r = L.lastChild, ic = r && r.querySelector(".lic");
+      if (ic) { const m = document.createElement("button"); m.type = "button"; m.textContent = st.pvolMa ? "MA✓" : "MA"; m.title = "20-day volume average line"; m.onclick = (e) => { e.stopPropagation(); st.pvolMa = !st.pvolMa; SS("pvolMa", st.pvolMa); draw(true); }; ic.insertBefore(m, ic.firstChild); } }
     if (st.ind.pdot) { indRow("pdot", "Purple Dot", null); igear("pdot"); } if (st.ind.fast) { indRow("fast", "Fast movers", null); igear("fast"); }
     OSC.forEach((o) => { if (!st.ind[o.k]) return; const Ls = o.lines(bars.slice(0, i + 1)); indRow(o.k, o.t, Ls.map((l) => { const last = l.d[l.d.length - 1]; return last ? last.value.toFixed(o.k === "rvol" ? 0 : 1) + "%" : "–"; }).join(" / "), Ls[0].c);
       const ic = igear(o.k); if (!ic) return;
@@ -1024,13 +1045,13 @@ button, .btn, input, select, textarea { transition: background-color .15s ease, 
   const tfBtns = [...document.querySelectorAll("#tf button")];
   const markTf = () => tfBtns.forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.tf === st.tf)));
   tfBtns.forEach((b) => (b.onclick = () => { st.tf = b.dataset.tf; SS("tf", st.tf); cut = null; stopPlay(); $("rpbar").classList.remove("on"); markTf(); renderMaBoxes(); draw(false); setWatermark(); }));
-  function renderMaBoxes() {
+  function renderMaBoxes(tf, maObj) { tf = tf || st.tf; maObj = maObj || st.ma;
     const M = $("mas"); M.textContent = "";
-    MA[st.tf].forEach((n) => {
+    MA[tf].forEach((n) => {
       const lab = M.appendChild(document.createElement("label")); lab.className = "chk"; lab.style.marginRight = "8px";
-      const c = lab.appendChild(document.createElement("input")); c.type = "checkbox"; c.checked = !!st.ma[n];
+      const c = lab.appendChild(document.createElement("input")); c.type = "checkbox"; c.checked = !!maObj[n]; c.dataset.ma = n;
       const i = lab.appendChild(document.createElement("i")); i.style.background = MA_COL[n];
-      lab.appendChild(document.createTextNode(" " + n + (st.tf === "D" ? "" : st.tf))); c.onchange = () => { st.ma[n] = c.checked; SS("ma", st.ma); draw(true); };
+      lab.appendChild(document.createTextNode(" " + n + (tf === "D" ? "" : tf))); c.onchange = () => { st.ma[n] = c.checked; SS("ma", st.ma); draw(true); };
     });
   }
   [["c-vol", "vol"], ["c-rs", "rs"], ["c-trades", "trades"], ["c-ev", "ev"]].forEach(([id, k]) => { $(id).checked = !!st[k]; $(id).onchange = () => { st[k] = $(id).checked; SS(k, st[k]); draw(true); }; });
@@ -1056,21 +1077,27 @@ button, .btn, input, select, textarea { transition: background-color .15s ease, 
     bars: SV('<path d="M6 3v14M3 6h3M6 13h3M14 2v14M11 11h3M14 5h3"/>'),
     line: SV('<path d="M2 15l5-6 4 3 7-8"/>'),
     area: SV('<path d="M2 15l5-6 4 3 7-8v13H2z" fill="currentColor" fill-opacity=".25"/><path d="M2 15l5-6 4 3 7-8"/>') };
-  function iconMenu(id, iconOf, tip, emptyTxt) {
+  function iconMenu(id, iconOf, tip, emptyTxt, fav) {
     const sel = $(id); sel.style.display = "none"; const w = document.createElement("span"); w.className = "imenu"; sel.after(w);
+    const favs = fav ? LS("fav_" + id, []) : []; const FB = fav ? document.createElement("span") : null; if (FB) { FB.className = "favbar"; w.after(FB); }
     const b = w.appendChild(document.createElement("button")); b.type = "button"; b.className = "btn"; b.dataset.tip = tip; b.setAttribute("aria-label", tip);
     const L = w.appendChild(document.createElement("div")); L.className = "mlist"; L.setAttribute("role", "menu");
     const paint = () => { const iv = iconOf(sel.value); if (ICS[sel.value] && id === "ctype") b.innerHTML = ICS[sel.value]; else b.textContent = iv; L.textContent = ""; const opts = [...sel.options].filter((o) => o.value !== "");
       if (!opts.length) { const e = L.appendChild(document.createElement("div")); e.className = "empty"; e.textContent = emptyTxt || "Nothing yet"; }
       opts.forEach((o) => { const it = L.appendChild(document.createElement("button")); it.type = "button"; it.setAttribute("role", "menuitemradio"); it.setAttribute("aria-checked", String(o.value === sel.value));
         const ic = it.appendChild(document.createElement("span")); ic.className = "ic"; if (id === "ctype" && ICS[o.value]) ic.innerHTML = ICS[o.value]; else ic.textContent = ICO[o.value] || "▤"; it.appendChild(document.createTextNode(o.textContent.replace(/^[^A-Za-z0-9]+\s*/, "")));
-        it.onclick = () => { sel.value = o.value; sel.dispatchEvent(new Event("change")); w.classList.remove("on"); paint(); }; }); };
+        it.onclick = () => { sel.value = o.value; sel.dispatchEvent(new Event("change")); w.classList.remove("on"); paint(); };
+        if (fav) { const st2 = it.appendChild(document.createElement("span")); st2.className = "mstar" + (favs.includes(o.value) ? " on" : ""); st2.textContent = favs.includes(o.value) ? "★" : "☆"; st2.title = "Favourite: show it in the top bar";
+          st2.onclick = (e) => { e.stopPropagation(); const j = favs.indexOf(o.value); if (j >= 0) favs.splice(j, 1); else favs.push(o.value); SS("fav_" + id, favs); paint(); }; } });
+      if (fav) { FB.textContent = ""; opts.filter((o) => favs.includes(o.value)).forEach((o) => { const q = FB.appendChild(document.createElement("button")); q.type = "button"; q.className = "btn fq" + (o.value === sel.value && id === "ctype" ? " cur" : "");
+        if (id === "ctype" && ICS[o.value]) q.innerHTML = ICS[o.value]; else q.textContent = o.textContent.replace(/^[^A-Za-z0-9]+\s*/, "").slice(0, 14); q.dataset.tip = o.textContent.replace(/^[^A-Za-z0-9]+\s*/, "");
+        q.onclick = (e) => { e.stopPropagation(); sel.value = o.value; sel.dispatchEvent(new Event("change")); paint(); }; }); } };
     b.onclick = (e) => { e.stopPropagation(); document.querySelectorAll(".imenu.on").forEach((x) => x !== w && x.classList.remove("on")); paint(); w.classList.toggle("on"); };
     document.addEventListener("click", () => w.classList.remove("on")); sel.addEventListener("change", paint); new MutationObserver(paint).observe(sel, { childList: true }); paint(); return paint;
   }
-  iconMenu("ctype", (v) => ICO[v] || "🕯", "Chart type");
+  iconMenu("ctype", (v) => ICO[v] || "🕯", "Chart type", null, true);
   iconMenu("layout", (v) => ICO[v] || "▣", "Layout: 1, 2 or 4 charts");
-  iconMenu("tpl-quick", () => "▤", "Indicator templates", "No templates yet: save one in ƒx");
+  iconMenu("tpl-quick", () => "▤", "Indicator templates", "No templates yet: save one in ƒx", true);
   document.querySelectorAll(".bar [title]").forEach((x) => { if (x.tagName === "SELECT" || x.tagName === "INPUT") return; x.dataset.tip = x.title; x.setAttribute("aria-label", x.getAttribute("aria-label") || x.title); x.removeAttribute("title"); });
   // Adj / Unadj buttons (same as the "adj" switch on the price scale)
   const markAdjSeg = () => document.querySelectorAll("#adjseg button").forEach((b) => b.setAttribute("aria-pressed", String((b.dataset.a === "1") === !!st.adj)));
@@ -1083,7 +1110,8 @@ button, .btn, input, select, textarea { transition: background-color .15s ease, 
     if (!ns.length) { const e = L.appendChild(document.createElement("div")); e.className = "h"; e.textContent = "No saved layouts yet."; }
     ns.forEach((n) => { const r = L.appendChild(document.createElement("div")); r.className = "lr"; const a = r.appendChild(document.createElement("button")); a.type = "button"; a.className = "btn"; a.textContent = "↺ " + n; a.onclick = () => loadLay(n);
       const d = r.appendChild(document.createElement("button")); d.type = "button"; d.className = "btn mini"; d.textContent = "×"; d.setAttribute("aria-label", "Delete layout " + n); d.onclick = () => { delete lays[n]; SS("lays", lays); renderLays(); }; }); };
-  function loadLay(n) { const t = lays[n]; if (!t) return; LAY_KEYS.forEach((k) => { if (t[k] != null) { st[k] = JSON.parse(JSON.stringify(t[k])); SS(k, st[k]); } });
+  function loadLay(n) { const t = lays[n]; if (!t) return; if (t.syncs) SS("syncs", t.syncs);
+    if (t.emb) Object.entries(t.emb).forEach(([e, x]) => Object.entries(x).forEach(([k, v]) => localStorage.setItem("chart_e" + e + "_" + k, JSON.stringify(v)))); LAY_KEYS.forEach((k) => { if (t[k] != null) { st[k] = JSON.parse(JSON.stringify(t[k])); SS(k, st[k]); } });
     if (t.grid && $("layout").value !== t.grid) { $("layout").value = t.grid; $("layout").dispatchEvent(new Event("change")); }
     location.reload(); }
   { const MP = $("menu-pop"), mk = document.querySelector("header .markets"); if (mk) MP.appendChild(mk); MP.appendChild($("theme")); MP.appendChild($("upd")); const nt = document.querySelector(".wrap > .note"); if (nt) MP.appendChild(nt);
@@ -1110,7 +1138,8 @@ button, .btn, input, select, textarea { transition: background-color .15s ease, 
   $("lay-pop").addEventListener("click", (e) => e.stopPropagation()); document.addEventListener("click", () => $("lay-pop").classList.remove("on"));
   $("lay-name").addEventListener("input", () => ($("lay-save").disabled = !$("lay-name").value.trim()));
   $("lay-name").addEventListener("keydown", (e) => { e.stopPropagation(); if (e.key === "Enter") $("lay-save").click(); });
-  $("lay-save").onclick = () => { const n = $("lay-name").value.trim(); if (!n) return; const o = {}; LAY_KEYS.forEach((k) => { if (st[k] !== undefined) o[k] = JSON.parse(JSON.stringify(st[k])); }); o.grid = $("layout").value; lays[n] = o; SS("lays", lays); $("lay-name").value = ""; $("lay-save").disabled = true; renderLays(); };
+  $("lay-save").onclick = () => { const n = $("lay-name").value.trim(); if (!n) return; const o = {}; LAY_KEYS.forEach((k) => { if (st[k] !== undefined) o[k] = JSON.parse(JSON.stringify(st[k])); }); o.grid = $("layout").value; o.syncs = LS("syncs", null);
+    o.emb = {}; [1, 2, 3].forEach((e) => { const x = {}; LAY_KEYS.concat(["sym", "pvolMa", "hid"]).forEach((k) => { const v = localStorage.getItem("chart_e" + e + "_" + k); if (v != null) x[k] = JSON.parse(v); }); if (Object.keys(x).length) o.emb[e] = x; }); lays[n] = o; SS("lays", lays); $("lay-name").value = ""; $("lay-save").disabled = true; renderLays(); };
   $("tpl-del").onclick = () => { const n = $("tpl-sel").value; if (!n) return; delete tpls[n]; SS("tpl", tpls); renderTpl(); };
   syncBoxes(); renderTpl();
 
@@ -1541,7 +1570,7 @@ button, .btn, input, select, textarea { transition: background-color .15s ease, 
     const sel = $("wl-sel"); sel.textContent = "";
     const grp = (label) => { const g = sel.appendChild(document.createElement("optgroup")); g.label = label; return g; };
     const opt = (g, v, t) => { const o = g.appendChild(document.createElement("option")); o.value = v; o.textContent = t; };
-    const g1 = grp("My lists"); Object.keys(wl.lists).forEach((n) => opt(g1, "u:" + n, n + " (" + wl.lists[n].length + ")"));
+    const g1 = grp("My lists"); Object.keys(wl.lists).forEach((n) => opt(g1, "u:" + n, n + " (" + wl.lists[n].filter((x) => !x.startsWith("§")).length + ")"));
     opt(g1, "hold", "My holdings (Journal)");
     const used = FLAGS.filter(([n]) => Object.values(flags).includes(n));
     if (used.length) { const gf = grp("Colour flags"); used.forEach(([n]) => opt(gf, "f:" + n, "● " + n[0].toUpperCase() + n.slice(1) + " (" + Object.values(flags).filter((v) => v === n).length + ")")); }
@@ -1558,7 +1587,27 @@ button, .btn, input, select, textarea { transition: background-color .15s ease, 
     if (so && so.k) { const v = (sy) => so.k === "s" ? sy : (STK[sy] || {})[so.k] ?? -1e9; syms = [...syms].sort((a, b) => { const A = v(a), B = v(b); return (A < B ? -1 : A > B ? 1 : 0) * so.d; }); }
     document.querySelectorAll(".wlcols [data-sort]").forEach((h) => { h.textContent = h.textContent.replace(/ [▲▼]$/, "") + (so && so.k === h.dataset.sort ? (so.d > 0 ? " ▲" : " ▼") : ""); });
     if (!syms.length) { L.appendChild(document.createElement("div")).className = "wlnote"; L.lastChild.textContent = own ? "Empty list. Open a stock and press + Add." : "No stocks in this list today."; const hn = (wl.hide && wl.hide[wl.cur] || []).length; if (hn) { const b = L.appendChild(document.createElement("button")); b.type = "button"; b.className = "wlshow"; b.textContent = "Show " + hn + " hidden"; b.onclick = () => { delete wl.hide[wl.cur]; saveWl(); renderWl(); }; } return; }
-    syms.forEach((sy) => {
+    // your own lists can have section titles (like TradingView): fold, rename, delete; drag stocks to reorder or move between sections
+    const raw = own ? (wl.lists[wl.cur.slice(2)] || []) : null, sorted = !!(so && so.k);
+    const items = own && !sorted ? raw.filter((x) => x.startsWith("§") || STK[x]) : syms; let folded = false;
+    wl.fold = wl.fold || {};
+    const dropOn = (el, target) => { el.addEventListener("dragover", (e) => { if (!own || sorted) return; e.preventDefault(); el.classList.add("dropto"); }); el.addEventListener("dragleave", () => el.classList.remove("dropto"));
+      el.addEventListener("drop", (e) => { e.preventDefault(); el.classList.remove("dropto"); const sy = e.dataTransfer.getData("text/wl"); if (!sy || sy === target) return; const l = raw, i = l.indexOf(sy); if (i < 0) return; l.splice(i, 1);
+        let j = l.indexOf(target); j = target.startsWith("§") ? j + 1 : j; l.splice(Math.max(0, j), 0, sy); saveWl(); renderWl(); }); };
+    const secRow = (sec) => { const fk = wl.cur + "|" + sec; folded = !!wl.fold[fk]; const r = L.appendChild(document.createElement("div")); r.className = "wlsec";
+      const ar = r.appendChild(document.createElement("button")); ar.type = "button"; ar.className = "wlfold"; ar.textContent = folded ? "▸" : "▾"; ar.title = folded ? "Open section" : "Fold section";
+      const nm = r.appendChild(document.createElement("span")); nm.textContent = sec.slice(1); nm.title = "Double-click to rename";
+      const cnt = r.appendChild(document.createElement("small")); { let n = 0; for (let i = raw.indexOf(sec) + 1; i < raw.length && !raw[i].startsWith("§"); i++) if (STK[raw[i]]) n++; cnt.textContent = n; }
+      const x = r.appendChild(document.createElement("button")); x.type = "button"; x.className = "x"; x.textContent = "×"; x.title = "Remove this section title (its stocks stay)";
+      const tog = (e) => { e.stopPropagation(); if (wl.fold[fk]) delete wl.fold[fk]; else wl.fold[fk] = true; saveWl(); renderWl(); }; ar.onclick = tog; r.onclick = tog;
+      x.onclick = (e) => { e.stopPropagation(); raw.splice(raw.indexOf(sec), 1); saveWl(); renderWl(); };
+      nm.ondblclick = (e) => { e.stopPropagation(); const inp = document.createElement("input"); inp.value = sec.slice(1); inp.className = "wlsecin"; nm.replaceWith(inp); inp.focus(); inp.select();
+        const done = (ok) => { const v = inp.value.trim(); if (ok && v && !raw.includes("§" + v)) { raw[raw.indexOf(sec)] = "§" + v; if (wl.fold[fk]) { wl.fold[wl.cur + "|§" + v] = true; delete wl.fold[fk]; } saveWl(); } renderWl(); };
+        inp.onkeydown = (ev) => { ev.stopPropagation(); if (ev.key === "Enter") done(true); if (ev.key === "Escape") done(false); }; inp.onblur = () => done(true); inp.onclick = (ev) => ev.stopPropagation(); };
+      dropOn(r, sec); return r; };
+    window.__wlNewSec = () => { if (!own) return; let n = 1; while (raw.includes("§Section " + n)) n++; raw.push("§Section " + n); saveWl(); renderWl(); const last = [...L.querySelectorAll(".wlsec span")].pop(); if (last) last.dispatchEvent(new MouseEvent("dblclick")); };
+    $("wl-sec").disabled = !own;
+    items.forEach((sy) => { if (sy.startsWith("§")) { secRow(sy); return; } if (folded) return;
       const x = STK[sy], r = L.appendChild(document.createElement("div")); r.className = "wlr" + (sy === st.sym ? " on" : ""); r.title = x.n || sy;
       const fb = r.appendChild(document.createElement("button")); fb.type = "button"; fb.className = "flag" + (flags[sy] ? " set" : ""); fb.title = "Colour flag"; if (flags[sy]) fb.style.background = FLAGC[flags[sy]];
       fb.addEventListener("click", (e) => { e.stopPropagation(); openFlags(sy, fb); });
@@ -1570,6 +1619,7 @@ button, .btn, input, select, textarea { transition: background-color .15s ease, 
       { const b = d.appendChild(document.createElement("button")); b.className = "x"; b.type = "button"; b.textContent = "×"; b.title = own ? "Remove from this list (or press Delete)" : fl ? "Remove the colour flag" : "Hide from this list";
         b.addEventListener("click", (e) => { e.stopPropagation(); if (own) { const l = wl.lists[wl.cur.slice(2)]; l.splice(l.indexOf(sy), 1); } else if (fl) { delete flags[sy]; SS("flags", flags); } else { wl.hide = wl.hide || {}; (wl.hide[wl.cur] = wl.hide[wl.cur] || []).push(sy); } saveWl(); renderWlSel(); renderWl(); }); }
       r.addEventListener("click", () => pick(sy));
+      if (own && !sorted) { r.draggable = true; r.addEventListener("dragstart", (e) => { e.dataTransfer.setData("text/wl", sy); r.classList.add("dragging"); }); r.addEventListener("dragend", () => r.classList.remove("dragging")); dropOn(r, sy); }
     });
     const hn = (wl.hide && wl.hide[wl.cur] || []).length;
     if (hn) { const b = L.appendChild(document.createElement("button")); b.type = "button"; b.className = "wlshow"; b.textContent = "Show " + hn + " hidden"; b.onclick = () => { delete wl.hide[wl.cur]; saveWl(); renderWl(); }; }
@@ -1673,16 +1723,21 @@ button, .btn, input, select, textarea { transition: background-color .15s ease, 
   function markActive() {
     if (!mgrid) return; cbox.classList.toggle("cell-on", active === 0); mgrid.querySelectorAll(".ifr").forEach((d) => d.classList.toggle("cell-on", +d.dataset.k === active));
     const S = active === 0 ? { sym: st.sym, tf: st.tf, ctype: st.ctype } : fstate[active];
+    if (window.__showBoxes) window.__showBoxes();
     if (S) { $("sym").value = S.sym; tfBtns.forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.tf === S.tf))); if (S.ctype) $("ctype").value = S.ctype; }
   }
-  let sync = LS("sync", false);
+  const syncs = Object.assign({ sym: LS("sync", false), tf: false, xh: true, time: false, range: false, draw: true }, LS("syncs", {}));
+  let sync = syncs.sym;
   // with Sync on, a stock opened on the main chart opens on every chart
   var broadcastSym = (sym) => { if (mgrid && sync) frames().forEach((f) => f.contentWindow && f.contentWindow.postMessage({ t: "chart-sym", s: sym }, location.origin)); };
-  const markSync = () => $("sync").setAttribute("aria-pressed", String(!!sync));
+  const markSync = () => {};
   if (!EMB) {
     $("layout").addEventListener("change", () => { layout = $("layout").value; SS("layout", layout); buildLayout(); });
     markSync();
-    $("sync").onclick = () => { sync = !sync; SS("sync", sync); markSync(); if (sync) { const S = active === 0 ? st.sym : (fstate[active] || {}).sym || st.sym; if (S !== st.sym) setSym(S); frames().forEach((f) => f.contentWindow.postMessage({ t: "chart-sym", s: S }, location.origin)); } };
+    const markSync2 = () => { $("sync").setAttribute("aria-pressed", String(Object.values(syncs).some(Boolean))); document.querySelectorAll("[data-sync]").forEach((c) => (c.checked = !!syncs[c.dataset.sync])); };
+    markSync2(); $("sync").onclick = (e) => { e.stopPropagation(); $("sync-pop").classList.toggle("on"); }; $("sync-pop").addEventListener("click", (e) => e.stopPropagation()); document.addEventListener("click", () => $("sync-pop").classList.remove("on"));
+    document.querySelectorAll("[data-sync]").forEach((c) => (c.onchange = () => { syncs[c.dataset.sync] = c.checked; SS("syncs", syncs); markSync2(); if (c.dataset.sync === "sym") { sync = c.checked; SS("sync", sync); if (sync) { frames().forEach((f) => f.contentWindow.postMessage({ t: "chart-sym", s: st.sym }, location.origin)); } } }));
+    const oldSyncClick = () => { sync = !sync; SS("sync", sync); markSync(); if (sync) { const S = active === 0 ? st.sym : (fstate[active] || {}).sym || st.sym; if (S !== st.sym) setSym(S); frames().forEach((f) => f.contentWindow.postMessage({ t: "chart-sym", s: S }, location.origin)); } };
     // with more than one chart, the top bar and the drawing bar work on the chart you clicked last
     const fwd = (e) => {
       if (!mgrid || active === 0) return;
@@ -1693,9 +1748,26 @@ button, .btn, input, select, textarea { transition: background-color .15s ease, 
       else if (t.dataset.r) msg = { t: "chart-click", sel: '[data-r="' + t.dataset.r + '"]' };
       else if (t.id && (t.closest("#ltb") || ["prev", "next", "rp", "snap"].includes(t.id))) msg = { t: "chart-click", sel: "#" + t.id };
       if (!msg || t.tagName === "SELECT") return;
-      e.preventDefault(); e.stopImmediatePropagation(); send(active, msg);
+      e.preventDefault(); e.stopImmediatePropagation();
+      if ((msg.t === "chart-tf" && syncs.tf) || (t.dataset.r && syncs.range)) { frames().forEach((f, i) => send(i + 1, msg)); t.onclick(); return; }
+      send(active, msg);
     };
     document.addEventListener("click", fwd, true);
+    document.addEventListener("click", (e) => { if (!mgrid || active !== 0) return; const t = e.target.closest("button"); if (!t) return;
+      if (t.dataset.tf && tfBtns.includes(t) && syncs.tf) frames().forEach((f, i) => send(i + 1, { t: "chart-tf", tf: t.dataset.tf }));
+      if (t.dataset.r && syncs.range) frames().forEach((f, i) => send(i + 1, { t: "chart-click", sel: '[data-r="' + t.dataset.r + '"]' })); });
+    // ƒx Indicators, templates and Deep Volume settings work on the chart you clicked last
+    const POP = $("ind-pop");
+    POP.addEventListener("change", (e) => { if (!mgrid || active === 0) return; const i = e.target;
+      if (i.id === "tpl-sel") { e.stopImmediatePropagation(); if (i.value) send(active, { t: "chart-tpl", name: i.value }); return; }
+      if (i.type !== "checkbox") return; const sel = boxSel(i); if (!sel) return; e.stopImmediatePropagation(); send(active, { t: "chart-box", sel, v: i.checked }); }, true);
+    POP.addEventListener("click", (e) => { if (!mgrid || active === 0) return; const t = e.target.closest("button"); if (!t) return;
+      if (t.id === "dvs-open") { e.preventDefault(); e.stopImmediatePropagation(); send(active, { t: "chart-click", sel: "#dvs-open" }); }
+      if (t.id === "tpl-save") { e.preventDefault(); e.stopImmediatePropagation(); send(active, { t: "chart-tplsave", name: $("tpl-name").value }); $("tpl-name").value = ""; } }, true);
+    $("tpl-quick").addEventListener("change", (e) => { if (!mgrid || active === 0) return; e.stopImmediatePropagation(); if (e.target.value) send(active, { t: "chart-tpl", name: e.target.value }); e.target.value = ""; }, true);
+    // the ƒx window shows the ticks of the chart you clicked last
+    window.__showBoxes = () => { if (!mgrid || active === 0) { syncBoxes(); return; } const S = fstate[active]; if (!S || !S.boxes) return;
+      S.boxes.forEach(([sel, v]) => { const i = POP.querySelector(sel); if (i) i.checked = v; }); renderMaBoxes(S.tf, S.ma || {}); };
     $("ctype").addEventListener("change", (e) => { if (!mgrid || active === 0) return; e.stopImmediatePropagation(); send(active, { t: "chart-ctype", v: $("ctype").value }); st.ctype = LS("ctype", "candles"); }, true);
     const symTo = (e) => { if (!mgrid || active === 0) return false; e.stopImmediatePropagation(); pick($("sym").value.trim().toUpperCase()); return true; };
     $("sym").addEventListener("change", (e) => symTo(e), true);
@@ -1716,13 +1788,32 @@ button, .btn, input, select, textarea { transition: background-color .15s ease, 
       else if (d.t === "chart-tf") { const b = tfBtns.find((x) => x.dataset.tf === d.tf); if (b) b.click(); }
       else if (d.t === "chart-ctype") { $("ctype").value = d.v; $("ctype").dispatchEvent(new Event("change")); }
       else if (d.t === "chart-click") { const b = document.querySelector(d.sel); if (b) b.click(); }
+      else if (d.t === "chart-box") { const i = document.querySelector("#ind-pop " + d.sel); if (i) { i.checked = d.v; i.dispatchEvent(new Event("change", { bubbles: true })); } }
+      else if (d.t === "chart-tpl") { const T = $("tpl-sel"); T.value = d.name; T.dispatchEvent(new Event("change")); }
+      else if (d.t === "chart-tplsave") { $("tpl-name").value = d.name || ""; $("tpl-name").dispatchEvent(new Event("input")); $("tpl-save").disabled = false; $("tpl-save").click(); }
       else if (d.t === "chart-key") document.dispatchEvent(new KeyboardEvent("keydown", { key: d.key, code: d.code, altKey: d.alt, ctrlKey: d.ctrl, metaKey: d.meta, bubbles: true }));
       tellState();
     });
     // tell the main page what this chart shows
-    var tellState = () => parent.postMessage({ t: "chart-state", k: EMB, sym: st.sym, tf: st.tf, ctype: st.ctype }, location.origin);
-    window.addEventListener("storage", (e) => { if (e.key === "chart_dvs" || e.key === "chart_ind" || e.key === "chart_ma" || e.key === "chart_cfg") location.reload(); });
+    var tellState = () => parent.postMessage({ t: "chart-state", k: EMB, sym: st.sym, tf: st.tf, ctype: st.ctype, ma: st.ma,
+      boxes: [...document.querySelectorAll("#ind-pop input[type=checkbox]")].map((i) => [boxSel(i), i.checked]).filter((x) => x[0] && !x[0].startsWith("[data-ma")) }, location.origin);
+    window.addEventListener("storage", (e) => { if (e.key === "chart_cfg") location.reload(); });
   }
+  // live sync between charts (TradingView's layout sync): crosshair, time (scroll / zoom) and drawings
+  let syncLock = 0;
+  const syncIn = (d) => { syncLock = Date.now();
+    if (d.kind === "xh") { if (d.time == null || !bars.length) { chart.clearCrosshairPosition(); return; } let j = -1; for (let i = bars.length - 1; i >= 0; i--) if (bars[i].time <= d.time) { j = i; break; } if (j < 0) return chart.clearCrosshairPosition(); try { chart.setCrosshairPosition(bars[j].close, bars[j].time, candles); } catch (e) {} }
+    else if (d.kind === "tr") { try { chart.timeScale().setVisibleRange({ from: d.from, to: d.to }); } catch (e) {} }
+    else if (d.kind === "dr") { st.draw = LS("draw", {}); st.lines = LS("lines", {}); draw(true); drawLayer.update(); if (window.__objR) window.__objR(); } };
+  const syncOut = (kind, data) => { if (Date.now() - syncLock < 80) return; const msg = Object.assign({ kind }, data);
+    if (EMB) parent.postMessage(Object.assign({ t: "sx", k: +EMB }, msg), location.origin); else if (typeof relaySync === "function") relaySync(0, msg); };
+  chart.subscribeCrosshairMove((p) => { if (EMB || mgrid) syncOut("xh", { time: p && p.time ? p.time : null }); });
+  chart.timeScale().subscribeVisibleTimeRangeChange((r) => { if (r && (EMB || mgrid)) syncOut("tr", { from: r.from, to: r.to }); });
+  window.__drSync = () => { if (EMB || mgrid) syncOut("dr", {}); };
+  if (EMB) window.addEventListener("message", (e) => { if (e.origin === location.origin && e.data && e.data.t === "chart-sx") syncIn(e.data); });
+  else { var relaySync = (from, msg) => { if (!mgrid) return; const on = { xh: syncs.xh, tr: syncs.time, dr: syncs.draw }[msg.kind]; if (!on) return;
+      if (from !== 0) syncIn(msg); frames().forEach((f, i) => { if (i + 1 !== from) send(i + 1, Object.assign({ t: "chart-sx" }, msg)); }); };
+    window.addEventListener("message", (e) => { if (e.origin === location.origin && e.data && e.data.t === "sx") relaySync(+e.data.k, e.data); }); }
   // Drawings panel (TradingView's object tree): every drawing and line on this stock, click to select, hide, lock, delete
   const DNAME = { trend: "Trend line", box: "Rectangle", fib: "Fib retracement", fibx: "Fib extension", text: "Text", vline: "Vertical line", hray: "Horizontal ray" };
   function renderObj() {
@@ -1758,6 +1849,7 @@ button, .btn, input, select, textarea { transition: background-color .15s ease, 
   sbBtns.forEach((b) => (b.onclick = () => { panel = panel === b.dataset.panel ? "" : b.dataset.panel; if (!PHONE) SS("panel", panel); showPanel(); setTimeout(placeFtb, 50); }));
   document.querySelectorAll(".wlcols [data-sort]").forEach((h) => h.addEventListener("click", () => { const so = LS("wlsort", null) || {}, k = h.dataset.sort; // like TradingView: click = sort, again = reverse, third time = list order
     const n = so.k !== k ? { k, d: k === "s" ? 1 : -1 } : so.d === (k === "s" ? 1 : -1) ? { k, d: -so.d } : null; SS("wlsort", n); renderWl(); }));
+  $("wl-sec").addEventListener("click", () => window.__wlNewSec && window.__wlNewSec());
   $("wl-sel").addEventListener("change", (e) => { wl.cur = e.target.value; saveWl(); renderWl(); });
   $("wl-add").addEventListener("click", () => { if (!wl.cur.startsWith("u:")) return; const l = wl.lists[wl.cur.slice(2)]; if (!l.includes(st.sym)) { l.push(st.sym); saveWl(); renderWlSel(); renderWl(); } });
   $("wl-new").addEventListener("click", () => { const b = $("wl-newbox"); b.style.display = b.style.display === "none" ? "flex" : "none"; $("wl-name").focus(); });
