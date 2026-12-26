@@ -416,7 +416,7 @@ button, .btn, input, select, textarea { transition: background-color .15s ease, 
     <section class="dvs" id="ind-set" hidden role="dialog" aria-label="Indicator settings"></section>
     <section class="dvs" id="dvs" hidden role="dialog" aria-label="Deep Volume settings">
       <header><b>Deep Volume settings</b><button class="btn" id="dvs-x" type="button" title="Close">✕</button></header>
-      <div class="tabs"><button type="button" data-t="style" aria-pressed="true">Style</button><button type="button" data-t="rules">Rules</button><button type="button" data-t="labels">Labels</button><button type="button" data-t="extra">Bull Snort / Power</button><button type="button" data-t="info">Info line</button></div>
+      <div class="tabs"><button type="button" data-t="style" aria-pressed="true">Style</button><button type="button" data-t="rules">Rules</button><button type="button" data-t="labels">Labels</button><button type="button" data-t="extra">Bull Snort</button><button type="button" data-t="power">Power volume</button><button type="button" data-t="info">Info line</button></div>
       <div class="body" id="dvs-body"></div>
       <footer><button class="btn" id="dvs-reset" type="button">Reset to default</button><button class="btn" id="dvs-ok" type="button">Done</button></footer>
     </section>
@@ -458,7 +458,7 @@ button, .btn, input, select, textarea { transition: background-color .15s ease, 
   function migDvs(d) { const old = { pp: "#2896eb", up: "#46af50", down: "#ff5055", dry: "#ff9100", hv: "#2896eb" }; for (const k in old) if ((d[k] || "").toLowerCase() === old[k]) d[k] = DVS0[k]; return d; }
   const DVS0 = { pp: "#2196F3", up: "#089981", down: "#F23645", dry: "#FF9800", hv: "#2196F3", grey: "", ppLen: 10, avgLen: 50, dryFrac: 0.2,
     hvLab: true, hvVol: true, hvPct: false, hvAll: false, hvUp: false, lowLab: true, avgLine: true,
-    paint: false, paintPP: true, paintHV: true, paintUp: true, paintDn: true, paintDry: true, paintKeep: true, snort: true, snortBg: false, snortX: 3, snortTop: 35, snortCol: "#9c27b0", power: true, powerVol: 500000, powerMove: 5, powerOp: 13, powerUp: "#2e7d32", powerDn: "#c62828", powerDnShow: true,
+    paint: false, paintPP: true, paintHV: true, paintUp: true, paintDn: true, paintDry: true, paintKeep: true, snort: true, snortBg: false, snortX: 3, snortTop: 35, snortCol: "#9c27b0", snortBgCol: "#9c27b0", power: true, powerVol: 500000, powerMove: 5, powerOp: 13, powerUp: "#2e7d32", powerDn: "#c62828", powerDnShow: true,
     info: true, rvolLen: 50, rvolFmt: "pct", udLen: 50, tov: true, tovLen: 20 };
   const st = { sym: LS("sym", "NABIL"), tf: LS("tf", EMB === "1" ? "W" : EMB === "2" ? "M" : "D"), ma: LS("ma", { 10: true, 20: true, 30: true, 40: true, 50: true, 200: true }),
     vol: LS("vol", true), rs: LS("rs", true), ev: LS("ev", true), ind: LS("ind", { pdot: true, fast: false, w52: true, rvol: false, bforce: false, dma: false, dhl: false }), left: LS("left", true), place: LS("place", { rvol: "left", bforce: "left" }), ip: migIp(LS("ip", {}), LS("ocol", {})), porder: LS("porder", []), pscale: LS("pscale", {}), ofade: LS("ofade", 0.55), ctype: LS("ctype", "candles"), adj: LS("adj", true), hid: LS("hid", {}), cmp: LS("cmp", []), cfg: LS("cfg", { up: "", dn: "", grid: true, cross: 0, lastLine: true }), dvs: migDvs(Object.assign({}, DVS0, LS("dvs", {}))), magnet: LS("magnet", false), hideDraw: LS("hideDraw", false), trades: LS("trades", true), info: LS("info", true), draw: LS("draw", {}), span: LS("span", { D: 140, W: 80, M: 60 }), lines: LS("lines", {}) };
@@ -664,7 +664,7 @@ button, .btn, input, select, textarea { transition: background-color .15s ease, 
     }
     vm.sort((a, b) => a.time.localeCompare(b.time)); volMarkers.setMarkers(vm);
     { const S = st.dvs, a = (c, al) => { const h = c.replace("#", ""); return "rgba(" + parseInt(h.slice(0, 2), 16) + "," + parseInt(h.slice(2, 4), 16) + "," + parseInt(h.slice(4, 6), 16) + "," + al + ")"; };
-      volBg.setData(on("vol") ? bars.map((b, i) => { const x = vi[i]; let c = null; if (x.snort && S.snortBg) c = a(S.snortCol, 0.16); else if (x.power === "up") c = a(S.powerUp, (S.powerOp || 13) / 100); else if (x.power === "dn" && S.powerDnShow) c = a(S.powerDn, (S.powerOp || 13) / 100); return c ? { time: b.time, value: 1, color: c } : { time: b.time }; }) : []); }
+      volBg.setData(on("vol") ? bars.map((b, i) => { const x = vi[i]; let c = null; if (x.snort && S.snortBg) c = a(S.snortBgCol || S.snortCol, 0.16); else if (x.power === "up") c = a(S.powerUp, (S.powerOp || 13) / 100); else if (x.power === "dn" && S.powerDnShow) c = a(S.powerDn, (S.powerOp || 13) / 100); return c ? { time: b.time, value: 1, color: c } : { time: b.time }; }) : []); }
     volAvg.applyOptions({ visible: st.dvs.avgLine });
     volAvg.setData(on("vol") ? bars.map((b, i) => (va[i] != null ? { time: b.time, value: va[i] } : { time: b.time })) : []);
     // moving averages
@@ -1467,8 +1467,9 @@ button, .btn, input, select, textarea { transition: background-color .15s ease, 
       ["n", "avgLen", "Volume average length", 5, 200, 1], ["s", "dryFrac", "Dry volume is at or below", [[0.1, "1/10 of average"], [0.2, "1/5 of average"], [0.25, "1/4 of average"], [0.33, "1/3 of average"]]], ["b", "hvUp", "HVE / HVY / HVQ on up days only"]],
     labels: [["h", "Highest volume labels"], ["b", "hvLab", "Show HVE / HVY / HVQ labels"], ["b", "hvVol", "Add the volume (e.g. 243K)"], ["b", "hvPct", "Add % of average (e.g. 512%)"], ["b", "hvAll", "Show past ones too (not only the latest)"],
       ["h", "Lowest volume labels"], ["b", "lowLab", "Show Q / Y on the lowest volume of the quarter / year"]],
-    extra: [["h", "Bull Snort"], ["b", "snort", "Show Bull Snort dot"], ["b", "snortBg", "Also shade the Bull Snort day's background"], ["n", "snortX", "Volume at least × average", 1.5, 10, 0.5], ["n", "snortTop", "Close in the top % of the day's range", 10, 60, 5], ["c", "snortCol", "Colour"], ["hint", "Also needs a close above yesterday's close."],
-      ["h", "Power volume"], ["b", "power", "Show power volume background"], ["n", "powerVol", "Volume at least (shares)", 10000, 10000000, 10000], ["n", "powerMove", "Price move at least %", 1, 15, 0.5], ["c", "powerUp", "Up day background colour"], ["c", "powerDn", "Down day background colour"], ["n", "powerOp", "Background strength %", 5, 60, 1], ["b", "powerDnShow", "Show down-day power volume"]],
+    extra: [["h", "Bull Snort"], ["b", "snort", "Show Bull Snort dot"], ["b", "snortBg", "Also shade the Bull Snort day's background"], ["n", "snortX", "Volume at least × average", 1.5, 10, 0.5], ["n", "snortTop", "Close in the top % of the day's range", 10, 60, 5], ["c", "snortCol", "Dot colour"], ["c", "snortBgCol", "Shade colour"], ["hint", "Also needs a close above yesterday's close. Power volume has its own colours on the Power volume tab."]],
+    power: [
+      ["h", "Power volume (Nitin: 500K+ shares and a 5%+ move)"], ["b", "power", "Show power volume background"], ["n", "powerVol", "Volume at least (shares)", 10000, 10000000, 10000], ["n", "powerMove", "Price move at least %", 1, 15, 0.5], ["c", "powerUp", "Up day background colour"], ["c", "powerDn", "Down day background colour"], ["n", "powerOp", "Background strength %", 5, 60, 1], ["b", "powerDnShow", "Show down-day power volume"]],
     info: [["h", "Info line above the volume bars"], ["b", "info", "Show the info line (always with volume)"], ["n", "rvolLen", "RVol average length", 5, 100, 1], ["s", "rvolFmt", "RVol shown as", [["pct", "Percent (150%)"], ["x", "Times (1.50x)"]]],
       ["n", "udLen", "U/D volume lookback", 10, 100, 1], ["b", "tov", "Show average turnover (Rs)"], ["n", "tovLen", "Turnover average length", 5, 100, 1]],
   };
