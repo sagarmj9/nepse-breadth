@@ -443,7 +443,7 @@ button, .btn, input, select, textarea { transition: background-color .15s ease, 
     paint: false, paintPP: true, paintHV: true, paintUp: true, paintDn: true, paintDry: true, paintKeep: true, snort: true, snortX: 3, snortTop: 35, snortCol: "#9c27b0", power: true, powerVol: 500000, powerMove: 5, powerUp: "#2e7d32", powerDn: "#c62828", powerDnShow: true,
     info: true, rvolLen: 50, rvolFmt: "pct", udLen: 50, tov: true, tovLen: 20 };
   const st = { sym: LS("sym", "NABIL"), tf: LS("tf", EMB === "1" ? "W" : EMB === "2" ? "M" : "D"), ma: LS("ma", { 10: true, 20: true, 30: true, 40: true, 50: true, 200: true }),
-    vol: LS("vol", true), rs: LS("rs", true), ev: LS("ev", true), ind: LS("ind", { pdot: true, fast: false, w52: true, rvol: false, bforce: false, dma: false, dhl: false }), left: LS("left", true), place: LS("place", { rvol: "left", bforce: "left" }), ip: migIp(LS("ip", {}), LS("ocol", {})), porder: LS("porder", []), ofade: LS("ofade", 0.55), ctype: LS("ctype", "candles"), adj: LS("adj", true), hid: LS("hid", {}), cmp: LS("cmp", []), cfg: LS("cfg", { up: "", dn: "", grid: true, cross: 0, lastLine: true }), dvs: migDvs(Object.assign({}, DVS0, LS("dvs", {}))), magnet: LS("magnet", false), hideDraw: LS("hideDraw", false), trades: LS("trades", true), info: LS("info", true), draw: LS("draw", {}), span: LS("span", { D: 140, W: 80, M: 60 }), lines: LS("lines", {}) };
+    vol: LS("vol", true), rs: LS("rs", true), ev: LS("ev", true), ind: LS("ind", { pdot: true, fast: false, w52: true, rvol: false, bforce: false, dma: false, dhl: false }), left: LS("left", true), place: LS("place", { rvol: "left", bforce: "left" }), ip: migIp(LS("ip", {}), LS("ocol", {})), porder: LS("porder", []), pscale: LS("pscale", {}), ofade: LS("ofade", 0.55), ctype: LS("ctype", "candles"), adj: LS("adj", true), hid: LS("hid", {}), cmp: LS("cmp", []), cfg: LS("cfg", { up: "", dn: "", grid: true, cross: 0, lastLine: true }), dvs: migDvs(Object.assign({}, DVS0, LS("dvs", {}))), magnet: LS("magnet", false), hideDraw: LS("hideDraw", false), trades: LS("trades", true), info: LS("info", true), draw: LS("draw", {}), span: LS("span", { D: 140, W: 80, M: 60 }), lines: LS("lines", {}) };
   // an indicator is drawn when it is switched on and not hidden with the legend's eye
   const on = (k) => !st.hid[k] && (k === "vol" ? st.vol : k === "rs" ? st.rs : k === "ma" ? true : !!st.ind[k]);
   let ALL = [], SYMS = [], P26 = null, IDX = null, bars = [], cut = null, timer = null, placing = false, lineObjs = [];
@@ -766,7 +766,7 @@ button, .btn, input, select, textarea { transition: background-color .15s ease, 
   const paneOrder = (list) => list.slice().sort((a, b) => { const o = st.porder || [], ia = o.indexOf(a.k), ib = o.indexOf(b.k); return (ia < 0 ? 99 : ia) - (ib < 0 ? 99 : ib); });
   function drawOsc() {
     const onL = OSC.filter((o) => on(o.k));
-    const key = (on("rs") ? "R|" : "r|") + paneOrder(onL).map((o) => o.k + ":" + oscPlace(o.k)).join(",") + "|" + JSON.stringify(st.ip) + "|" + st.ofade;
+    const key = (on("rs") ? "R|" : "r|") + paneOrder(onL).map((o) => o.k + ":" + oscPlace(o.k) + ":" + (st.pscale[o.k] || "r")).join(",") + "|" + JSON.stringify(st.ip) + "|" + st.ofade;
     const isLeft = (o) => oscPlace(o.k) === "left";
     if (key !== oscKey) { // rebuild everything below the volume panel (RS only gets a panel when it is on, so no empty strip)
       oscSeries.forEach((x) => chart.removeSeries(x.s)); oscSeries = [];
@@ -776,12 +776,12 @@ button, .btn, input, select, textarea { transition: background-color .15s ease, 
       let n = chart.panes().length;
       paneOrder(onL).forEach((o) => { const left = isLeft(o), pane = left ? 0 : n++; const LL = o.lines(bars); LL.forEach((ln) => {
         const lc = ln.c, w = P(o.k, "width") || 1.5, fa = IND_DEF[o.k].faint && !(st.ip[o.k] && st.ip[o.k].col) ? IND_DEF[o.k].faint : st.ofade;
-        const s = chart.addSeries(LW.LineSeries, { color: left ? fade(lc, fa) : lc, lineWidth: w, priceLineVisible: false, lastValueVisible: true, title: ln.t || o.t, crosshairMarkerVisible: false, priceScaleId: left ? "left" : "right", priceFormat: { type: "custom", minMove: 0.01, formatter: (v) => v.toFixed(o.k === "rvol" ? 0 : 1) + "%" } }, pane);
+        const s = chart.addSeries(LW.LineSeries, { color: left ? fade(lc, fa) : lc, lineWidth: w, priceLineVisible: false, lastValueVisible: true, title: ln.t || o.t, crosshairMarkerVisible: false, priceScaleId: left || st.pscale[o.k] === "left" ? "left" : "right", priceFormat: { type: "custom", minMove: 0.01, formatter: (v) => v.toFixed(o.k === "rvol" ? 0 : 1) + "%" } }, pane);
         if (!left || o.k === "dma") s.createPriceLine({ price: o.base, color: left ? lc + "88" : css("--text-muted"), lineWidth: 1, lineStyle: 2, axisLabelVisible: false });
         if (!left) s.priceScale().applyOptions({ scaleMargins: { top: 0.08, bottom: 0.06 } });
         oscSeries.push({ s, o, c: ln.c, t: ln.t });
       }); });
-      const anyLeft = onL.some(isLeft);
+      const anyLeft = onL.some((o) => isLeft(o) || st.pscale[o.k] === "left");
       chart.applyOptions({ leftPriceScale: { visible: anyLeft, borderVisible: false } });
       if (anyLeft) chart.priceScale("left").applyOptions({ scaleMargins: { top: 0.1, bottom: 0.06 } });
       oscKey = key;
@@ -823,11 +823,13 @@ button, .btn, input, select, textarea { transition: background-color .15s ease, 
       if (cur === "pl") { const lf = oscPlace(k) === "left";
         const b1 = el("button", "btn wide", lf ? "✓ On the price chart, left % scale" : "Move onto the price chart (left % scale)", body); b1.type = "button"; b1.onclick = () => { st.place[k] = "left"; SS("place", st.place); draw(true); render(); };
         const b2 = el("button", "btn wide", !lf ? "✓ In its own panel" : "Move to its own panel (new pane below)", body); b2.type = "button"; b2.onclick = () => { st.place[k] = "pane"; SS("place", st.place); draw(true); render(); };
+        if (!lf) { const r0 = el("label", "row", null, body); el("span", "", "Scale", r0); const sc = el("select", "", null, r0); [["right", "Right scale"], ["left", "Left scale"]].forEach(([v, t]) => { const o = el("option", "", t, sc); o.value = v; }); sc.value = st.pscale[k] || "right"; sc.onchange = () => { if (sc.value === "right") delete st.pscale[k]; else st.pscale[k] = sc.value; SS("pscale", st.pscale); draw(true); }; }
+        else el("div", "hint", "On the price chart the line uses the left % scale; the right scale stays the price.", body);
         if (!lf) { const ord = () => { const o = paneOrder(OSC.filter((q) => on(q.k) && oscPlace(q.k) === "pane")).map((q) => q.k); return o; };
           const mv = (d) => { const o = ord(), i = o.indexOf(k), j = i + d; if (i < 0 || j < 0 || j >= o.length) return; [o[i], o[j]] = [o[j], o[i]]; st.porder = o; SS("porder", st.porder); draw(true); };
           const r = el("div", "row", null, body); const u = el("button", "btn", "↑ Move pane up", r); u.type = "button"; u.onclick = () => mv(-1); const dn = el("button", "btn", "↓ Move pane down", r); dn.type = "button"; dn.onclick = () => mv(1); } } };
     T.forEach(([t, id]) => { const b = el("button", "", t, tabs); b.type = "button"; b.dataset.t = id; b.onclick = () => { cur = id; render(); }; });
-    const rs = el("button", "btn", "Reset to defaults", ft); rs.type = "button"; rs.onclick = () => { delete st.ip[k]; delete st.place[k]; SS("ip", st.ip); SS("place", st.place); draw(true); openInd(k); };
+    const rs = el("button", "btn", "Reset to defaults", ft); rs.type = "button"; rs.onclick = () => { delete st.ip[k]; delete st.place[k]; delete st.pscale[k]; SS("ip", st.ip); SS("place", st.place); SS("pscale", st.pscale); draw(true); openInd(k); };
     const dn = el("button", "btn", "Done", ft); dn.type = "button"; dn.onclick = () => (box.hidden = true);
     render();
   }
@@ -923,8 +925,8 @@ button, .btn, input, select, textarea { transition: background-color .15s ease, 
   $("tpl-quick").onchange = () => { const n = $("tpl-quick").value; if (!n) return; $("tpl-sel").value = n; $("tpl-sel").onchange(); $("tpl-quick").value = ""; };
   $("tpl-name").addEventListener("input", () => ($("tpl-save").disabled = !$("tpl-name").value.trim()));
   $("tpl-name").addEventListener("keydown", (e) => { e.stopPropagation(); if (e.key === "Enter") $("tpl-save").click(); });
-  $("tpl-save").onclick = () => { const n = $("tpl-name").value.trim(); if (!n) return; tpls[n] = JSON.parse(JSON.stringify({ ma: st.ma, vol: st.vol, rs: st.rs, trades: st.trades, dvs: st.dvs, ind: st.ind, left: st.left, place: st.place, ip: st.ip, porder: st.porder })); SS("tpl", tpls); $("tpl-name").value = ""; $("tpl-save").disabled = true; renderTpl(); $("tpl-sel").value = n; $("tpl-del").disabled = false; };
-  $("tpl-sel").onchange = () => { const t = tpls[$("tpl-sel").value]; $("tpl-del").disabled = !t; if (!t) return; ["ma", "vol", "rs", "trades", "info", "ind", "left", "place", "ip", "porder"].forEach((k) => { if (t[k] != null) { st[k] = JSON.parse(JSON.stringify(t[k])); SS(k, st[k]); } }); syncBoxes(); draw(true); };
+  $("tpl-save").onclick = () => { const n = $("tpl-name").value.trim(); if (!n) return; tpls[n] = JSON.parse(JSON.stringify({ ma: st.ma, vol: st.vol, rs: st.rs, trades: st.trades, dvs: st.dvs, ind: st.ind, left: st.left, place: st.place, ip: st.ip, porder: st.porder, pscale: st.pscale })); SS("tpl", tpls); $("tpl-name").value = ""; $("tpl-save").disabled = true; renderTpl(); $("tpl-sel").value = n; $("tpl-del").disabled = false; };
+  $("tpl-sel").onchange = () => { const t = tpls[$("tpl-sel").value]; $("tpl-del").disabled = !t; if (!t) return; ["ma", "vol", "rs", "trades", "info", "ind", "left", "place", "ip", "porder", "pscale"].forEach((k) => { if (t[k] != null) { st[k] = JSON.parse(JSON.stringify(t[k])); SS(k, st[k]); } }); syncBoxes(); draw(true); };
   $("tpl-del").onclick = () => { const n = $("tpl-sel").value; if (!n) return; delete tpls[n]; SS("tpl", tpls); renderTpl(); };
   syncBoxes(); renderTpl();
 
