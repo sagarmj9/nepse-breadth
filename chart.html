@@ -712,8 +712,7 @@ button, .btn, input, select, textarea { transition: background-color .15s ease, 
       const pv = bars[i - 1]; if (!pv) return; const roc = (b.close / pv.close - 1) * 100;
       if (on("pdot") && Math.abs(roc) >= P("pdot", "pct") && b.volume > P("pdot", "vol")) mk.push({ time: b.time, position: "belowBar", shape: "circle", size: 0.6, color: P("pdot", "col") });
       if (on("fast") && VF[i - 1] != null) {
-        const a = VF[i], fp = P("fast", "pct") / 100, fm = P("fast", "mult"); if (b.close > pv.close * (1 + fp) && b.volume > a * fm) mk.push({ time: b.time, position: "belowBar", shape: "square", size: 0.6, color: P("fast", "col") });
-        else if (b.close < pv.close * (1 - fp) && b.volume > a * fm) mk.push({ time: b.time, position: "aboveBar", shape: "square", size: 0.6, color: P("fast", "col2") });
+        const a = VF[i], fp = P("fast", "pct") / 100, fm = P("fast", "mult"); if ((b.close > pv.close * (1 + fp) || b.close < pv.close * (1 - fp)) && b.volume > a * fm) mk.push({ time: b.time, position: "aboveBar", shape: "circle", size: 0.45, color: P("fast", "col") });
       }
     });
     mk.sort((a, b) => a.time.localeCompare(b.time)); markers.setMarkers(mk);
@@ -758,8 +757,8 @@ button, .btn, input, select, textarea { transition: background-color .15s ease, 
     bforce: { t: "Buying Force", len: 66, col: "#089981", width: 1.2, op: 25, scale: true, lbl: false },
     dma: { t: "Dist 10 MA", len: 10, col: "#00acc1", width: 1.5 },
     dhl: { t: "Dist H/L", len: 52, col: "#e53935", col2: "#8d6e63", width: 1.5 },
-    pdot: { t: "Purple Dot", pct: 5, vol: 200000, col: "#9c27b0" },
-    fast: { t: "Fast movers", pct: 5, mult: 2, len: 50, col: "#089981", col2: "#f23645" },
+    pdot: { t: "Purple Dot", pct: 5, vol: 200000, col: "#9c27b0", dot: true },
+    fast: { t: "Fast movers", pct: 5, mult: 2, len: 50, col: "#9c27b0", dot: true },
     w52: { t: "52W distance", len: 252 },
   };
   const IND_IN = { // inputs shown on the Inputs tab: [key, label, min, max, step]
@@ -840,7 +839,7 @@ button, .btn, input, select, textarea { transition: background-color .15s ease, 
       if (cur === "in") { (IND_IN[k] || []).forEach(([n, lab, mn, mx, stp]) => { const r = row(lab), i = el("input", "", null, r); i.type = "number"; i.min = mn; i.max = mx; i.step = stp; i.value = P(k, n);
           i.onchange = () => { const v = +i.value; if (!isFinite(v) || v < mn) return; if (v === D[n]) delete ip[n]; else ip[n] = v; save(); }; });
         el("div", "hint", "Defaults are your NepseAlpha script values.", body); }
-      if (cur === "st") { [["col", D.col2 ? "Line 1 colour" : "Line colour"], ["col2", "Line 2 colour"]].filter(([n]) => D[n]).forEach(([n, lab]) => { const r = row(lab), i = el("input", "", null, r); i.type = "color"; i.value = P(k, n); i.oninput = () => { ip[n] = i.value; save(); }; });
+      if (cur === "st") { [["col", D.dot ? "Dot colour" : D.col2 ? "Line 1 colour" : "Line colour"], ["col2", "Line 2 colour"]].filter(([n]) => D[n]).forEach(([n, lab]) => { const r = row(lab), i = el("input", "", null, r); i.type = "color"; i.value = P(k, n); i.oninput = () => { ip[n] = i.value; save(); }; });
         if (D.width) { const r = row("Line width"), s = el("select", "", null, r); [...new Set([1, 1.5, 2, 3, +P(k, "width")])].sort((x, y) => x - y).forEach((w) => { const o = el("option", "", w + " px", s); o.value = w; }); s.value = P(k, "width"); s.onchange = () => { ip.width = +s.value; save(); }; }
         if (OSC.some((o) => o.k === k)) {
           const r = row("Line opacity"), sl = el("input", "", null, r), out = el("b", "opv", "", r); sl.type = "range"; sl.min = 0; sl.max = 100; sl.step = 5; sl.value = indOp(k, oscPlace(k) === "left");
