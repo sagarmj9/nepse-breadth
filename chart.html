@@ -257,6 +257,19 @@ html.emb #chart { height: 100vh !important; }
 .pop2 input[type=color] { width: 34px; height: 22px; border: 0; padding: 0; background: none; cursor: pointer; }
 .pop2 input[type=text] { font: inherit; font-size: 13px; padding: 4px 8px; border: 1px solid var(--border); border-radius: 7px; background: var(--surface-1); color: var(--text-primary); width: 120px; text-transform: uppercase; }
 .rel { position: relative; }
+.bar [data-tip] { position: relative; }
+.bar [data-tip]:hover::after { content: attr(data-tip); position: absolute; top: calc(100% + 7px); left: 50%; transform: translateX(-50%); background: #131722; color: #fff; font: 500 12px system-ui, sans-serif; padding: 5px 9px; border-radius: 5px; white-space: nowrap; z-index: 60; pointer-events: none; box-shadow: 0 2px 8px rgba(0,0,0,.25); }
+.imenu.on [data-tip]:hover::after { display: none; } .imenu > .btn svg { display: block; } .imenu .mlist .ic svg { display: block; margin: 0 auto; }
+.imenu { position: relative; } .imenu > .btn { min-width: 38px; font-size: 16px; padding: 5px 9px; }
+.imenu .mlist { display: none; position: absolute; top: calc(100% + 6px); left: 0; z-index: 40; min-width: 180px; padding: 6px; border: 1px solid var(--border); border-radius: 10px; background: var(--surface-1); box-shadow: 0 8px 24px rgba(0,0,0,.14); }
+.imenu.on .mlist { display: grid; gap: 2px; }
+.imenu .mlist button { display: flex; gap: 10px; align-items: center; text-align: left; border: 0; background: none; color: var(--text-primary); font: inherit; font-size: 13.5px; padding: 6px 10px; border-radius: 6px; cursor: pointer; }
+.imenu .mlist button:hover { background: color-mix(in srgb, #1784C7 16%, transparent); }
+.imenu .mlist button[aria-checked=true] { color: #1784C7; font-weight: 600; }
+.imenu .mlist .ic { width: 20px; text-align: center; font-size: 15px; }
+.imenu .mlist .empty { padding: 6px 10px; color: var(--text-muted); font-size: 13px; }
+#lay-list { display: grid; gap: 4px; } #lay-list .lr { display: flex; gap: 6px; align-items: center; } #lay-list .lr button:first-child { flex: 1; text-align: left; }
+#lay-pop .h { color: var(--text-muted); font-size: 12px; max-width: 260px; }
 .legend b { font-size: 15px; margin-right: 6px; }
 .legend .up { color: var(--teal); } .legend .down { color: var(--clay); }
 .legend span { margin-right: 8px; }
@@ -295,7 +308,7 @@ button, .btn, input, select, textarea { transition: background-color .15s ease, 
     <button class="btn" id="next" type="button" title="Next stock">›</button>
     <div class="seg" id="tf"><button type="button" data-tf="D" title="Daily">D</button><button type="button" data-tf="W" title="Weekly">W</button><button type="button" data-tf="M" title="Monthly">M</button></div>
     <div class="ind">
-      <button class="btn" id="ind-btn" type="button" aria-expanded="false">ƒx Indicators ▾</button>
+      <button class="btn" id="ind-btn" type="button" aria-expanded="false" title="Indicators, Deep Volume and templates">ƒx Indicators</button>
       <div class="indpop" id="ind-pop">
         <div class="k">Moving averages</div><div id="mas"></div>
         <div class="k">Panels</div>
@@ -318,21 +331,23 @@ button, .btn, input, select, textarea { transition: background-color .15s ease, 
           <input id="tpl-name" placeholder="Template name" maxlength="30"><button class="btn" id="tpl-save" type="button" disabled>Save</button><button class="btn" id="tpl-del" type="button" title="Delete the chosen template" disabled>Delete</button></div>
       </div>
     </div>
-    <button class="btn" id="sync" type="button" aria-pressed="false" title="Sync symbol: every chart shows the same stock (e.g. daily + weekly side by side)">🔗 Sync</button>
-    <select id="layout" class="btn" aria-label="Chart layout" title="Layout: 1, 2 or 4 charts. Click a chart to make it active; the top bar and drawing bar work on the active chart."><option value="1">▣ 1 chart</option><option value="l2">◫ 2 side by side</option><option value="l2v">⊟ 2 stacked</option><option value="l4">⊞ 4 charts</option></select>
+    <button class="btn" id="sync" type="button" aria-pressed="false" title="Sync symbol across charts">🔗</button>
+    <select id="layout" class="btn" aria-label="Chart layout" title="Layout: 1, 2 or 4 charts"><option value="1">▣ 1 chart</option><option value="l2">◫ 2 side by side</option><option value="l2v">⊟ 2 stacked</option><option value="l4">⊞ 4 charts</option></select>
     <select id="ctype" class="btn" aria-label="Chart type" title="Chart type"><option value="candles">🕯 Candles</option><option value="ha">Heikin Ashi</option><option value="bars">Bars</option><option value="line">Line</option><option value="area">Area</option></select>
     <select id="tpl-quick" class="btn" aria-label="Indicator template" title="Indicator templates: pick one to switch"><option value="">Templates ▾</option></select>
-    <button class="btn" id="refresh" type="button" title="Refresh: reload the latest data and reset zoom and price scale">⟳</button>
-    <span class="rel"><button class="btn" id="cmp-btn" type="button" title="Compare with another stock or NEPSE (in %)">⇄ Compare</button>
+    <button class="btn" id="refresh" type="button" title="Refresh data and reset view">⟳</button>
+    <div class="seg" id="adjseg" title="Bonus/right adjusted prices"><button type="button" data-a="1">Adj</button><button type="button" data-a="0">Unadj</button></div>
+    <span class="rel"><button class="btn" id="lay-btn" type="button" title="Saved layouts">💾</button><div class="pop2" id="lay-pop"><div class="h">Save the whole chart setup (indicators, settings, chart type, timeframe, layout). It applies to every stock and timeframe.</div><div style="display:flex;gap:6px"><input type="text" id="lay-name" placeholder="Layout name" maxlength="30" style="text-transform:none"><button class="btn" id="lay-save" type="button" disabled>Save</button></div><div id="lay-list"></div></div></span>
+    <span class="rel"><button class="btn" id="cmp-btn" type="button" title="Compare with a stock or NEPSE">⇄</button>
       <div class="pop2" id="cmp-pop"><div style="display:flex;gap:6px"><input type="text" id="cmp-sym" list="syms" placeholder="Symbol" autocomplete="off"><button class="btn" id="cmp-add" type="button" disabled>Add</button></div><button class="btn" id="cmp-nepse" type="button">+ NEPSE index</button><span style="font-size:12px;color:var(--text-muted)">Up to 3. The price scale switches to % so they line up.</span></div></span>
     <span class="rel"><button class="btn" id="cfg-btn" type="button" title="Chart settings">⚙</button>
       <div class="pop2" id="cfg-pop" style="right:0;left:auto">
         <label>Up candle <input type="color" id="cfg-up"></label><label>Down candle <input type="color" id="cfg-dn"></label>
         <label>Grid lines <input type="checkbox" id="cfg-grid"></label><label>Crosshair sticks to close <input type="checkbox" id="cfg-cross"></label>
         <label>Last price line <input type="checkbox" id="cfg-last"></label><button class="btn" id="cfg-reset" type="button">Reset colours</button></div></span>
-    <button class="btn" id="snap" type="button" title="Save a picture of the chart (PNG)">📷</button>
-    <button class="btn" id="fs" type="button" title="Full screen (Esc to leave)">⛶</button>
-    <button class="btn" id="rp" type="button" title="Hide the future and step forward bar by bar">Bar replay</button>
+    <button class="btn" id="snap" type="button" title="Snapshot (PNG)">📷</button>
+    <button class="btn" id="fs" type="button" title="Full screen">⛶</button>
+    <button class="btn" id="rp" type="button" title="Bar replay">⏪</button>
   </div>
   <div class="replay" id="rpbar">
     <span id="rpinfo"></span>
@@ -942,7 +957,50 @@ button, .btn, input, select, textarea { transition: background-color .15s ease, 
   $("tpl-name").addEventListener("input", () => ($("tpl-save").disabled = !$("tpl-name").value.trim()));
   $("tpl-name").addEventListener("keydown", (e) => { e.stopPropagation(); if (e.key === "Enter") $("tpl-save").click(); });
   $("tpl-save").onclick = () => { const n = $("tpl-name").value.trim(); if (!n) return; tpls[n] = JSON.parse(JSON.stringify({ ma: st.ma, vol: st.vol, rs: st.rs, trades: st.trades, dvs: st.dvs, ind: st.ind, left: st.left, place: st.place, ip: st.ip, porder: st.porder, pscale: st.pscale })); SS("tpl", tpls); $("tpl-name").value = ""; $("tpl-save").disabled = true; renderTpl(); $("tpl-sel").value = n; $("tpl-del").disabled = false; };
-  $("tpl-sel").onchange = () => { const t = tpls[$("tpl-sel").value]; $("tpl-del").disabled = !t; if (!t) return; ["ma", "vol", "rs", "trades", "info", "ind", "left", "place", "ip", "porder", "pscale"].forEach((k) => { if (t[k] != null) { st[k] = JSON.parse(JSON.stringify(t[k])); SS(k, st[k]); } }); syncBoxes(); draw(true); };
+  $("tpl-sel").onchange = () => { const t = tpls[$("tpl-sel").value]; $("tpl-del").disabled = !t; if (!t) return; ["ma", "vol", "rs", "trades", "info", "dvs", "ind", "left", "place", "ip", "porder", "pscale"].forEach((k) => { if (t[k] != null) { st[k] = JSON.parse(JSON.stringify(t[k])); SS(k, st[k]); } }); syncBoxes(); draw(true); };
+  // ---------- TradingView-style icon dropdowns (replace the text selects) + hover name pop-ups
+  const SV = (d) => '<svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true">' + d + "</svg>";
+  const ICO = { "1": "▣", l2: "◫", l2v: "⊟", l4: "⊞" }, ICS = {
+    candles: SV('<path d="M6 3v3M6 14v3M14 2v4M14 13v4"/><rect x="4" y="6" width="4" height="8" rx=".5"/><rect x="12" y="6" width="4" height="7" rx=".5" fill="currentColor"/>'),
+    ha: SV('<path d="M6 4v3M6 14v2M14 3v3M14 13v3"/><rect x="4" y="7" width="4" height="7" rx=".5" fill="currentColor"/><rect x="12" y="6" width="4" height="7" rx=".5" fill="currentColor"/>'),
+    bars: SV('<path d="M6 3v14M3 6h3M6 13h3M14 2v14M11 11h3M14 5h3"/>'),
+    line: SV('<path d="M2 15l5-6 4 3 7-8"/>'),
+    area: SV('<path d="M2 15l5-6 4 3 7-8v13H2z" fill="currentColor" fill-opacity=".25"/><path d="M2 15l5-6 4 3 7-8"/>') };
+  function iconMenu(id, iconOf, tip, emptyTxt) {
+    const sel = $(id); sel.style.display = "none"; const w = document.createElement("span"); w.className = "imenu"; sel.after(w);
+    const b = w.appendChild(document.createElement("button")); b.type = "button"; b.className = "btn"; b.dataset.tip = tip; b.setAttribute("aria-label", tip);
+    const L = w.appendChild(document.createElement("div")); L.className = "mlist"; L.setAttribute("role", "menu");
+    const paint = () => { const iv = iconOf(sel.value); if (ICS[sel.value] && id === "ctype") b.innerHTML = ICS[sel.value]; else b.textContent = iv; L.textContent = ""; const opts = [...sel.options].filter((o) => o.value !== "");
+      if (!opts.length) { const e = L.appendChild(document.createElement("div")); e.className = "empty"; e.textContent = emptyTxt || "Nothing yet"; }
+      opts.forEach((o) => { const it = L.appendChild(document.createElement("button")); it.type = "button"; it.setAttribute("role", "menuitemradio"); it.setAttribute("aria-checked", String(o.value === sel.value));
+        const ic = it.appendChild(document.createElement("span")); ic.className = "ic"; if (id === "ctype" && ICS[o.value]) ic.innerHTML = ICS[o.value]; else ic.textContent = ICO[o.value] || "▤"; it.appendChild(document.createTextNode(o.textContent.replace(/^[^A-Za-z0-9]+\s*/, "")));
+        it.onclick = () => { sel.value = o.value; sel.dispatchEvent(new Event("change")); w.classList.remove("on"); paint(); }; }); };
+    b.onclick = (e) => { e.stopPropagation(); document.querySelectorAll(".imenu.on").forEach((x) => x !== w && x.classList.remove("on")); paint(); w.classList.toggle("on"); };
+    document.addEventListener("click", () => w.classList.remove("on")); sel.addEventListener("change", paint); new MutationObserver(paint).observe(sel, { childList: true }); paint(); return paint;
+  }
+  iconMenu("ctype", (v) => ICO[v] || "🕯", "Chart type");
+  iconMenu("layout", (v) => ICO[v] || "▣", "Layout: 1, 2 or 4 charts");
+  iconMenu("tpl-quick", () => "▤", "Indicator templates", "No templates yet: save one in ƒx");
+  document.querySelectorAll(".bar [title]").forEach((x) => { if (x.tagName === "SELECT" || x.tagName === "INPUT") return; x.dataset.tip = x.title; x.setAttribute("aria-label", x.getAttribute("aria-label") || x.title); x.removeAttribute("title"); });
+  // Adj / Unadj buttons (same as the "adj" switch on the price scale)
+  const markAdjSeg = () => document.querySelectorAll("#adjseg button").forEach((b) => b.setAttribute("aria-pressed", String((b.dataset.a === "1") === !!st.adj)));
+  document.querySelectorAll("#adjseg button").forEach((b) => (b.onclick = () => { if ((b.dataset.a === "1") !== !!st.adj) $("ps-adj").click(); markAdjSeg(); }));
+  setTimeout(markAdjSeg, 0);
+  // saved layouts: the whole setup, used for every stock and timeframe
+  let lays = LS("lays", {});
+  const LAY_KEYS = ["ma", "vol", "rs", "trades", "info", "dvs", "ind", "left", "place", "ip", "porder", "pscale", "cfg", "ctype", "tf", "adj", "ev"];
+  const renderLays = () => { const L = $("lay-list"); L.textContent = ""; const ns = Object.keys(lays);
+    if (!ns.length) { const e = L.appendChild(document.createElement("div")); e.className = "h"; e.textContent = "No saved layouts yet."; }
+    ns.forEach((n) => { const r = L.appendChild(document.createElement("div")); r.className = "lr"; const a = r.appendChild(document.createElement("button")); a.type = "button"; a.className = "btn"; a.textContent = "↺ " + n; a.onclick = () => loadLay(n);
+      const d = r.appendChild(document.createElement("button")); d.type = "button"; d.className = "btn mini"; d.textContent = "×"; d.setAttribute("aria-label", "Delete layout " + n); d.onclick = () => { delete lays[n]; SS("lays", lays); renderLays(); }; }); };
+  function loadLay(n) { const t = lays[n]; if (!t) return; LAY_KEYS.forEach((k) => { if (t[k] != null) { st[k] = JSON.parse(JSON.stringify(t[k])); SS(k, st[k]); } });
+    if (t.grid && $("layout").value !== t.grid) { $("layout").value = t.grid; $("layout").dispatchEvent(new Event("change")); }
+    location.reload(); }
+  $("lay-btn").onclick = (e) => { e.stopPropagation(); renderLays(); $("lay-pop").classList.toggle("on"); };
+  $("lay-pop").addEventListener("click", (e) => e.stopPropagation()); document.addEventListener("click", () => $("lay-pop").classList.remove("on"));
+  $("lay-name").addEventListener("input", () => ($("lay-save").disabled = !$("lay-name").value.trim()));
+  $("lay-name").addEventListener("keydown", (e) => { e.stopPropagation(); if (e.key === "Enter") $("lay-save").click(); });
+  $("lay-save").onclick = () => { const n = $("lay-name").value.trim(); if (!n) return; const o = {}; LAY_KEYS.forEach((k) => { if (st[k] !== undefined) o[k] = JSON.parse(JSON.stringify(st[k])); }); o.grid = $("layout").value; lays[n] = o; SS("lays", lays); $("lay-name").value = ""; $("lay-save").disabled = true; renderLays(); };
   $("tpl-del").onclick = () => { const n = $("tpl-sel").value; if (!n) return; delete tpls[n]; SS("tpl", tpls); renderTpl(); };
   syncBoxes(); renderTpl();
 
@@ -1264,7 +1322,7 @@ button, .btn, input, select, textarea { transition: background-color .15s ease, 
   $("sc-l").onclick = () => { ps.log = !ps.log; if (ps.log) ps.pct = false; SS("ps", ps); applyPs(); };
   // dragging the price scale switches Auto off in the chart; show that on the buttons
   $("chart").addEventListener("pointerup", () => setTimeout(() => { const a = !!candles.priceScale().options().autoScale; if (a !== !!ps.auto) { ps.auto = a; SS("ps", ps); applyPs(); } }, 30));
-  const markAdj = () => $("ps-adj").setAttribute("aria-pressed", String(!!st.adj));
+  const markAdj = () => { $("ps-adj").setAttribute("aria-pressed", String(!!st.adj)); document.querySelectorAll("#adjseg button").forEach((b) => b.setAttribute("aria-pressed", String((b.dataset.a === "1") === !!st.adj))); };
   $("ps-adj").onclick = () => { st.adj = !st.adj; SS("adj", st.adj); markAdj(); loadSym(st.sym).then((d) => { ALL = adjusted(st.sym, d); draw(true); }); };
   markAdj();
   applyPs();
