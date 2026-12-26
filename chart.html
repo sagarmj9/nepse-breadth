@@ -41,7 +41,7 @@
 .themes button[aria-pressed="true"] { background: var(--accent); color: var(--bg); }
 * { box-sizing: border-box; }
 body { margin: 0; background: var(--bg); color: var(--text-primary); font: 15px/1.5 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
-.wrap { max-width: 1440px; margin: 0 auto; padding: 20px 18px 40px; }
+.wrap { max-width: none; margin: 0 auto; padding: 16px 14px 40px; }
 header { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
 .brand h1 { margin: 0; font-size: 24px; letter-spacing: -0.01em; }
 .brand p { margin: 2px 0 0; color: var(--text-secondary); font-size: 13px; }
@@ -165,7 +165,7 @@ header { display: flex; align-items: center; justify-content: space-between; gap
 .psb button { border: 0; background: var(--surface-1); color: var(--text-secondary); font: inherit; font-size: 12px; padding: 2px 6px; border-radius: 5px; cursor: pointer; }
 .psb button:hover { background: color-mix(in srgb, #1784C7 16%, transparent); }
 .psb button[aria-pressed="true"] { color: #1784C7; font-weight: 600; }
-#chart { height: calc(min(72vh, 680px) + var(--xh, 0px)); }
+#chart { height: calc(max(520px, 100vh - 215px) + var(--xh, 0px)); }
 .vlab { position: absolute; left: 12px; z-index: 3; font-size: 12px; pointer-events: none; font-variant-numeric: tabular-nums; display: flex; gap: 10px; color: var(--text-secondary); }
 .vlab b { font-weight: 600; color: var(--text-primary); }
 .vlab .dvgear { pointer-events: auto; border: 0; background: none; cursor: pointer; font-size: 12px; padding: 0 4px; color: var(--text-muted); border-radius: 4px; }
@@ -200,11 +200,11 @@ header { display: flex; align-items: center; justify-content: space-between; gap
 .mgrid .ifr { border: 1px solid var(--border); border-radius: 12px; overflow: hidden; background: var(--surface-1); min-width: 0; }
 .mgrid .ifr iframe { width: 100%; height: 100%; border: 0; display: block; }
 .mgrid .cell-on { outline: 2px solid #1784C7; outline-offset: -1px; }
-.mgrid.l2 #chart, .mgrid.l2v #chart { height: calc(min(72vh, 680px) + var(--xh, 0px)); }
-.mgrid.l2v #chart { height: calc(min(36vh, 360px) + var(--xh, 0px)); }
-.mgrid.l4 #chart { height: calc(min(36vh, 360px) + var(--xh, 0px)); }
-.mgrid.l2 .ifr { height: calc(min(72vh, 680px) + var(--xh, 0px) + 34px); }
-.mgrid.l2v .ifr, .mgrid.l4 .ifr { height: calc(min(36vh, 360px) + var(--xh, 0px) + 34px); }
+.mgrid.l2 #chart, .mgrid.l2v #chart { height: calc(max(520px, 100vh - 215px) + var(--xh, 0px)); }
+.mgrid.l2v #chart { height: calc(max(260px, 50vh - 125px) + var(--xh, 0px)); }
+.mgrid.l4 #chart { height: calc(max(260px, 50vh - 125px) + var(--xh, 0px)); }
+.mgrid.l2 .ifr { height: calc(max(520px, 100vh - 215px) + var(--xh, 0px) + 34px); }
+.mgrid.l2v .ifr, .mgrid.l4 .ifr { height: calc(max(260px, 50vh - 125px) + var(--xh, 0px) + 34px); }
 /* a chart inside the layout: only the chart and its own small toolbar */
 html.emb body { padding: 0 !important; margin: 0 !important; max-width: none !important; }
 html.emb .wrap { padding: 0 !important; max-width: none !important; } html.emb body { background: var(--surface-1); overflow: hidden; }
@@ -306,7 +306,7 @@ button, .btn, input, select, textarea { transition: background-color .15s ease, 
     <select id="layout" class="btn" aria-label="Chart layout" title="Layout: 1, 2 or 4 charts. Click a chart to make it active; the top bar and drawing bar work on the active chart."><option value="1">▣ 1 chart</option><option value="l2">◫ 2 side by side</option><option value="l2v">⊟ 2 stacked</option><option value="l4">⊞ 4 charts</option></select>
     <select id="ctype" class="btn" aria-label="Chart type" title="Chart type"><option value="candles">🕯 Candles</option><option value="ha">Heikin Ashi</option><option value="bars">Bars</option><option value="line">Line</option><option value="area">Area</option></select>
     <select id="tpl-quick" class="btn" aria-label="Indicator template" title="Indicator templates: pick one to switch"><option value="">Templates ▾</option></select>
-    <button class="btn" id="refresh" type="button" title="Reload the latest data">⟳</button>
+    <button class="btn" id="refresh" type="button" title="Refresh: reload the latest data and reset zoom and price scale">⟳</button>
     <span class="rel"><button class="btn" id="cmp-btn" type="button" title="Compare with another stock or NEPSE (in %)">⇄ Compare</button>
       <div class="pop2" id="cmp-pop"><div style="display:flex;gap:6px"><input type="text" id="cmp-sym" list="syms" placeholder="Symbol" autocomplete="off"><button class="btn" id="cmp-add" type="button" disabled>Add</button></div><button class="btn" id="cmp-nepse" type="button">+ NEPSE index</button><span style="font-size:12px;color:var(--text-muted)">Up to 3. The price scale switches to % so they line up.</span></div></span>
     <span class="rel"><button class="btn" id="cfg-btn" type="button" title="Chart settings">⚙</button>
@@ -846,7 +846,11 @@ button, .btn, input, select, textarea { transition: background-color .15s ease, 
   $("z-in").onclick = () => zoom(0.7); $("z-out").onclick = () => zoom(1.4);
   $("z-fit").onclick = () => { candles.priceScale().applyOptions({ autoScale: true }); if (typeof ps !== "undefined") { ps.auto = true; SS("ps", ps); applyPs(); } vol.priceScale().applyOptions({ autoScale: true }); const span = ({ D: 140, W: 80, M: 60 })[st.tf]; st.span[st.tf] = span; SS("span", st.span); chart.timeScale().setVisibleLogicalRange({ from: bars.length - span, to: bars.length + 5 }); };
   $("z-all").onclick = () => chart.timeScale().fitContent();
-  $("refresh").onclick = () => { P26 = null; IDX = null; $("refresh").disabled = true; Promise.all([loadP26(), loadIdx()]).then(() => { setSym(st.sym); $("refresh").disabled = false; }).catch(() => { $("refresh").disabled = false; }); };
+  $("refresh").onclick = () => {
+    // reload the latest data for this stock AND reset the view: normal zoom, price scale back to auto-fit
+    P26 = null; IDX = null; delete cache[st.sym]; ADJ = null; EVD = null; $("refresh").disabled = true;
+    Promise.all([loadP26(), loadIdx()]).then(() => { setSym(st.sym); setTimeout(() => $("z-fit").onclick(), 400); $("refresh").disabled = false; }).catch(() => { $("refresh").disabled = false; });
+  };
 
   // indicators menu
   $("ind-btn").onclick = (e) => { e.stopPropagation(); const on = $("ind-pop").classList.toggle("on"); $("ind-btn").setAttribute("aria-expanded", String(on)); };
