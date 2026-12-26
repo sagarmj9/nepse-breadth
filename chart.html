@@ -52,6 +52,10 @@ header { display: flex; align-items: center; justify-content: space-between; gap
 .markets a[aria-current="page"] { background: var(--accent); color: var(--bg); border-color: var(--accent); }
 .bar { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-top: 14px; }
 .ind { position: relative; }
+#ind-q { width: 100%; box-sizing: border-box; font: inherit; padding: 6px 10px; margin-bottom: 6px; border: 1px solid var(--border); border-radius: 8px; background: var(--surface-1); color: var(--text-primary); }
+#ind-fav { display: flex; flex-wrap: wrap; gap: 5px; margin-bottom: 4px; } #ind-fav:empty { display: none; } #ind-fav .k { width: 100%; margin: 0; }
+#ind-fav button { font: inherit; font-size: 12.5px; padding: 2px 9px; border: 1px solid var(--border); border-radius: 999px; background: var(--surface-1); color: var(--text-primary); cursor: pointer; } #ind-fav button.on { background: #1784C7; border-color: #1784C7; color: #fff; }
+.indpop .star { border: 0; background: none; cursor: pointer; color: var(--text-muted); font-size: 14px; padding: 0 4px; margin-left: auto; } .indpop .star.on { color: #f5a623; } .indpop label.chk { display: flex; align-items: center; gap: 6px; } .indpop label.qhide { display: none !important; }
 .indpop { display: none; position: absolute; z-index: 20; top: calc(100% + 6px); left: 0; min-width: 340px; max-height: calc(100vh - 180px); overflow: auto; font-size: 13.5px; padding: 10px 12px; border: 1px solid var(--border); border-radius: 10px; background: var(--surface-1); box-shadow: 0 8px 24px rgba(0,0,0,.12); }
 .indpop.on { display: grid; gap: 6px; }
 .indpop .hint { font-size: 12px; color: var(--text-muted); }
@@ -122,6 +126,10 @@ header { display: flex; align-items: center; justify-content: space-between; gap
 .wlh .btn { padding: 4px 9px; }
 .wlh input { flex: 1; min-width: 0; font: inherit; font-size: 13px; padding: 4px 8px; border: 1px solid var(--border); border-radius: 8px; background: var(--surface-1); color: var(--text-primary); }
 .wlcols, .wlr { display: grid; grid-template-columns: 14px 1fr 70px 60px 16px; gap: 4px; padding: 4px 10px; font-size: 13px; font-variant-numeric: tabular-nums; align-items: center; }
+.objr { display: flex; align-items: center; gap: 8px; padding: 6px 10px; border-bottom: 1px solid var(--border); cursor: pointer; font-size: 13px; } .objr:hover { background: color-mix(in srgb, #1784C7 10%, transparent); } .objr.on { background: color-mix(in srgb, #1784C7 18%, transparent); }
+.objr i { width: 10px; height: 10px; border-radius: 3px; flex: none; } .objr span { flex: 1; } .objr small { color: var(--text-muted); } .objr.hid span { opacity: .45; text-decoration: line-through; }
+.objr button { border: 0; background: none; cursor: pointer; padding: 1px 4px; border-radius: 4px; color: var(--text-secondary); } .objr button:hover { background: #1784C7; color: #fff; }
+.wlcols [data-sort] { cursor: pointer; user-select: none; } .wlcols [data-sort]:hover { color: #1784C7; }
 .wlcols { color: var(--text-muted); font-size: 11.5px; border-bottom: 1px solid var(--border); }
 .wlcols span:nth-child(n+3), .wlr span:nth-child(3), .wlr span:nth-child(4) { text-align: right; }
 #wl-list { overflow: auto; flex: 1; }
@@ -255,6 +263,7 @@ html.emb #chart { height: 100vh !important; }
 .selbar .sw { width: 18px; height: 18px; border-radius: 4px; border: 1px solid var(--border); cursor: pointer; padding: 0; }
 .selbar .sw.cur { outline: 2px solid var(--text-primary); outline-offset: 1px; }
 .selbar button.b { border: 0; background: none; cursor: pointer; font-size: 13px; padding: 2px 6px; border-radius: 6px; color: var(--text-primary); }
+.selbar button.b.cur { background: #1784C7; color: #fff; } .selbar .sep { width: 1px; align-self: stretch; background: var(--border); margin: 0 2px; }
 .selbar button.b:hover { background: color-mix(in srgb, #1784C7 16%, transparent); }
 .pop2 { display: none; position: absolute; z-index: 20; top: calc(100% + 6px); left: 0; min-width: 230px; padding: 10px 12px; border: 1px solid var(--border); border-radius: 10px; background: var(--surface-1); box-shadow: 0 8px 24px rgba(0,0,0,.12); font-size: 13px; }
 .pop2.on { display: grid; gap: 8px; }
@@ -322,6 +331,8 @@ button, .btn, input, select, textarea { transition: background-color .15s ease, 
     <div class="ind">
       <button class="btn" id="ind-btn" type="button" aria-expanded="false" title="Indicators, Deep Volume and templates">ƒx Indicators</button>
       <div class="indpop" id="ind-pop">
+        <input id="ind-q" type="search" placeholder="Search indicators" autocomplete="off" aria-label="Search indicators">
+        <div id="ind-fav"></div>
         <div class="k">Moving averages</div><div id="mas"></div>
         <div class="k">Panels</div>
         <label class="chk"><input type="checkbox" id="c-vol"> Deep Volume (Nitin style) <button type="button" class="btn mini" id="dvs-open" title="Deep Volume settings">⚙ Settings</button></label>
@@ -378,8 +389,11 @@ button, .btn, input, select, textarea { transition: background-color .15s ease, 
         <hr>
         <button type="button" data-tool="trend" title="Trend line (Alt+T): click start, then click end">╱</button>
         <button type="button" data-tool="hline" title="Horizontal line (Alt+H): click a price">―</button>
+        <button type="button" data-tool="ray" title="Ray (Alt+Shift+T): click start, then a second point; runs on to the right">↗</button>
+        <button type="button" data-tool="hray" title="Horizontal ray (Alt+J): click a point; runs to the right from there">⟶</button>
+        <button type="button" data-tool="vline" title="Vertical line (Alt+V): click a day">│</button>
         <button type="button" data-tool="measure" title="Measure (Alt+M): click start, then end. Shows % move, price and bars">📏</button>
-        <button type="button" data-tool="box" title="Rectangle (Alt+R): click one corner, then the opposite corner">▭</button>
+        <button type="button" data-tool="box" title="Rectangle (Alt+Shift+R): click one corner, then the opposite corner">▭</button>
         <button type="button" data-tool="text" title="Text (Alt+X): click where it goes, type, then Enter">T</button>
         <button type="button" data-tool="fib" title="Fib retracement (Alt+F): click the swing start, then the swing end">Fib</button>
         <button type="button" data-tool="fibx" title="Fib extension (Alt+E): click 3 points (start, end of the move, end of the pullback)">FibX</button>
@@ -410,11 +424,15 @@ button, .btn, input, select, textarea { transition: background-color .15s ease, 
         <button class="btn" id="wl-new" type="button" title="Make a new list">New list</button>
         <span id="wl-newbox" style="display:none;width:100%;gap:6px"><input id="wl-name" placeholder="List name" maxlength="30"><button class="btn" id="wl-ok" type="button">Save</button></span>
       </div>
-      <div class="wlcols"><span></span><span>Symbol</span><span>Last</span><span>Chg%</span><span></span></div>
+      <div class="wlcols"><span></span><span data-sort="s" title="Sort by symbol">Symbol</span><span data-sort="c" title="Sort by last price">Last</span><span data-sort="chg" title="Sort by change %">Chg%</span><span></span></div>
       <div id="wl-list"></div>
     </aside>
     <aside class="wl" id="det-panel" aria-label="Stock details" hidden>
       <div class="det" id="det"></div>
+    </aside>
+    <aside class="wl" id="obj-panel" aria-label="Drawings" hidden>
+      <div class="wlh"><b style="font-size:13px">Drawings</b><span class="n" id="obj-n" style="font-size:12px;color:var(--text-muted)"></span></div>
+      <div id="obj-list" style="overflow:auto;flex:1"></div>
     </aside>
     <aside class="wl" id="sec-panel" aria-label="Sectors" hidden>
       <div class="wlh"><b style="font-size:13px">Sectors</b><span class="n" style="font-size:12px;color:var(--text-muted)">tap a sector to see its stocks</span></div>
@@ -424,6 +442,7 @@ button, .btn, input, select, textarea { transition: background-color .15s ease, 
       <button type="button" data-panel="wl" title="Watchlist">☰<small>List</small></button>
       <button type="button" data-panel="det" title="Stock details">ⓘ<small>Details</small></button>
       <button type="button" data-panel="sec" title="Sectors">▦<small>Sector</small></button>
+      <button type="button" data-panel="obj" title="Drawings on this chart (object tree)">✎<small>Drawings</small></button>
     </nav>
     <section class="dvs" id="ind-set" hidden role="dialog" aria-label="Indicator settings"></section>
     <section class="dvs" id="dvs" hidden role="dialog" aria-label="Deep Volume settings">
@@ -451,7 +470,7 @@ button, .btn, input, select, textarea { transition: background-color .15s ease, 
   const OWN = ["sym", "tf", "cmp", "ps", "ctype"]; // each layout chart keeps these for itself
   const key = (k) => "chart_" + (EMB && OWN.includes(k) ? "e" + EMB + "_" : "") + k;
   const LS = (k, d) => { try { const v = JSON.parse(localStorage.getItem(key(k))); return v == null ? d : v; } catch (e) { return d; } };
-  const SS = (k, v) => { try { localStorage.setItem(key(k), JSON.stringify(v)); } catch (e) {} };
+  const SS = (k, v) => { try { localStorage.setItem(key(k), JSON.stringify(v)); } catch (e) {} if (k === "draw" && window.__objR) setTimeout(window.__objR, 0); };
   const css = (n) => getComputedStyle(root).getPropertyValue(n).trim();
 
   // theme (shared with the other pages)
@@ -473,7 +492,7 @@ button, .btn, input, select, textarea { transition: background-color .15s ease, 
     paint: false, paintPP: true, paintHV: true, paintUp: true, paintDn: true, paintDry: true, paintKeep: true, snort: true, snortBg: false, snortX: 3, snortTop: 35, snortCol: "#9c27b0", snortBgCol: "#9c27b0", power: true, powerVol: 500000, powerMove: 5, powerOp: 13, powerUp: "#2e7d32", powerDn: "#c62828", powerDnShow: true,
     info: true, rvolLen: 50, rvolFmt: "pct", udLen: 50, tov: true, tovLen: 20 };
   const st = { sym: LS("sym", "NABIL"), tf: LS("tf", EMB === "1" ? "W" : EMB === "2" ? "M" : "D"), ma: LS("ma", { 10: true, 20: true, 30: true, 40: true, 50: true, 200: true }),
-    vol: LS("vol", true), rs: LS("rs", true), ev: LS("ev", true), ind: LS("ind", { pdot: true, fast: false, w52: true, rvol: false, bforce: false, dma: false, dhl: false }), left: LS("left", true), lfold: LS("lfold", false), pcol: LS("pcol", {}), pmax: null, wmark: LS("wmark", true), place: LS("place", { rvol: "left", bforce: "left" }), ip: migIp(LS("ip", {}), LS("ocol", {})), porder: LS("porder", []), pscale: LS("pscale", {}), pside: LS("pside", {}), ofade: LS("ofade", 0.55), ctype: LS("ctype", "candles"), adj: LS("adj", true), hid: LS("hid", {}), cmp: LS("cmp", []), cfg: LS("cfg", { up: "", dn: "", grid: true, cross: 0, lastLine: true }), dvs: migDvs(Object.assign({}, DVS0, LS("dvs", {}))), magnet: LS("magnet", false), hideDraw: LS("hideDraw", false), trades: LS("trades", true), info: LS("info", true), draw: LS("draw", {}), span: LS("span", { D: 140, W: 80, M: 60 }), lines: LS("lines", {}) };
+    vol: LS("vol", true), rs: LS("rs", true), ev: LS("ev", true), ind: LS("ind", { pdot: true, fast: false, w52: true, rvol: false, bforce: false, dma: false, dhl: false }), left: LS("left", true), maLab: LS("maLab", true), lfold: LS("lfold", false), pcol: LS("pcol", {}), pmax: null, wmark: LS("wmark", true), place: LS("place", { rvol: "left", bforce: "left" }), ip: migIp(LS("ip", {}), LS("ocol", {})), porder: LS("porder", []), pscale: LS("pscale", {}), pside: LS("pside", {}), ofade: LS("ofade", 0.55), ctype: LS("ctype", "candles"), adj: LS("adj", true), hid: LS("hid", {}), cmp: LS("cmp", []), cfg: LS("cfg", { up: "", dn: "", grid: true, cross: 0, lastLine: true }), dvs: migDvs(Object.assign({}, DVS0, LS("dvs", {}))), magnet: LS("magnet", false), hideDraw: LS("hideDraw", false), trades: LS("trades", true), info: LS("info", true), draw: LS("draw", {}), span: LS("span", { D: 140, W: 80, M: 60 }), lines: LS("lines", {}) };
   // an indicator is drawn when it is switched on and not hidden with the legend's eye
   const on = (k) => !st.hid[k] && (k === "vol" ? st.vol : k === "rs" ? st.rs : k === "ma" ? true : !!st.ind[k]);
   let paneKeys = ["price", "vol"];
@@ -684,7 +703,7 @@ button, .btn, input, select, textarea { transition: background-color .15s ease, 
     const cl = bars.map((b) => b.close);
     Object.keys(maSeries).forEach((k) => {
       const show = MA[st.tf].includes(+k) && st.ma[k] && on("ma");
-      maSeries[k].setData(show ? sma(cl, +k).map(([i, v]) => ({ time: bars[i].time, value: v })) : []);
+      maSeries[k].applyOptions({ lastValueVisible: st.maLab !== false }); maSeries[k].setData(show ? sma(cl, +k).map(([i, v]) => ({ time: bars[i].time, value: v })) : []);
     });
     // RS line = stock / NEPSE
     if (on("rs") && IDX) {
@@ -903,7 +922,7 @@ button, .btn, input, select, textarea { transition: background-color .15s ease, 
   function showKeys() {
     let D = $("keys"); if (!D) { D = document.body.appendChild(document.createElement("div")); D.id = "keys"; D.className = "dvs"; D.hidden = true;
       const K = [["Type a letter", "Search a stock"], ["↑ / ↓", "Previous / next stock in the list"], ["← / →", "Step in bar replay"], ["Alt+R", "Reset chart (zoom + fit price)"], ["Alt+A", "Auto price scale on/off"], ["Alt+L", "Log scale on/off"], ["Alt+G", "Go to date"], ["Alt+I", "Indicators"], ["Alt+W", "Add stock to watchlist"],
-        ["Alt+T", "Trend line"], ["Alt+H", "Horizontal line"], ["Alt+Shift+R", "Rectangle"], ["Alt+F", "Fib retracement"], ["Alt+E", "Fib extension"], ["Alt+X", "Text"], ["Alt+M", "Measure"], ["Delete", "Delete selected drawing"], ["Ctrl+Z / Ctrl+Y", "Undo / redo drawing"], ["Esc", "Cancel tool / close"], ["?", "This list"]];
+        ["Alt+T", "Trend line"], ["Alt+H", "Horizontal line"], ["Alt+Shift+T", "Ray"], ["Alt+J", "Horizontal ray"], ["Alt+V", "Vertical line"], ["Alt+Shift+R", "Rectangle"], ["Alt+F", "Fib retracement"], ["Alt+E", "Fib extension"], ["Alt+X", "Text"], ["Alt+M", "Measure"], ["Delete", "Delete selected drawing"], ["Ctrl+Z / Ctrl+Y", "Undo / redo drawing"], ["Esc", "Cancel tool / close"], ["?", "This list"]];
       D.innerHTML = '<div class="dvh"><b>Keyboard shortcuts</b></div><table class="ktab">' + K.map(([a, b]) => "<tr><td><kbd>" + a + "</kbd></td><td>" + b + "</td></tr>").join("") + '</table><div style="padding:8px 14px;text-align:right"><button class="btn" type="button" id="keys-x">Close</button></div>';
       $("keys-x").onclick = () => (D.hidden = true); document.addEventListener("keydown", (e) => { if (e.key === "Escape") D.hidden = true; }); }
     D.hidden = false;
@@ -988,7 +1007,7 @@ button, .btn, input, select, textarea { transition: background-color .15s ease, 
     st.sym = s; SS("sym", s); $("sym").value = s; if (window.__clearSel) window.__clearSel(); stopPlay(); cut = null; $("rpbar").classList.remove("on"); $("rp").setAttribute("aria-pressed", "false");
     Promise.all([loadSym(s), loadAdj()]).then(([d]) => { ALL = adjusted(s, d); draw(false); setWatermark(); if (EMB && typeof tellState === "function") tellState(); });
     if (!EMB && typeof broadcastSym === "function") broadcastSym(s);
-    if (Object.keys(STK).length) { renderWl(); if (panel === "sec") renderSec(); }
+    if (Object.keys(STK).length) { renderWl(); if (panel === "sec") renderSec(); } if (typeof renderObj === "function" && panel === "obj") renderObj();
   }
   $("sym").addEventListener("change", () => setSym($("sym").value));
   $("sym").addEventListener("keydown", (e) => { if (e.key === "Enter") setSym($("sym").value); });
@@ -1067,6 +1086,18 @@ button, .btn, input, select, textarea { transition: background-color .15s ease, 
     const fx = parseFloat(getComputedStyle(root).getPropertyValue("--fx")) || 36, top = cw.getBoundingClientRect().top + scrollY;
     root.style.setProperty("--fitH", Math.max(180, Math.floor(innerHeight - top - fx - 8)) + "px"); }
   fitScreen(); setTimeout(fitScreen, 300); window.addEventListener("resize", fitScreen);
+  { // indicator window like TradingView: search box + ☆ favourites at the top
+    const POP = $("ind-pop"), favs = LS("favind", []); const items = () => [...POP.querySelectorAll("label.chk")].filter((l) => l.querySelector("input[type=checkbox]"));
+    const idOf = (l) => { const i = l.querySelector("input"); return i.dataset.ind ? "i:" + i.dataset.ind : i.id ? "#" + i.id : null; };
+    const nameOf = (l) => l.textContent.replace(/⚙ Settings|☆|★/g, "").trim().replace(/\s*\(.*$/, "");
+    const renderFav = () => { const F = $("ind-fav"); F.textContent = ""; const L = items().filter((l) => favs.includes(idOf(l))); if (!L.length) return; const h = F.appendChild(document.createElement("div")); h.className = "k"; h.textContent = "★ Favourites";
+      L.forEach((l) => { const inp = l.querySelector("input"), b = F.appendChild(document.createElement("button")); b.type = "button"; b.textContent = nameOf(l); b.className = inp.checked ? "on" : ""; b.onclick = (e) => { e.stopPropagation(); inp.click(); setTimeout(renderFav, 50); }; }); };
+    const addStars = () => items().forEach((l) => { if (l.querySelector(".star")) return; const id = idOf(l); if (!id) return; const s = l.appendChild(document.createElement("button")); s.type = "button"; s.className = "star" + (favs.includes(id) ? " on" : ""); s.textContent = favs.includes(id) ? "★" : "☆"; s.title = "Favourite";
+      s.addEventListener("click", (e) => { e.preventDefault(); e.stopPropagation(); const j = favs.indexOf(id); if (j >= 0) favs.splice(j, 1); else favs.push(id); SS("favind", favs); s.classList.toggle("on", j < 0); s.textContent = j < 0 ? "★" : "☆"; renderFav(); }); });
+    $("ind-q").addEventListener("input", () => { const q = $("ind-q").value.trim().toLowerCase(); items().forEach((l) => l.classList.toggle("qhide", !!q && !l.textContent.toLowerCase().includes(q))); POP.querySelectorAll(":scope > .k, :scope > .hint, :scope > .tpl").forEach((k) => (k.style.display = q ? "none" : "")); });
+    $("ind-q").addEventListener("keydown", (e) => e.stopPropagation());
+    $("ind-btn").addEventListener("click", () => setTimeout(() => { addStars(); renderFav(); if (POP.offsetParent) $("ind-q").focus(); }, 30));
+    addStars(); renderFav(); POP.addEventListener("change", () => setTimeout(renderFav, 30)); }
   $("lay-btn").onclick = (e) => { e.stopPropagation(); renderLays(); $("lay-pop").classList.toggle("on"); };
   $("lay-pop").addEventListener("click", (e) => e.stopPropagation()); document.addEventListener("click", () => $("lay-pop").classList.remove("on"));
   $("lay-name").addEventListener("input", () => ($("lay-save").disabled = !$("lay-name").value.trim()));
@@ -1097,7 +1128,7 @@ button, .btn, input, select, textarea { transition: background-color .15s ease, 
   // Trend line, horizontal line, box, text, Fibonacci retracement (2 clicks), Fibonacci extension (3 clicks).
   // Arrow = select: click a drawing to select it, then Delete / Backspace or the bin removes only that one. Saved per stock.
   let tool = null, pend = [], hover = null, sel = null;
-  const NEED = { trend: 2, box: 2, fib: 2, fibx: 3, text: 1, measure: 2 };
+  const NEED = { trend: 2, ray: 2, hray: 1, vline: 1, box: 2, fib: 2, fibx: 3, text: 1, measure: 2 };
   let meas = null; // the ruler stays until the next click, like TradingView
   const FIB_R = [0, 0.236, 0.382, 0.5, 0.618, 0.786, 1], FIB_X = [0, 0.618, 1, 1.272, 1.618, 2, 2.618];
   const FIB_C = ["#787b86", "#f23645", "#ff9800", "#4caf50", "#089981", "#00bcd4", "#787b86"];
@@ -1121,7 +1152,7 @@ button, .btn, input, select, textarea { transition: background-color .15s ease, 
         const X = (d) => { const c = cx(d); return c == null ? null : c * hr; }, Y = (v) => { const c = cy(v); return c == null ? null : c * vr; };
         const col = css("--text-primary");
         const one = (d, temp, isSel) => {
-          ctx.save(); ctx.lineWidth = (isSel ? 2.6 : 1.6) * hr; if (temp) ctx.setLineDash([5 * hr, 4 * hr]);
+          ctx.save(); const bw = d.w || 1.6; ctx.lineWidth = (isSel ? bw + 1 : bw) * hr; if (temp) ctx.setLineDash([5 * hr, 4 * hr]); else if (d.ls === 1) ctx.setLineDash([6 * hr, 4 * hr]); else if (d.ls === 2) ctx.setLineDash([1.5 * hr, 3 * hr]);
           const dot = (x, y) => { ctx.beginPath(); ctx.arc(x, y, (isSel ? 4 : 2.5) * hr, 0, 7); ctx.fillStyle = isSel ? "#1784C7" : col; ctx.fill(); };
           const dc = d.col || (d.t === "box" ? "#1784C7" : col);
           if (d.t === "text") { const x = X(d.a[0]), y = Y(d.a[1]); if (x == null || y == null) return ctx.restore();
@@ -1141,14 +1172,20 @@ button, .btn, input, select, textarea { transition: background-color .15s ease, 
               ctx.fillStyle = c; ctx.fillText(k + " (" + f2(v) + ")", x1 + 4 * hr, y - 2 * vr); });
             pts.forEach((q) => dot(q[0], q[1])); return ctx.restore();
           }
+          if (d.t === "vline" || d.t === "hray") { const x = X(d.a[0]), y = Y(d.a[1]); if (x == null || y == null) return ctx.restore(); ctx.strokeStyle = dc; ctx.beginPath();
+            if (d.t === "vline") { ctx.moveTo(x, 0); ctx.lineTo(x, sc.bitmapSize.height); } else { ctx.moveTo(x, y); ctx.lineTo(W, y); ctx.fillStyle = dc; ctx.font = (11 * vr) + "px system-ui, sans-serif"; ctx.textBaseline = "bottom"; ctx.fillText(f2(d.a[1]), x + 4 * hr, y - 2 * vr); }
+            ctx.stroke(); dot(x, y); return ctx.restore(); }
           const x1 = X(d.a[0]), y1 = Y(d.a[1]), x2 = X(d.b[0]), y2 = Y(d.b[1]); if ([x1, y1, x2, y2].some((v) => v == null)) return ctx.restore();
           ctx.strokeStyle = dc;
           if (d.t === "box") { ctx.fillStyle = dc; ctx.globalAlpha = 0.12; ctx.fillRect(Math.min(x1, x2), Math.min(y1, y2), Math.abs(x2 - x1), Math.abs(y2 - y1)); ctx.globalAlpha = 1; ctx.strokeRect(Math.min(x1, x2), Math.min(y1, y2), Math.abs(x2 - x1), Math.abs(y2 - y1)); }
-          else { ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x2, y2); ctx.stroke(); }
-          [[x1, y1], [x2, y2]].forEach(([x, y]) => dot(x, y));
+          else { let ax = x1, ay = y1, bx = x2, by = y2; const dx = x2 - x1, dy = y2 - y1;
+            if (dx && (d.ext === "right" || d.ext === "both")) { const k = ((dx > 0 ? W : 0) - x1) / dx; bx = x1 + dx * k; by = y1 + dy * k; }
+            if (dx && d.ext === "both") { const k = ((dx > 0 ? 0 : W) - x1) / dx; ax = x1 + dx * k; ay = y1 + dy * k; }
+            ctx.beginPath(); ctx.moveTo(ax, ay); ctx.lineTo(bx, by); ctx.stroke(); }
+          [[x1, y1], [x2, y2]].forEach(([x, y]) => dot(x, y)); if (d.lock && isSel) { ctx.fillStyle = "#1784C7"; ctx.font = (12 * vr) + "px system-ui"; ctx.fillText("🔒", x2 + 6 * hr, y2); }
           ctx.restore();
         };
-        if (!st.hideDraw) (st.draw[st.sym] || []).forEach((d, i) => one(d, false, sel && sel.k === "d" && sel.i === i));
+        if (!st.hideDraw) (st.draw[st.sym] || []).forEach((d, i) => !d.hid && one(d, false, sel && sel.k === "d" && sel.i === i));
         const ruler = (m, temp) => { const x1 = X(m.a[0]), y1 = Y(m.a[1]), x2 = X(m.b[0]), y2 = Y(m.b[1]); if ([x1, y1, x2, y2].some((v) => v == null)) return;
           const upM = m.b[1] >= m.a[1], c = upM ? "#2962ff" : "#f23645"; ctx.save(); ctx.fillStyle = c; ctx.globalAlpha = 0.14; ctx.fillRect(Math.min(x1, x2), Math.min(y1, y2), Math.abs(x2 - x1), Math.abs(y2 - y1)); ctx.globalAlpha = 1;
           ctx.strokeStyle = c; ctx.lineWidth = 1.4 * hr; ctx.setLineDash(temp ? [5 * hr, 4 * hr] : []); ctx.beginPath(); ctx.moveTo(x1, (y1 + y2) / 2); ctx.lineTo(x2, (y1 + y2) / 2); ctx.moveTo((x1 + x2) / 2, y1); ctx.lineTo((x1 + x2) / 2, y2); ctx.stroke();
@@ -1171,10 +1208,13 @@ button, .btn, input, select, textarea { transition: background-color .15s ease, 
     const segD = (x1, y1, x2, y2) => { const dx = x2 - x1, dy = y2 - y1, L = dx * dx + dy * dy; let t = L ? ((px - x1) * dx + (py - y1) * dy) / L : 0; t = Math.max(0, Math.min(1, t)); return Math.hypot(px - (x1 + t * dx), py - (y1 + t * dy)); };
     const L = st.draw[st.sym] || [];
     for (let i = L.length - 1; i >= 0; i--) {
-      const d = L[i];
+      const d = L[i]; if (d.hid) continue;
       if (d.t === "text") { const x = cx(d.a[0]), y = cy(d.a[1]); if (x != null && px >= x - 4 && px <= x + 8 * (d.txt || "").length + 8 && Math.abs(py - y) < 11) return { k: "d", i }; continue; }
       if (d.t === "fib" || d.t === "fibx") { const xs = [d.a, d.b, d.c].filter(Boolean).map((q) => cx(q[0])); if (xs.some((x) => x == null) || px < Math.min(...xs) - 6 || px > Math.max(Math.min(...xs) + 40, ...xs) + 6) continue; if (fibLevels(d).some(([, v]) => Math.abs(cy(v) - py) < 5)) return { k: "d", i }; continue; }
+      if (d.t === "vline") { const x = cx(d.a[0]); if (x != null && Math.abs(px - x) < 6) return { k: "d", i }; continue; }
+      if (d.t === "hray") { const x = cx(d.a[0]), y = cy(d.a[1]); if (x != null && y != null && px >= x - 6 && px <= chart.timeScale().width() && Math.abs(py - y) < 6) return { k: "d", i }; continue; }
       const x1 = cx(d.a[0]), y1 = cy(d.a[1]), x2 = cx(d.b[0]), y2 = cy(d.b[1]); if ([x1, y1, x2, y2].some((v) => v == null)) continue;
+      if (d.ext && x2 !== x1) { const k = (px - x1) / (x2 - x1), ok = d.ext === "both" ? true : k >= 0; if (ok && Math.abs(y1 + (y2 - y1) * k - py) < 6) return { k: "d", i }; }
       if (d.t === "box") { const inX = px >= Math.min(x1, x2) - 5 && px <= Math.max(x1, x2) + 5, inY = py >= Math.min(y1, y2) - 5 && py <= Math.max(y1, y2) + 5; if (inX && inY) return { k: "d", i }; continue; }
       if (segD(x1, y1, x2, y2) < 6) return { k: "d", i };
     }
@@ -1189,6 +1229,16 @@ button, .btn, input, select, textarea { transition: background-color .15s ease, 
     if (sel.k === "d") { const d = drawsOf()[sel.i]; if (!d) { B.classList.remove("on"); return; }
       DCOL.forEach((c) => { const b = B.appendChild(document.createElement("button")); b.type = "button"; b.className = "sw" + ((d.col || "") === c ? " cur" : ""); b.style.background = c; b.title = "Colour";
         b.onclick = (e) => { e.stopPropagation(); d.col = c; SS("draw", st.draw); showSelBar(); drawLayer.update(); }; });
+      const sb = (txt, tip, on, fn) => { const b = B.appendChild(document.createElement("button")); b.type = "button"; b.className = "b" + (on ? " cur" : ""); b.textContent = txt; b.title = tip; b.onclick = (e) => { e.stopPropagation(); fn(); SS("draw", st.draw); showSelBar(); drawLayer.update(); }; return b; };
+      if (d.t !== "text") { B.appendChild(document.createElement("i")).className = "sep";
+        [[1, "1px"], [1.6, "2px"], [2.6, "3px"], [4, "4px"]].forEach(([w, t]) => sb(t, "Line width " + t, (d.w || 1.6) === w, () => (d.w = w)));
+        B.appendChild(document.createElement("i")).className = "sep";
+        [["─", 0, "Solid"], ["╌", 1, "Dashed"], ["┈", 2, "Dotted"]].forEach(([t, v, tip]) => sb(t, tip, (d.ls || 0) === v, () => (d.ls = v))); }
+      if (d.t === "trend") { B.appendChild(document.createElement("i")).className = "sep";
+        sb("⟶", "Extend right (ray)", d.ext === "right", () => (d.ext = d.ext === "right" ? "" : "right")); sb("⟷", "Extend both ways", d.ext === "both", () => (d.ext = d.ext === "both" ? "" : "both")); }
+      B.appendChild(document.createElement("i")).className = "sep";
+      sb(d.lock ? "🔒" : "🔓", d.lock ? "Unlock (can move again)" : "Lock (stops it moving by mistake)", !!d.lock, () => (d.lock = !d.lock));
+      sb("⧉", "Clone (copy next to it)", false, () => { const c = JSON.parse(JSON.stringify(d)); delete c.lock; const sh = (q) => { if (!q) return q; const i = Math.min(bars.length - 1, idxOf(q[0]) + 5); return [bars[i].time, q[1]]; }; c.a = sh(c.a); if (c.b) c.b = sh(c.b); if (c.c) c.c = sh(c.c); c._at = Date.now(); drawsOf().push(c); sel = { k: "d", i: drawsOf().length - 1 }; });
       if (d.t === "text") { const ed = B.appendChild(document.createElement("button")); ed.type = "button"; ed.className = "b"; ed.textContent = "✎"; ed.title = "Edit text";
         ed.onclick = (e) => { e.stopPropagation(); const x = cx(d.a[0]), y = cy(d.a[1]); tb._edit = d; tb._pt = d.a; tb.hidden = false; tb.value = d.txt || ""; tb.style.left = (x + $("chart").offsetLeft + leftW()) + "px"; tb.style.top = (y + $("chart").offsetTop - 12) + "px"; setTimeout(() => tb.focus(), 0); }; } }
     const del = B.appendChild(document.createElement("button")); del.type = "button"; del.className = "b"; del.textContent = "🗑"; del.title = "Delete (Delete key)"; del.onclick = (e) => { e.stopPropagation(); deleteSel(); };
@@ -1197,7 +1247,7 @@ button, .btn, input, select, textarea { transition: background-color .15s ease, 
     x = Math.max(48, Math.min(x, box.clientWidth - B.offsetWidth - 70)); y = Math.max(4, Math.min(y, box.clientHeight - 40)); B.style.left = x + "px"; B.style.top = y + "px";
   }
   const leftW = () => { try { return chart.options().leftPriceScale.visible ? chart.priceScale("left").width() : 0; } catch (e) { return 0; } };
-  const select = (s, at) => { sel = s; selAt = at || null; $("del").disabled = !sel; draw(true); drawLayer.update(); showSelBar(); };
+  const select = (s, at) => { sel = s; selAt = at || null; $("del").disabled = !sel; draw(true); drawLayer.update(); showSelBar(); if (window.__objR) window.__objR(); };
   const redoStack = [];
   window.__clearSel = () => { sel = null; selAt = null; $("selbar").classList.remove("on"); $("del").disabled = true; };
   function deleteSel() {
@@ -1215,7 +1265,7 @@ button, .btn, input, select, textarea { transition: background-color .15s ease, 
     if (e.key === "Escape") { if (tool) setTool(null); else if (sel) select(null); }
     if (e.altKey && !e.ctrlKey && !e.shiftKey) { const a = { r: () => $("z-fit").onclick(), a: () => $("ps-auto").onclick(), l: () => $("ps-log").onclick(), g: () => goDate(), w: () => $("wl-add").click(), i: () => $("ind-btn").click() }[e.key.toLowerCase()]; if (a) { a(); e.preventDefault(); e.stopImmediatePropagation(); return; } }
     if (!e.altKey && !e.ctrlKey && e.key === "?" && !/INPUT|SELECT|TEXTAREA/.test(e.target.tagName)) { showKeys(); e.preventDefault(); e.stopImmediatePropagation(); return; }
-    if (e.altKey && !e.ctrlKey) { const t = (e.shiftKey ? { r: "box" } : { t: "trend", h: "hline", f: "fib", e: "fibx", x: "text", m: "measure" })[e.key.toLowerCase()]; if (t) { setTool(t); e.preventDefault(); e.stopImmediatePropagation(); return; } }
+    if (e.altKey && !e.ctrlKey) { const t = (e.shiftKey ? { r: "box", t: "ray" } : { t: "trend", h: "hline", j: "hray", v: "vline", f: "fib", e: "fibx", x: "text", m: "measure" })[e.key.toLowerCase()]; if (t) { setTool(t); e.preventDefault(); e.stopImmediatePropagation(); return; } }
     if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "z") { $("undo").click(); e.preventDefault(); e.stopImmediatePropagation(); return; }
     if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "y") { $("redo").click(); e.preventDefault(); e.stopImmediatePropagation(); return; }
     if ((e.key === "Delete" || e.key === "Backspace") && sel) { deleteSel(); e.preventDefault(); e.stopImmediatePropagation(); }
@@ -1225,7 +1275,7 @@ button, .btn, input, select, textarea { transition: background-color .15s ease, 
   function hideTextBox() { tb.hidden = true; tb.value = ""; tb._pt = null; }
   function askText(pt, p) { tb._pt = pt; tb._edit = null; tb.hidden = false; tb.style.left = (p.point.x + $("chart").offsetLeft + leftW()) + "px"; tb.style.top = (p.point.y + $("chart").offsetTop - 12) + "px"; setTimeout(() => tb.focus(), 0); }
   tb.addEventListener("keydown", (e) => { e.stopPropagation(); if (e.key === "Escape") return setTool(null); if (e.key !== "Enter") return; const t = tb.value.trim(); if (tb._edit) { if (t) tb._edit.txt = t; tb._edit = null; SS("draw", st.draw); hideTextBox(); drawLayer.update(); return; } if (t && tb._pt) { drawsOf().push({ t: "text", a: tb._pt, txt: t, _at: Date.now() }); SS("draw", st.draw); } setTool(null); });
-  const finish = (pt) => { if (tool === "measure") { meas = { t: "measure", a: pend[0], b: pt }; setTool(null); drawLayer.update(); return; } const q = [...pend, pt]; const d = { t: tool, a: q[0], b: q[1], _at: Date.now() }; if (q[2]) d.c = q[2]; drawsOf().push(d); SS("draw", st.draw); setTool(null); };
+  const finish = (pt) => { if (tool === "measure") { meas = { t: "measure", a: pend[0], b: pt }; setTool(null); drawLayer.update(); return; } const q = [...pend, pt]; const d = { t: tool === "ray" ? "trend" : tool, a: q[0], b: q[1], _at: Date.now() }; if (tool === "ray") d.ext = "right"; if (!d.b) delete d.b; if (q[2]) d.c = q[2]; drawsOf().push(d); SS("draw", st.draw); setTool(null); };
   // the chart reports a quick second click as a double-click, so handle both the same way
   chart.subscribeDblClick((p) => {
     // only count it as handled when it really finished a drawing or selected one; otherwise the browser click does the work
@@ -1275,7 +1325,7 @@ button, .btn, input, select, textarea { transition: background-color .15s ease, 
     let hit = null;
     for (let i = L.length - 1; i >= 0 && !hit; i--) { ["a", "b", "c"].forEach((k) => { const q = L[i][k]; if (!hit && q && L[i].t !== "text") { const qx = cx(q[0]), qy = cy(q[1]); if (qx != null && Math.hypot(qx - x, qy - y) < 8) hit = { k: "d", i, pt: k }; } }); }
     if (!hit) hit = hitTest(x, y);
-    if (!hit) return;
+    if (!hit || (hit.k === "d" && L[hit.i] && L[hit.i].lock)) return;
     const start = ptXY(x, y); if (!start) return;
     const orig = hit.k === "d" ? JSON.parse(JSON.stringify(L[hit.i])) : (st.lines[st.sym] || [])[hit.i];
     drag = { hit, start, orig, moved: false };
@@ -1304,6 +1354,16 @@ button, .btn, input, select, textarea { transition: background-color .15s ease, 
     const pr = onPrice ? candles.coordinateToPrice(y) : null, prTxt = pr == null ? "" : f2(pr);
     const item = (ic, label, fn, kbd, dis) => { const b = M.appendChild(document.createElement("button")); b.type = "button"; b.setAttribute("role", "menuitem"); b.innerHTML = "<i>" + ic + "</i>"; b.appendChild(document.createTextNode(label)); if (kbd) { const k = b.appendChild(document.createElement("kbd")); k.textContent = kbd; } if (dis) b.disabled = true; b.onclick = (ev) => { ev.stopPropagation(); M.classList.remove("on"); fn(); }; };
     const sep = () => M.appendChild(document.createElement("hr"));
+    // right-click on the price scale or the date row gets its own short menu, like TradingView
+    { const cr = $("chart").getBoundingClientRect(), rx = e.clientX - cr.left, ry = e.clientY - cr.top; let rw = 60, th = 28; try { rw = chart.priceScale("right").width(); th = chart.timeScale().height(); } catch (err) {}
+      if (rx > cr.width - rw && onPrice) {
+        item(ps.auto ? "✓" : "", "Auto (fit data to screen)", () => $("ps-auto").onclick(), "Alt+A"); item(ps.log ? "✓" : "", "Logarithmic", () => $("ps-log").onclick(), "Alt+L"); item(ps.pct ? "✓" : "", "Percent", () => $("ps-pct").onclick());
+        sep(); item(st.adj ? "✓" : "", "Adjusted for bonus / right", () => $("ps-adj").onclick()); item(st.cfg.lastLine !== false ? "✓" : "", "Last price line", () => { $("cfg-last").checked = !$("cfg-last").checked; $("cfg-last").onchange(); });
+        item(st.maLab !== false ? "✓" : "", "Moving average labels on scale", () => { st.maLab = st.maLab === false; SS("maLab", st.maLab); draw(true); });
+        sep(); item("⟲", "Reset price scale", () => $("z-fit").onclick(), "Alt+R"); return showMenu(); }
+      if (ry > cr.height - th) {
+        item("⟲", "Reset time scale", () => $("z-fit").onclick(), "Alt+R"); item("⌖", "Go to date…", () => goDate(), "Alt+G"); item("⤢", "Show all history", () => $("z-all").click());
+        sep(); ["1M", "3M", "6M", "YTD", "1Y", "2Y", "5Y"].forEach((r) => item("", "Show " + r, () => document.querySelector('[data-r="' + r + '"]').click())); return showMenu(); } }
     item("⟲", "Reset chart view", () => $("z-fit").onclick());
     item("⟳", "Refresh data", () => $("refresh").onclick());
     sep();
@@ -1324,10 +1384,10 @@ button, .btn, input, select, textarea { transition: background-color .15s ease, 
     item("ƒx", "Indicators…", () => $("ind-btn").click());
     item("⚙", "Chart settings…", () => $("cfg-btn").click());
     item("📷", "Save picture of the chart", () => $("snap").click());
-    M.classList.add("on");
+    showMenu(); function showMenu() { M.classList.add("on");
     const W = box.width, Hh = box.height, mw = M.offsetWidth, mh = M.offsetHeight;
     let lx = e.clientX - box.left + 2, ly = e.clientY - box.top + 2; if (lx + mw > W - 4) lx = W - mw - 4; if (ly + mh > Hh - 4) ly = Math.max(4, Hh - mh - 4);
-    M.style.left = lx + "px"; M.style.top = ly + "px";
+    M.style.left = lx + "px"; M.style.top = ly + "px"; }
   }
   document.addEventListener("mousedown", (e) => { const M = $("cmenu"); if (M && M.classList.contains("on") && !M.contains(e.target)) M.classList.remove("on"); });
   document.addEventListener("keydown", (e) => { if (e.key === "Escape") $("cmenu").classList.remove("on"); });
@@ -1485,7 +1545,9 @@ button, .btn, input, select, textarea { transition: background-color .15s ease, 
   function renderWl() {
     const L = $("wl-list"); L.textContent = "";
     const own = wl.cur.startsWith("u:"); $("wl-add").disabled = !own;
-    const syms = wlSyms();
+    let syms = wlSyms(); const so = LS("wlsort", null);
+    if (so && so.k) { const v = (sy) => so.k === "s" ? sy : (STK[sy] || {})[so.k] ?? -1e9; syms = [...syms].sort((a, b) => { const A = v(a), B = v(b); return (A < B ? -1 : A > B ? 1 : 0) * so.d; }); }
+    document.querySelectorAll(".wlcols [data-sort]").forEach((h) => { h.textContent = h.textContent.replace(/ [▲▼]$/, "") + (so && so.k === h.dataset.sort ? (so.d > 0 ? " ▲" : " ▼") : ""); });
     if (!syms.length) { L.appendChild(document.createElement("div")).className = "wlnote"; L.lastChild.textContent = own ? "Empty list. Open a stock and press + Add." : "No stocks in this list today."; const hn = (wl.hide && wl.hide[wl.cur] || []).length; if (hn) { const b = L.appendChild(document.createElement("button")); b.type = "button"; b.className = "wlshow"; b.textContent = "Show " + hn + " hidden"; b.onclick = () => { delete wl.hide[wl.cur]; saveWl(); renderWl(); }; } return; }
     syms.forEach((sy) => {
       const x = STK[sy], r = L.appendChild(document.createElement("div")); r.className = "wlr" + (sy === st.sym ? " on" : ""); r.title = x.n || sy;
@@ -1652,6 +1714,22 @@ button, .btn, input, select, textarea { transition: background-color .15s ease, 
     var tellState = () => parent.postMessage({ t: "chart-state", k: EMB, sym: st.sym, tf: st.tf, ctype: st.ctype }, location.origin);
     window.addEventListener("storage", (e) => { if (e.key === "chart_dvs" || e.key === "chart_ind" || e.key === "chart_ma" || e.key === "chart_cfg") location.reload(); });
   }
+  // Drawings panel (TradingView's object tree): every drawing and line on this stock, click to select, hide, lock, delete
+  const DNAME = { trend: "Trend line", box: "Rectangle", fib: "Fib retracement", fibx: "Fib extension", text: "Text", vline: "Vertical line", hray: "Horizontal ray" };
+  function renderObj() {
+    const L = $("obj-list"); if (!L) return; L.textContent = ""; const D = st.draw[st.sym] || [], H = st.lines[st.sym] || [];
+    $("obj-n").textContent = st.sym + " · " + (D.length + H.length);
+    if (!D.length && !H.length) { const n = L.appendChild(document.createElement("div")); n.className = "wlnote"; n.textContent = "No drawings on " + st.sym + " yet. Use the tools on the left."; return; }
+    const row = (name, col, on, sub) => { const r = L.appendChild(document.createElement("div")); r.className = "objr" + (on ? " on" : ""); const c = r.appendChild(document.createElement("i")); c.style.background = col; const n = r.appendChild(document.createElement("span")); n.textContent = name; if (sub) { const sb = n.appendChild(document.createElement("small")); sb.textContent = " " + sub; } return r; };
+    const btn = (r, t, tip, fn) => { const b = r.appendChild(document.createElement("button")); b.type = "button"; b.textContent = t; b.title = tip; b.onclick = (e) => { e.stopPropagation(); fn(); SS("draw", st.draw); drawLayer.update(); renderObj(); }; };
+    D.forEach((d, i) => { const r = row(d.t === "trend" && d.ext ? "Ray" : (DNAME[d.t] || d.t), d.col || (d.t === "box" ? "#1784C7" : css("--text-primary")), sel && sel.k === "d" && sel.i === i, d.t === "text" ? "“" + (d.txt || "") + "”" : d.a ? d.a[0] : "");
+      if (d.hid) r.classList.add("hid"); r.onclick = () => { if (d.hid) return; select({ k: "d", i }); };
+      btn(r, d.hid ? "◌" : "👁", d.hid ? "Show" : "Hide", () => { d.hid = !d.hid; if (d.hid && sel && sel.i === i) window.__clearSel(); });
+      btn(r, d.lock ? "🔒" : "🔓", d.lock ? "Unlock" : "Lock", () => (d.lock = !d.lock));
+      btn(r, "🗑", "Delete", () => { D.splice(i, 1); window.__clearSel(); }); });
+    H.forEach((v, i) => { const r = row("Horizontal line", "#1784C7", sel && sel.k === "h" && sel.i === i, f2(v)); r.onclick = () => select({ k: "h", i }); btn(r, "🗑", "Delete", () => { H.splice(i, 1); SS("lines", st.lines); window.__clearSel(); draw(true); }); });
+  }
+  window.__objR = () => { if (panel === "obj") renderObj(); };
   // a stock picked in the watchlist or sectors opens on the chart you clicked last
   function pick(sym) {
     if (mgrid && sync) return setSym(sym);
@@ -1662,11 +1740,13 @@ button, .btn, input, select, textarea { transition: background-color .15s ease, 
   const sbBtns = [...document.querySelectorAll(".sb [data-panel]")];
   function showPanel() {
     sbBtns.forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.panel === panel)));
-    $("wl-panel").hidden = panel !== "wl"; $("sec-panel").hidden = panel !== "sec"; $("det-panel").hidden = panel !== "det";
+    $("wl-panel").hidden = panel !== "wl"; $("sec-panel").hidden = panel !== "sec"; $("det-panel").hidden = panel !== "det"; $("obj-panel").hidden = panel !== "obj"; if (panel === "obj") renderObj();
     document.querySelector(".cw").classList.toggle("nopanel", !panel);
     if (panel === "sec" && STOCKS.length) renderSec();
   }
   sbBtns.forEach((b) => (b.onclick = () => { panel = panel === b.dataset.panel ? "" : b.dataset.panel; SS("panel", panel); showPanel(); setTimeout(placeFtb, 50); }));
+  document.querySelectorAll(".wlcols [data-sort]").forEach((h) => h.addEventListener("click", () => { const so = LS("wlsort", null) || {}, k = h.dataset.sort; // like TradingView: click = sort, again = reverse, third time = list order
+    const n = so.k !== k ? { k, d: k === "s" ? 1 : -1 } : so.d === (k === "s" ? 1 : -1) ? { k, d: -so.d } : null; SS("wlsort", n); renderWl(); }));
   $("wl-sel").addEventListener("change", (e) => { wl.cur = e.target.value; saveWl(); renderWl(); });
   $("wl-add").addEventListener("click", () => { if (!wl.cur.startsWith("u:")) return; const l = wl.lists[wl.cur.slice(2)]; if (!l.includes(st.sym)) { l.push(st.sym); saveWl(); renderWlSel(); renderWl(); } });
   $("wl-new").addEventListener("click", () => { const b = $("wl-newbox"); b.style.display = b.style.display === "none" ? "flex" : "none"; $("wl-name").focus(); });
