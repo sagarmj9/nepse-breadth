@@ -127,8 +127,9 @@ header { display: flex; align-items: center; justify-content: space-between; gap
 .wlr:hover { background: color-mix(in srgb, #1784C7 14%, transparent); }
 .wlr.on { background: color-mix(in srgb, #1784C7 24%, transparent); font-weight: 600; }
 .wlr .up { color: #089981; } .wlr .down { color: #f23645; }
-.wlr .x { border: 0; background: none; color: var(--text-muted); cursor: pointer; font-size: 14px; padding: 0; }
-.wlr .x:hover { color: #c0262d; }
+.wlr .x { border: 0; background: none; color: var(--text-muted); cursor: pointer; font-size: 15px; line-height: 16px; width: 16px; height: 16px; border-radius: 50%; padding: 0; visibility: hidden; }
+.wlr:hover .x, .wlr.on .x { visibility: visible; }
+.wlr .x:hover { color: #fff; background: #e53935; }
 .wlnote { font-size: 12px; color: var(--text-muted); padding: 10px; }
 .evl { position: absolute; height: 0; z-index: 4; pointer-events: none; }
 .evd { position: absolute; width: 16px; height: 16px; margin: -8px 0 0 -8px; border-radius: 50%; font: 700 9.5px/16px system-ui, sans-serif; text-align: center; color: #fff; pointer-events: auto; cursor: default; box-shadow: 0 0 0 1.5px var(--surface-1); }
@@ -423,7 +424,7 @@ button, .btn, input, select, textarea { transition: background-color .15s ease, 
   // Deep Volume settings (like the indicator settings in TradingView); defaults = Nitin's / Sagar's script
   const DVS0 = { pp: "#2896eb", up: "#46af50", down: "#ff5055", dry: "#ff9100", hv: "#2896eb", grey: "", ppLen: 10, avgLen: 50, dryFrac: 0.2,
     hvLab: true, hvVol: true, hvPct: false, hvAll: false, hvUp: false, lowLab: true, avgLine: true,
-    snort: true, snortX: 3, snortTop: 35, snortCol: "#9c27b0", power: true, powerVol: 500000, powerMove: 5, powerUp: "#2e7d32", powerDn: "#c62828", powerDnShow: true,
+    paint: false, paintPP: true, paintHV: true, paintUp: true, paintDn: true, paintDry: true, paintKeep: true, snort: true, snortX: 3, snortTop: 35, snortCol: "#9c27b0", power: true, powerVol: 500000, powerMove: 5, powerUp: "#2e7d32", powerDn: "#c62828", powerDnShow: true,
     info: true, rvolLen: 50, rvolFmt: "pct", udLen: 50, tov: true, tovLen: 20 };
   const st = { sym: LS("sym", "NABIL"), tf: LS("tf", EMB === "1" ? "W" : EMB === "2" ? "M" : "D"), ma: LS("ma", { 10: true, 20: true, 30: true, 40: true, 50: true, 200: true }),
     vol: LS("vol", true), rs: LS("rs", true), ev: LS("ev", true), ind: LS("ind", { pdot: true, fast: false, w52: true, rvol: false, bforce: false, dma: false, dhl: false }), left: LS("left", true), ctype: LS("ctype", "candles"), adj: LS("adj", true), hid: LS("hid", {}), cmp: LS("cmp", []), cfg: LS("cfg", { up: "", dn: "", grid: true, cross: 0, lastLine: true }), dvs: Object.assign({}, DVS0, LS("dvs", {})), magnet: LS("magnet", false), hideDraw: LS("hideDraw", false), trades: LS("trades", true), info: LS("info", true), draw: LS("draw", {}), span: LS("span", { D: 140, W: 80, M: 60 }), lines: LS("lines", {}) };
@@ -609,6 +610,13 @@ button, .btn, input, select, textarea { transition: background-color .15s ease, 
     const vs = bars.map((b) => b.volume), va = new Array(bars.length).fill(null), AVL = st.dvs.avgLen;
     sma(vs, AVL).forEach(([i, v]) => (va[i] = v));
     const vi = volInfo(bars, css("--text-muted") + "99");
+    // paint bars (Nitin's option): candles take the volume bar colour for the chosen kinds
+    if (st.dvs.paint && (st.ctype === "candles" || st.ctype === "ha" || st.ctype === "bars" || !st.ctype)) {
+      const S = st.dvs, kind = (x) => (x.tag === "PP" ? "PP" : x.tag === "HVE" || x.tag === "HVY" || x.tag === "HVQ" || x.tag === "IPO" ? "HV" : x.tag === "Y" || x.tag === "Q" || x.c === S.dry ? "Dry" : x.c === S.up ? "Up" : x.c === S.down ? "Dn" : "");
+      const grey = css("--text-muted") || "#999";
+      const src = ha || bars, painted = src.map((b, i) => { const k = kind(vi[i]); const c = k && S["paint" + k] ? vi[i].c : S.paintKeep ? null : grey; return c ? Object.assign({}, b, { color: c, borderColor: c, wickColor: c }) : b; });
+      if (st.ctype === "bars") altBars.setData(painted.map((b) => (b.color ? { time: b.time, open: b.open, high: b.high, low: b.low, close: b.close, color: b.color } : b))); else candles.setData(painted);
+    }
     vol.setData(on("vol") ? bars.map((b, i) => ({ time: b.time, value: b.volume, color: vi[i].c })) : []);
     // labels like the NepseAlpha script: latest HVE / HVY / HVQ with the volume, and Y / Q on new lowest volumes
     const vm = [];
@@ -617,7 +625,7 @@ button, .btn, input, select, textarea { transition: background-color .15s ease, 
       if (S.hvLab) ["HVE", "HVY", "HVQ"].forEach((tg) => { for (let i = vi.length - 1; i >= 0; i--) if (vi[i].tag === tg) { vm.push({ time: bars[i].time, position: "aboveBar", shape: "circle", size: 0, color: S.hv, text: hvTxt(i) }); if (!S.hvAll) break; } });
       if (S.lowLab) vi.forEach((x, i) => { if (x.tag === "Y" || x.tag === "Q") vm.push({ time: bars[i].time, position: "aboveBar", shape: "circle", size: 0, color: S.dry, text: x.tag }); });
       if (vi[0] && vi[0].tag === "IPO") vm.push({ time: bars[0].time, position: "aboveBar", shape: "circle", size: 0, color: S.hv, text: "IPO" });
-      if (S.snort) vi.forEach((x, i) => { if (x.snort) vm.push({ time: bars[i].time, position: "belowBar", shape: "square", size: 0.6, color: S.snortCol }); });
+      if (S.snort) vi.forEach((x, i) => { if (x.snort) vm.push({ time: bars[i].time, position: "belowBar", shape: "circle", size: 0.35, color: S.snortCol }); });
     }
     vm.sort((a, b) => a.time.localeCompare(b.time)); volMarkers.setMarkers(vm);
     { const S = st.dvs, a = (c, al) => { const h = c.replace("#", ""); return "rgba(" + parseInt(h.slice(0, 2), 16) + "," + parseInt(h.slice(2, 4), 16) + "," + parseInt(h.slice(4, 6), 16) + "," + al + ")"; };
@@ -1214,8 +1222,9 @@ button, .btn, input, select, textarea { transition: background-color .15s ease, 
       const c = r.appendChild(document.createElement("span")); c.textContent = f2(x.c);
       const ch = r.appendChild(document.createElement("span")); ch.textContent = x.chg == null ? "–" : (x.chg >= 0 ? "+" : "") + x.chg.toFixed(2) + "%"; ch.className = x.chg > 0 ? "up" : x.chg < 0 ? "down" : "";
       const d = r.appendChild(document.createElement("span"));
-      if (own) { const b = d.appendChild(document.createElement("button")); b.className = "x"; b.type = "button"; b.textContent = "×"; b.title = "Remove from list";
-        b.addEventListener("click", (e) => { e.stopPropagation(); const l = wl.lists[wl.cur.slice(2)]; l.splice(l.indexOf(sy), 1); saveWl(); renderWlSel(); renderWl(); }); }
+      const fl = wl.cur.startsWith("f:");
+      if (own || fl) { const b = d.appendChild(document.createElement("button")); b.className = "x"; b.type = "button"; b.textContent = "×"; b.title = own ? "Remove from this list (or press Delete)" : "Remove the colour flag";
+        b.addEventListener("click", (e) => { e.stopPropagation(); if (own) { const l = wl.lists[wl.cur.slice(2)]; l.splice(l.indexOf(sy), 1); saveWl(); } else { delete flags[sy]; SS("flags", flags); } renderWlSel(); renderWl(); }); }
       r.addEventListener("click", () => pick(sy));
     });
     const on = L.querySelector(".wlr.on"); if (on) on.scrollIntoView({ block: "nearest" });
@@ -1254,12 +1263,15 @@ button, .btn, input, select, textarea { transition: background-color .15s ease, 
 
   // ---------- Deep Volume settings window
   const DVS_FORM = {
-    style: [["h", "Bar colours"], ["c", "pp", "Pocket pivot (blue)"], ["c", "up", "Up day above average (green)"], ["c", "down", "Down day above average (red)"], ["c", "dry", "Dry volume / lowest Q, Y (orange)"], ["c", "hv", "HVE / HVY / HVQ / IPO"], ["cg", "grey", "Other bars (blank = theme grey)"], ["b", "avgLine", "Show the volume average line"]],
+    style: [["h", "Bar colours"], ["c", "pp", "Pocket pivot (blue)"], ["c", "up", "Up day above average (green)"], ["c", "down", "Down day above average (red)"], ["c", "dry", "Dry volume / lowest Q, Y (orange)"], ["c", "hv", "HVE / HVY / HVQ / IPO"], ["cg", "grey", "Other bars (blank = theme grey)"], ["b", "avgLine", "Show the volume average line"],
+      ["h", "Paint bars"], ["b", "paint", "Paint the price candles in the volume colours"], ["hint", "Choose which volume colours are painted on the candles:"],
+      ["b", "paintPP", "Pocket pivot (blue)"], ["b", "paintHV", "HVE / HVY / HVQ / IPO"], ["b", "paintUp", "Up day above average (green)"], ["b", "paintDn", "Down day above average (red)"], ["b", "paintDry", "Dry volume / lowest Q, Y (orange)"],
+      ["b", "paintKeep", "Other candles keep normal up / down colours (off = grey)"]],
     rules: [["h", "How bars are coloured"], ["s", "ppLen", "Pocket pivot lookback", [[5, "5 days"], [10, "10 days"], [20, "20 days"]]], ["hint", "Up day with more volume than every down day in this many days."],
       ["n", "avgLen", "Volume average length", 5, 200, 1], ["s", "dryFrac", "Dry volume is at or below", [[0.1, "1/10 of average"], [0.2, "1/5 of average"], [0.25, "1/4 of average"], [0.33, "1/3 of average"]]], ["b", "hvUp", "HVE / HVY / HVQ on up days only"]],
     labels: [["h", "Highest volume labels"], ["b", "hvLab", "Show HVE / HVY / HVQ labels"], ["b", "hvVol", "Add the volume (e.g. 243K)"], ["b", "hvPct", "Add % of average (e.g. 512%)"], ["b", "hvAll", "Show past ones too (not only the latest)"],
       ["h", "Lowest volume labels"], ["b", "lowLab", "Show Q / Y on the lowest volume of the quarter / year"]],
-    extra: [["h", "Bull Snort"], ["b", "snort", "Show Bull Snort (purple square + background)"], ["n", "snortX", "Volume at least × average", 1.5, 10, 0.5], ["n", "snortTop", "Close in the top % of the day's range", 10, 60, 5], ["c", "snortCol", "Colour"], ["hint", "Also needs a close above yesterday's close."],
+    extra: [["h", "Bull Snort"], ["b", "snort", "Show Bull Snort (small purple dot + background)"], ["n", "snortX", "Volume at least × average", 1.5, 10, 0.5], ["n", "snortTop", "Close in the top % of the day's range", 10, 60, 5], ["c", "snortCol", "Colour"], ["hint", "Also needs a close above yesterday's close."],
       ["h", "Power volume"], ["b", "power", "Show power volume background"], ["n", "powerVol", "Volume at least (shares)", 10000, 10000000, 10000], ["n", "powerMove", "Price move at least %", 1, 15, 0.5], ["c", "powerUp", "Up day colour"], ["c", "powerDn", "Down day colour"], ["b", "powerDnShow", "Show down-day power volume"]],
     info: [["h", "Info line above the volume bars"], ["b", "info", "Show the info line (always with volume)"], ["n", "rvolLen", "RVol average length", 5, 100, 1], ["s", "rvolFmt", "RVol shown as", [["pct", "Percent (150%)"], ["x", "Times (1.50x)"]]],
       ["n", "udLen", "U/D volume lookback", 10, 100, 1], ["b", "tov", "Show average turnover (Rs)"], ["n", "tovLen", "Turnover average length", 5, 100, 1]],
