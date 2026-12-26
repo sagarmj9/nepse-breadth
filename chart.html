@@ -175,6 +175,9 @@ header { display: flex; align-items: center; justify-content: space-between; gap
 .psb button:hover { background: color-mix(in srgb, #1784C7 16%, transparent); }
 .psb button[aria-pressed="true"] { color: #1784C7; font-weight: 600; }
 #chart { height: calc(max(520px, 100vh - 215px) + var(--xh, 0px)); }
+.toplab { position: absolute; top: 8px; z-index: 3; pointer-events: none; display: flex; flex-direction: column; align-items: flex-end; gap: 2px; font-variant-numeric: tabular-nums; }
+.toplab span { font-size: 15px; font-weight: 700; padding: 1px 6px; border-radius: 4px; background: color-mix(in srgb, var(--surface-1) 80%, transparent); }
+.opv { min-width: 84px; text-align: right; font-weight: 600; }
 .vlab { position: absolute; left: 12px; z-index: 3; font-size: 12px; pointer-events: none; font-variant-numeric: tabular-nums; display: flex; gap: 10px; color: var(--text-secondary); }
 .vlab b { font-weight: 600; color: var(--text-primary); }
 .vlab .dvgear { pointer-events: auto; border: 0; background: none; cursor: pointer; font-size: 12px; padding: 0 4px; color: var(--text-muted); border-radius: 4px; }
@@ -367,7 +370,7 @@ button, .btn, input, select, textarea { transition: background-color .15s ease, 
         <button type="button" id="clear" title="Remove all drawings on this stock">🗑</button>
       </div>
       <div class="scbtns" id="scbtns"><button type="button" id="sc-a" title="Auto: fit the data to the screen">A</button><button type="button" id="sc-l" title="Logarithmic price scale">L</button></div>
-      <div class="legend" id="legend"></div><div class="vlab" id="vlab"></div><div id="chart"></div><div class="evl" id="evl"></div><div class="cmenu" id="cmenu" role="menu"></div><div class="evtip" id="evtip"></div>
+      <div class="legend" id="legend"></div><div class="vlab" id="vlab"></div><div class="toplab" id="toplab"></div><div id="chart"></div><div class="evl" id="evl"></div><div class="cmenu" id="cmenu" role="menu"></div><div class="evtip" id="evtip"></div>
       <div class="selbar" id="selbar" role="toolbar" aria-label="Selected drawing"></div>
       <input id="textbox" class="textbox" maxlength="60" placeholder="Type, then Enter" hidden>
       <div class="rangebar"><div id="ranges"><button type="button" data-r="1M">1M</button><button type="button" data-r="3M">3M</button><button type="button" data-r="6M">6M</button><button type="button" data-r="YTD">YTD</button><button type="button" data-r="1Y">1Y</button><button type="button" data-r="2Y">2Y</button><button type="button" data-r="5Y">5Y</button><button type="button" data-r="ALL">All</button></div>
@@ -736,8 +739,8 @@ button, .btn, input, select, textarea { transition: background-color .15s ease, 
   // ---------- indicators (our own maths, same formulas as Sagar's NepseAlpha scripts; inputs editable in ⚙ like TradingView)
   // IND_DEF = defaults (Sagar's originals). st.ip[k] = his changes. P(k, name) reads the current value.
   const IND_DEF = {
-    rvol: { t: "RVOL", len: 20, col: "#ff5722", width: 1.5 },
-    bforce: { t: "Buying Force", len: 66, col: "#089981", width: 1.2, faint: 0.25 },
+    rvol: { t: "RVOL", len: 20, col: "#089981", width: 1.5, op: 0, scale: false, lbl: true },
+    bforce: { t: "Buying Force", len: 66, col: "#089981", width: 1.2, op: 25, scale: true, lbl: false },
     dma: { t: "Dist 10 MA", len: 10, col: "#00acc1", width: 1.5 },
     dhl: { t: "Dist H/L", len: 52, col: "#e53935", col2: "#8d6e63", width: 1.5 },
     pdot: { t: "Purple Dot", pct: 5, vol: 200000, col: "#9c27b0" },
@@ -762,8 +765,12 @@ button, .btn, input, select, textarea { transition: background-color .15s ease, 
   let oscSeries = [], oscKey = "";
   // placement like TradingView: "left" = price chart with a left % scale, "pane" = own panel; st.porder = panel order (move up / down)
   const oscPlace = (k) => st.place[k] || (k === "rvol" || k === "bforce" ? "left" : "pane");
+  const indOp = (k, onPrice) => { const o = st.ip[k]; if (o && o.op != null) return o.op; if (IND_DEF[k].op != null) return IND_DEF[k].op; return onPrice ? Math.round(st.ofade * 100) : 100; }; // line opacity 0-100
+  const indScale = (k) => P(k, "scale") !== false; // show its value on the price scale
+  const indLbl = (k) => !!P(k, "lbl"); // big value label at the top right of the chart (Manas style RVOL)
   const fade = (c, a) => { const h = (c || "#888888").replace("#", ""); if (h.length < 6) return c; return "rgba(" + parseInt(h.slice(0, 2), 16) + "," + parseInt(h.slice(2, 4), 16) + "," + parseInt(h.slice(4, 6), 16) + "," + a + ")"; };
   const paneOrder = (list) => list.slice().sort((a, b) => { const o = st.porder || [], ia = o.indexOf(a.k), ib = o.indexOf(b.k); return (ia < 0 ? 99 : ia) - (ib < 0 ? 99 : ib); });
+  let oscLC = {};
   function drawOsc() {
     const onL = OSC.filter((o) => on(o.k));
     const key = (on("rs") ? "R|" : "r|") + paneOrder(onL).map((o) => o.k + ":" + oscPlace(o.k) + ":" + (st.pscale[o.k] || "r")).join(",") + "|" + JSON.stringify(st.ip) + "|" + st.ofade;
@@ -775,18 +782,19 @@ button, .btn, input, select, textarea { transition: background-color .15s ease, 
       if (on("rs")) { try { rsLine.applyOptions({ priceScaleId: "right", visible: true }); rsAvg.applyOptions({ priceScaleId: "right", visible: true }); rsLine.moveToPane(2); rsAvg.moveToPane(2); rsLine.priceScale().applyOptions({ scaleMargins: { top: 0.08, bottom: 0.04 } }); } catch (e) {} }
       let n = chart.panes().length;
       paneOrder(onL).forEach((o) => { const left = isLeft(o), pane = left ? 0 : n++; const LL = o.lines(bars); LL.forEach((ln) => {
-        const lc = ln.c, w = P(o.k, "width") || 1.5, fa = IND_DEF[o.k].faint && !(st.ip[o.k] && st.ip[o.k].col) ? IND_DEF[o.k].faint : st.ofade;
-        const s = chart.addSeries(LW.LineSeries, { color: left ? fade(lc, fa) : lc, lineWidth: w, priceLineVisible: false, lastValueVisible: true, title: ln.t || o.t, crosshairMarkerVisible: false, priceScaleId: left || st.pscale[o.k] === "left" ? "left" : "right", priceFormat: { type: "custom", minMove: 0.01, formatter: (v) => v.toFixed(o.k === "rvol" ? 0 : 1) + "%" } }, pane);
-        if (!left || o.k === "dma") s.createPriceLine({ price: o.base, color: left ? lc + "88" : css("--text-muted"), lineWidth: 1, lineStyle: 2, axisLabelVisible: false });
-        if (!left) s.priceScale().applyOptions({ scaleMargins: { top: 0.08, bottom: 0.06 } });
+        const lc = ln.c, w = P(o.k, "width") || 1.5, op = indOp(o.k, left), sc = indScale(o.k);
+        const s = chart.addSeries(LW.LineSeries, { color: fade(lc, op / 100), lineVisible: op > 0, lineWidth: w, priceLineVisible: false, lastValueVisible: sc, title: sc ? (ln.t || o.t) : "", crosshairMarkerVisible: false, priceScaleId: !sc ? "ov_" + o.k : left || st.pscale[o.k] === "left" ? "left" : "right", priceFormat: { type: "custom", minMove: 0.01, formatter: (v) => v.toFixed(o.k === "rvol" ? 0 : 1) + "%" } }, pane);
+        if ((!left || o.k === "dma") && op > 0) s.createPriceLine({ price: o.base, color: left ? fade(lc, op / 200) : css("--text-muted"), lineWidth: 1, lineStyle: 2, axisLabelVisible: false });
+        if (!left) s.priceScale().applyOptions({ scaleMargins: { top: 0.08, bottom: 0.06 } }); else if (!sc) s.priceScale().applyOptions({ visible: false, scaleMargins: { top: 0.1, bottom: 0.06 } });
         oscSeries.push({ s, o, c: ln.c, t: ln.t });
       }); });
-      const anyLeft = onL.some((o) => isLeft(o) || st.pscale[o.k] === "left");
+      const anyLeft = onL.some((o) => indScale(o.k) && (isLeft(o) || st.pscale[o.k] === "left"));
       chart.applyOptions({ leftPriceScale: { visible: anyLeft, borderVisible: false } });
       if (anyLeft) chart.priceScale("left").applyOptions({ scaleMargins: { top: 0.1, bottom: 0.06 } });
       oscKey = key;
     }
-    const cache2 = {};
+    const cache2 = {}; oscLC = cache2;
+    OSC.filter((o) => on(o.k) && indLbl(o.k)).forEach((o) => { cache2[o.k] = cache2[o.k] || o.lines(bars); });
     oscSeries.forEach((x) => { const L = cache2[x.o.k] || (cache2[x.o.k] = x.o.lines(bars)); x.s.setData((L.find((l) => l.c === x.c && l.t === x.t) || L[0]).d); });
   }
   function sizePanes() { // the chart grows 110px for each extra panel, so the price area keeps its size
@@ -818,8 +826,13 @@ button, .btn, input, select, textarea { transition: background-color .15s ease, 
           i.onchange = () => { const v = +i.value; if (!isFinite(v) || v < mn) return; if (v === D[n]) delete ip[n]; else ip[n] = v; save(); }; });
         el("div", "hint", "Defaults are your NepseAlpha script values.", body); }
       if (cur === "st") { [["col", D.col2 ? "Line 1 colour" : "Line colour"], ["col2", "Line 2 colour"]].filter(([n]) => D[n]).forEach(([n, lab]) => { const r = row(lab), i = el("input", "", null, r); i.type = "color"; i.value = P(k, n); i.oninput = () => { ip[n] = i.value; save(); }; });
-        if (D.width) { const r = row("Line width"), s = el("select", "", null, r); [1, 1.5, 2, 3].forEach((w) => { const o = el("option", "", w + " px", s); o.value = w; }); s.value = P(k, "width"); s.onchange = () => { ip.width = +s.value; save(); }; }
-        if (OSC.some((o) => o.k === k)) { const r = row("Faded lines on the price chart"), s = el("select", "", null, r); [[0.25, "25%"], [0.4, "40%"], [0.55, "55%"], [0.8, "80%"], [1, "100%"]].forEach(([v, t]) => { const o = el("option", "", t, s); o.value = v; }); s.value = st.ofade; s.onchange = () => { st.ofade = +s.value; SS("ofade", st.ofade); draw(true); }; } }
+        if (D.width) { const r = row("Line width"), s = el("select", "", null, r); [...new Set([1, 1.5, 2, 3, +P(k, "width")])].sort((x, y) => x - y).forEach((w) => { const o = el("option", "", w + " px", s); o.value = w; }); s.value = P(k, "width"); s.onchange = () => { ip.width = +s.value; save(); }; }
+        if (OSC.some((o) => o.k === k)) {
+          const r = row("Line opacity"), sl = el("input", "", null, r), out = el("b", "opv", "", r); sl.type = "range"; sl.min = 0; sl.max = 100; sl.step = 5; sl.value = indOp(k, oscPlace(k) === "left");
+          const sh = () => { out.textContent = sl.value + "%" + (+sl.value === 0 ? " (hidden)" : ""); }; sh(); sl.oninput = sh; sl.onchange = () => { ip.op = +sl.value; save(); };
+          const ck = (n, lab) => { const r2 = row(lab), c = el("input", "", null, r2); c.type = "checkbox"; c.checked = n === "scale" ? indScale(k) : indLbl(k); c.onchange = () => { ip[n] = c.checked; save(); }; };
+          ck("lbl", "Show value label at top right"); ck("scale", "Show value on the price scale");
+          el("div", "hint", "Opacity 0% hides the line but keeps the label, like Manas's RVOL.", body); } }
       if (cur === "pl") { const lf = oscPlace(k) === "left";
         const b1 = el("button", "btn wide", lf ? "✓ On the price chart, left % scale" : "Move onto the price chart (left % scale)", body); b1.type = "button"; b1.onclick = () => { st.place[k] = "left"; SS("place", st.place); draw(true); render(); };
         const b2 = el("button", "btn wide", !lf ? "✓ In its own panel" : "Move to its own panel (new pane below)", body); b2.type = "button"; b2.onclick = () => { st.place[k] = "pane"; SS("place", st.place); draw(true); render(); };
@@ -841,6 +854,9 @@ button, .btn, input, select, textarea { transition: background-color .15s ease, 
     if (!bars.length) { L.textContent = st.sym + ": no data"; return; }
     let i = bars.length - 1;
     if (p && p.time) { const j = bars.findIndex((b) => b.time === p.time); if (j >= 0) i = j; }
+    { const TL = $("toplab"); TL.textContent = ""; let rw = 60; try { rw = chart.priceScale("right").width(); } catch (e) {} TL.style.right = (rw + 10) + "px";
+      OSC.filter((o) => on(o.k) && indLbl(o.k)).forEach((o) => { const L1 = (oscLC[o.k] || o.lines(bars))[0]; if (!L1) return; const t = bars[i].time, pt = L1.d.find((q) => q.time === t); if (!pt || pt.value == null) return;
+        const sp = TL.appendChild(document.createElement("span")); sp.textContent = (o.k === "rvol" ? "RVol " : o.t + " ") + pt.value.toFixed(o.k === "rvol" ? 0 : 1) + "%"; sp.style.color = P(o.k, "col"); }); }
     const b = bars[i], pv = bars[i - 1], ch = pv ? (b.close / pv.close - 1) * 100 : 0;
     const l1 = L.appendChild(document.createElement("div"));
     const add = (parent, txt, cls) => { const s = parent.appendChild(document.createElement("span")); s.textContent = txt; if (cls) s.className = cls; return s; };
