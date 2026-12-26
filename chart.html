@@ -42,7 +42,7 @@
 .themes button[aria-pressed="true"] { background: var(--accent); color: var(--bg); }
 * { box-sizing: border-box; }
 body { margin: 0; background: var(--bg); color: var(--text-primary); font: 15px/1.5 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
-.wrap { max-width: none; margin: 0 auto; padding: 16px 14px 40px; }
+.wrap { max-width: none; margin: 0 auto; padding: 6px 8px 0; }
 header { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
 .brand h1 { margin: 0; font-size: 24px; letter-spacing: -0.01em; }
 .brand p { margin: 2px 0 0; color: var(--text-secondary); font-size: 13px; }
@@ -69,7 +69,7 @@ header { display: flex; align-items: center; justify-content: space-between; gap
 .btn { border: 1px solid var(--border); background: var(--surface-1); color: var(--text-primary); border-radius: 8px; padding: 6px 12px; font: inherit; font-size: 13px; cursor: pointer; }
 .btn:hover { background: var(--surface-2); }
 .btn[aria-pressed="true"] { background: var(--accent); color: var(--bg); border-color: var(--accent); }
-.cw { display: grid; grid-template-columns: 1fr 270px 40px; gap: 10px; margin-top: 12px; align-items: start; }
+.cw { display: grid; grid-template-columns: 1fr 270px 40px; gap: 8px; margin-top: 6px; align-items: start; }
 .cw.nopanel { grid-template-columns: 1fr 40px; } .cw.nopanel .wl { display: none; }
 @media (max-width: 900px) { .cw, .cw.nopanel { grid-template-columns: 1fr; } .sb { flex-direction: row; } }
 /* phone: tighter toolbar, smaller legend, so the chart gets the room */
@@ -116,7 +116,7 @@ header { display: flex; align-items: center; justify-content: space-between; gap
 .tpl select, .tpl input { font: inherit; font-size: 12.5px; padding: 3px 6px; border: 1px solid var(--border); border-radius: 7px; background: var(--surface-1); color: var(--text-primary); }
 .tpl input { width: 110px; }
 .wl[hidden] { display: none !important; }
-.wl { border: 1px solid var(--border); border-radius: 12px; background: var(--surface-1); display: flex; flex-direction: column; height: calc(min(72vh, 680px) + var(--xh, 0px)); overflow: hidden; }
+.wl { border: 1px solid var(--border); border-radius: 12px; background: var(--surface-1); display: flex; flex-direction: column; height: calc(var(--fitH, 72vh) + var(--fx, 36px) + var(--xh, 0px)); overflow: hidden; }
 .wlh { display: flex; flex-wrap: wrap; gap: 6px; padding: 8px; border-bottom: 1px solid var(--border); align-items: center; }
 .wlh select { flex: 1; min-width: 0; font: inherit; font-size: 13px; padding: 5px 6px; border: 1px solid var(--border); border-radius: 8px; background: var(--surface-1); color: var(--text-primary); }
 .wlh .btn { padding: 4px 9px; }
@@ -174,7 +174,7 @@ header { display: flex; align-items: center; justify-content: space-between; gap
 .psb button { border: 0; background: var(--surface-1); color: var(--text-secondary); font: inherit; font-size: 12px; padding: 2px 6px; border-radius: 5px; cursor: pointer; }
 .psb button:hover { background: color-mix(in srgb, #1784C7 16%, transparent); }
 .psb button[aria-pressed="true"] { color: #1784C7; font-weight: 600; }
-#chart { height: calc(max(520px, 100vh - 215px) + var(--xh, 0px)); }
+#chart { height: calc(max(320px, var(--fitH, 72vh)) + var(--xh, 0px)); }
 #rtags span { position: absolute; z-index: 4; height: 18px; line-height: 18px; font-size: 11.5px; font-weight: 600; color: #fff; padding: 0 4px; border-radius: 2px; pointer-events: none; font-variant-numeric: tabular-nums; box-sizing: border-box; }
 .toplab { position: absolute; top: 8px; z-index: 3; pointer-events: none; display: flex; flex-direction: column; align-items: flex-end; gap: 2px; font-variant-numeric: tabular-nums; }
 .toplab span { font-size: 15px; font-weight: 700; padding: 1px 6px; border-radius: 4px; background: color-mix(in srgb, var(--surface-1) 80%, transparent); }
@@ -216,11 +216,11 @@ header { display: flex; align-items: center; justify-content: space-between; gap
 .mgrid .ifr { border: 1px solid var(--border); border-radius: 12px; overflow: hidden; background: var(--surface-1); min-width: 0; }
 .mgrid .ifr iframe { width: 100%; height: 100%; border: 0; display: block; }
 .mgrid .cell-on { outline: 2px solid #1784C7; outline-offset: -1px; }
-.mgrid.l2 #chart, .mgrid.l2v #chart { height: calc(max(520px, 100vh - 215px) + var(--xh, 0px)); }
-.mgrid.l2v #chart { height: calc(max(260px, 50vh - 125px) + var(--xh, 0px)); }
-.mgrid.l4 #chart { height: calc(max(260px, 50vh - 125px) + var(--xh, 0px)); }
-.mgrid.l2 .ifr { height: calc(max(520px, 100vh - 215px) + var(--xh, 0px) + 34px); }
-.mgrid.l2v .ifr, .mgrid.l4 .ifr { height: calc(max(260px, 50vh - 125px) + var(--xh, 0px) + 34px); }
+.mgrid.l2 #chart, .mgrid.l2v #chart { height: calc(max(320px, var(--fitH, 72vh)) + var(--xh, 0px)); }
+.mgrid.l2v #chart { height: calc(max(180px, var(--fitH, 72vh) / 2 - var(--fx, 36px) / 2 - 4px) + var(--xh, 0px)); }
+.mgrid.l4 #chart { height: calc(max(180px, var(--fitH, 72vh) / 2 - var(--fx, 36px) / 2 - 4px) + var(--xh, 0px)); }
+.mgrid.l2 .ifr { height: calc(max(320px, var(--fitH, 72vh)) + var(--xh, 0px) + var(--fx, 36px)); }
+.mgrid.l2v .ifr, .mgrid.l4 .ifr { height: calc(max(180px, var(--fitH, 72vh) / 2 - var(--fx, 36px) / 2 - 4px) + var(--xh, 0px) + var(--fx, 36px)); }
 /* a chart inside the layout: only the chart and its own small toolbar */
 html.emb body { padding: 0 !important; margin: 0 !important; max-width: none !important; }
 html.emb .wrap { padding: 0 !important; max-width: none !important; } html.emb body { background: var(--surface-1); overflow: hidden; }
@@ -240,6 +240,10 @@ html.emb #chart { height: 100vh !important; }
 .lrow { display: flex; align-items: center; gap: 0; width: max-content; border-radius: 5px; padding: 0 4px 0 0; pointer-events: auto; }
 .lrow:hover { background: color-mix(in srgb, var(--surface-1) 85%, transparent); outline: 1px solid var(--border); }
 .lrow .ln { color: var(--text-secondary); margin-right: 8px; }
+.vpb { display: inline-flex; gap: 2px; margin-left: 4px; pointer-events: auto; } .vpb button { border: 0; background: transparent; color: var(--text-muted); cursor: pointer; font-size: 12px; padding: 0 3px; border-radius: 4px; } .vpb button:hover { background: #1784C7; color: #fff; }
+.ktab { margin: 8px 14px; border-collapse: collapse; font-size: 13px; } .ktab td { padding: 3px 10px 3px 0; color: var(--text-primary); } .ktab kbd { font-size: 12px; padding: 1px 6px; border: 1px solid var(--border); border-radius: 4px; background: var(--surface-2, var(--surface-1)); white-space: nowrap; }
+#godate input[type=date] { font: inherit; padding: 4px 8px; border: 1px solid var(--border); border-radius: 6px; background: var(--surface-1); color: var(--text-primary); }
+.legend.folded .lrow { display: none; } .lfold { pointer-events: auto; margin-left: 6px; font-size: 11px; padding: 0 6px; border: 1px solid var(--border); border-radius: 5px; background: var(--surface-1); color: var(--text-secondary); cursor: pointer; } .lfold:hover { color: #fff; background: #1784C7; border-color: #1784C7; }
 .lrow.hid { opacity: .5; } .lrow.hid .ln { text-decoration: line-through; }
 .lic { display: none; gap: 2px; margin-left: 2px; order: 9; align-items: center; } .lrow:hover .lic { display: inline-flex; }
 .lic .lcol { width: 18px; height: 16px; padding: 0; border: 0; background: none; cursor: pointer; }
@@ -277,6 +281,12 @@ html.emb #chart { height: 100vh !important; }
 .replay { display: none; gap: 6px; align-items: center; margin-top: 10px; font-size: 13px; color: var(--text-secondary); flex-wrap: wrap; }
 .replay.on { display: flex; }
 .note { font-size: 12.5px; color: var(--text-muted); margin-top: 10px; line-height: 1.6; }
+html:not(.emb) .wrap > header { display: none; }
+#menu-pop { min-width: 320px; max-width: min(460px, 92vw); max-height: calc(100vh - 80px); overflow: auto; }
+#menu-pop .mtitle { font-family: var(--serif); font-size: 20px; font-weight: 700; } #menu-pop .mtitle span { font-weight: 400; color: var(--text-muted); }
+#menu-pop .markets { display: flex; flex-wrap: wrap; gap: 6px; margin: 0; } #menu-pop .markets a { padding: 4px 10px; border: 1px solid var(--border); border-radius: 999px; color: var(--text-primary); text-decoration: none; font-size: 13px; }
+#menu-pop .markets a[aria-current] { background: var(--text-primary); color: var(--bg); }
+#menu-pop #upd { margin: 0; font-size: 12.5px; color: var(--text-muted); } #menu-pop .note { margin: 0; font-size: 12px; border-top: 1px solid var(--border); padding-top: 8px; }
 kbd { font: 11px ui-monospace, monospace; border: 1px solid var(--border); border-radius: 4px; padding: 0 4px; background: var(--surface-2); }
 /* Same look as the breadth page: smooth fonts, serif masthead, soft cards */
 :root { --serif: Georgia, "Iowan Old Style", "Times New Roman", serif; }
@@ -303,6 +313,7 @@ button, .btn, input, select, textarea { transition: background-color .15s ease, 
   </header>
 
   <div class="bar">
+    <span class="rel"><button class="btn" id="menu-btn" type="button" title="Menu: pages, theme, notes">☰</button><div class="pop2" id="menu-pop"><div class="mtitle">Chart <span>· by Sagar</span></div></div></span>
     <button class="btn" id="prev" type="button" title="Previous stock">‹</button>
     <input type="text" id="sym" list="syms" autocomplete="off" spellcheck="false" aria-label="Stock symbol">
     <datalist id="syms"></datalist>
@@ -345,7 +356,7 @@ button, .btn, input, select, textarea { transition: background-color .15s ease, 
       <div class="pop2" id="cfg-pop" style="right:0;left:auto">
         <label>Up candle <input type="color" id="cfg-up"></label><label>Down candle <input type="color" id="cfg-dn"></label>
         <label>Grid lines <input type="checkbox" id="cfg-grid"></label><label>Crosshair sticks to close <input type="checkbox" id="cfg-cross"></label>
-        <label>Last price line <input type="checkbox" id="cfg-last"></label><button class="btn" id="cfg-reset" type="button">Reset colours</button></div></span>
+        <label>Last price line <input type="checkbox" id="cfg-last"></label><label>Symbol watermark <input type="checkbox" id="cfg-wm"></label><label>Crosshair <select id="cfg-chs"><option value="2">Dashed</option><option value="0">Solid</option><option value="1">Dotted</option></select></label><button class="btn" id="cfg-reset" type="button">Reset colours</button></div></span>
     <button class="btn" id="snap" type="button" title="Snapshot (PNG)">📷</button>
     <button class="btn" id="fs" type="button" title="Full screen">⛶</button>
     <button class="btn" id="rp" type="button" title="Bar replay">⏪</button>
@@ -462,9 +473,10 @@ button, .btn, input, select, textarea { transition: background-color .15s ease, 
     paint: false, paintPP: true, paintHV: true, paintUp: true, paintDn: true, paintDry: true, paintKeep: true, snort: true, snortBg: false, snortX: 3, snortTop: 35, snortCol: "#9c27b0", snortBgCol: "#9c27b0", power: true, powerVol: 500000, powerMove: 5, powerOp: 13, powerUp: "#2e7d32", powerDn: "#c62828", powerDnShow: true,
     info: true, rvolLen: 50, rvolFmt: "pct", udLen: 50, tov: true, tovLen: 20 };
   const st = { sym: LS("sym", "NABIL"), tf: LS("tf", EMB === "1" ? "W" : EMB === "2" ? "M" : "D"), ma: LS("ma", { 10: true, 20: true, 30: true, 40: true, 50: true, 200: true }),
-    vol: LS("vol", true), rs: LS("rs", true), ev: LS("ev", true), ind: LS("ind", { pdot: true, fast: false, w52: true, rvol: false, bforce: false, dma: false, dhl: false }), left: LS("left", true), place: LS("place", { rvol: "left", bforce: "left" }), ip: migIp(LS("ip", {}), LS("ocol", {})), porder: LS("porder", []), pscale: LS("pscale", {}), pside: LS("pside", {}), ofade: LS("ofade", 0.55), ctype: LS("ctype", "candles"), adj: LS("adj", true), hid: LS("hid", {}), cmp: LS("cmp", []), cfg: LS("cfg", { up: "", dn: "", grid: true, cross: 0, lastLine: true }), dvs: migDvs(Object.assign({}, DVS0, LS("dvs", {}))), magnet: LS("magnet", false), hideDraw: LS("hideDraw", false), trades: LS("trades", true), info: LS("info", true), draw: LS("draw", {}), span: LS("span", { D: 140, W: 80, M: 60 }), lines: LS("lines", {}) };
+    vol: LS("vol", true), rs: LS("rs", true), ev: LS("ev", true), ind: LS("ind", { pdot: true, fast: false, w52: true, rvol: false, bforce: false, dma: false, dhl: false }), left: LS("left", true), lfold: LS("lfold", false), pcol: LS("pcol", {}), pmax: null, wmark: LS("wmark", true), place: LS("place", { rvol: "left", bforce: "left" }), ip: migIp(LS("ip", {}), LS("ocol", {})), porder: LS("porder", []), pscale: LS("pscale", {}), pside: LS("pside", {}), ofade: LS("ofade", 0.55), ctype: LS("ctype", "candles"), adj: LS("adj", true), hid: LS("hid", {}), cmp: LS("cmp", []), cfg: LS("cfg", { up: "", dn: "", grid: true, cross: 0, lastLine: true }), dvs: migDvs(Object.assign({}, DVS0, LS("dvs", {}))), magnet: LS("magnet", false), hideDraw: LS("hideDraw", false), trades: LS("trades", true), info: LS("info", true), draw: LS("draw", {}), span: LS("span", { D: 140, W: 80, M: 60 }), lines: LS("lines", {}) };
   // an indicator is drawn when it is switched on and not hidden with the legend's eye
   const on = (k) => !st.hid[k] && (k === "vol" ? st.vol : k === "rs" ? st.rs : k === "ma" ? true : !!st.ind[k]);
+  let paneKeys = ["price", "vol"];
   let ALL = [], SYMS = [], P26 = null, IDX = null, bars = [], cut = null, timer = null, placing = false, lineObjs = [];
 
   // ---------- chart
@@ -495,7 +507,7 @@ button, .btn, input, select, textarea { transition: background-color .15s ease, 
 
   function applyColors() {
     const up = st.cfg.up || css("--cup"), dn = st.cfg.dn || css("--cdn"), txt = css("--text-secondary"), grid = css("--border"), bg = css("--surface-1");
-    chart.applyOptions({ layout: { background: { type: "solid", color: bg }, textColor: txt, fontSize: 12, panes: { separatorColor: grid, separatorHoverColor: "rgba(23,132,199,.35)", enableResize: true } }, grid: { vertLines: { color: grid + "66", visible: st.cfg.grid !== false }, horzLines: { color: grid + "88", visible: st.cfg.grid !== false } }, crosshair: { mode: st.cfg.cross || 0 } });
+    chart.applyOptions({ layout: { background: { type: "solid", color: bg }, textColor: txt, fontSize: 12, panes: { separatorColor: grid, separatorHoverColor: "rgba(23,132,199,.35)", enableResize: true } }, grid: { vertLines: { color: grid + "66", visible: st.cfg.grid !== false }, horzLines: { color: grid + "88", visible: st.cfg.grid !== false } }, crosshair: { mode: st.cfg.cross || 0, vertLine: { style: st.cfg.chs == null ? 2 : st.cfg.chs, labelBackgroundColor: "#1784C7" }, horzLine: { style: st.cfg.chs == null ? 2 : st.cfg.chs, labelBackgroundColor: "#1784C7" } } }); if (typeof setWatermark === "function") setWatermark();
     const see = st.ctype === "candles" || st.ctype === "ha", T = "rgba(0,0,0,0)";
     candles.applyOptions({ priceLineVisible: st.cfg.lastLine !== false, priceLineStyle: 2 });
     candles.applyOptions(see ? { upColor: up, downColor: dn, borderUpColor: up, borderDownColor: dn, wickUpColor: up, wickDownColor: dn, lastValueVisible: true } : { upColor: T, downColor: T, borderUpColor: T, borderDownColor: T, wickUpColor: T, wickDownColor: T, lastValueVisible: true });
@@ -797,7 +809,8 @@ button, .btn, input, select, textarea { transition: background-color .15s ease, 
       try { rsLine.moveToPane(0); rsAvg.moveToPane(0); rsLine.applyOptions({ priceScaleId: "rsx", visible: false }); rsAvg.applyOptions({ priceScaleId: "rsx", visible: false }); } catch (e) {}
       for (let i = chart.panes().length - 1; i >= 2; i--) { try { chart.removePane(i); } catch (e) {} }
       if (on("rs")) { try { rsLine.applyOptions({ priceScaleId: "right", visible: true }); rsAvg.applyOptions({ priceScaleId: "right", visible: true }); rsLine.moveToPane(2); rsAvg.moveToPane(2); rsLine.priceScale().applyOptions({ scaleMargins: { top: 0.08, bottom: 0.04 } }); } catch (e) {} }
-      let n = chart.panes().length;
+      let n = chart.panes().length; paneKeys = ["price", "vol"]; if (on("rs")) paneKeys.push("rs");
+      paneOrder(onL).forEach((o) => { if (!isLeft(o)) paneKeys.push(o.k); });
       paneOrder(onL).forEach((o) => { const left = isLeft(o), pane = left ? 0 : n++; const LL = o.lines(bars); LL.forEach((ln) => {
         const lc = ln.c, w = P(o.k, "width") || 1.5, op = indOp(o.k, left), sc = indScale(o.k), side = oscSide(o.k), rt = left && side === "right"; // on the price chart, right side = own hidden scale + our own % tag on the right edge (price scale untouched)
         const s = chart.addSeries(LW.LineSeries, { color: fade(lc, op / 100), lineVisible: op > 0, lineWidth: w, priceLineVisible: false, lastValueVisible: sc && !rt, title: sc && !left ? (ln.t || o.t) : "", crosshairMarkerVisible: false, priceScaleId: !sc || rt ? "ov_" + o.k : side === "left" ? "left" : "right", priceFormat: { type: "custom", minMove: 0.01, formatter: (v) => v.toFixed(o.k === "rvol" ? 0 : 1) + "%" } }, pane);
@@ -825,16 +838,19 @@ button, .btn, input, select, textarea { transition: background-color .15s ease, 
   chart.timeScale().subscribeVisibleLogicalRangeChange(() => requestAnimationFrame(rTags));
   window.addEventListener("resize", () => requestAnimationFrame(rTags));
   function sizePanes() { // the chart grows 110px for each extra panel, so the price area keeps its size
-    const P0 = chart.panes(), xh = Math.max(0, P0.length - 2 - (on("rs") ? 1 : 0)) * 110 + "px";
+    const xh = "0px"; // full window like TradingView: extra panels share the height instead of growing the page
     if (root.style.getPropertyValue("--xh") !== xh) { root.style.setProperty("--xh", xh); requestAnimationFrame(() => requestAnimationFrame(() => { sizePanes2(); legend(null); placeFtb(); })); }
     sizePanes2(); requestAnimationFrame(() => legend(null));
   }
   function sizePanes2() { // stretch factors: volume ~18%, RS ~11% (only when on), each indicator panel 110px, price gets the rest
-    const H = $("chart").clientHeight, PN = chart.panes(), rsOn = on("rs");
-    const vol = on("vol") ? Math.max(70, H * 0.18) : 4, rs = rsOn ? Math.max(50, H * 0.11) : 0, ext = 110 * Math.max(0, PN.length - 2 - (rsOn ? 1 : 0));
-    const price = Math.max(150, H - vol - rs - ext);
-    if (PN[0]) PN[0].setStretchFactor(price); if (PN[1]) PN[1].setStretchFactor(vol);
-    for (let i = 2; i < PN.length; i++) PN[i].setStretchFactor(rsOn && i === 2 ? rs : 110);
+    const H = $("chart").clientHeight, PN = chart.panes(), rsOn = on("rs"), nx = Math.max(0, PN.length - 2 - (rsOn ? 1 : 0));
+    const each = nx ? Math.max(56, Math.min(110, H * 0.32 / nx)) : 0;
+    const vol = on("vol") ? Math.max(60, H * (nx > 2 ? 0.14 : 0.18)) : 4, rs = rsOn ? Math.max(46, H * 0.1) : 0;
+    const f = PN.map((_, i) => (i === 0 ? 0 : i === 1 ? vol : rsOn && i === 2 ? rs : each));
+    PN.forEach((_, i) => { if (i && st.pcol[paneKeys[i]]) f[i] = 22; });
+    f[0] = Math.max(120, H - f.slice(1).reduce((a, c) => a + c, 0));
+    const mi = st.pmax ? paneKeys.indexOf(st.pmax) : -1; if (mi >= 0) PN.forEach((_, i) => (f[i] = i === mi ? H : 1));
+    PN.forEach((p, i) => p.setStretchFactor(f[i])); requestAnimationFrame(() => legend(lastP)); // keeps the volume info strip on top of the volume pane
   }
 
   // ---------- indicator settings window (TradingView style): Inputs / Style / Placement, Reset to defaults
@@ -874,6 +890,36 @@ button, .btn, input, select, textarea { transition: background-color .15s ease, 
     const dn = el("button", "btn", "Done", ft); dn.type = "button"; dn.onclick = () => (box.hidden = true);
     render();
   }
+  // Go to date (Alt+G), like TradingView: the chart jumps so that day sits in the middle
+  function goDate() {
+    let D = $("godate"); if (!D) { D = document.body.appendChild(document.createElement("div")); D.id = "godate"; D.className = "dvs"; D.hidden = true;
+      D.innerHTML = '<div class="dvh"><b>Go to date</b></div><div style="padding:10px 14px;display:flex;gap:8px;align-items:center"><input type="date" id="gd-in"><button class="btn" type="button" id="gd-go">Go to</button><button class="btn" type="button" id="gd-x">Cancel</button></div>';
+      const go = () => { const v = $("gd-in").value; if (!v || !bars.length) return; let j = bars.findIndex((b) => b.time >= v); if (j < 0) j = bars.length - 1; const r = chart.timeScale().getVisibleLogicalRange(), w = r ? (r.to - r.from) : 120;
+        chart.timeScale().setVisibleLogicalRange({ from: j - w / 2, to: j + w / 2 }); D.hidden = true; };
+      $("gd-go").onclick = go; $("gd-x").onclick = () => (D.hidden = true); $("gd-in").addEventListener("keydown", (e) => { e.stopPropagation(); if (e.key === "Enter") go(); if (e.key === "Escape") D.hidden = true; }); }
+    if (bars.length) { $("gd-in").min = bars[0].time; $("gd-in").max = bars[bars.length - 1].time; if (!$("gd-in").value) $("gd-in").value = bars[bars.length - 1].time; }
+    D.hidden = false; setTimeout(() => $("gd-in").focus(), 30);
+  }
+  function showKeys() {
+    let D = $("keys"); if (!D) { D = document.body.appendChild(document.createElement("div")); D.id = "keys"; D.className = "dvs"; D.hidden = true;
+      const K = [["Type a letter", "Search a stock"], ["↑ / ↓", "Previous / next stock in the list"], ["← / →", "Step in bar replay"], ["Alt+R", "Reset chart (zoom + fit price)"], ["Alt+A", "Auto price scale on/off"], ["Alt+L", "Log scale on/off"], ["Alt+G", "Go to date"], ["Alt+I", "Indicators"], ["Alt+W", "Add stock to watchlist"],
+        ["Alt+T", "Trend line"], ["Alt+H", "Horizontal line"], ["Alt+Shift+R", "Rectangle"], ["Alt+F", "Fib retracement"], ["Alt+E", "Fib extension"], ["Alt+X", "Text"], ["Alt+M", "Measure"], ["Delete", "Delete selected drawing"], ["Ctrl+Z / Ctrl+Y", "Undo / redo drawing"], ["Esc", "Cancel tool / close"], ["?", "This list"]];
+      D.innerHTML = '<div class="dvh"><b>Keyboard shortcuts</b></div><table class="ktab">' + K.map(([a, b]) => "<tr><td><kbd>" + a + "</kbd></td><td>" + b + "</td></tr>").join("") + '</table><div style="padding:8px 14px;text-align:right"><button class="btn" type="button" id="keys-x">Close</button></div>';
+      $("keys-x").onclick = () => (D.hidden = true); document.addEventListener("keydown", (e) => { if (e.key === "Escape") D.hidden = true; }); }
+    D.hidden = false;
+  }
+  // faint symbol watermark in the middle of the price pane, like TradingView (Chart settings)
+  let wmObj = null;
+  function setWatermark() { try { if (wmObj) { wmObj.detach(); wmObj = null; } if (EMB && !st.wmark) return; if (!st.wmark || !LW.createTextWatermark) return;
+      wmObj = LW.createTextWatermark(chart.panes()[0], { horzAlign: "center", vertAlign: "center", lines: [{ text: st.sym, color: css("--text-muted") + "26", fontSize: 64, fontStyle: "bold" }, { text: st.tf === "D" ? "1D" : st.tf === "W" ? "1W" : "1M", color: css("--text-muted") + "26", fontSize: 22 }] }); } catch (e) {} }
+  // pane buttons like TradingView: ⛶ maximize (others shrink to a strip) and ▁ collapse (pane folds to a thin strip, remembered)
+  function paneBtns(ic, k) {
+    const mx = document.createElement("button"); mx.type = "button"; mx.textContent = st.pmax === k ? "🗗" : "⛶"; mx.title = st.pmax === k ? "Restore panes" : "Maximize this pane";
+    mx.onclick = (e) => { e.stopPropagation(); st.pmax = st.pmax === k ? null : k; sizePanes2(); legend(lastP); };
+    const cl = document.createElement("button"); cl.type = "button"; cl.textContent = st.pcol[k] ? "▔" : "▁"; cl.title = st.pcol[k] ? "Expand pane" : "Collapse pane";
+    cl.onclick = (e) => { e.stopPropagation(); if (st.pcol[k]) delete st.pcol[k]; else st.pcol[k] = true; SS("pcol", st.pcol); sizePanes2(); legend(lastP); };
+    ic.insertBefore(cl, ic.firstChild); ic.insertBefore(mx, ic.firstChild);
+  }
   // ---------- legend
   const f2 = (v) => (v == null ? "–" : v.toLocaleString("en-IN", { minimumFractionDigits: 2, maximumFractionDigits: 2 }));
   function legend(p) {
@@ -911,32 +957,36 @@ button, .btn, input, select, textarea { transition: background-color .15s ease, 
     if (st.ind.pdot) { indRow("pdot", "Purple Dot", null); igear("pdot"); } if (st.ind.fast) { indRow("fast", "Fast movers", null); igear("fast"); }
     OSC.forEach((o) => { if (!st.ind[o.k]) return; const Ls = o.lines(bars.slice(0, i + 1)); indRow(o.k, o.t, Ls.map((l) => { const last = l.d[l.d.length - 1]; return last ? last.value.toFixed(o.k === "rvol" ? 0 : 1) + "%" : "–"; }).join(" / "), Ls[0].c);
       const ic = igear(o.k); if (!ic) return;
+      if (oscPlace(o.k) === "pane") paneBtns(ic, o.k);
       const mv = document.createElement("button"); mv.type = "button"; const lf = oscPlace(o.k) === "left"; mv.textContent = lf ? "⇩" : "⇧"; mv.title = lf ? "Move to its own panel below" : "Move onto the price chart (left % scale)";
       mv.onclick = (e) => { e.stopPropagation(); st.place[o.k] = lf ? "pane" : "left"; SS("place", st.place); draw(true); }; ic.insertBefore(mv, ic.children[1]); });
-    if (st.rs) { const r = row("rs", "RS vs NEPSE", () => { st.rs = false; SS("rs", st.rs); }); r.lastChild.previousSibling; }
+    if (st.rs) { const r = row("rs", "RS vs NEPSE", () => { st.rs = false; SS("rs", st.rs); }); if (on("rs")) paneBtns(r.querySelector(".lic"), "rs"); }
     st.cmp.forEach((c, k) => { const r = L.appendChild(document.createElement("div")); r.className = "lrow"; const n = r.appendChild(document.createElement("span")); n.className = "ln"; n.textContent = "⇄ " + c; n.style.color = CMP_COL[k % CMP_COL.length];
       const ic = r.appendChild(document.createElement("span")); ic.className = "lic"; const x = ic.appendChild(document.createElement("button")); x.type = "button"; x.textContent = "✕"; x.title = "Remove compare"; x.onclick = (e) => { e.stopPropagation(); st.cmp.splice(k, 1); SS("cmp", st.cmp); drawCmp(); legend(null); }; });
+    { const rows = [...L.querySelectorAll(".lrow")]; if (rows.length) { const fb = L.firstChild.appendChild(document.createElement("button")); fb.type = "button"; fb.className = "lfold"; fb.dataset.tip = st.lfold ? "Show indicator names" : "Hide indicator names";
+        fb.textContent = st.lfold ? "▾ " + rows.length : "▴"; fb.onclick = (e) => { e.stopPropagation(); st.lfold = !st.lfold; SS("lfold", st.lfold); legend(lastP); }; L.classList.toggle("folded", !!st.lfold); } else L.classList.remove("folded"); }
     // info strip like the NepseAlpha script: Vol | Avg vol (50) | RVol (20) | Up/Down vol (50)
     const VL = $("vlab"); VL.textContent = "";
     placeScaleBtns();
-    if (!on("vol") || !st.dvs.info) return;
+    if (!on("vol") || !st.dvs.info || (st.pmax && st.pmax !== "vol")) return;
     const pane0 = chart.panes()[0]; const ph = pane0 && pane0.getHeight ? pane0.getHeight() : $("chart").clientHeight; VL.style.top = Math.round(ph + 6) + "px";
     // volume info sits on top of the volume bars, like Nitin's label
+    if (st.pcol.vol) { const ic = VL.appendChild(document.createElement("span")); ic.className = "vpb"; add(ic, "Volume ").style.color = "var(--text-muted)"; paneBtns(ic, "vol"); return; }
     const vAvg = (len) => (i >= len - 1 ? bars.slice(i - len + 1, i + 1).reduce((a, x) => a + x.volume, 0) / len : null);
     const S = st.dvs, aV = vAvg(S.avgLen), aR = vAvg(S.rvolLen), U = S.udLen;
     const vv = add(VL, "Vol " + fmtV(b.volume)); vv.style.fontWeight = "600"; add(VL, "Avg vol (" + S.avgLen + ") " + fmtV(aV));
     if (aR) { const r = b.volume / aR, t = add(VL, "RVol (" + S.rvolLen + ") " + (S.rvolFmt === "x" ? r.toFixed(2) + "x" : Math.round(r * 100) + "%")); t.style.color = r >= 1.5 ? S.up : r <= S.dryFrac ? S.dry : ""; }
     if (S.tov && i >= S.tovLen - 1) { let t = 0; for (let k = i - S.tovLen + 1; k <= i; k++) t += bars[k].close * bars[k].volume; t /= S.tovLen; add(VL, "Avg turnover (" + S.tovLen + ") Rs " + (t >= 1e7 ? (t / 1e7).toFixed(2) + " Cr" : (t / 1e5).toFixed(1) + " L")); }
     if (i >= U) { let u = 0, d = 0; for (let k = i - U + 1; k <= i; k++) { if (bars[k].close > bars[k - 1].close) u += bars[k].volume; else if (bars[k].close < bars[k - 1].close) d += bars[k].volume; } if (d) { const t = add(VL, "U/D (" + U + ") " + (u / d).toFixed(2) + "x"); t.style.color = u / d >= 1 ? S.up : S.down; } }
-    const gear = VL.appendChild(document.createElement("button")); gear.type = "button"; gear.className = "dvgear"; gear.textContent = "⚙"; gear.title = "Deep Volume settings"; gear.onclick = (e) => { e.stopPropagation(); openDvs(); };
+    const gear = VL.appendChild(document.createElement("button")); gear.type = "button"; gear.className = "dvgear"; gear.textContent = "⚙"; gear.title = "Deep Volume settings"; gear.onclick = (e) => { e.stopPropagation(); openDvs(); }; { const ic = VL.appendChild(document.createElement("span")); ic.className = "vpb"; paneBtns(ic, "vol"); }
   }
-  chart.subscribeCrosshairMove((p) => legend(p));
+  var lastP = null; chart.subscribeCrosshairMove((p) => { lastP = p; legend(p); });
 
   // ---------- controls
   function setSym(s, keep) {
     s = String(s || "").trim().toUpperCase(); if (!s) return;
     st.sym = s; SS("sym", s); $("sym").value = s; if (window.__clearSel) window.__clearSel(); stopPlay(); cut = null; $("rpbar").classList.remove("on"); $("rp").setAttribute("aria-pressed", "false");
-    Promise.all([loadSym(s), loadAdj()]).then(([d]) => { ALL = adjusted(s, d); draw(false); if (EMB && typeof tellState === "function") tellState(); });
+    Promise.all([loadSym(s), loadAdj()]).then(([d]) => { ALL = adjusted(s, d); draw(false); setWatermark(); if (EMB && typeof tellState === "function") tellState(); });
     if (!EMB && typeof broadcastSym === "function") broadcastSym(s);
     if (Object.keys(STK).length) { renderWl(); if (panel === "sec") renderSec(); }
   }
@@ -946,7 +996,7 @@ button, .btn, input, select, textarea { transition: background-color .15s ease, 
   $("prev").onclick = () => step(-1); $("next").onclick = () => step(1);
   const tfBtns = [...document.querySelectorAll("#tf button")];
   const markTf = () => tfBtns.forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.tf === st.tf)));
-  tfBtns.forEach((b) => (b.onclick = () => { st.tf = b.dataset.tf; SS("tf", st.tf); cut = null; stopPlay(); $("rpbar").classList.remove("on"); markTf(); renderMaBoxes(); draw(false); }));
+  tfBtns.forEach((b) => (b.onclick = () => { st.tf = b.dataset.tf; SS("tf", st.tf); cut = null; stopPlay(); $("rpbar").classList.remove("on"); markTf(); renderMaBoxes(); draw(false); setWatermark(); }));
   function renderMaBoxes() {
     const M = $("mas"); M.textContent = "";
     MA[st.tf].forEach((n) => {
@@ -1009,6 +1059,14 @@ button, .btn, input, select, textarea { transition: background-color .15s ease, 
   function loadLay(n) { const t = lays[n]; if (!t) return; LAY_KEYS.forEach((k) => { if (t[k] != null) { st[k] = JSON.parse(JSON.stringify(t[k])); SS(k, st[k]); } });
     if (t.grid && $("layout").value !== t.grid) { $("layout").value = t.grid; $("layout").dispatchEvent(new Event("change")); }
     location.reload(); }
+  { const MP = $("menu-pop"), mk = document.querySelector("header .markets"); if (mk) MP.appendChild(mk); MP.appendChild($("theme")); MP.appendChild($("upd")); const nt = document.querySelector(".wrap > .note"); if (nt) MP.appendChild(nt);
+    $("menu-btn").onclick = (e) => { e.stopPropagation(); $("menu-pop").classList.toggle("on"); }; MP.addEventListener("click", (e) => e.stopPropagation()); document.addEventListener("click", () => MP.classList.remove("on")); }
+  function fitScreen() { // like TradingView / NepseAlpha: top bar + chart + date row fill the window exactly
+    if (EMB) return; const cw = document.querySelector(".cw"), cb = $("chartbox"), C = $("chart"); if (!cw) return;
+    if (cb && C && cb.offsetParent && !document.querySelector(".mgrid")) { const fx = cb.offsetHeight - C.offsetHeight; if (fx > 0 && fx < 120) root.style.setProperty("--fx", Math.round(fx) + "px"); }
+    const fx = parseFloat(getComputedStyle(root).getPropertyValue("--fx")) || 36, top = cw.getBoundingClientRect().top + scrollY;
+    root.style.setProperty("--fitH", Math.max(180, Math.floor(innerHeight - top - fx - 8)) + "px"); }
+  fitScreen(); setTimeout(fitScreen, 300); window.addEventListener("resize", fitScreen);
   $("lay-btn").onclick = (e) => { e.stopPropagation(); renderLays(); $("lay-pop").classList.toggle("on"); };
   $("lay-pop").addEventListener("click", (e) => e.stopPropagation()); document.addEventListener("click", () => $("lay-pop").classList.remove("on"));
   $("lay-name").addEventListener("input", () => ($("lay-save").disabled = !$("lay-name").value.trim()));
@@ -1155,7 +1213,9 @@ button, .btn, input, select, textarea { transition: background-color .15s ease, 
   document.addEventListener("keydown", (e) => {
     if (e.target.tagName === "INPUT" && !/^(checkbox|radio|color|range)$/.test(e.target.type)) return;
     if (e.key === "Escape") { if (tool) setTool(null); else if (sel) select(null); }
-    if (e.altKey && !e.ctrlKey) { const t = { t: "trend", h: "hline", r: "box", f: "fib", e: "fibx", x: "text", m: "measure" }[e.key.toLowerCase()]; if (t) { setTool(t); e.preventDefault(); e.stopImmediatePropagation(); return; } }
+    if (e.altKey && !e.ctrlKey && !e.shiftKey) { const a = { r: () => $("z-fit").onclick(), a: () => $("ps-auto").onclick(), l: () => $("ps-log").onclick(), g: () => goDate(), w: () => $("wl-add").click(), i: () => $("ind-btn").click() }[e.key.toLowerCase()]; if (a) { a(); e.preventDefault(); e.stopImmediatePropagation(); return; } }
+    if (!e.altKey && !e.ctrlKey && e.key === "?" && !/INPUT|SELECT|TEXTAREA/.test(e.target.tagName)) { showKeys(); e.preventDefault(); e.stopImmediatePropagation(); return; }
+    if (e.altKey && !e.ctrlKey) { const t = (e.shiftKey ? { r: "box" } : { t: "trend", h: "hline", f: "fib", e: "fibx", x: "text", m: "measure" })[e.key.toLowerCase()]; if (t) { setTool(t); e.preventDefault(); e.stopImmediatePropagation(); return; } }
     if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "z") { $("undo").click(); e.preventDefault(); e.stopImmediatePropagation(); return; }
     if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "y") { $("redo").click(); e.preventDefault(); e.stopImmediatePropagation(); return; }
     if ((e.key === "Delete" || e.key === "Backspace") && sel) { deleteSel(); e.preventDefault(); e.stopImmediatePropagation(); }
@@ -1257,6 +1317,10 @@ button, .btn, input, select, textarea { transition: background-color .15s ease, 
     item("👁", "Hide / show drawings", () => $("hidedraw").click());
     item("🗑", "Remove all drawings on " + st.sym, () => $("clear").click());
     sep();
+    item("⌖", "Go to date…  (Alt+G)", () => goDate());
+    item(st.lfold ? "▾" : "▴", st.lfold ? "Show indicator names" : "Hide indicator names", () => { st.lfold = !st.lfold; SS("lfold", st.lfold); legend(lastP); });
+    item("⌨", "Keyboard shortcuts  (?)", () => showKeys());
+    sep();
     item("ƒx", "Indicators…", () => $("ind-btn").click());
     item("⚙", "Chart settings…", () => $("cfg-btn").click());
     item("📷", "Save picture of the chart", () => $("snap").click());
@@ -1321,6 +1385,8 @@ button, .btn, input, select, textarea { transition: background-color .15s ease, 
   $("cfg-up").oninput = () => { cfg.up = $("cfg-up").value; saveCfg(); }; $("cfg-dn").oninput = () => { cfg.dn = $("cfg-dn").value; saveCfg(); };
   $("cfg-grid").onchange = () => { cfg.grid = $("cfg-grid").checked; saveCfg(); }; $("cfg-cross").onchange = () => { cfg.cross = $("cfg-cross").checked ? 1 : 0; saveCfg(); };
   $("cfg-last").onchange = () => { cfg.lastLine = $("cfg-last").checked; saveCfg(); };
+  $("cfg-wm").checked = st.wmark; $("cfg-wm").onchange = () => { st.wmark = $("cfg-wm").checked; SS("wmark", st.wmark); setWatermark(); };
+  $("cfg-chs").value = String(cfg.chs == null ? 2 : cfg.chs); $("cfg-chs").onchange = () => { cfg.chs = +$("cfg-chs").value; saveCfg(); };
   $("cfg-reset").onclick = () => { cfg.up = ""; cfg.dn = ""; saveCfg(); syncCfg(); };
   syncCfg();
 
