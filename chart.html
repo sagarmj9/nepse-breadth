@@ -75,7 +75,10 @@ header { display: flex; align-items: center; justify-content: space-between; gap
 .btn[aria-pressed="true"] { background: var(--accent); color: var(--bg); border-color: var(--accent); }
 .cw { display: grid; grid-template-columns: 1fr 270px 40px; gap: 8px; margin-top: 6px; align-items: start; }
 .cw.nopanel { grid-template-columns: 1fr 40px; } .cw.nopanel .wl { display: none; }
-@media (max-width: 900px) { .cw, .cw.nopanel { grid-template-columns: 1fr; } .sb { flex-direction: row; } }
+@media (max-width: 900px) { .cw, .cw.nopanel { grid-template-columns: 1fr; }
+  html:not(.emb) .cw > .wl { position: fixed; left: 0; right: 0; bottom: 0; height: 62vh !important; z-index: 55; border-radius: 14px 14px 0 0; box-shadow: 0 -10px 28px rgba(0,0,0,.28); }
+  html:not(.emb) .sb { position: fixed; right: 70px; bottom: 52px; z-index: 56; flex-direction: row; gap: 2px; padding: 3px; opacity: .92; box-shadow: 0 4px 16px rgba(0,0,0,.2); }
+  html:not(.emb) .cw:not(.nopanel) .sb { bottom: calc(62vh + 8px); flex-direction: row; } html:not(.emb) .sb small { display: none; } html:not(.emb) .sb button { min-width: 38px; min-height: 38px; padding: 4px; } }
 /* phone: tighter toolbar, smaller legend, so the chart gets the room */
 @media (max-width: 600px) {
   .bar .btn, .bar select, .bar input { font-size: 12.5px; padding: 5px 8px; min-height: 30px; }
@@ -492,10 +495,15 @@ button, .btn, input, select, textarea { transition: background-color .15s ease, 
     paint: false, paintPP: true, paintHV: true, paintUp: true, paintDn: true, paintDry: true, paintKeep: true, snort: true, snortBg: false, snortX: 3, snortTop: 35, snortCol: "#9c27b0", snortBgCol: "#9c27b0", power: true, powerVol: 500000, powerMove: 5, powerOp: 13, powerUp: "#2e7d32", powerDn: "#c62828", powerDnShow: true,
     info: true, rvolLen: 50, rvolFmt: "pct", udLen: 50, tov: true, tovLen: 20 };
   const st = { sym: LS("sym", "NABIL"), tf: LS("tf", EMB === "1" ? "W" : EMB === "2" ? "M" : "D"), ma: LS("ma", { 10: true, 20: true, 30: true, 40: true, 50: true, 200: true }),
-    vol: LS("vol", true), rs: LS("rs", true), ev: LS("ev", true), ind: LS("ind", { pdot: true, fast: false, w52: true, rvol: false, bforce: false, dma: false, dhl: false }), left: LS("left", true), maLab: LS("maLab", true), lfold: LS("lfold", false), pcol: LS("pcol", {}), pmax: null, wmark: LS("wmark", true), place: LS("place", { rvol: "left", bforce: "left" }), ip: migIp(LS("ip", {}), LS("ocol", {})), porder: LS("porder", []), pscale: LS("pscale", {}), pside: LS("pside", {}), ofade: LS("ofade", 0.55), ctype: LS("ctype", "candles"), adj: LS("adj", true), hid: LS("hid", {}), cmp: LS("cmp", []), cfg: LS("cfg", { up: "", dn: "", grid: true, cross: 0, lastLine: true }), dvs: migDvs(Object.assign({}, DVS0, LS("dvs", {}))), magnet: LS("magnet", false), hideDraw: LS("hideDraw", false), trades: LS("trades", true), info: LS("info", true), draw: LS("draw", {}), span: LS("span", { D: 140, W: 80, M: 60 }), lines: LS("lines", {}) };
+    vol: LS("vol", true), rs: LS("rs", true), ev: LS("ev", true), ind: LS("ind", { pdot: true, fast: false, w52: true, rvol: false, bforce: false, dma: false, dhl: false }), left: LS("left", true), maLab: LS("maLab", true), lfold: LS("lfold", false), psz: LS("psz", {}), pcol: LS("pcol", {}), pmax: null, wmark: LS("wmark", true), place: LS("place", { rvol: "left", bforce: "left" }), ip: migIp(LS("ip", {}), LS("ocol", {})), porder: LS("porder", []), pscale: LS("pscale", {}), pside: LS("pside", {}), ofade: LS("ofade", 0.55), ctype: LS("ctype", "candles"), adj: LS("adj", true), hid: LS("hid", {}), cmp: LS("cmp", []), cfg: LS("cfg", { up: "", dn: "", grid: true, cross: 0, lastLine: true }), dvs: migDvs(Object.assign({}, DVS0, LS("dvs", {}))), magnet: LS("magnet", false), hideDraw: LS("hideDraw", false), trades: LS("trades", true), info: LS("info", true), draw: LS("draw", {}), span: LS("span", { D: 140, W: 80, M: 60 }), lines: LS("lines", {}) };
   // an indicator is drawn when it is switched on and not hidden with the legend's eye
   const on = (k) => !st.hid[k] && (k === "vol" ? st.vol : k === "rs" ? st.rs : k === "ma" ? true : !!st.ind[k]);
-  let paneKeys = ["price", "vol"];
+  let paneKeys = ["price", "vol"], lastF = [];
+  // after you drag a panel border, remember the new heights (like TradingView keeps them)
+  document.addEventListener("pointerup", () => setTimeout(() => { if (st.pmax) return; const PN = chart.panes(); if (PN.length < 2 || lastF.length !== PN.length) return;
+    const H = PN.reduce((a, p) => a + p.getHeight(), 0), T = lastF.reduce((a, c) => a + c, 0); if (!H || !T) return; let ch = false;
+    PN.forEach((p, i) => { if (!i || st.pcol[paneKeys[i]]) return; const want = lastF[i] / T * H, got = p.getHeight(); if (Math.abs(got - want) > 6) ch = true; });
+    if (!ch) return; PN.forEach((p, i) => { if (i && !st.pcol[paneKeys[i]]) st.psz[paneKeys[i]] = Math.round(p.getHeight()); }); SS("psz", st.psz); sizePanes2(); }, 60));
   let ALL = [], SYMS = [], P26 = null, IDX = null, bars = [], cut = null, timer = null, placing = false, lineObjs = [];
 
   // ---------- chart
@@ -866,10 +874,10 @@ button, .btn, input, select, textarea { transition: background-color .15s ease, 
     const each = nx ? Math.max(56, Math.min(110, H * 0.32 / nx)) : 0;
     const vol = on("vol") ? Math.max(60, H * (nx > 2 ? 0.14 : 0.18)) : 4, rs = rsOn ? Math.max(46, H * 0.1) : 0;
     const f = PN.map((_, i) => (i === 0 ? 0 : i === 1 ? vol : rsOn && i === 2 ? rs : each));
-    PN.forEach((_, i) => { if (i && st.pcol[paneKeys[i]]) f[i] = 22; });
+    PN.forEach((_, i) => { const u = st.psz[paneKeys[i]]; if (i && u) f[i] = Math.min(u, H * 0.6); if (i && st.pcol[paneKeys[i]]) f[i] = 22; });
     f[0] = Math.max(120, H - f.slice(1).reduce((a, c) => a + c, 0));
     const mi = st.pmax ? paneKeys.indexOf(st.pmax) : -1; if (mi >= 0) PN.forEach((_, i) => (f[i] = i === mi ? H : 1));
-    PN.forEach((p, i) => p.setStretchFactor(f[i])); requestAnimationFrame(() => legend(lastP)); // keeps the volume info strip on top of the volume pane
+    PN.forEach((p, i) => p.setStretchFactor(f[i])); lastF = f.slice(); requestAnimationFrame(() => legend(lastP)); // keeps the volume info strip on top of the volume pane
   }
 
   // ---------- indicator settings window (TradingView style): Inputs / Style / Placement, Reset to defaults
@@ -1378,6 +1386,7 @@ button, .btn, input, select, textarea { transition: background-color .15s ease, 
     item("🗑", "Remove all drawings on " + st.sym, () => $("clear").click());
     sep();
     item("⌖", "Go to date…  (Alt+G)", () => goDate());
+    if (Object.keys(st.psz).length) item("▤", "Reset panel sizes", () => { st.psz = {}; SS("psz", st.psz); sizePanes2(); });
     item(st.lfold ? "▾" : "▴", st.lfold ? "Show indicator names" : "Hide indicator names", () => { st.lfold = !st.lfold; SS("lfold", st.lfold); legend(lastP); });
     item("⌨", "Keyboard shortcuts  (?)", () => showKeys());
     sep();
@@ -1732,11 +1741,13 @@ button, .btn, input, select, textarea { transition: background-color .15s ease, 
   window.__objR = () => { if (panel === "obj") renderObj(); };
   // a stock picked in the watchlist or sectors opens on the chart you clicked last
   function pick(sym) {
+    if (PHONE && panel) { panel = ""; showPanel(); }
     if (mgrid && sync) return setSym(sym);
     if (!mgrid || active === 0) return setSym(sym); send(active, { t: "chart-sym", s: sym });
   }
   // side panels: click an icon to open its panel, click it again to hide the panel
-  let panel = LS("panel", "wl");
+  const PHONE = matchMedia("(max-width: 900px)").matches;
+  let panel = PHONE ? "" : LS("panel", "wl"); // on a phone the chart gets the whole screen; tap ☰ List to open the watchlist over it
   const sbBtns = [...document.querySelectorAll(".sb [data-panel]")];
   function showPanel() {
     sbBtns.forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.panel === panel)));
@@ -1744,7 +1755,7 @@ button, .btn, input, select, textarea { transition: background-color .15s ease, 
     document.querySelector(".cw").classList.toggle("nopanel", !panel);
     if (panel === "sec" && STOCKS.length) renderSec();
   }
-  sbBtns.forEach((b) => (b.onclick = () => { panel = panel === b.dataset.panel ? "" : b.dataset.panel; SS("panel", panel); showPanel(); setTimeout(placeFtb, 50); }));
+  sbBtns.forEach((b) => (b.onclick = () => { panel = panel === b.dataset.panel ? "" : b.dataset.panel; if (!PHONE) SS("panel", panel); showPanel(); setTimeout(placeFtb, 50); }));
   document.querySelectorAll(".wlcols [data-sort]").forEach((h) => h.addEventListener("click", () => { const so = LS("wlsort", null) || {}, k = h.dataset.sort; // like TradingView: click = sort, again = reverse, third time = list order
     const n = so.k !== k ? { k, d: k === "s" ? 1 : -1 } : so.d === (k === "s" ? 1 : -1) ? { k, d: -so.d } : null; SS("wlsort", n); renderWl(); }));
   $("wl-sel").addEventListener("change", (e) => { wl.cur = e.target.value; saveWl(); renderWl(); });
