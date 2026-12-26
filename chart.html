@@ -11,6 +11,7 @@
   --bg: #f6f5f2; --surface-1: #fcfcfb; --surface-2: #f0efeb; --border: #e2e0da;
   --text-primary: #0b0b0b; --text-secondary: #52514e; --text-muted: #7a7973;
   --teal: #1f9e88; --clay: #df6a42; --accent: #111827; --hl: var(--teal);
+  --cup: #089981; --cdn: #F23645;
 }
 @media (prefers-color-scheme: dark) {
   :root:where(:not([data-theme="light"]):not([data-theme="blue"])) {
@@ -51,7 +52,7 @@ header { display: flex; align-items: center; justify-content: space-between; gap
 .markets a[aria-current="page"] { background: var(--accent); color: var(--bg); border-color: var(--accent); }
 .bar { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-top: 14px; }
 .ind { position: relative; }
-.indpop { display: none; position: absolute; z-index: 20; top: calc(100% + 6px); left: 0; min-width: 260px; padding: 10px 12px; border: 1px solid var(--border); border-radius: 10px; background: var(--surface-1); box-shadow: 0 8px 24px rgba(0,0,0,.12); }
+.indpop { display: none; position: absolute; z-index: 20; top: calc(100% + 6px); left: 0; min-width: 340px; max-height: calc(100vh - 180px); overflow: auto; font-size: 13.5px; padding: 10px 12px; border: 1px solid var(--border); border-radius: 10px; background: var(--surface-1); box-shadow: 0 8px 24px rgba(0,0,0,.12); }
 .indpop.on { display: grid; gap: 6px; }
 .indpop .k { font-size: 11px; letter-spacing: .06em; text-transform: uppercase; color: var(--text-muted); margin-top: 4px; }
 .indpop #mas { display: flex; flex-wrap: wrap; gap: 4px 10px; }
@@ -428,12 +429,14 @@ button, .btn, input, select, textarea { transition: background-color .15s ease, 
   const MA = { D: [10, 20, 50, 200], W: [10, 30, 40], M: [10, 20] };
   const MA_COL = { 10: "#1e88e5", 20: "#ff8a00", 30: "#2e9e44", 40: "#8e44ad", 50: "#2e9e44", 200: "#8e44ad" }; // Sagar: 10 blue, 20 orange, 50 green, 200 purple
   // Deep Volume settings (like the indicator settings in TradingView); defaults = Nitin's / Sagar's script
-  const DVS0 = { pp: "#2896eb", up: "#46af50", down: "#ff5055", dry: "#ff9100", hv: "#2896eb", grey: "", ppLen: 10, avgLen: 50, dryFrac: 0.2,
+  // old default colours saved before 26 Dec move to the new TradingView-style ones (custom colours are kept)
+  function migDvs(d) { const old = { pp: "#2896eb", up: "#46af50", down: "#ff5055", dry: "#ff9100", hv: "#2896eb" }; for (const k in old) if ((d[k] || "").toLowerCase() === old[k]) d[k] = DVS0[k]; return d; }
+  const DVS0 = { pp: "#2196F3", up: "#089981", down: "#F23645", dry: "#FF9800", hv: "#2196F3", grey: "", ppLen: 10, avgLen: 50, dryFrac: 0.2,
     hvLab: true, hvVol: true, hvPct: false, hvAll: false, hvUp: false, lowLab: true, avgLine: true,
     paint: false, paintPP: true, paintHV: true, paintUp: true, paintDn: true, paintDry: true, paintKeep: true, snort: true, snortX: 3, snortTop: 35, snortCol: "#9c27b0", power: true, powerVol: 500000, powerMove: 5, powerUp: "#2e7d32", powerDn: "#c62828", powerDnShow: true,
     info: true, rvolLen: 50, rvolFmt: "pct", udLen: 50, tov: true, tovLen: 20 };
   const st = { sym: LS("sym", "NABIL"), tf: LS("tf", EMB === "1" ? "W" : EMB === "2" ? "M" : "D"), ma: LS("ma", { 10: true, 20: true, 30: true, 40: true, 50: true, 200: true }),
-    vol: LS("vol", true), rs: LS("rs", true), ev: LS("ev", true), ind: LS("ind", { pdot: true, fast: false, w52: true, rvol: false, bforce: false, dma: false, dhl: false }), left: LS("left", true), ctype: LS("ctype", "candles"), adj: LS("adj", true), hid: LS("hid", {}), cmp: LS("cmp", []), cfg: LS("cfg", { up: "", dn: "", grid: true, cross: 0, lastLine: true }), dvs: Object.assign({}, DVS0, LS("dvs", {})), magnet: LS("magnet", false), hideDraw: LS("hideDraw", false), trades: LS("trades", true), info: LS("info", true), draw: LS("draw", {}), span: LS("span", { D: 140, W: 80, M: 60 }), lines: LS("lines", {}) };
+    vol: LS("vol", true), rs: LS("rs", true), ev: LS("ev", true), ind: LS("ind", { pdot: true, fast: false, w52: true, rvol: false, bforce: false, dma: false, dhl: false }), left: LS("left", true), ctype: LS("ctype", "candles"), adj: LS("adj", true), hid: LS("hid", {}), cmp: LS("cmp", []), cfg: LS("cfg", { up: "", dn: "", grid: true, cross: 0, lastLine: true }), dvs: migDvs(Object.assign({}, DVS0, LS("dvs", {}))), magnet: LS("magnet", false), hideDraw: LS("hideDraw", false), trades: LS("trades", true), info: LS("info", true), draw: LS("draw", {}), span: LS("span", { D: 140, W: 80, M: 60 }), lines: LS("lines", {}) };
   // an indicator is drawn when it is switched on and not hidden with the legend's eye
   const on = (k) => !st.hid[k] && (k === "vol" ? st.vol : k === "rs" ? st.rs : k === "ma" ? true : !!st.ind[k]);
   let ALL = [], SYMS = [], P26 = null, IDX = null, bars = [], cut = null, timer = null, placing = false, lineObjs = [];
@@ -465,7 +468,7 @@ button, .btn, input, select, textarea { transition: background-color .15s ease, 
   const stopLine = chart.addSeries(LW.LineSeries, { color: "#c0262d", lineWidth: 2, lineType: 1, lastValueVisible: false, priceLineVisible: false, crosshairMarkerVisible: false });
 
   function applyColors() {
-    const up = st.cfg.up || css("--teal"), dn = st.cfg.dn || css("--clay"), txt = css("--text-secondary"), grid = css("--border"), bg = css("--surface-1");
+    const up = st.cfg.up || css("--cup"), dn = st.cfg.dn || css("--cdn"), txt = css("--text-secondary"), grid = css("--border"), bg = css("--surface-1");
     chart.applyOptions({ layout: { background: { type: "solid", color: bg }, textColor: txt }, grid: { vertLines: { color: grid + "66", visible: st.cfg.grid !== false }, horzLines: { color: grid + "88", visible: st.cfg.grid !== false } }, crosshair: { mode: st.cfg.cross || 0 } });
     const see = st.ctype === "candles" || st.ctype === "ha", T = "rgba(0,0,0,0)";
     candles.applyOptions({ priceLineVisible: st.cfg.lastLine !== false, priceLineStyle: 2 });
@@ -606,7 +609,7 @@ button, .btn, input, select, textarea { transition: background-color .15s ease, 
     const full = tfBars(ALL);
     const n = cut == null ? full.length : Math.min(cut, full.length);
     bars = full.slice(0, n);
-    const up = css("--teal"), dn = css("--clay");
+    const up = st.cfg.up || css("--cup"), dn = st.cfg.dn || css("--cdn");
     // Heikin Ashi smooths the candles (display only; the top line and all maths use the real prices)
     let ha = null; if (st.ctype === "ha") { ha = []; bars.forEach((b, i) => { const c = (b.open + b.high + b.low + b.close) / 4, o = i ? (ha[i - 1].open + ha[i - 1].close) / 2 : (b.open + b.close) / 2; ha.push({ time: b.time, open: o, close: c, high: Math.max(b.high, o, c), low: Math.min(b.low, o, c) }); }); }
     candles.setData(ha || bars);
@@ -914,8 +917,10 @@ button, .btn, input, select, textarea { transition: background-color .15s ease, 
             const pts = [d.a, d.b, d.c].filter(Boolean).map((q) => [X(q[0]), Y(q[1])]); if (pts.some((q) => q[0] == null || q[1] == null)) return ctx.restore();
             ctx.strokeStyle = d.col || col; ctx.setLineDash([4 * hr, 4 * hr]); ctx.lineWidth = 1 * hr; ctx.beginPath(); pts.forEach((q, k) => (k ? ctx.lineTo(q[0], q[1]) : ctx.moveTo(q[0], q[1]))); ctx.stroke(); ctx.setLineDash(temp ? [5 * hr, 4 * hr] : []);
             if (d.t === "fibx" && !d.c) { pts.forEach((q) => dot(q[0], q[1])); return ctx.restore(); }
-            const x1 = Math.min(...pts.map((q) => q[0])), x2 = W - 4 * hr;
+            // like TradingView: levels only span the drawn points (not to the right edge), with a light fill between levels
+            const x1 = Math.min(...pts.map((q) => q[0])), x2 = Math.max(x1 + 40 * hr, ...pts.map((q) => q[0]));
             ctx.font = (11 * vr) + "px system-ui, sans-serif"; ctx.textBaseline = "bottom";
+            { const L = fibLevels(d).map(([, v]) => Y(v)); for (let j = 1; j < L.length; j++) { if (L[j] == null || L[j - 1] == null) continue; ctx.globalAlpha = 0.07; ctx.fillStyle = FIB_C[j % FIB_C.length]; ctx.fillRect(x1, Math.min(L[j], L[j - 1]), x2 - x1, Math.abs(L[j] - L[j - 1])); } ctx.globalAlpha = 1; }
             fibLevels(d).forEach(([k, v], j) => { const y = Y(v); if (y == null) return; const c = FIB_C[j % FIB_C.length];
               ctx.strokeStyle = c; ctx.lineWidth = (isSel ? 2 : 1.2) * hr; ctx.beginPath(); ctx.moveTo(x1, y); ctx.lineTo(x2, y); ctx.stroke();
               ctx.fillStyle = c; ctx.fillText(k + " (" + f2(v) + ")", x1 + 4 * hr, y - 2 * vr); });
@@ -953,7 +958,7 @@ button, .btn, input, select, textarea { transition: background-color .15s ease, 
     for (let i = L.length - 1; i >= 0; i--) {
       const d = L[i];
       if (d.t === "text") { const x = cx(d.a[0]), y = cy(d.a[1]); if (x != null && px >= x - 4 && px <= x + 8 * (d.txt || "").length + 8 && Math.abs(py - y) < 11) return { k: "d", i }; continue; }
-      if (d.t === "fib" || d.t === "fibx") { const xs = [d.a, d.b, d.c].filter(Boolean).map((q) => cx(q[0])); if (xs.some((x) => x == null) || px < Math.min(...xs) - 6) continue; if (fibLevels(d).some(([, v]) => Math.abs(cy(v) - py) < 5)) return { k: "d", i }; continue; }
+      if (d.t === "fib" || d.t === "fibx") { const xs = [d.a, d.b, d.c].filter(Boolean).map((q) => cx(q[0])); if (xs.some((x) => x == null) || px < Math.min(...xs) - 6 || px > Math.max(Math.min(...xs) + 40, ...xs) + 6) continue; if (fibLevels(d).some(([, v]) => Math.abs(cy(v) - py) < 5)) return { k: "d", i }; continue; }
       const x1 = cx(d.a[0]), y1 = cy(d.a[1]), x2 = cx(d.b[0]), y2 = cy(d.b[1]); if ([x1, y1, x2, y2].some((v) => v == null)) continue;
       if (d.t === "box") { const inX = px >= Math.min(x1, x2) - 5 && px <= Math.max(x1, x2) + 5, inY = py >= Math.min(y1, y2) - 5 && py <= Math.max(y1, y2) + 5; if (inX && inY) return { k: "d", i }; continue; }
       if (segD(x1, y1, x2, y2) < 6) return { k: "d", i };
@@ -1154,7 +1159,7 @@ button, .btn, input, select, textarea { transition: background-color .15s ease, 
   $("cfg-btn").onclick = (e) => { e.stopPropagation(); $("cfg-pop").classList.toggle("on"); $("cmp-pop").classList.remove("on"); };
   $("cfg-pop").addEventListener("click", (e) => e.stopPropagation());
   document.addEventListener("click", () => { $("cfg-pop").classList.remove("on"); $("cmp-pop").classList.remove("on"); });
-  const syncCfg = () => { $("cfg-up").value = cfg.up || css("--teal") || "#089981"; $("cfg-dn").value = cfg.dn || css("--clay") || "#f23645"; $("cfg-grid").checked = cfg.grid !== false; $("cfg-cross").checked = cfg.cross === 1; $("cfg-last").checked = cfg.lastLine !== false; };
+  const syncCfg = () => { $("cfg-up").value = cfg.up || css("--cup") || "#089981"; $("cfg-dn").value = cfg.dn || css("--cdn") || "#F23645"; $("cfg-grid").checked = cfg.grid !== false; $("cfg-cross").checked = cfg.cross === 1; $("cfg-last").checked = cfg.lastLine !== false; };
   const saveCfg = () => { SS("cfg", cfg); applyColors(); draw(true); };
   $("cfg-up").oninput = () => { cfg.up = $("cfg-up").value; saveCfg(); }; $("cfg-dn").oninput = () => { cfg.dn = $("cfg-dn").value; saveCfg(); };
   $("cfg-grid").onchange = () => { cfg.grid = $("cfg-grid").checked; saveCfg(); }; $("cfg-cross").onchange = () => { cfg.cross = $("cfg-cross").checked ? 1 : 0; saveCfg(); };
