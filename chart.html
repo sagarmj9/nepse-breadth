@@ -175,6 +175,7 @@ header { display: flex; align-items: center; justify-content: space-between; gap
 .psb button:hover { background: color-mix(in srgb, #1784C7 16%, transparent); }
 .psb button[aria-pressed="true"] { color: #1784C7; font-weight: 600; }
 #chart { height: calc(max(520px, 100vh - 215px) + var(--xh, 0px)); }
+#rtags span { position: absolute; z-index: 4; height: 18px; line-height: 18px; font-size: 11.5px; font-weight: 600; color: #fff; padding: 0 4px; border-radius: 2px; pointer-events: none; font-variant-numeric: tabular-nums; box-sizing: border-box; }
 .toplab { position: absolute; top: 8px; z-index: 3; pointer-events: none; display: flex; flex-direction: column; align-items: flex-end; gap: 2px; font-variant-numeric: tabular-nums; }
 .toplab span { font-size: 15px; font-weight: 700; padding: 1px 6px; border-radius: 4px; background: color-mix(in srgb, var(--surface-1) 80%, transparent); }
 .opv { min-width: 84px; text-align: right; font-weight: 600; }
@@ -319,9 +320,9 @@ button, .btn, input, select, textarea { transition: background-color .15s ease, 
         
         <div class="k">My indicators (from NepseAlpha)</div>
         <label class="chk"><input type="checkbox" data-ind="pdot"> <i style="background:#9c27b0"></i> Purple Dot (move 5%+ on 200K+ volume)</label>
-        <label class="chk"><input type="checkbox" data-ind="fast"> <i style="background:#089981"></i> Fast movers with volume (±5%, 2× avg vol)</label>
-        <label class="chk"><input type="checkbox" data-ind="w52"> 52W distance (from high / low) in the top line</label>
-        <label class="chk"><input type="checkbox" data-ind="rvol"> <i style="background:#ff5722"></i> RVOL (volume ÷ 20-day avg)</label>
+        <label class="chk"><input type="checkbox" data-ind="fast"> <i style="background:#9c27b0"></i> Fast movers with volume (±5%, 2× avg vol)</label>
+        <label class="chk"><input type="checkbox" data-ind="w52"> <i style="background:#f23645"></i> 52W distance from high / low (%)</label>
+        <label class="chk"><input type="checkbox" data-ind="rvol"> <i style="background:#089981"></i> RVOL (volume ÷ 20-day avg)</label>
         <label class="chk"><input type="checkbox" data-ind="bforce"> <i style="background:#089981"></i> Buying Force</label>
         <label class="chk"><input type="checkbox" data-ind="dma"> <i style="background:#00acc1"></i> Distance from 10 MA (%)</label>
         <label class="chk"><input type="checkbox" data-ind="dhl"> <i style="background:#e53935"></i> Distance from high / low (52 bars)</label>
@@ -385,7 +386,7 @@ button, .btn, input, select, textarea { transition: background-color .15s ease, 
         <button type="button" id="clear" title="Remove all drawings on this stock">🗑</button>
       </div>
       <div class="scbtns" id="scbtns"><button type="button" id="sc-a" title="Auto: fit the data to the screen">A</button><button type="button" id="sc-l" title="Logarithmic price scale">L</button></div>
-      <div class="legend" id="legend"></div><div class="vlab" id="vlab"></div><div class="toplab" id="toplab"></div><div id="chart"></div><div class="evl" id="evl"></div><div class="cmenu" id="cmenu" role="menu"></div><div class="evtip" id="evtip"></div>
+      <div class="legend" id="legend"></div><div class="vlab" id="vlab"></div><div class="toplab" id="toplab"></div><div id="rtags"></div><div id="chart"></div><div class="evl" id="evl"></div><div class="cmenu" id="cmenu" role="menu"></div><div class="evtip" id="evtip"></div>
       <div class="selbar" id="selbar" role="toolbar" aria-label="Selected drawing"></div>
       <input id="textbox" class="textbox" maxlength="60" placeholder="Type, then Enter" hidden>
       <div class="rangebar"><div id="ranges"><button type="button" data-r="1M">1M</button><button type="button" data-r="3M">3M</button><button type="button" data-r="6M">6M</button><button type="button" data-r="YTD">YTD</button><button type="button" data-r="1Y">1Y</button><button type="button" data-r="2Y">2Y</button><button type="button" data-r="5Y">5Y</button><button type="button" data-r="ALL">All</button></div>
@@ -461,7 +462,7 @@ button, .btn, input, select, textarea { transition: background-color .15s ease, 
     paint: false, paintPP: true, paintHV: true, paintUp: true, paintDn: true, paintDry: true, paintKeep: true, snort: true, snortBg: false, snortX: 3, snortTop: 35, snortCol: "#9c27b0", snortBgCol: "#9c27b0", power: true, powerVol: 500000, powerMove: 5, powerOp: 13, powerUp: "#2e7d32", powerDn: "#c62828", powerDnShow: true,
     info: true, rvolLen: 50, rvolFmt: "pct", udLen: 50, tov: true, tovLen: 20 };
   const st = { sym: LS("sym", "NABIL"), tf: LS("tf", EMB === "1" ? "W" : EMB === "2" ? "M" : "D"), ma: LS("ma", { 10: true, 20: true, 30: true, 40: true, 50: true, 200: true }),
-    vol: LS("vol", true), rs: LS("rs", true), ev: LS("ev", true), ind: LS("ind", { pdot: true, fast: false, w52: true, rvol: false, bforce: false, dma: false, dhl: false }), left: LS("left", true), place: LS("place", { rvol: "left", bforce: "left" }), ip: migIp(LS("ip", {}), LS("ocol", {})), porder: LS("porder", []), pscale: LS("pscale", {}), ofade: LS("ofade", 0.55), ctype: LS("ctype", "candles"), adj: LS("adj", true), hid: LS("hid", {}), cmp: LS("cmp", []), cfg: LS("cfg", { up: "", dn: "", grid: true, cross: 0, lastLine: true }), dvs: migDvs(Object.assign({}, DVS0, LS("dvs", {}))), magnet: LS("magnet", false), hideDraw: LS("hideDraw", false), trades: LS("trades", true), info: LS("info", true), draw: LS("draw", {}), span: LS("span", { D: 140, W: 80, M: 60 }), lines: LS("lines", {}) };
+    vol: LS("vol", true), rs: LS("rs", true), ev: LS("ev", true), ind: LS("ind", { pdot: true, fast: false, w52: true, rvol: false, bforce: false, dma: false, dhl: false }), left: LS("left", true), place: LS("place", { rvol: "left", bforce: "left" }), ip: migIp(LS("ip", {}), LS("ocol", {})), porder: LS("porder", []), pscale: LS("pscale", {}), pside: LS("pside", {}), ofade: LS("ofade", 0.55), ctype: LS("ctype", "candles"), adj: LS("adj", true), hid: LS("hid", {}), cmp: LS("cmp", []), cfg: LS("cfg", { up: "", dn: "", grid: true, cross: 0, lastLine: true }), dvs: migDvs(Object.assign({}, DVS0, LS("dvs", {}))), magnet: LS("magnet", false), hideDraw: LS("hideDraw", false), trades: LS("trades", true), info: LS("info", true), draw: LS("draw", {}), span: LS("span", { D: 140, W: 80, M: 60 }), lines: LS("lines", {}) };
   // an indicator is drawn when it is switched on and not hidden with the legend's eye
   const on = (k) => !st.hid[k] && (k === "vol" ? st.vol : k === "rs" ? st.rs : k === "ma" ? true : !!st.ind[k]);
   let ALL = [], SYMS = [], P26 = null, IDX = null, bars = [], cut = null, timer = null, placing = false, lineObjs = [];
@@ -755,11 +756,11 @@ button, .btn, input, select, textarea { transition: background-color .15s ease, 
   const IND_DEF = {
     rvol: { t: "RVOL", len: 20, col: "#089981", width: 1.5, op: 0, scale: false, lbl: true },
     bforce: { t: "Buying Force", len: 66, col: "#089981", width: 1.2, op: 25, scale: true, lbl: false },
-    dma: { t: "Dist 10 MA", len: 10, col: "#00acc1", width: 1.5 },
-    dhl: { t: "Dist H/L", len: 52, col: "#e53935", col2: "#8d6e63", width: 1.5 },
+    dma: { t: "Dist 10 MA", len: 10, col: "#00acc1", width: 1.2, op: 25 },
+    dhl: { t: "Dist H/L", len: 52, col: "#e53935", col2: "#8d6e63", width: 1.2, op: 25 },
     pdot: { t: "Purple Dot", pct: 5, vol: 200000, col: "#9c27b0", dot: true },
     fast: { t: "Fast movers", pct: 5, mult: 2, len: 50, col: "#9c27b0", dot: true },
-    w52: { t: "52W distance", len: 252 },
+    w52: { t: "52W distance", len: 252, col: "#f23645", col2: "#089981", width: 1.2, op: 25 },
   };
   const IND_IN = { // inputs shown on the Inputs tab: [key, label, min, max, step]
     rvol: [["len", "Average length (bars)", 2, 200, 1]], bforce: [["len", "Lowest low of the last (bars)", 2, 400, 1]],
@@ -774,11 +775,13 @@ button, .btn, input, select, textarea { transition: background-color .15s ease, 
     { k: "bforce", t: "Buying Force", lines: (B) => { const a = [], L = P("bforce", "len"); B.forEach((b, i) => { if (i < L - 1) return; let lo = Infinity; for (let j = i - L + 1; j <= i; j++) lo = Math.min(lo, B[j].low); a.push({ time: b.time, value: ((b.close - lo) / lo) * 100 }); }); return [{ c: P("bforce", "col"), d: a }]; }, base: 0 },
     { k: "dma", t: "Dist 10 MA", lines: (B) => { const a = []; sma(B.map((b) => b.close), P("dma", "len")).forEach(([i, v]) => a.push({ time: B[i].time, value: ((B[i].close - v) / v) * 100 })); return [{ c: P("dma", "col"), d: a }]; }, base: 0 },
     { k: "dhl", t: "Dist H/L", lines: (B) => { const h = [], l = [], L = P("dhl", "len"); B.forEach((b, i) => { if (i < L - 1) return; let hi = -Infinity, lo = Infinity; for (let j = i - L + 1; j <= i; j++) { hi = Math.max(hi, B[j].high); lo = Math.min(lo, B[j].low); } h.push({ time: b.time, value: -((hi - b.close) / hi) * 100 }); l.push({ time: b.time, value: ((b.close - lo) / lo) * 100 }); }); return [{ c: P("dhl", "col"), d: h, t: "from " + L + "-bar high" }, { c: P("dhl", "col2"), d: l, t: "from " + L + "-bar low" }]; }, base: 0 },
+    { k: "w52", t: "52W distance", lines: (B) => { const h = [], l = [], L = Math.max(2, Math.round(P("w52", "len") / ({ D: 1, W: 252 / 52, M: 21 })[st.tf])); B.forEach((b, i) => { const j0 = Math.max(0, i - L + 1); let hi = -Infinity, lo = Infinity; for (let j = j0; j <= i; j++) { hi = Math.max(hi, B[j].high); lo = Math.min(lo, B[j].low); } h.push({ time: b.time, value: (b.close / hi - 1) * 100 }); l.push({ time: b.time, value: (b.close / lo - 1) * 100 }); }); return [{ c: P("w52", "col"), d: h, t: "from 52W high" }, { c: P("w52", "col2"), d: l, t: "from 52W low" }]; }, base: 0 },
   ];
   OSC.forEach((o) => { Object.defineProperty(o, "t", { get: () => o.k === "dma" ? "Dist " + P("dma", "len") + " MA" : IND_DEF[o.k].t }); });
   let oscSeries = [], oscKey = "";
   // placement like TradingView: "left" = price chart with a left % scale, "pane" = own panel; st.porder = panel order (move up / down)
-  const oscPlace = (k) => st.place[k] || (k === "rvol" || k === "bforce" ? "left" : "pane");
+  const oscPlace = (k) => st.place[k] || "left";
+  const oscSide = (k) => oscPlace(k) === "left" ? (st.pside[k] || (k === "w52" ? "right" : "left")) : (st.pscale[k] || "right"); // which price scale the % shows on
   const indOp = (k, onPrice) => { const o = st.ip[k]; if (o && o.op != null) return o.op; if (IND_DEF[k].op != null) return IND_DEF[k].op; return onPrice ? Math.round(st.ofade * 100) : 100; }; // line opacity 0-100
   const indScale = (k) => P(k, "scale") !== false; // show its value on the price scale
   const indLbl = (k) => !!P(k, "lbl"); // big value label at the top right of the chart (Manas style RVOL)
@@ -787,7 +790,7 @@ button, .btn, input, select, textarea { transition: background-color .15s ease, 
   let oscLC = {};
   function drawOsc() {
     const onL = OSC.filter((o) => on(o.k));
-    const key = (on("rs") ? "R|" : "r|") + paneOrder(onL).map((o) => o.k + ":" + oscPlace(o.k) + ":" + (st.pscale[o.k] || "r")).join(",") + "|" + JSON.stringify(st.ip) + "|" + st.ofade;
+    const key = (on("rs") ? "R|" : "r|") + paneOrder(onL).map((o) => o.k + ":" + oscPlace(o.k) + ":" + oscSide(o.k)).join(",") + "|" + JSON.stringify(st.ip) + "|" + st.ofade;
     const isLeft = (o) => oscPlace(o.k) === "left";
     if (key !== oscKey) { // rebuild everything below the volume panel (RS only gets a panel when it is on, so no empty strip)
       oscSeries.forEach((x) => chart.removeSeries(x.s)); oscSeries = [];
@@ -796,21 +799,31 @@ button, .btn, input, select, textarea { transition: background-color .15s ease, 
       if (on("rs")) { try { rsLine.applyOptions({ priceScaleId: "right", visible: true }); rsAvg.applyOptions({ priceScaleId: "right", visible: true }); rsLine.moveToPane(2); rsAvg.moveToPane(2); rsLine.priceScale().applyOptions({ scaleMargins: { top: 0.08, bottom: 0.04 } }); } catch (e) {} }
       let n = chart.panes().length;
       paneOrder(onL).forEach((o) => { const left = isLeft(o), pane = left ? 0 : n++; const LL = o.lines(bars); LL.forEach((ln) => {
-        const lc = ln.c, w = P(o.k, "width") || 1.5, op = indOp(o.k, left), sc = indScale(o.k);
-        const s = chart.addSeries(LW.LineSeries, { color: fade(lc, op / 100), lineVisible: op > 0, lineWidth: w, priceLineVisible: false, lastValueVisible: sc, title: sc ? (ln.t || o.t) : "", crosshairMarkerVisible: false, priceScaleId: !sc ? "ov_" + o.k : left || st.pscale[o.k] === "left" ? "left" : "right", priceFormat: { type: "custom", minMove: 0.01, formatter: (v) => v.toFixed(o.k === "rvol" ? 0 : 1) + "%" } }, pane);
+        const lc = ln.c, w = P(o.k, "width") || 1.5, op = indOp(o.k, left), sc = indScale(o.k), side = oscSide(o.k), rt = left && side === "right"; // on the price chart, right side = own hidden scale + our own % tag on the right edge (price scale untouched)
+        const s = chart.addSeries(LW.LineSeries, { color: fade(lc, op / 100), lineVisible: op > 0, lineWidth: w, priceLineVisible: false, lastValueVisible: sc && !rt, title: sc && !left ? (ln.t || o.t) : "", crosshairMarkerVisible: false, priceScaleId: !sc || rt ? "ov_" + o.k : side === "left" ? "left" : "right", priceFormat: { type: "custom", minMove: 0.01, formatter: (v) => v.toFixed(o.k === "rvol" ? 0 : 1) + "%" } }, pane);
         if ((!left || o.k === "dma") && op > 0) s.createPriceLine({ price: o.base, color: left ? fade(lc, op / 200) : css("--text-muted"), lineWidth: 1, lineStyle: 2, axisLabelVisible: false });
-        if (!left) s.priceScale().applyOptions({ scaleMargins: { top: 0.08, bottom: 0.06 } }); else if (!sc) s.priceScale().applyOptions({ visible: false, scaleMargins: { top: 0.1, bottom: 0.06 } });
-        oscSeries.push({ s, o, c: ln.c, t: ln.t });
+        if (!left) s.priceScale().applyOptions({ scaleMargins: { top: 0.08, bottom: 0.06 } }); else if (!sc || rt) s.priceScale().applyOptions({ visible: false, scaleMargins: { top: 0.1, bottom: 0.06 } });
+        oscSeries.push({ s, o, c: ln.c, t: ln.t, rt: rt && sc });
       }); });
-      const anyLeft = onL.some((o) => indScale(o.k) && (isLeft(o) || st.pscale[o.k] === "left"));
+      const anyLeft = onL.some((o) => indScale(o.k) && oscSide(o.k) === "left");
       chart.applyOptions({ leftPriceScale: { visible: anyLeft, borderVisible: false } });
       if (anyLeft) chart.priceScale("left").applyOptions({ scaleMargins: { top: 0.1, bottom: 0.06 } });
       oscKey = key;
     }
     const cache2 = {}; oscLC = cache2;
     OSC.filter((o) => on(o.k) && indLbl(o.k)).forEach((o) => { cache2[o.k] = cache2[o.k] || o.lines(bars); });
-    oscSeries.forEach((x) => { const L = cache2[x.o.k] || (cache2[x.o.k] = x.o.lines(bars)); x.s.setData((L.find((l) => l.c === x.c && l.t === x.t) || L[0]).d); });
+    oscSeries.forEach((x) => { const L = cache2[x.o.k] || (cache2[x.o.k] = x.o.lines(bars)); const d = (L.find((l) => l.c === x.c && l.t === x.t) || L[0]).d; x.s.setData(d); x.last = d.length ? d[d.length - 1].value : null; });
+    requestAnimationFrame(rTags);
   }
+  function rTags() { // % tags on the right price scale for indicators placed on the price chart's right side
+    const T = $("rtags"); if (!T) return; T.textContent = ""; const C = $("chart"); let rw = 0; try { rw = chart.priceScale("right").width(); } catch (e) {}
+    const used = [];
+    oscSeries.filter((x) => x.rt && x.last != null).forEach((x) => { let y; try { y = x.s.priceToCoordinate(x.last); } catch (e) {} if (y == null || isNaN(y)) return;
+      while (used.some((u) => Math.abs(u - y) < 17)) y += 17; used.push(y);
+      const t = T.appendChild(document.createElement("span")); t.textContent = x.last.toFixed(1) + "%"; t.style.background = x.c; t.style.top = (C.offsetTop + y - 9) + "px"; t.style.left = (C.offsetLeft + C.clientWidth - rw) + "px"; t.style.width = rw + "px"; });
+  }
+  chart.timeScale().subscribeVisibleLogicalRangeChange(() => requestAnimationFrame(rTags));
+  window.addEventListener("resize", () => requestAnimationFrame(rTags));
   function sizePanes() { // the chart grows 110px for each extra panel, so the price area keeps its size
     const P0 = chart.panes(), xh = Math.max(0, P0.length - 2 - (on("rs") ? 1 : 0)) * 110 + "px";
     if (root.style.getPropertyValue("--xh") !== xh) { root.style.setProperty("--xh", xh); requestAnimationFrame(() => requestAnimationFrame(() => { sizePanes2(); legend(null); placeFtb(); })); }
@@ -848,15 +861,16 @@ button, .btn, input, select, textarea { transition: background-color .15s ease, 
           ck("lbl", "Show value label at top right"); ck("scale", "Show value on the price scale");
           el("div", "hint", "Opacity 0% hides the line but keeps the label, like Manas's RVOL.", body); } }
       if (cur === "pl") { const lf = oscPlace(k) === "left";
-        const b1 = el("button", "btn wide", lf ? "✓ On the price chart, left % scale" : "Move onto the price chart (left % scale)", body); b1.type = "button"; b1.onclick = () => { st.place[k] = "left"; SS("place", st.place); draw(true); render(); };
+        const b1 = el("button", "btn wide", lf ? "✓ On the price chart" : "Move onto the price chart", body); b1.type = "button"; b1.onclick = () => { st.place[k] = "left"; SS("place", st.place); draw(true); render(); };
         const b2 = el("button", "btn wide", !lf ? "✓ In its own panel" : "Move to its own panel (new pane below)", body); b2.type = "button"; b2.onclick = () => { st.place[k] = "pane"; SS("place", st.place); draw(true); render(); };
-        if (!lf) { const r0 = el("label", "row", null, body); el("span", "", "Scale", r0); const sc = el("select", "", null, r0); [["right", "Right scale"], ["left", "Left scale"]].forEach(([v, t]) => { const o = el("option", "", t, sc); o.value = v; }); sc.value = st.pscale[k] || "right"; sc.onchange = () => { if (sc.value === "right") delete st.pscale[k]; else st.pscale[k] = sc.value; SS("pscale", st.pscale); draw(true); }; }
-        else el("div", "hint", "On the price chart the line uses the left % scale; the right scale stays the price.", body);
+        { const r0 = el("div", "row", null, body); el("span", "", "Show the % on", r0); const sg = el("div", "seg", null, r0); const cur2 = oscSide(k);
+          [["left", "◧ Left scale"], ["right", "Right scale ◨"]].forEach(([v, t]) => { const b = el("button", "", t, sg); b.type = "button"; b.setAttribute("aria-pressed", String(cur2 === v)); b.onclick = () => { if (lf) { st.pside[k] = v; SS("pside", st.pside); } else { if (v === "right") delete st.pscale[k]; else st.pscale[k] = v; SS("pscale", st.pscale); } draw(true); render(); }; }); }
+        if (lf) el("div", "hint", "On the right side the % shows as a coloured tag; the price scale and candles stay as they are.", body);
         if (!lf) { const ord = () => { const o = paneOrder(OSC.filter((q) => on(q.k) && oscPlace(q.k) === "pane")).map((q) => q.k); return o; };
           const mv = (d) => { const o = ord(), i = o.indexOf(k), j = i + d; if (i < 0 || j < 0 || j >= o.length) return; [o[i], o[j]] = [o[j], o[i]]; st.porder = o; SS("porder", st.porder); draw(true); };
           const r = el("div", "row", null, body); const u = el("button", "btn", "↑ Move pane up", r); u.type = "button"; u.onclick = () => mv(-1); const dn = el("button", "btn", "↓ Move pane down", r); dn.type = "button"; dn.onclick = () => mv(1); } } };
     T.forEach(([t, id]) => { const b = el("button", "", t, tabs); b.type = "button"; b.dataset.t = id; b.onclick = () => { cur = id; render(); }; });
-    const rs = el("button", "btn", "Reset to defaults", ft); rs.type = "button"; rs.onclick = () => { delete st.ip[k]; delete st.place[k]; delete st.pscale[k]; SS("ip", st.ip); SS("place", st.place); SS("pscale", st.pscale); draw(true); openInd(k); };
+    const rs = el("button", "btn", "Reset to defaults", ft); rs.type = "button"; rs.onclick = () => { delete st.ip[k]; delete st.place[k]; delete st.pscale[k]; delete st.pside[k]; SS("ip", st.ip); SS("place", st.place); SS("pscale", st.pscale); SS("pside", st.pside); draw(true); openInd(k); };
     const dn = el("button", "btn", "Done", ft); dn.type = "button"; dn.onclick = () => (box.hidden = true);
     render();
   }
@@ -889,7 +903,7 @@ button, .btn, input, select, textarea { transition: background-color .15s ease, 
     const l2 = maOn.length ? row("ma", "SMA", () => { maOn.forEach((n) => (st.ma[n] = false)); SS("ma", st.ma); }) : L.appendChild(document.createElement("div"));
     if (!st.hid.ma) maOn.forEach((n) => { if (cl.length >= n) { const s = add(l2, n + " " + f2(cl.slice(-n).reduce((a, c) => a + c, 0) / n)); s.style.color = MA_COL[n]; } });
     // 52W distance (Sagar's script): close vs highest high / lowest low of the last 252 days (52 weeks / 12 months)
-    if (on("w52")) { const nB = Math.max(2, Math.round(P("w52", "len") / ({ D: 1, W: 252 / 52, M: 21 })[st.tf])), j0 = Math.max(0, i - nB + 1); let hi = -Infinity, lo = Infinity; for (let k = j0; k <= i; k++) { hi = Math.max(hi, bars[k].high); lo = Math.min(lo, bars[k].low); }
+    if (false) { const nB = Math.max(2, Math.round(P("w52", "len") / ({ D: 1, W: 252 / 52, M: 21 })[st.tf])), j0 = Math.max(0, i - nB + 1); let hi = -Infinity, lo = Infinity; for (let k = j0; k <= i; k++) { hi = Math.max(hi, bars[k].high); lo = Math.min(lo, bars[k].low); }
       const dh = add(l2, "52W H " + Math.round((b.close / hi - 1) * 100) + "%"); dh.style.color = "#f23645"; const dl = add(l2, "52W L +" + Math.round((b.close / lo - 1) * 100) + "%"); dl.style.color = "#089981"; }
     const indRow = (k, label, val, col) => { if (!st.ind[k]) return; const r = row(k, label, () => { st.ind[k] = false; SS("ind", st.ind); }); if (val != null && !st.hid[k]) { const v = add(r, val); if (col) v.style.color = col; } };
     // ⚙ on hover opens that indicator's settings (Inputs / Style / Placement), double-click the name does the same, like TradingView
@@ -955,8 +969,8 @@ button, .btn, input, select, textarea { transition: background-color .15s ease, 
   $("tpl-quick").onchange = () => { const n = $("tpl-quick").value; if (!n) return; $("tpl-sel").value = n; $("tpl-sel").onchange(); $("tpl-quick").value = ""; };
   $("tpl-name").addEventListener("input", () => ($("tpl-save").disabled = !$("tpl-name").value.trim()));
   $("tpl-name").addEventListener("keydown", (e) => { e.stopPropagation(); if (e.key === "Enter") $("tpl-save").click(); });
-  $("tpl-save").onclick = () => { const n = $("tpl-name").value.trim(); if (!n) return; tpls[n] = JSON.parse(JSON.stringify({ ma: st.ma, vol: st.vol, rs: st.rs, trades: st.trades, dvs: st.dvs, ind: st.ind, left: st.left, place: st.place, ip: st.ip, porder: st.porder, pscale: st.pscale })); SS("tpl", tpls); $("tpl-name").value = ""; $("tpl-save").disabled = true; renderTpl(); $("tpl-sel").value = n; $("tpl-del").disabled = false; };
-  $("tpl-sel").onchange = () => { const t = tpls[$("tpl-sel").value]; $("tpl-del").disabled = !t; if (!t) return; ["ma", "vol", "rs", "trades", "info", "dvs", "ind", "left", "place", "ip", "porder", "pscale"].forEach((k) => { if (t[k] != null) { st[k] = JSON.parse(JSON.stringify(t[k])); SS(k, st[k]); } }); syncBoxes(); draw(true); };
+  $("tpl-save").onclick = () => { const n = $("tpl-name").value.trim(); if (!n) return; tpls[n] = JSON.parse(JSON.stringify({ ma: st.ma, vol: st.vol, rs: st.rs, trades: st.trades, dvs: st.dvs, ind: st.ind, left: st.left, place: st.place, ip: st.ip, porder: st.porder, pscale: st.pscale, pside: st.pside })); SS("tpl", tpls); $("tpl-name").value = ""; $("tpl-save").disabled = true; renderTpl(); $("tpl-sel").value = n; $("tpl-del").disabled = false; };
+  $("tpl-sel").onchange = () => { const t = tpls[$("tpl-sel").value]; $("tpl-del").disabled = !t; if (!t) return; ["ma", "vol", "rs", "trades", "info", "dvs", "ind", "left", "place", "ip", "porder", "pscale", "pside"].forEach((k) => { if (t[k] != null) { st[k] = JSON.parse(JSON.stringify(t[k])); SS(k, st[k]); } }); syncBoxes(); draw(true); };
   // ---------- TradingView-style icon dropdowns (replace the text selects) + hover name pop-ups
   const SV = (d) => '<svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true">' + d + "</svg>";
   const ICO = { "1": "▣", l2: "◫", l2v: "⊟", l4: "⊞" }, ICS = {
@@ -987,7 +1001,7 @@ button, .btn, input, select, textarea { transition: background-color .15s ease, 
   setTimeout(markAdjSeg, 0);
   // saved layouts: the whole setup, used for every stock and timeframe
   let lays = LS("lays", {});
-  const LAY_KEYS = ["ma", "vol", "rs", "trades", "info", "dvs", "ind", "left", "place", "ip", "porder", "pscale", "cfg", "ctype", "tf", "adj", "ev"];
+  const LAY_KEYS = ["ma", "vol", "rs", "trades", "info", "dvs", "ind", "left", "place", "ip", "porder", "pscale", "pside", "cfg", "ctype", "tf", "adj", "ev"];
   const renderLays = () => { const L = $("lay-list"); L.textContent = ""; const ns = Object.keys(lays);
     if (!ns.length) { const e = L.appendChild(document.createElement("div")); e.className = "h"; e.textContent = "No saved layouts yet."; }
     ns.forEach((n) => { const r = L.appendChild(document.createElement("div")); r.className = "lr"; const a = r.appendChild(document.createElement("button")); a.type = "button"; a.className = "btn"; a.textContent = "↺ " + n; a.onclick = () => loadLay(n);
