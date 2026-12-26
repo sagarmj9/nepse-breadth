@@ -127,8 +127,9 @@ header { display: flex; align-items: center; justify-content: space-between; gap
 .wlr:hover { background: color-mix(in srgb, #1784C7 14%, transparent); }
 .wlr.on { background: color-mix(in srgb, #1784C7 24%, transparent); font-weight: 600; }
 .wlr .up { color: #089981; } .wlr .down { color: #f23645; }
-.wlr .x { border: 0; background: none; color: var(--text-muted); cursor: pointer; font-size: 15px; line-height: 16px; width: 16px; height: 16px; border-radius: 50%; padding: 0; visibility: hidden; }
-.wlr:hover .x, .wlr.on .x { visibility: visible; }
+.wlr .x { border: 0; background: none; color: var(--text-muted); cursor: pointer; font-size: 15px; line-height: 16px; width: 16px; height: 16px; border-radius: 50%; padding: 0; opacity: .45; }
+.wlr:hover .x, .wlr.on .x { opacity: 1; }
+.wlshow { border: 0; background: none; color: #1784C7; cursor: pointer; font-size: 12px; padding: 8px 10px; text-decoration: underline; }
 .wlr .x:hover { color: #fff; background: #e53935; }
 .wlnote { font-size: 12px; color: var(--text-muted); padding: 10px; }
 .cmenu { position: absolute; z-index: 40; display: none; min-width: 230px; padding: 5px 0; border-radius: 8px; background: var(--surface-1); border: 1px solid var(--border); box-shadow: 0 6px 20px rgba(0,0,0,.18); font-size: 13px; }
@@ -757,8 +758,11 @@ button, .btn, input, select, textarea { transition: background-color .15s ease, 
   }
   function sizePanes2() { // volume and RS ~17%, each extra panel 110px; price gets the rest (a hidden panel shrinks to a thin strip)
     const H = $("chart").clientHeight, P = chart.panes();
-    if (P[1]) P[1].setHeight(Math.round(H * (on("vol") ? 0.17 : 0.03))); if (P[2]) P[2].setHeight(Math.round(H * (on("rs") ? 0.11 : 0.02)));
-    for (let i = 3; i < P.length; i++) P[i].setHeight(110);
+    // stretch factors (proportional) instead of setHeight, which fights the other panes and left volume ~30px on short screens
+    const vol = on("vol") ? Math.max(70, H * 0.18) : 4, rs = on("rs") ? Math.max(50, H * 0.11) : 1, ext = 110 * Math.max(0, P.length - 3);
+    const price = Math.max(150, H - vol - rs - ext);
+    if (P[0]) P[0].setStretchFactor(price); if (P[1]) P[1].setStretchFactor(vol); if (P[2]) P[2].setStretchFactor(rs);
+    for (let i = 3; i < P.length; i++) P[i].setStretchFactor(110);
   }
 
   // ---------- legend
@@ -1223,8 +1227,13 @@ button, .btn, input, select, textarea { transition: background-color .15s ease, 
   document.addEventListener("click", (e) => { if (!e.target.closest(".flagpop") && !e.target.classList.contains("flag")) $("flagpop").classList.remove("on"); });
   const wl = LS("wl", { lists: { "My watchlist": [] }, cur: "My watchlist" });
   const saveWl = () => SS("wl", wl);
+  // scan / holdings / all lists can't be edited, so × hides a stock from that list (wl.hide[key]), with "Show hidden" to undo
   function wlSyms(key) {
     if (!key) key = wl.cur;
+    if (!key.startsWith("u:") && !key.startsWith("f:")) { const h = new Set((wl.hide && wl.hide[key]) || []); return wlSyms0(key).filter((s) => !h.has(s)); }
+    return wlSyms0(key);
+  }
+  function wlSyms0(key) {
     if (key.startsWith("u:")) return (wl.lists[key.slice(2)] || []).filter((s) => STK[s]);
     if (key === "hold") { const set = new Set(journalTrades().filter((t) => !t.hist && (t.exits || []).reduce((a, x) => a + x.qty, 0) < t.qty + (t.adds || []).reduce((a, x) => a + x.qty, 0)).map((t) => t.sym)); return [...set].filter((s) => STK[s]); }
     if (key.startsWith("f:")) return Object.keys(flags).filter((s) => flags[s] === key.slice(2) && STK[s]).sort();
@@ -1249,7 +1258,7 @@ button, .btn, input, select, textarea { transition: background-color .15s ease, 
     const L = $("wl-list"); L.textContent = "";
     const own = wl.cur.startsWith("u:"); $("wl-add").disabled = !own;
     const syms = wlSyms();
-    if (!syms.length) { L.appendChild(document.createElement("div")).className = "wlnote"; L.lastChild.textContent = own ? "Empty list. Open a stock and press + Add." : "No stocks in this list today."; return; }
+    if (!syms.length) { L.appendChild(document.createElement("div")).className = "wlnote"; L.lastChild.textContent = own ? "Empty list. Open a stock and press + Add." : "No stocks in this list today."; const hn = (wl.hide && wl.hide[wl.cur] || []).length; if (hn) { const b = L.appendChild(document.createElement("button")); b.type = "button"; b.className = "wlshow"; b.textContent = "Show " + hn + " hidden"; b.onclick = () => { delete wl.hide[wl.cur]; saveWl(); renderWl(); }; } return; }
     syms.forEach((sy) => {
       const x = STK[sy], r = L.appendChild(document.createElement("div")); r.className = "wlr" + (sy === st.sym ? " on" : ""); r.title = x.n || sy;
       const fb = r.appendChild(document.createElement("button")); fb.type = "button"; fb.className = "flag" + (flags[sy] ? " set" : ""); fb.title = "Colour flag"; if (flags[sy]) fb.style.background = FLAGC[flags[sy]];
@@ -1259,10 +1268,12 @@ button, .btn, input, select, textarea { transition: background-color .15s ease, 
       const ch = r.appendChild(document.createElement("span")); ch.textContent = x.chg == null ? "–" : (x.chg >= 0 ? "+" : "") + x.chg.toFixed(2) + "%"; ch.className = x.chg > 0 ? "up" : x.chg < 0 ? "down" : "";
       const d = r.appendChild(document.createElement("span"));
       const fl = wl.cur.startsWith("f:");
-      if (own || fl) { const b = d.appendChild(document.createElement("button")); b.className = "x"; b.type = "button"; b.textContent = "×"; b.title = own ? "Remove from this list (or press Delete)" : "Remove the colour flag";
-        b.addEventListener("click", (e) => { e.stopPropagation(); if (own) { const l = wl.lists[wl.cur.slice(2)]; l.splice(l.indexOf(sy), 1); saveWl(); } else { delete flags[sy]; SS("flags", flags); } renderWlSel(); renderWl(); }); }
+      { const b = d.appendChild(document.createElement("button")); b.className = "x"; b.type = "button"; b.textContent = "×"; b.title = own ? "Remove from this list (or press Delete)" : fl ? "Remove the colour flag" : "Hide from this list";
+        b.addEventListener("click", (e) => { e.stopPropagation(); if (own) { const l = wl.lists[wl.cur.slice(2)]; l.splice(l.indexOf(sy), 1); } else if (fl) { delete flags[sy]; SS("flags", flags); } else { wl.hide = wl.hide || {}; (wl.hide[wl.cur] = wl.hide[wl.cur] || []).push(sy); } saveWl(); renderWlSel(); renderWl(); }); }
       r.addEventListener("click", () => pick(sy));
     });
+    const hn = (wl.hide && wl.hide[wl.cur] || []).length;
+    if (hn) { const b = L.appendChild(document.createElement("button")); b.type = "button"; b.className = "wlshow"; b.textContent = "Show " + hn + " hidden"; b.onclick = () => { delete wl.hide[wl.cur]; saveWl(); renderWl(); }; }
     const on = L.querySelector(".wlr.on"); if (on) on.scrollIntoView({ block: "nearest" });
   }
   // Delete key removes the open stock from your own list (like TradingView)
