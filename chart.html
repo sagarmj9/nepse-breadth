@@ -2022,6 +2022,7 @@ input[type="checkbox"], input[type="radio"] { accent-color: var(--text-primary);
   document.addEventListener("keydown", (e) => { if (e.altKey && !e.ctrlKey && e.key === "Enter") { toggleFlag(st.sym); e.preventDefault(); e.stopImmediatePropagation(); } }, true);
   document.addEventListener("click", (e) => { if (!e.target.closest(".flagpop") && !e.target.closest(".flag")) $("flagpop").classList.remove("on"); });
   const wl = LS("wl", { lists: { "My watchlist": [] }, cur: "My watchlist" });
+  let SCAN_LISTS = [], SCAN_DATE = "";
   const saveWl = () => SS("wl", wl);
   // scan / holdings / all lists can't be edited, so × hides a stock from that list (wl.hide[key]), with "Show hidden" to undo
   function wlSyms(key) {
@@ -2034,6 +2035,7 @@ input[type="checkbox"], input[type="radio"] { accent-color: var(--text-primary);
     if (key === "hold") { const set = new Set(journalTrades().filter((t) => !t.hist && (t.exits || []).reduce((a, x) => a + x.qty, 0) < t.qty + (t.adds || []).reduce((a, x) => a + x.qty, 0)).map((t) => t.sym)); return [...set].filter((s) => STK[s]); }
     if (key.startsWith("f:")) return Object.keys(flags).filter((s) => flags[s] === key.slice(2) && STK[s]).sort();
     if (key.startsWith("s:")) { const f = WL_SCANS.find((x) => x[0] === key.slice(2)); return f ? STOCKS.filter(f[1]).sort((a, b) => (b.rs || 0) - (a.rs || 0)).map((x) => x.s) : []; }
+    if (key.startsWith("l:")) { const l = SCAN_LISTS.find((x) => x.id === key.slice(2)); return l ? Object.keys(l.stocks).filter((s) => STK[s]).sort((a, b) => (STK[b].rs || 0) - (STK[a].rs || 0)) : []; }
     return SYMS;
   }
   function renderWlSel() {
@@ -2044,7 +2046,9 @@ input[type="checkbox"], input[type="radio"] { accent-color: var(--text-primary);
     opt(g1, "hold", "My holdings (Journal)");
     const used = FLAGS.filter(([n]) => Object.values(flags).includes(n));
     if (used.length) { const gf = grp("Flagged lists"); used.forEach(([n]) => opt(gf, "f:" + n, "⚑ " + n[0].toUpperCase() + n.slice(1) + " list (" + Object.values(flags).filter((v) => v === n).length + ")")); }
-    const g2 = grp("Today's scans"); WL_SCANS.forEach(([n]) => opt(g2, "s:" + n, n + " (" + STOCKS.filter(WL_SCANS.find((x) => x[0] === n)[1]).length + ")"));
+    // running scan lists (data/watchlists.json, updated every market day: add-only, RS and MACD Buy lists keep the last week)
+    if (SCAN_LISTS.length) { const g2 = grp("Scan lists" + (SCAN_DATE ? " · " + SCAN_DATE : "")); SCAN_LISTS.forEach((l) => opt(g2, "l:" + l.id, l.name + " (" + wlSyms0("l:" + l.id).length + ")")); }
+    if (wl.cur && wl.cur.startsWith("s:")) { const m = { "1M High": "h1m", "3M High": "h3m", "6M High": "h6m", "52W High": "h52" }[wl.cur.slice(2)]; wl.cur = m && SCAN_LISTS.some((l) => l.id === m) ? "l:" + m : wl.cur; }
     opt(grp("Everything"), "all", "All stocks");
     if (wl.cur && !wl.cur.includes(":") && wl.cur !== "hold" && wl.cur !== "all") wl.cur = "u:" + wl.cur;
     if (![...sel.options].some((o) => o.value === wl.cur)) wl.cur = "u:" + Object.keys(wl.lists)[0];
@@ -2424,7 +2428,8 @@ input[type="checkbox"], input[type="radio"] { accent-color: var(--text-primary);
   // ---------- start
   markTf(); renderMaBoxes();
   const q = new URLSearchParams(location.search).get("s"); if (q) st.sym = q.toUpperCase();
-  Promise.all([fetch("data/stocks.json", { cache: "no-cache" }).then((r) => r.json()), loadP26(), loadIdx()]).then(([j]) => {
+  Promise.all([fetch("data/stocks.json", { cache: "no-cache" }).then((r) => r.json()), loadP26(), loadIdx(), fetch("data/watchlists.json", { cache: "no-cache" }).then((r) => (r.ok ? r.json() : null)).catch(() => null)]).then(([j, , , W]) => {
+    if (W && W.lists) { SCAN_LISTS = W.lists; SCAN_DATE = W.date || ""; }
     SYMS = j.stocks.map((s) => s.s).sort(); STOCKS = j.stocks; j.stocks.forEach((x) => (STK[x.s] = x));
     renderWlSel();
     const dl = $("syms"); j.stocks.forEach((s) => { const o = dl.appendChild(document.createElement("option")); o.value = s.s; o.textContent = s.n || ""; });
