@@ -1586,7 +1586,8 @@ input[type="checkbox"], input[type="radio"] { accent-color: var(--text-primary);
   const futDate = (k) => { const d = new Date(bars[bars.length - 1].time + "T00:00:00Z"); let n = k * perTF(); while (n > 0) { d.setUTCDate(d.getUTCDate() + 1); const w = d.getUTCDay(); if (w !== 0 && w !== 6) n--; } return d.toISOString().slice(0, 10); };
   const timeAt = (i) => (i <= bars.length - 1 ? bars[Math.max(0, i)].time : futDate(i - (bars.length - 1)));
   let shiftDown = false; document.addEventListener("keydown", (e) => { if (e.key === "Shift") shiftDown = true; }); document.addEventListener("keyup", (e) => { if (e.key === "Shift") shiftDown = false; }); window.addEventListener("blur", () => (shiftDown = false));
-  const ptAt = (p) => { if (!p.point || p.logical == null) return null; const price = candles.coordinateToPrice(p.point.y); if (price == null || !bars.length) return null; const i = Math.max(0, Math.round(p.logical)); let v = price; if (st.magnet && i < bars.length) { const b = bars[i]; v = [b.open, b.high, b.low, b.close].reduce((a, c) => (Math.abs(c - price) < Math.abs(a - price) ? c : a)); }
+  const magV = (i, pr, y) => { if (!st.magnet || i >= bars.length || i < 0) return pr; const b = bars[i]; let best = pr, bd = 12; [b.open, b.high, b.low, b.close].forEach((c) => { const cy0 = candles.priceToCoordinate(c); if (cy0 == null) return; const d = Math.abs(cy0 - y); if (d < bd) { bd = d; best = c; } }); return best; };
+  const ptAt = (p) => { if (!p.point || p.logical == null) return null; const price = candles.coordinateToPrice(p.point.y); if (price == null || !bars.length) return null; const i = Math.max(0, Math.round(p.logical)); let v = magV(i, price, p.point.y);
     if (shiftDown && tool && pend.length) v = pend[pend.length - 1][1]; // Shift = keep the line flat, like TradingView
     return [timeAt(i), +v.toFixed(2)]; };
   const idxOf = (d) => { let lo = 0, hi = bars.length - 1, a = 0; while (lo <= hi) { const m = (lo + hi) >> 1; if (bars[m].time <= d) { a = m; lo = m + 1; } else hi = m - 1; } return a; };
@@ -1864,8 +1865,8 @@ input[type="checkbox"], input[type="radio"] { accent-color: var(--text-primary);
   // drag a drawing to move it, or drag one of its dots to change that point (like TradingView)
   let drag = null, justDragged = false;
   const local = (e) => { const r = $("chart").getBoundingClientRect(); return [e.clientX - r.left - leftW(), e.clientY - r.top]; };
-  const ptXY = (x, y) => { const lg = chart.timeScale().coordinateToLogical(x), pr = candles.coordinateToPrice(y); if (lg == null || pr == null || !bars.length) return null; const i = Math.max(0, Math.round(lg));
-    let v = pr; if (st.magnet && i < bars.length) { const b = bars[i]; v = [b.open, b.high, b.low, b.close].reduce((a, c) => (Math.abs(c - pr) < Math.abs(a - pr) ? c : a)); } return [i, +v.toFixed(2)]; };
+  const ptXY = (x, y, mag) => { const lg = chart.timeScale().coordinateToLogical(x), pr = candles.coordinateToPrice(y); if (lg == null || pr == null || !bars.length) return null; const i = Math.max(0, Math.round(lg));
+    const v = mag ? magV(i, pr, y) : pr; return [i, +v.toFixed(2)]; };
   $("chart").addEventListener("pointerdown", (e) => {
     if (tool || cut != null || e.button !== 0 || st.hideDraw) return;
     const [x, y] = local(e); const L = st.draw[st.sym] || [];
@@ -1880,7 +1881,7 @@ input[type="checkbox"], input[type="radio"] { accent-color: var(--text-primary);
     $("chart").setPointerCapture(e.pointerId);
   }, true);
   $("chart").addEventListener("pointermove", (e) => {
-    if (!drag) return; const [x, y] = local(e); const p = ptXY(x, y); if (!p) return;
+    if (!drag) return; const [x, y] = local(e); const p = ptXY(x, y, !!drag.hit.pt); if (!p) return;
     const di = p[0] - drag.start[0], dp = p[1] - drag.start[1]; if (!drag.moved && Math.abs(di) < 1 && Math.abs(dp) < 1e-9) return; drag.moved = true;
     const mv = (q) => { const i = Math.max(0, lgOf(q[0]) + di); return [timeAt(i), +(q[1] + dp).toFixed(2)]; };
     if (drag.hit.k === "h") { st.lines[st.sym][drag.hit.i] = +(drag.orig + dp).toFixed(2); draw(true); return; }
@@ -1897,9 +1898,14 @@ input[type="checkbox"], input[type="radio"] { accent-color: var(--text-primary);
   });
   $("chart").addEventListener("pointerleave", () => { if (hovD !== -1) { hovD = -1; drawLayer.update(); } $("chart").style.cursor = ""; });
   let dd = null; // press-and-drag drawing (TradingView lets you click-click or drag)
-  $("chart").addEventListener("pointerdown", (e) => { if (!tool || !(NEED[tool] >= 2) || pend.length || e.button !== 0) return; const [x, y] = local(e); const lg = chart.timeScale().coordinateToLogical(x); dd = { x, y, p: ptAt({ point: { x, y }, logical: lg }) }; });
-  $("chart").addEventListener("pointerup", (e) => { const s0 = dd; dd = null; if (!s0 || !tool || !s0.p) return; const [x, y] = local(e); if (Math.hypot(x - s0.x, y - s0.y) < 8) return;
-    pend = [s0.p]; const pt = ptAt({ point: { x, y }, logical: chart.timeScale().coordinateToLogical(x) }); if (!pt) return; justDragged = true; setTimeout(() => (justDragged = false), 350); lastLW = Date.now();
+  const ptLocal = (x, y) => ptAt({ point: { x, y }, logical: chart.timeScale().coordinateToLogical(x) });
+  $("chart").addEventListener("pointerdown", (e) => { if (!tool || !(NEED[tool] >= 2) || pend.length || e.button !== 0) return; const [x, y] = local(e); dd = { x, y, p: ptLocal(x, y), drag: false }; try { $("chart").setPointerCapture(e.pointerId); } catch (er) {} });
+  // the preview follows the mouse itself (not the crosshair), so it never lags or jumps
+  $("chart").addEventListener("pointermove", (e) => { if (!tool) return; const [x, y] = local(e);
+    if (dd && dd.p && (e.buttons & 1)) { if (!dd.drag && Math.hypot(x - dd.x, y - dd.y) >= 3) { dd.drag = true; pend = [dd.p]; } }
+    if (pend.length) { const pt = ptLocal(x, y); if (pt) { hover = pt; drawLayer.update(); } } });
+  $("chart").addEventListener("pointerup", (e) => { const s0 = dd; dd = null; if (!s0 || !tool || !s0.p || !s0.drag) return; const [x, y] = local(e);
+    const pt = ptLocal(x, y); if (!pt) return; justDragged = true; setTimeout(() => (justDragged = false), 350); lastLW = Date.now();
     if (NEED[tool] > 2) { pend.push(pt); hover = pt; drawLayer.update(); } else finish(pt); });
   const endDrag = () => { if (!drag) return; chart.applyOptions({ handleScroll: true, handleScale: true }); if (drag.moved) { SS("draw", st.draw); SS("lines", st.lines); justDragged = true; setTimeout(() => (justDragged = false), 350); select(drag.hit); } drag = null; };
   $("chart").addEventListener("pointerup", endDrag); $("chart").addEventListener("pointercancel", endDrag);
@@ -2086,6 +2092,7 @@ input[type="checkbox"], input[type="radio"] { accent-color: var(--text-primary);
   document.addEventListener("keydown", (e) => { if (e.altKey && !e.ctrlKey && e.key === "Enter") { toggleFlag(st.sym); e.preventDefault(); e.stopImmediatePropagation(); } }, true);
   document.addEventListener("click", (e) => { if (!e.target.closest(".flagpop") && !e.target.closest(".flag")) $("flagpop").classList.remove("on"); });
   const wl = LS("wl", { lists: { "My watchlist": [] }, cur: "My watchlist" });
+  if (MK.running && String(wl.cur || "").startsWith("s:")) wl.cur = "u:" + Object.keys(wl.lists)[0]; // Today's scans group is gone on the NEPSE chart
   let SCAN_LISTS = [], SCAN_DATE = "", SCAN_FROM = "";
   const saveWl = () => SS("wl", wl);
   // scan / holdings / all lists can't be edited, so × hides a stock from that list (wl.hide[key]), with "Show hidden" to undo
@@ -2112,7 +2119,7 @@ input[type="checkbox"], input[type="radio"] { accent-color: var(--text-primary);
     const used = FLAGS.filter(([n]) => Object.values(flags).includes(n));
     if (used.length) { const gf = grp("Flagged lists"); used.forEach(([n]) => opt(gf, "f:" + n, "⚑ " + n[0].toUpperCase() + n.slice(1) + " list (" + Object.values(flags).filter((v) => v === n).length + ")")); }
     // running scan lists (data/watchlists.json, updated every market day: add-only, RS and MACD Buy lists keep the last week)
-    if (gvis("Today's scans")) { const g0 = grp("Today's scans"); WL_SCANS.filter(([n]) => vis("s:" + n)).forEach(([n]) => opt(g0, "s:" + n, n + " (" + scanned(WL_SCANS.find((x) => x[0] === n)[1]).length + ")")); }
+    if (!MK.running && gvis("Today's scans")) { const g0 = grp("Today's scans"); WL_SCANS.filter(([n]) => vis("s:" + n)).forEach(([n]) => opt(g0, "s:" + n, n + " (" + scanned(WL_SCANS.find((x) => x[0] === n)[1]).length + ")")); }
     if (SCAN_LISTS.length && gvis("Running scan lists")) { const g2 = grp("Running scan lists (since " + (SCAN_FROM || "start") + ")"); SCAN_LISTS.filter((l) => vis("l:" + l.id)).forEach((l) => opt(g2, "l:" + l.id, l.name + " (" + wlSyms0("l:" + l.id).length + ")")); }
     opt(grp("Everything"), "all", "All stocks");
     if (wl.cur && !wl.cur.includes(":") && wl.cur !== "hold" && wl.cur !== "all") wl.cur = "u:" + wl.cur;
