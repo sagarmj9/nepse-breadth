@@ -20,7 +20,7 @@ window.SP = (function () {
   const pctEl = (v, n = 1) => el("span", { class: v == null ? "" : sign(+v.toFixed(n)) }, pct(v, n));
 
   const PAGES = [["./", "Breadth"], ["scan.html", "Scanner"], ["journal.html", "Journal"], ["chart.html", "Chart"], null, /*PAGES*/
-    ["minervini.html", "Minervini"], ["oneil.html", "O'Neil"], ["stages.html", "Stages"]];
+    ["minervini.html", "Minervini"], ["oneil.html", "O'Neil"], ["stages.html", "Stages"], ["sectors.html", "Sectors"]];
   function header(title, page) {
     document.title = title + " · by Sagar";
     const themes = el("div", { class: "themes", role: "group", "aria-label": "Colour theme" });
