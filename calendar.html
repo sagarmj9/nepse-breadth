@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Dividends and rights · by Sagar</title>
+<link rel="stylesheet" href="styles/common.css">
+</head>
+<body>
+<div class="wrap">
+  <section class="card">
+    <h2>Book closures coming up</h2>
+    <p class="sub">To get the bonus or cash, you must own the stock before its book closure day. "Last day to buy" is the weekday before it, so check for market holidays. After a bonus, NEPSE lowers the price by about the amount shown. That is not a real loss.</p>
+    <div class="table-wrap" id="soon"></div>
+  </section>
+  <section class="card">
+    <h2>Announced, no date yet</h2>
+    <p class="sub">Announced in the last 12 months. The book closure day is not known yet.</p>
+    <div class="table-wrap" id="wait"></div>
+  </section>
+  <section class="card">
+    <h2>Right shares</h2>
+    <p class="sub">Right shares from the last 12 months and any still to come.</p>
+    <div class="table-wrap" id="right"></div>
+  </section>
+  <section class="card">
+    <h2>Dividend history of a stock</h2>
+    <div class="filters"><label>Stock<input id="sym" list="syms" autocomplete="off" placeholder="Type a symbol"></label><datalist id="syms"></datalist></div>
+    <p class="result" id="hres"></p>
+    <div class="table-wrap" id="hist"></div>
+  </section>
+</div>
+<script src="styles/common.js"></script>
+<script>
+(function () {
+  const { $, el, num, pct } = SP;
+  SP.header("Dividends and rights", "calendar.html");
+  Promise.all([SP.load("events.json"), SP.load("styles.json")]).then(([E, J]) => {
+    $("updated").textContent = "Events checked: " + SP.date(E.asof) + " · source: ShareSansar company pages";
+    const by = Object.fromEntries(J.stocks.map((x) => [x.s, x]));
+    const now = new Date(Date.now() + 5.75 * 36e5).toISOString().slice(0, 10), back = new Date(Date.now() - 365 * 864e5).toISOString().slice(0, 10);
+    const before = (d) => { const t = new Date(d + "T00:00Z"); do t.setUTCDate(t.getUTCDate() - 1); while ([0, 6].includes(t.getUTCDay())); return t.toISOString().slice(0, 10); };
+    const perc = (v) => (v ? num(v, 2).replace(/\.?0+$/, "") + "%" : "–");
+    const div = [], right = [];
+    Object.entries(E.ev).forEach(([s, l]) => l.forEach((r) => { const x = by[s] || {}, p = x.c;
+      if (r[1] === "D") div.push({ s, n: x.n || "", sec: x.sec || "", c: p, book: r[0], bonus: r[2], cash: r[3], ann: r[4], fy: r[5], yld: p && r[3] ? r[3] / p * 100 : null, after: p && r[2] ? p / (1 + r[2] / 100) : null, last: r[0] ? before(r[0]) : "" });
+      else { const m = String(r[2]).split(":").map(Number), k = m[0] > 0 && m[1] > 0 ? m[1] / m[0] : null; right.push({ s, n: x.n || "", sec: x.sec || "", c: p, book: r[0], ratio: r[2], k, price: r[3], open: r[4], close: r[5], after: p && k && r[0] >= now ? (p + k * r[3]) / (1 + k) : null }); } }));
+    const link = { k: "s", t: "Stock", l: 1, cell: (x) => el("a", { class: "sym", href: "chart.html?s=" + encodeURIComponent(x.s), title: x.n + " · open chart", style: "color:var(--blue);text-decoration:none" }, x.s) };
+    const d = (k, t) => ({ k, t, l: 1, get: (x) => x[k] || null, cell: (x) => SP.date(x[k]) });
+    const pay = [{ k: "bonus", t: "Bonus", cell: (x) => perc(x.bonus) }, { k: "cash", t: "Cash", tip: "Percent of the Rs 100 face value, before 5% tax", cell: (x) => perc(x.cash) }, { k: "c", t: "Price now", cell: (x) => num(x.c) },
+      { k: "yld", t: "Cash yield", tip: "Cash dividend against today's price", cell: (x) => (x.yld == null ? "–" : x.yld.toFixed(1) + "%") }, { k: "after", t: "Price after bonus", tip: "Today's price adjusted for the bonus shares", cell: (x) => num(x.after) }];
+    SP.table($("soon"), [link, d("last", "Last day to buy"), d("book", "Book closure"), ...pay, SP.secCol], { sort: ["book", 1], empty: "No book closure is planned right now." }).set(div.filter((x) => x.book && x.book > now));
+    SP.table($("wait"), [link, d("ann", "Announced"), ...pay, SP.secCol], { sort: ["ann", -1], empty: "Nothing is waiting for a date." }).set(div.filter((x) => !x.book && x.ann >= back));
+    SP.table($("right"), [link, { k: "ratio", t: "Ratio (held : right)", l: 1 }, { k: "price", t: "Issue price", cell: (x) => num(x.price, 0) }, d("book", "Book closure"), d("open", "Opens"), d("close", "Closes"), { k: "c", t: "Price now", cell: (x) => num(x.c) }, { k: "after", t: "Price after right", tip: "Only shown before the book closure", cell: (x) => num(x.after) }, SP.secCol], { sort: ["book", -1], empty: "No right shares in the last 12 months." }).set(right.filter((x) => (x.close || x.book) >= back));
+    $("syms").append(...Object.keys(E.ev).sort().map((s) => el("option", { value: s }, (by[s] || {}).n || "")));
+    const ht = SP.table($("hist"), [{ k: "fy", t: "Fiscal year", l: 1 }, { k: "bonus", t: "Bonus", cell: (x) => perc(x.bonus) }, { k: "cash", t: "Cash", cell: (x) => perc(x.cash) }, { k: "tot", t: "Total", get: (x) => x.bonus + x.cash, cell: (x) => perc(x.bonus + x.cash) }, d("ann", "Announced"), d("book", "Book closure")], { sort: ["fy", -1], empty: "No dividend found for this stock since 2015." });
+    function hist() {
+      const s = $("sym").value.trim().toUpperCase(); if (!E.ev[s]) { if (s && !Object.keys(E.ev).some((k) => k.startsWith(s))) $("hres").textContent = s + " has no dividend record."; return; }
+      const L = div.filter((x) => x.s === s), n = L.length; $("hres").textContent = s + ": " + n + (n === 1 ? " dividend" : " dividends") + " since 2015" + (n ? ", " + num(L.reduce((a, x) => a + x.bonus + x.cash, 0) / n, 1) + "% on average" : ""); ht.set(L);
+    }
+    $("sym").addEventListener("input", hist); $("sym").value = "NABIL"; hist();
+  });
+})();
+</script>
+</body>
+</html>
