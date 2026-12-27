@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Day summary · by Sagar</title>
+<link rel="stylesheet" href="styles/common.css">
+<style>
+#ad { display: flex; height: 14px; border-radius: 7px; overflow: hidden; margin: 14px 0 6px; } #ad i { display: block; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <section class="card">
+    <h2>The market at the close</h2>
+    <div class="tiles" id="nums"></div>
+    <div id="ad"></div><div id="adt" class="muted" style="font-size:13px"></div>
+  </section>
+  <section class="card">
+    <h2>Lists of the day</h2>
+    <p class="sub">Tap a box to see its stocks, then tap a stock for its chart.</p>
+    <div class="tiles" id="tiles"></div>
+    <div class="filters" id="filters"></div>
+  </section>
+  <div class="split">
+    <section class="card"><p class="result" id="result"></p><p class="sub" id="about"></p><div class="table-wrap" id="table"></div><div class="actions"><button class="btn" id="copy" type="button">Copy symbols</button></div></section>
+    <section class="card detail" id="detail"></section>
+  </div>
+</div>
+<script src="vendor/lightweight-charts.standalone.production.js"></script>
+<script src="styles/common.js"></script>
+<script>
+(function () {
+  const { $, el, num, pct } = SP;
+  SP.header("Day summary", "today.html");
+  const GOOD = ["Bullish engulfing", "Hammer", "Inverted hammer", "Full-body up"], BAD = ["Bearish engulfing", "Shooting star", "Hanging man", "Full-body down"];
+  const MEAN = { "Bullish engulfing": "a green candle that covers all of yesterday's red one", Hammer: "a long lower tail after a fall: buyers came back", "Inverted hammer": "a long upper tail after a fall: a first try by buyers", "Full-body up": "opened at the low and closed at the high",
+    "Bearish engulfing": "a red candle that covers all of yesterday's green one", "Shooting star": "a long upper tail after a rise: sellers came in", "Hanging man": "a long lower tail after a rise: first selling", "Full-body down": "opened at the high and closed at the low", Doji: "open and close almost the same: no winner", "Inside day": "today's range is inside yesterday's: tightening" };
+  SP.load("styles.json").then((J) => {
+    $("updated").textContent = "Market day: " + SP.date(J.date);
+    const S = J.stocks.filter((x) => x.last === J.date), L = J.market.line, c = L[L.length - 1][1], p = L[L.length - 2][1], up = S.filter((x) => x.chg > 0).length, dn = S.filter((x) => x.chg < 0).length, fl = S.length - up - dn;
+    const to = S.reduce((a, x) => a + x.to, 0), tile = (t, v, n, k) => el("div", { class: "tile" }, el("div", { class: "note" }, t), el("div", { class: "value " + (k || "") }, v), el("div", { class: "note" }, n));
+    const vUp = S.filter((x) => x.chg > 0).reduce((a, x) => a + x.to, 0);
+    $("nums").append(tile("NEPSE", num(c, 2), (c >= p ? "+" : "") + num(c - p, 2) + " points", SP.sign(c - p)), tile("Day change", pct((c / p - 1) * 100, 2), "from " + num(p, 2), SP.sign(c - p)), tile("Turnover", "Rs " + SP.rs(to), "company shares only"),
+      tile("Money in rising stocks", Math.round((100 * vUp) / to) + "%", "share of the day's turnover"), tile("52-week highs / lows", S.filter((x) => x.hi.includes(250)).length + " / " + S.filter((x) => x.lo.includes(250)).length, "stocks today"), tile("Near the daily limit", String(S.filter((x) => Math.abs(x.chg) >= 9.5).length), "moved 9.5% or more"));
+    [[up, "--teal"], [fl, "--border"], [dn, "--clay"]].forEach(([n, v]) => $("ad").append(el("i", { style: "width:" + (100 * n) / S.length + "%;background:var(" + v + ")" })));
+    $("adt").textContent = up + " stocks up, " + fl + " unchanged, " + dn + " down";
+    const V = {
+      gain: ["Top gainers", "biggest rise today", (x) => x.chg > 0, "chg", -1], lose: ["Top losers", "biggest fall today", (x) => x.chg < 0, "chg", 1],
+      to: ["Most turnover", "most money traded", (x) => x.to > 0, "to", -1], vol: ["Unusual volume", "2× their average or more", (x) => x.vx >= 2, "vx", -1],
+      hi: ["52-week highs", "new high today", (x) => x.hi.includes(250), "rs", -1], lo: ["52-week lows", "new low today", (x) => x.lo.includes(250), "chg", 1],
+      good: ["Bullish candles", "hammer, engulfing, full body", (x) => GOOD.includes(x.cdl), "rs", -1], bad: ["Bearish candles", "shooting star, engulfing, full body", (x) => BAD.includes(x.cdl), "rs", -1],
+      tight: ["Tight 5 days", "closes within 2%, RS 70+", (x) => x.tight <= 2 && x.rs >= 70, "tight", 1],
+    }, TOP = { gain: 30, lose: 30, to: 30 };
+    let view = "gain";
+    const pass = SP.filters($("filters"), S, () => draw());
+    const tb = SP.table($("table"), [...SP.stockCols, { k: "to", t: "Turnover", cell: (x) => SP.rs(x.to) }, { k: "v", t: "Volume", cell: (x) => num(x.v, 0) }, { k: "vx", t: "Vol vs avg", tip: "Against its 50-day average", cell: (x) => (x.vx == null ? "–" : x.vx.toFixed(1) + "×") },
+      { k: "cdl", t: "Candle", l: 1, cell: (x) => x.cdl || "–" }, { k: "tight", t: "5-day range", tip: "Highest to lowest close of the last 5 days", cell: (x) => (x.tight == null ? "–" : x.tight.toFixed(1) + "%") }, { k: "rs", t: "RS" }, { k: "fh", t: "From 52W high", cell: (x) => pct(x.fh) }, SP.secCol],
+      { sort: ["chg", -1], pick: show, none: () => $("detail").replaceChildren(el("p", { class: "empty" }, "Pick a stock to see its chart.")) });
+    function show(x) {
+      SP.detail($("detail"), x, { mas: [[20, "#FF9800"], [50, "#4CAF50"], [200, "#9C27B0"]], bars: 120 }, x.cdl && el("p", {}, el("b", {}, x.cdl), ": " + MEAN[x.cdl] + "."),
+        SP.checks([["Open", null, num(x.ohl[0])], ["High", null, num(x.ohl[1])], ["Low", null, num(x.ohl[2])], ["Close", null, num(x.c)], ["1 week", x.ret["5"] > 0, pct(x.ret["5"])], ["1 month", x.ret["20"] > 0, pct(x.ret["20"])], ["3 months", x.ret["60"] > 0, pct(x.ret["60"])], ["1 year", x.ret["250"] > 0, pct(x.ret["250"])]]));
+    }
+    function draw() {
+      const A = S.filter(pass);
+      $("tiles").replaceChildren(...Object.entries(V).map(([k, [t, note, f]]) => el("button", { type: "button", class: "tile", "aria-pressed": String(k === view), onclick: () => { view = k; tb.sort(V[k][3], V[k][4]); draw(); } }, el("div", { class: "value" }, String(A.filter(f).length)), el("div", { class: "label" }, t), el("div", { class: "note" }, note))));
+      const [t, , f, k, d] = V[view]; let rows = A.filter(f).sort((a, b) => (a[k] - b[k]) * d); const n = rows.length; if (TOP[view]) rows = rows.slice(0, TOP[view]);
+      $("result").textContent = t + (n > rows.length ? ": top " + rows.length + " of " + n : ": " + n + (n === 1 ? " stock" : " stocks"));
+      $("about").textContent = view === "good" || view === "bad" ? "A single candle is a weak signal. Use it only with the trend and the level it appears at." : "";
+      $("copy").disabled = !rows.length; tb.set(rows);
+    }
+    $("copy").addEventListener("click", () => SP.copy(tb.rows()));
+    draw();
+  });
+})();
+</script>
+</body>
+</html>
