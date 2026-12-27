@@ -17,13 +17,10 @@ KR_MARKET = '''/*MARKET*/
   /*END MARKET*/'''
 
 REPLACE = [
-    ('<span class="markets jl"><a href="journal.html">Journal</a><a href="chart.html">Chart</a><a href="minervini.html">Styles</a></span>',
-     '<span class="markets jl"><a href="chart.html">Chart</a></span>'),
+    ('href="styles/site.css"', 'href="../styles/site.css"'),
+    ('src="styles/shell.js"', 'src="../styles/shell.js"'),
     ("<title>NEPSE Market Breadth · by Sagar</title>", "<title>KRX Market Breadth · by Sagar</title>"),
-    ("<h1>NEPSE Market Breadth <span", "<h1>KRX Market Breadth <span"),
-    ('<span class="markets"><a href="./" aria-current="page">Nepal</a><a href="kr/">KRX</a></span>',
-     '<span class="markets"><a href="../">Nepal</a><a href="./" aria-current="page">KRX</a></span>'),
-    ('<span class="markets"><a href="scan.html">Scanner →</a></span>', '<span class="markets"><a href="scan.html">Scanner →</a></span>'),
+    ("<h1>NEPSE Market Breadth</h1>", "<h1>KRX Market Breadth</h1>"),
     ('href="data/breadth.csv"', 'href="../data/kr/breadth.csv"'),
     ("Normal company shares only (no mutual funds, debentures or promoter shares).",
      "The 1,000 most-traded KOSPI and KOSDAQ common stocks (no ETFs, preferred shares or SPACs). Turnover is the KOSPI + KOSDAQ value traded."),
@@ -70,10 +67,9 @@ KR_SCAN_MARKET = '''/*MARKET*/
 out = re.sub(r"/\*MARKET\*/.*?/\*END MARKET\*/", lambda m: KR_SCAN_MARKET, scan, count=1, flags=re.S)
 for a, b in [
     ("<title>NEPSE Scanner · by Sagar</title>", "<title>KRX Scanner · by Sagar</title>"),
-    ("<h1>NEPSE Scanner <span", "<h1>KRX Scanner <span"),
-    ('<a href="journal.html">Journal</a><a href="chart.html">Chart</a><a href="minervini.html">Styles</a></span></h1>', '<a href="chart.html">Chart</a></span></h1>'),
-    ('<a href="scan.html" aria-current="page">Nepal</a><a href="kr/scan.html">KRX</a>',
-     '<a href="../scan.html">Nepal</a><a href="scan.html" aria-current="page">KRX</a>'),
+    ("<h1>NEPSE Scanner</h1>", "<h1>KRX Scanner</h1>"),
+    ('href="styles/site.css"', 'href="../styles/site.css"'),
+    ('src="styles/shell.js"', 'src="../styles/shell.js"'),
     ("Highs use the day's intraday high, adjusted for bonus shares.", "Highs use the day's intraday high. The 1,000 most-traded KOSPI and KOSDAQ stocks; every scan keeps only stocks with a 50-day average volume of at least 100,000 shares."),
 ]:
     assert a in out, "scan: not found " + a[:50]

@@ -295,14 +295,14 @@ footer { margin-top: 26px; font-size: 12px; color: var(--text-muted); text-align
   .strip-label { font-size: 11px; }
 }
 </style>
+<link rel="stylesheet" href="../styles/site.css">
 </head>
 <body>
+<script src="../styles/shell.js"></script>
 <div class="wrap">
   <header>
     <div class="brand">
-      <h1>KRX Market Breadth <span class="by">· by Sagar</span>
-        <span class="markets"><a href="../">Nepal</a><a href="./" aria-current="page">KRX</a></span>
-        <span class="markets"><a href="scan.html">Scanner →</a></span><span class="markets jl"><a href="chart.html">Chart</a></span></h1>
+      <h1>KRX Market Breadth</h1>
       <p id="updated">Loading data…</p>
     </div>
     <div class="hdr-btns">
@@ -324,8 +324,14 @@ footer { margin-top: 26px; font-size: 12px; color: var(--text-muted); text-align
   <button class="jfab" id="jfab" type="button" aria-controls="jump" aria-expanded="false">⇣ Jump to</button>
 
   <section class="card headline" id="headline">
-    <span class="word" id="word">…</span>
-    <p id="summary"></p>
+    <div class="verdict">
+      <div><span class="word" id="word">…</span><p id="summary"></p></div>
+      <div id="crowd-box" hidden>
+        <div class="crowd-top"><b>Every stock, one square</b><div class="crowd-seg" id="crowd-seg" role="group" aria-label="Colour the squares by"></div></div>
+        <div class="crowd" id="crowd"></div>
+        <div class="crowd-say" id="crowd-say"></div>
+      </div>
+    </div>
     <div class="rh" id="read-hist">
       <div class="rh-top"><b>How the read has changed</b><div class="controls" id="rh-ranges"></div></div>
       <div class="rh-bar" id="rh-bar" role="img" aria-label="Market read for each session"></div>
@@ -619,11 +625,11 @@ footer { margin-top: 26px; font-size: 12px; color: var(--text-muted); text-align
     return 0.4 * (d.p50 * 100 - 50) / 50 + 0.3 * clip1((d.net1m || 0) / (0.08 * n)) + 0.3 * clip1((d.net6m || 0) / (0.04 * n));
   }
   function readOf(d) { const sc = readScore(d); if (sc == null) return null; const k = READS.findIndex((r) => sc > r[1]); return k; }
-  function mood(d) { const k = readOf(d); return k == null ? ["…", "--text-muted"] : [READS[k][0].toUpperCase(), READS[k][2]()]; }
+  function mood(d) { const k = readOf(d); return k == null ? ["…", "#C9D7E6"] : [READS[k][0], ["#2FCBA4", "#7FD9C2", "#FFC14D", "#FF9AA2", "#FF5D6A"][k]]; } // colours for the navy panel
   function renderHeadline(d) {
     const [word, v] = mood(d);
     const w = document.getElementById("word");
-    w.textContent = word; w.style.background = soften(v.startsWith("--") ? css(v) : v); w.style.color = inkFor(w.style.background);
+    w.textContent = word; w.style.color = v;
     let text = Math.round(d.p50 * 100) + "% of stocks sit above their 50-day average and " + Math.round(d.p20 * 100) + "% above their 20-day. " +
       d.hi1m + " stocks hit a one-month high against " + d.lo1m + " one-month lows, and " +
       d.hi6m + " reached six-month highs against " + d.lo6m + " lows.";
@@ -644,6 +650,39 @@ footer { margin-top: 26px; font-size: 12px; color: var(--text-muted); text-align
     if (M.indices && state.indices && M.indexB) text += vsLine(M.indexB, state.indices.filter((r) => r.b != null).map((r) => ({ date: r.date, v: r.b })));
     document.getElementById("summary").textContent = text;
     renderReadHistory();
+  }
+
+  // Every stock as one square, strongest first; hover to read it, click to open its chart
+  const CROWD = [
+    ["50-day", (x) => (x.a50 == null ? null : x.a50 ? 1 : -1), (n, t) => n + " of " + t + " are above their 50-day average"],
+    ["20-day", (x) => (x.a20 == null ? null : x.a20 ? 1 : -1), (n, t) => n + " of " + t + " are above their 20-day average"],
+    ["Today", (x) => x.chg, (n, t) => n + " of " + t + " rose today"],
+  ];
+  function renderCrowd() {
+    const mode = state.crowd || 0, [, val, say] = CROWD[mode];
+    const seg = document.getElementById("crowd-seg"), box = document.getElementById("crowd"), line = document.getElementById("crowd-say");
+    document.getElementById("crowd-box").hidden = false;
+    seg.textContent = "";
+    CROWD.forEach(([name], i) => {
+      const b = el("button", { type: "button", "aria-pressed": String(i === mode) }, name);
+      b.addEventListener("click", () => { state.crowd = i; renderCrowd(); seg.children[i].focus(); });
+      seg.appendChild(b);
+    });
+    const list = state.stocks.filter((x) => val(x) != null).sort((a, b) => val(b) - val(a) || (b.ret[20] || 0) - (a.ret[20] || 0));
+    const many = list.length > 500;
+    box.style.setProperty("--sq", many ? "8px" : "15px"); box.style.setProperty("--sg", many ? "2px" : "3px");
+    const first = !box.children.length;
+    box.textContent = "";
+    list.forEach((x, i) => {
+      const v = val(x), a = el("a", { href: M.chart(x), tabindex: "-1", "aria-hidden": "true" });
+      if (v) a.style.background = "color-mix(in srgb, var(--" + (v > 0 ? "up" : "down") + ") " + (mode === 2 ? Math.round(Math.min(100, 40 + Math.abs(v) * 15)) : 100) + "%, var(--flat))";
+      if (first) a.style.animationDelay = Math.round((i / list.length) * 500) + "ms"; else a.style.animation = "none";
+      a._x = x; box.appendChild(a);
+    });
+    const rest = say(list.filter((x) => val(x) > 0).length, list.length);
+    line.textContent = rest;
+    box.onpointerover = (e) => { const x = e.target._x; if (!x) return; line.textContent = ""; line.appendChild(el("b", null, M.label(x))); line.appendChild(document.createTextNode("  " + signed(x.chg, 2) + "% today, " + x.sec)); };
+    box.onpointerleave = () => { line.textContent = rest; };
   }
 
   function renderReadHistory() {
@@ -708,9 +747,8 @@ footer { margin-top: 26px; font-size: 12px; color: var(--text-muted); text-align
   function renderTick(d) {
     const box = document.getElementById("tick"); box.textContent = "";
     const item = (name, chg, extra) => {
-      const sp = el("span"); sp.appendChild(document.createTextNode(name + " "));
-      const b = el("b", { class: chg > 0 ? "up" : chg < 0 ? "dn" : "" }, signed(chg, 2) + "%"); sp.appendChild(b);
-      sp.appendChild(document.createTextNode(" today" + (extra ? " · " + extra : ""))); box.appendChild(sp);
+      const sp = el("span", null, name), b = el("b", null, extra);
+      b.appendChild(el("em", { class: chg > 0 ? "up" : chg < 0 ? "dn" : "" }, signed(chg, 2) + "%")); sp.appendChild(b); box.appendChild(sp);
     };
     const fmtN = (v) => v.toLocaleString(M.locale || "en-IN", { maximumFractionDigits: 2 });
     if (d.nepse != null && d.close != null && d.close - d.nepse) item(M.index, (d.nepse / (d.close - d.nepse)) * 100, fmtN(d.close));
@@ -1122,7 +1160,7 @@ footer { margin-top: 26px; font-size: 12px; color: var(--text-muted); text-align
   }
   function bySector(list) { const g = {}; list.forEach((x) => (g[x.sec] = g[x.sec] || []).push(x)); return g; }
 
-  function renderStockSections() {
+  function renderStockSections() { renderCrowd();
     const st = state.stocks;
     // where new highs cluster
     const g = bySector(st);
