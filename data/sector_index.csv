@@ -1,0 +1,2773 @@
+date,sector,close
+2025-12-22,Commercial Banks,1341.46
+2025-12-22,Development Banks,5363.69
+2025-12-22,Finance,2269.12
+2025-12-22,Hotels And Tourism,6768.76
+2025-12-22,Hydro Power,3292.9
+2025-12-22,Investment,100.9
+2025-12-22,Life Insurance,12936.56
+2025-12-22,Manufacturing And Processing,8256.3
+2025-12-22,Microfinance,4844.99
+2025-12-22,Non Life Insurance,10718.77
+2025-12-22,Others,2293.95
+2025-12-22,Tradings,3773.32
+2025-12-23,Commercial Banks,1342.84
+2025-12-23,Development Banks,5354.74
+2025-12-23,Finance,2273.66
+2025-12-23,Hotels And Tourism,6776.18
+2025-12-23,Hydro Power,3302.68
+2025-12-23,Investment,100.55
+2025-12-23,Life Insurance,12834.4
+2025-12-23,Manufacturing And Processing,8277.12
+2025-12-23,Microfinance,4853.4
+2025-12-23,Non Life Insurance,10701.32
+2025-12-23,Others,2323.43
+2025-12-23,Tradings,3773.09
+2025-12-24,Commercial Banks,1349.94
+2025-12-24,Development Banks,5308.77
+2025-12-24,Finance,2260.93
+2025-12-24,Hotels And Tourism,6801.23
+2025-12-24,Hydro Power,3292.94
+2025-12-24,Investment,100.5
+2025-12-24,Life Insurance,12824.59
+2025-12-24,Manufacturing And Processing,8286.66
+2025-12-24,Microfinance,4845.58
+2025-12-24,Non Life Insurance,10794.83
+2025-12-24,Others,2316.89
+2025-12-24,Tradings,3783.38
+2025-12-28,Commercial Banks,1372.47
+2025-12-28,Development Banks,5430.33
+2025-12-28,Finance,2322.11
+2025-12-28,Hotels And Tourism,6895.56
+2025-12-28,Hydro Power,3357.97
+2025-12-28,Investment,102.51
+2025-12-28,Life Insurance,13071.76
+2025-12-28,Manufacturing And Processing,8443.46
+2025-12-28,Microfinance,4912.91
+2025-12-28,Non Life Insurance,10978.68
+2025-12-28,Others,2376.14
+2025-12-28,Tradings,3810.95
+2025-12-29,Commercial Banks,1367.16
+2025-12-29,Development Banks,5466.97
+2025-12-29,Finance,2321.03
+2025-12-29,Hotels And Tourism,6887.15
+2025-12-29,Hydro Power,3331.65
+2025-12-29,Investment,102.28
+2025-12-29,Life Insurance,12959.61
+2025-12-29,Manufacturing And Processing,8442.31
+2025-12-29,Microfinance,4908.72
+2025-12-29,Non Life Insurance,10953.56
+2025-12-29,Others,2360.26
+2025-12-29,Tradings,3786.75
+2025-12-31,Commercial Banks,1370.63
+2025-12-31,Development Banks,5491.68
+2025-12-31,Finance,2322.58
+2025-12-31,Hotels And Tourism,6950.92
+2025-12-31,Hydro Power,3339.43
+2025-12-31,Investment,102.49
+2025-12-31,Life Insurance,13028.85
+2025-12-31,Manufacturing And Processing,8578.68
+2025-12-31,Microfinance,4924.62
+2025-12-31,Non Life Insurance,10994.86
+2025-12-31,Others,2368.44
+2025-12-31,Tradings,3799.52
+2026-01-01,Commercial Banks,1361.87
+2026-01-01,Development Banks,5465.73
+2026-01-01,Finance,2305.2
+2026-01-01,Hotels And Tourism,6916.82
+2026-01-01,Hydro Power,3329.15
+2026-01-01,Investment,101.87
+2026-01-01,Life Insurance,12927.06
+2026-01-01,Manufacturing And Processing,8542.8
+2026-01-01,Microfinance,4904.59
+2026-01-01,Non Life Insurance,10973.65
+2026-01-01,Others,2368.71
+2026-01-01,Tradings,3758.02
+2026-01-04,Commercial Banks,1359.93
+2026-01-04,Development Banks,5421.57
+2026-01-04,Finance,2302.2
+2026-01-04,Hotels And Tourism,6960.2
+2026-01-04,Hydro Power,3312.57
+2026-01-04,Investment,101.53
+2026-01-04,Life Insurance,12813.11
+2026-01-04,Manufacturing And Processing,8631.91
+2026-01-04,Microfinance,4888.78
+2026-01-04,Non Life Insurance,10879.21
+2026-01-04,Others,2328.6
+2026-01-04,Tradings,3770.95
+2026-01-05,Commercial Banks,1369.15
+2026-01-05,Development Banks,5567.95
+2026-01-05,Finance,2321.52
+2026-01-05,Hotels And Tourism,7136.34
+2026-01-05,Hydro Power,3360.38
+2026-01-05,Investment,102.81
+2026-01-05,Life Insurance,12876.94
+2026-01-05,Manufacturing And Processing,8895.26
+2026-01-05,Microfinance,4914.75
+2026-01-05,Non Life Insurance,10942.25
+2026-01-05,Others,2345.73
+2026-01-05,Tradings,3779.38
+2026-01-06,Commercial Banks,1375.14
+2026-01-06,Development Banks,5612.37
+2026-01-06,Finance,2388.16
+2026-01-06,Hotels And Tourism,7119.62
+2026-01-06,Hydro Power,3365.15
+2026-01-06,Investment,103.15
+2026-01-06,Life Insurance,12882.53
+2026-01-06,Manufacturing And Processing,8849.22
+2026-01-06,Microfinance,4955.95
+2026-01-06,Non Life Insurance,10950.42
+2026-01-06,Others,2363.9
+2026-01-06,Tradings,3799.88
+2026-01-07,Commercial Banks,1371.75
+2026-01-07,Development Banks,5564.95
+2026-01-07,Finance,2393.23
+2026-01-07,Hotels And Tourism,7019.96
+2026-01-07,Hydro Power,3338.35
+2026-01-07,Investment,102.58
+2026-01-07,Life Insurance,12872.53
+2026-01-07,Manufacturing And Processing,8745.97
+2026-01-07,Microfinance,4935.83
+2026-01-07,Non Life Insurance,10884.72
+2026-01-07,Others,2351.21
+2026-01-07,Tradings,3800.12
+2026-01-08,Commercial Banks,1375.98
+2026-01-08,Development Banks,5575.07
+2026-01-08,Finance,2382.65
+2026-01-08,Hotels And Tourism,7048.58
+2026-01-08,Hydro Power,3349.06
+2026-01-08,Investment,102.36
+2026-01-08,Life Insurance,12915.3
+2026-01-08,Manufacturing And Processing,8789.5
+2026-01-08,Microfinance,4933.63
+2026-01-08,Non Life Insurance,10914.03
+2026-01-08,Others,2349.5
+2026-01-08,Tradings,3791.75
+2026-01-12,Commercial Banks,1372.5
+2026-01-12,Development Banks,5576.54
+2026-01-12,Finance,2369.88
+2026-01-12,Hotels And Tourism,7056.02
+2026-01-12,Hydro Power,3345.25
+2026-01-12,Investment,101.92
+2026-01-12,Life Insurance,12891.01
+2026-01-12,Manufacturing And Processing,8879.56
+2026-01-12,Microfinance,4900.85
+2026-01-12,Non Life Insurance,10898.34
+2026-01-12,Others,2342.55
+2026-01-12,Tradings,3747.66
+2026-01-13,Commercial Banks,1370.56
+2026-01-13,Development Banks,5576.95
+2026-01-13,Finance,2362.82
+2026-01-13,Hotels And Tourism,7021.91
+2026-01-13,Hydro Power,3379.49
+2026-01-13,Investment,101.97
+2026-01-13,Life Insurance,12868.9
+2026-01-13,Manufacturing And Processing,8858.35
+2026-01-13,Microfinance,4890.92
+2026-01-13,Non Life Insurance,10906.59
+2026-01-13,Others,2360.9
+2026-01-13,Tradings,3784.46
+2026-01-14,Commercial Banks,1369.44
+2026-01-14,Development Banks,5577.85
+2026-01-14,Finance,2423.26
+2026-01-14,Hotels And Tourism,7044.37
+2026-01-14,Hydro Power,3382.09
+2026-01-14,Investment,102.09
+2026-01-14,Life Insurance,12867.38
+2026-01-14,Manufacturing And Processing,8821.31
+2026-01-14,Microfinance,4888.18
+2026-01-14,Non Life Insurance,10949.02
+2026-01-14,Others,2357.74
+2026-01-14,Tradings,3810.0
+2026-01-18,Commercial Banks,1381.11
+2026-01-18,Development Banks,5747.37
+2026-01-18,Finance,2562.15
+2026-01-18,Hotels And Tourism,7187.02
+2026-01-18,Hydro Power,3405.86
+2026-01-18,Investment,103.05
+2026-01-18,Life Insurance,13029.39
+2026-01-18,Manufacturing And Processing,9035.1
+2026-01-18,Microfinance,4952.24
+2026-01-18,Non Life Insurance,11024.53
+2026-01-18,Others,2368.42
+2026-01-18,Tradings,3830.58
+2026-01-20,Commercial Banks,1398.26
+2026-01-20,Development Banks,5831.09
+2026-01-20,Finance,2587.14
+2026-01-20,Hotels And Tourism,7428.58
+2026-01-20,Hydro Power,3466.47
+2026-01-20,Investment,105.67
+2026-01-20,Life Insurance,13272.53
+2026-01-20,Manufacturing And Processing,9161.76
+2026-01-20,Microfinance,5028.84
+2026-01-20,Non Life Insurance,11206.56
+2026-01-20,Others,2402.67
+2026-01-20,Tradings,3845.09
+2026-01-21,Commercial Banks,1396.0
+2026-01-21,Development Banks,5796.46
+2026-01-21,Finance,2543.86
+2026-01-21,Hotels And Tourism,7288.25
+2026-01-21,Hydro Power,3465.31
+2026-01-21,Investment,104.99
+2026-01-21,Life Insurance,13224.64
+2026-01-21,Manufacturing And Processing,9118.78
+2026-01-21,Microfinance,5016.07
+2026-01-21,Non Life Insurance,11172.87
+2026-01-21,Others,2409.02
+2026-01-21,Tradings,3792.69
+2026-01-22,Commercial Banks,1391.66
+2026-01-22,Development Banks,5884.12
+2026-01-22,Finance,2604.46
+2026-01-22,Hotels And Tourism,7380.1
+2026-01-22,Hydro Power,3495.44
+2026-01-22,Investment,105.09
+2026-01-22,Life Insurance,13228.57
+2026-01-22,Manufacturing And Processing,9241.91
+2026-01-22,Microfinance,5034.43
+2026-01-22,Non Life Insurance,11199.63
+2026-01-22,Others,2417.92
+2026-01-22,Tradings,3748.37
+2026-01-25,Commercial Banks,1416.57
+2026-01-25,Development Banks,5983.21
+2026-01-25,Finance,2649.75
+2026-01-25,Hotels And Tourism,7627.36
+2026-01-25,Hydro Power,3591.43
+2026-01-25,Investment,108.08
+2026-01-25,Life Insurance,13497.25
+2026-01-25,Manufacturing And Processing,9517.2
+2026-01-25,Microfinance,5115.54
+2026-01-25,Non Life Insurance,11420.39
+2026-01-25,Others,2455.89
+2026-01-25,Tradings,3805.31
+2026-01-26,Commercial Banks,1414.21
+2026-01-26,Development Banks,5979.42
+2026-01-26,Finance,2637.61
+2026-01-26,Hotels And Tourism,7755.05
+2026-01-26,Hydro Power,3602.47
+2026-01-26,Investment,107.48
+2026-01-26,Life Insurance,13425.38
+2026-01-26,Manufacturing And Processing,9556.15
+2026-01-26,Microfinance,5089.99
+2026-01-26,Non Life Insurance,11401.06
+2026-01-26,Others,2443.53
+2026-01-26,Tradings,3804.52
+2026-01-27,Commercial Banks,1393.12
+2026-01-27,Development Banks,5919.44
+2026-01-27,Finance,2573.66
+2026-01-27,Hotels And Tourism,7614.36
+2026-01-27,Hydro Power,3551.66
+2026-01-27,Investment,105.65
+2026-01-27,Life Insurance,13175.72
+2026-01-27,Manufacturing And Processing,9422.15
+2026-01-27,Microfinance,5016.85
+2026-01-27,Non Life Insurance,11201.64
+2026-01-27,Others,2395.3
+2026-01-27,Tradings,3784.92
+2026-01-28,Commercial Banks,1391.62
+2026-01-28,Development Banks,5928.59
+2026-01-28,Finance,2607.97
+2026-01-28,Hotels And Tourism,7621.3
+2026-01-28,Hydro Power,3584.16
+2026-01-28,Investment,105.45
+2026-01-28,Life Insurance,13163.77
+2026-01-28,Manufacturing And Processing,9460.89
+2026-01-28,Microfinance,5010.31
+2026-01-28,Non Life Insurance,11193.08
+2026-01-28,Others,2402.71
+2026-01-28,Tradings,3793.4
+2026-01-29,Commercial Banks,1385.04
+2026-01-29,Development Banks,5796.25
+2026-01-29,Finance,2562.13
+2026-01-29,Hotels And Tourism,7522.36
+2026-01-29,Hydro Power,3597.94
+2026-01-29,Investment,105.54
+2026-01-29,Life Insurance,13079.68
+2026-01-29,Manufacturing And Processing,9259.8
+2026-01-29,Microfinance,4980.04
+2026-01-29,Non Life Insurance,11109.92
+2026-01-29,Others,2375.68
+2026-01-29,Tradings,3786.59
+2026-02-01,Commercial Banks,1379.17
+2026-02-01,Development Banks,5752.7
+2026-02-01,Finance,2550.82
+2026-02-01,Hotels And Tourism,7390.05
+2026-02-01,Hydro Power,3548.77
+2026-02-01,Investment,104.52
+2026-02-01,Life Insurance,13011.38
+2026-02-01,Manufacturing And Processing,9188.75
+2026-02-01,Microfinance,4951.64
+2026-02-01,Non Life Insurance,11039.39
+2026-02-01,Others,2353.78
+2026-02-01,Tradings,3807.52
+2026-02-02,Commercial Banks,1377.81
+2026-02-02,Development Banks,5794.56
+2026-02-02,Finance,2527.98
+2026-02-02,Hotels And Tourism,7521.28
+2026-02-02,Hydro Power,3543.92
+2026-02-02,Investment,104.31
+2026-02-02,Life Insurance,12965.17
+2026-02-02,Manufacturing And Processing,9322.36
+2026-02-02,Microfinance,4943.54
+2026-02-02,Non Life Insurance,11061.2
+2026-02-02,Others,2347.7
+2026-02-02,Tradings,3808.38
+2026-02-03,Commercial Banks,1369.07
+2026-02-03,Development Banks,5758.83
+2026-02-03,Finance,2500.31
+2026-02-03,Hotels And Tourism,7656.03
+2026-02-03,Hydro Power,3509.53
+2026-02-03,Investment,103.77
+2026-02-03,Life Insurance,12915.59
+2026-02-03,Manufacturing And Processing,9356.93
+2026-02-03,Microfinance,4922.64
+2026-02-03,Non Life Insurance,11021.75
+2026-02-03,Others,2334.53
+2026-02-03,Tradings,3790.66
+2026-02-04,Commercial Banks,1364.51
+2026-02-04,Development Banks,5764.9
+2026-02-04,Finance,2523.65
+2026-02-04,Hotels And Tourism,7670.11
+2026-02-04,Hydro Power,3522.93
+2026-02-04,Investment,103.86
+2026-02-04,Life Insurance,12898.39
+2026-02-04,Manufacturing And Processing,9307.28
+2026-02-04,Microfinance,4907.5
+2026-02-04,Non Life Insurance,11036.94
+2026-02-04,Others,2327.28
+2026-02-04,Tradings,3809.58
+2026-02-05,Commercial Banks,1372.22
+2026-02-05,Development Banks,5818.69
+2026-02-05,Finance,2535.82
+2026-02-05,Hotels And Tourism,7687.19
+2026-02-05,Hydro Power,3581.43
+2026-02-05,Investment,105.14
+2026-02-05,Life Insurance,13042.24
+2026-02-05,Manufacturing And Processing,9376.49
+2026-02-05,Microfinance,4937.05
+2026-02-05,Non Life Insurance,11255.86
+2026-02-05,Others,2373.57
+2026-02-05,Tradings,3791.06
+2026-02-08,Commercial Banks,1370.41
+2026-02-08,Development Banks,5764.6
+2026-02-08,Finance,2535.4
+2026-02-08,Hotels And Tourism,7522.74
+2026-02-08,Hydro Power,3570.32
+2026-02-08,Investment,105.24
+2026-02-08,Life Insurance,12949.09
+2026-02-08,Manufacturing And Processing,9267.69
+2026-02-08,Microfinance,4926.4
+2026-02-08,Non Life Insurance,11224.15
+2026-02-08,Others,2384.56
+2026-02-08,Tradings,3741.72
+2026-02-09,Commercial Banks,1359.81
+2026-02-09,Development Banks,5685.52
+2026-02-09,Finance,2477.26
+2026-02-09,Hotels And Tourism,7418.54
+2026-02-09,Hydro Power,3550.71
+2026-02-09,Investment,104.28
+2026-02-09,Life Insurance,12823.67
+2026-02-09,Manufacturing And Processing,9153.48
+2026-02-09,Microfinance,4896.34
+2026-02-09,Non Life Insurance,11064.97
+2026-02-09,Others,2337.8
+2026-02-09,Tradings,3750.73
+2026-02-10,Commercial Banks,1358.48
+2026-02-10,Development Banks,5619.84
+2026-02-10,Finance,2454.55
+2026-02-10,Hotels And Tourism,7382.88
+2026-02-10,Hydro Power,3541.65
+2026-02-10,Investment,103.72
+2026-02-10,Life Insurance,12725.23
+2026-02-10,Manufacturing And Processing,9093.78
+2026-02-10,Microfinance,4872.16
+2026-02-10,Non Life Insurance,10996.4
+2026-02-10,Others,2329.56
+2026-02-10,Tradings,3770.43
+2026-02-11,Commercial Banks,1359.97
+2026-02-11,Development Banks,5629.97
+2026-02-11,Finance,2448.19
+2026-02-11,Hotels And Tourism,7335.8
+2026-02-11,Hydro Power,3558.4
+2026-02-11,Investment,103.79
+2026-02-11,Life Insurance,12695.91
+2026-02-11,Manufacturing And Processing,9051.22
+2026-02-11,Microfinance,4868.83
+2026-02-11,Non Life Insurance,11006.06
+2026-02-11,Others,2323.8
+2026-02-11,Tradings,3761.66
+2026-02-12,Commercial Banks,1364.72
+2026-02-12,Development Banks,5696.77
+2026-02-12,Finance,2456.78
+2026-02-12,Hotels And Tourism,7214.45
+2026-02-12,Hydro Power,3593.05
+2026-02-12,Investment,104.45
+2026-02-12,Life Insurance,12759.14
+2026-02-12,Manufacturing And Processing,9106.27
+2026-02-12,Microfinance,4868.13
+2026-02-12,Non Life Insurance,10989.78
+2026-02-12,Others,2317.58
+2026-02-12,Tradings,3758.09
+2026-02-16,Commercial Banks,1363.96
+2026-02-16,Development Banks,5670.1
+2026-02-16,Finance,2470.57
+2026-02-16,Hotels And Tourism,7246.09
+2026-02-16,Hydro Power,3556.32
+2026-02-16,Investment,103.81
+2026-02-16,Life Insurance,12701.08
+2026-02-16,Manufacturing And Processing,9151.1
+2026-02-16,Microfinance,4856.71
+2026-02-16,Non Life Insurance,10938.65
+2026-02-16,Others,2315.85
+2026-02-16,Tradings,3732.52
+2026-02-17,Commercial Banks,1357.79
+2026-02-17,Development Banks,5602.74
+2026-02-17,Finance,2418.23
+2026-02-17,Hotels And Tourism,7159.34
+2026-02-17,Hydro Power,3498.17
+2026-02-17,Investment,103.3
+2026-02-17,Life Insurance,12601.61
+2026-02-17,Manufacturing And Processing,9083.84
+2026-02-17,Microfinance,4832.27
+2026-02-17,Non Life Insurance,10856.3
+2026-02-17,Others,2302.38
+2026-02-17,Tradings,3740.89
+2026-02-22,Commercial Banks,1350.64
+2026-02-22,Development Banks,5523.64
+2026-02-22,Finance,2404.68
+2026-02-22,Hotels And Tourism,7080.86
+2026-02-22,Hydro Power,3434.63
+2026-02-22,Investment,102.33
+2026-02-22,Life Insurance,12509.01
+2026-02-22,Manufacturing And Processing,8990.8
+2026-02-22,Microfinance,4809.0
+2026-02-22,Non Life Insurance,10810.1
+2026-02-22,Others,2282.8
+2026-02-22,Tradings,3605.6
+2026-02-23,Commercial Banks,1354.56
+2026-02-23,Development Banks,5573.88
+2026-02-23,Finance,2418.25
+2026-02-23,Hotels And Tourism,7055.69
+2026-02-23,Hydro Power,3426.57
+2026-02-23,Investment,102.71
+2026-02-23,Life Insurance,12518.07
+2026-02-23,Manufacturing And Processing,8984.69
+2026-02-23,Microfinance,4805.62
+2026-02-23,Non Life Insurance,10785.5
+2026-02-23,Others,2284.67
+2026-02-23,Tradings,3604.51
+2026-02-24,Commercial Banks,1358.68
+2026-02-24,Development Banks,5636.17
+2026-02-24,Finance,2433.79
+2026-02-24,Hotels And Tourism,7201.95
+2026-02-24,Hydro Power,3470.25
+2026-02-24,Investment,103.34
+2026-02-24,Life Insurance,12606.93
+2026-02-24,Manufacturing And Processing,9143.0
+2026-02-24,Microfinance,4843.6
+2026-02-24,Non Life Insurance,10841.87
+2026-02-24,Others,2292.3
+2026-02-24,Tradings,3658.23
+2026-02-25,Commercial Banks,1361.79
+2026-02-25,Development Banks,5648.16
+2026-02-25,Finance,2426.97
+2026-02-25,Hotels And Tourism,7236.1
+2026-02-25,Hydro Power,3483.85
+2026-02-25,Investment,103.68
+2026-02-25,Life Insurance,12832.74
+2026-02-25,Manufacturing And Processing,9218.95
+2026-02-25,Microfinance,4850.94
+2026-02-25,Non Life Insurance,10863.19
+2026-02-25,Others,2300.52
+2026-02-25,Tradings,3623.59
+2026-02-26,Commercial Banks,1370.6
+2026-02-26,Development Banks,5655.54
+2026-02-26,Finance,2444.4
+2026-02-26,Hotels And Tourism,7223.84
+2026-02-26,Hydro Power,3485.72
+2026-02-26,Investment,104.05
+2026-02-26,Life Insurance,12837.31
+2026-02-26,Manufacturing And Processing,9180.23
+2026-02-26,Microfinance,4837.01
+2026-02-26,Non Life Insurance,10982.59
+2026-02-26,Others,2301.72
+2026-02-26,Tradings,3640.45
+2026-03-01,Commercial Banks,1381.48
+2026-03-01,Development Banks,5699.34
+2026-03-01,Finance,2498.9
+2026-03-01,Hotels And Tourism,7253.52
+2026-03-01,Hydro Power,3502.12
+2026-03-01,Investment,104.66
+2026-03-01,Life Insurance,12914.08
+2026-03-01,Manufacturing And Processing,9240.28
+2026-03-01,Microfinance,4855.8
+2026-03-01,Non Life Insurance,11028.51
+2026-03-01,Others,2329.16
+2026-03-01,Tradings,3681.36
+2026-03-03,Commercial Banks,1404.18
+2026-03-03,Development Banks,5790.39
+2026-03-03,Finance,2534.72
+2026-03-03,Hotels And Tourism,7370.15
+2026-03-03,Hydro Power,3576.95
+2026-03-03,Investment,106.26
+2026-03-03,Life Insurance,13050.12
+2026-03-03,Manufacturing And Processing,9378.1
+2026-03-03,Microfinance,4936.48
+2026-03-03,Non Life Insurance,11151.72
+2026-03-03,Others,2353.19
+2026-03-03,Tradings,3648.93
+2026-03-09,Commercial Banks,1501.38
+2026-03-09,Development Banks,6133.13
+2026-03-09,Finance,2673.42
+2026-03-09,Hotels And Tourism,7793.07
+2026-03-09,Hydro Power,3820.7
+2026-03-09,Investment,113.77
+2026-03-09,Life Insurance,13660.44
+2026-03-09,Manufacturing And Processing,9875.16
+2026-03-09,Microfinance,5137.58
+2026-03-09,Non Life Insurance,11569.63
+2026-03-09,Others,2484.12
+2026-03-09,Tradings,3931.32
+2026-03-10,Commercial Banks,1482.25
+2026-03-10,Development Banks,6061.57
+2026-03-10,Finance,2618.28
+2026-03-10,Hotels And Tourism,7648.23
+2026-03-10,Hydro Power,3764.95
+2026-03-10,Investment,111.96
+2026-03-10,Life Insurance,13730.91
+2026-03-10,Manufacturing And Processing,9707.29
+2026-03-10,Microfinance,5128.17
+2026-03-10,Non Life Insurance,11625.4
+2026-03-10,Others,2448.58
+2026-03-10,Tradings,3847.65
+2026-03-11,Commercial Banks,1455.14
+2026-03-11,Development Banks,5963.83
+2026-03-11,Finance,2563.78
+2026-03-11,Hotels And Tourism,7528.43
+2026-03-11,Hydro Power,3738.14
+2026-03-11,Investment,109.86
+2026-03-11,Life Insurance,13458.63
+2026-03-11,Manufacturing And Processing,9568.3
+2026-03-11,Microfinance,5043.56
+2026-03-11,Non Life Insurance,11511.81
+2026-03-11,Others,2403.67
+2026-03-11,Tradings,3716.56
+2026-03-12,Commercial Banks,1484.57
+2026-03-12,Development Banks,6040.19
+2026-03-12,Finance,2597.18
+2026-03-12,Hotels And Tourism,7501.65
+2026-03-12,Hydro Power,3779.53
+2026-03-12,Investment,111.11
+2026-03-12,Life Insurance,13508.36
+2026-03-12,Manufacturing And Processing,9638.43
+2026-03-12,Microfinance,5057.41
+2026-03-12,Non Life Insurance,11507.16
+2026-03-12,Others,2385.87
+2026-03-12,Tradings,3722.05
+2026-03-15,Commercial Banks,1487.73
+2026-03-15,Development Banks,6085.48
+2026-03-15,Finance,2603.2
+2026-03-15,Hotels And Tourism,7455.03
+2026-03-15,Hydro Power,3781.81
+2026-03-15,Investment,110.51
+2026-03-15,Life Insurance,13446.03
+2026-03-15,Manufacturing And Processing,9650.79
+2026-03-15,Microfinance,5065.24
+2026-03-15,Non Life Insurance,11526.65
+2026-03-15,Others,2386.64
+2026-03-15,Tradings,3827.51
+2026-03-16,Commercial Banks,1463.77
+2026-03-16,Development Banks,6034.01
+2026-03-16,Finance,2584.5
+2026-03-16,Hotels And Tourism,7435.64
+2026-03-16,Hydro Power,3758.48
+2026-03-16,Investment,108.82
+2026-03-16,Life Insurance,13318.34
+2026-03-16,Manufacturing And Processing,9675.55
+2026-03-16,Microfinance,5027.07
+2026-03-16,Non Life Insurance,11473.99
+2026-03-16,Others,2360.38
+2026-03-16,Tradings,3819.34
+2026-03-17,Commercial Banks,1476.19
+2026-03-17,Development Banks,6072.71
+2026-03-17,Finance,2579.52
+2026-03-17,Hotels And Tourism,7422.45
+2026-03-17,Hydro Power,3818.47
+2026-03-17,Investment,109.49
+2026-03-17,Life Insurance,13275.78
+2026-03-17,Manufacturing And Processing,9704.33
+2026-03-17,Microfinance,5013.53
+2026-03-17,Non Life Insurance,11470.35
+2026-03-17,Others,2357.98
+2026-03-17,Tradings,3810.94
+2026-03-19,Commercial Banks,1522.89
+2026-03-19,Development Banks,6312.93
+2026-03-19,Finance,2629.57
+2026-03-19,Hotels And Tourism,7552.91
+2026-03-19,Hydro Power,3906.32
+2026-03-19,Investment,111.43
+2026-03-19,Life Insurance,13643.08
+2026-03-19,Manufacturing And Processing,9887.94
+2026-03-19,Microfinance,5076.16
+2026-03-19,Non Life Insurance,11677.78
+2026-03-19,Others,2404.63
+2026-03-19,Tradings,3816.58
+2026-03-22,Commercial Banks,1560.92
+2026-03-22,Development Banks,6468.7
+2026-03-22,Finance,2685.83
+2026-03-22,Hotels And Tourism,7783.72
+2026-03-22,Hydro Power,3919.56
+2026-03-22,Investment,112.29
+2026-03-22,Life Insurance,13916.15
+2026-03-22,Manufacturing And Processing,10078.87
+2026-03-22,Microfinance,5289.94
+2026-03-22,Non Life Insurance,11996.38
+2026-03-22,Others,2445.92
+2026-03-22,Tradings,3812.27
+2026-03-23,Commercial Banks,1556.55
+2026-03-23,Development Banks,6436.33
+2026-03-23,Finance,2691.39
+2026-03-23,Hotels And Tourism,7716.03
+2026-03-23,Hydro Power,3957.28
+2026-03-23,Investment,113.11
+2026-03-23,Life Insurance,13850.53
+2026-03-23,Manufacturing And Processing,10233.3
+2026-03-23,Microfinance,5312.77
+2026-03-23,Non Life Insurance,11991.39
+2026-03-23,Others,2446.35
+2026-03-23,Tradings,3788.14
+2026-03-24,Commercial Banks,1567.1
+2026-03-24,Development Banks,6525.43
+2026-03-24,Finance,2705.17
+2026-03-24,Hotels And Tourism,7703.22
+2026-03-24,Hydro Power,4009.67
+2026-03-24,Investment,113.24
+2026-03-24,Life Insurance,13798.66
+2026-03-24,Manufacturing And Processing,10321.79
+2026-03-24,Microfinance,5288.4
+2026-03-24,Non Life Insurance,11945.64
+2026-03-24,Others,2442.25
+2026-03-24,Tradings,4133.82
+2026-03-25,Commercial Banks,1545.06
+2026-03-25,Development Banks,6373.53
+2026-03-25,Finance,2648.4
+2026-03-25,Hotels And Tourism,7698.78
+2026-03-25,Hydro Power,4002.98
+2026-03-25,Investment,112.63
+2026-03-25,Life Insurance,13605.93
+2026-03-25,Manufacturing And Processing,10371.37
+2026-03-25,Microfinance,5201.37
+2026-03-25,Non Life Insurance,11808.08
+2026-03-25,Others,2400.63
+2026-03-25,Tradings,4276.68
+2026-03-26,Commercial Banks,1550.82
+2026-03-26,Development Banks,6369.68
+2026-03-26,Finance,2652.93
+2026-03-26,Hotels And Tourism,7761.14
+2026-03-26,Hydro Power,4065.76
+2026-03-26,Investment,113.21
+2026-03-26,Life Insurance,13600.3
+2026-03-26,Manufacturing And Processing,10527.9
+2026-03-26,Microfinance,5211.85
+2026-03-26,Non Life Insurance,11858.96
+2026-03-26,Others,2416.42
+2026-03-26,Tradings,4155.1
+2026-03-29,Commercial Banks,1507.57
+2026-03-29,Development Banks,6186.91
+2026-03-29,Finance,2563.43
+2026-03-29,Hotels And Tourism,7587.32
+2026-03-29,Hydro Power,3975.81
+2026-03-29,Investment,109.83
+2026-03-29,Life Insurance,13299.8
+2026-03-29,Manufacturing And Processing,10414.81
+2026-03-29,Microfinance,5101.45
+2026-03-29,Non Life Insurance,11594.31
+2026-03-29,Others,2355.37
+2026-03-29,Tradings,4051.96
+2026-03-30,Commercial Banks,1479.52
+2026-03-30,Development Banks,6109.69
+2026-03-30,Finance,2512.15
+2026-03-30,Hotels And Tourism,7497.48
+2026-03-30,Hydro Power,3898.93
+2026-03-30,Investment,108.08
+2026-03-30,Life Insurance,13113.53
+2026-03-30,Manufacturing And Processing,10392.34
+2026-03-30,Microfinance,5035.09
+2026-03-30,Non Life Insurance,11382.73
+2026-03-30,Others,2305.19
+2026-03-30,Tradings,3948.1
+2026-03-31,Commercial Banks,1490.91
+2026-03-31,Development Banks,6165.15
+2026-03-31,Finance,2540.29
+2026-03-31,Hotels And Tourism,7572.53
+2026-03-31,Hydro Power,3928.34
+2026-03-31,Investment,108.69
+2026-03-31,Life Insurance,13181.83
+2026-03-31,Manufacturing And Processing,10594.75
+2026-03-31,Microfinance,5061.1
+2026-03-31,Non Life Insurance,11470.35
+2026-03-31,Others,2292.41
+2026-03-31,Tradings,3977.38
+2026-04-01,Commercial Banks,1456.41
+2026-04-01,Development Banks,5968.73
+2026-04-01,Finance,2463.17
+2026-04-01,Hotels And Tourism,7411.84
+2026-04-01,Hydro Power,3817.66
+2026-04-01,Investment,105.79
+2026-04-01,Life Insurance,12914.31
+2026-04-01,Manufacturing And Processing,10553.22
+2026-04-01,Microfinance,4960.13
+2026-04-01,Non Life Insurance,11214.58
+2026-04-01,Others,2171.78
+2026-04-01,Tradings,3819.61
+2026-04-02,Commercial Banks,1454.77
+2026-04-02,Development Banks,5997.67
+2026-04-02,Finance,2441.57
+2026-04-02,Hotels And Tourism,7441.32
+2026-04-02,Hydro Power,3819.73
+2026-04-02,Investment,105.95
+2026-04-02,Life Insurance,12889.7
+2026-04-02,Manufacturing And Processing,10740.22
+2026-04-02,Microfinance,4945.43
+2026-04-02,Non Life Insurance,11176.56
+2026-04-02,Others,2171.06
+2026-04-02,Tradings,3916.3
+2026-04-05,Commercial Banks,1406.4
+2026-04-05,Development Banks,5738.12
+2026-04-05,Finance,2345.35
+2026-04-05,Hotels And Tourism,7214.65
+2026-04-05,Hydro Power,3634.74
+2026-04-05,Investment,102.42
+2026-04-05,Life Insurance,12425.98
+2026-04-05,Manufacturing And Processing,10596.49
+2026-04-05,Microfinance,4775.56
+2026-04-05,Non Life Insurance,10743.81
+2026-04-05,Others,2038.83
+2026-04-05,Tradings,3775.8
+2026-04-06,Commercial Banks,1451.19
+2026-04-06,Development Banks,5946.5
+2026-04-06,Finance,2440.01
+2026-04-06,Hotels And Tourism,7448.59
+2026-04-06,Hydro Power,3801.65
+2026-04-06,Investment,105.83
+2026-04-06,Life Insurance,12756.62
+2026-04-06,Manufacturing And Processing,10759.36
+2026-04-06,Microfinance,4891.63
+2026-04-06,Non Life Insurance,11061.03
+2026-04-06,Others,2087.09
+2026-04-06,Tradings,3866.69
+2026-04-07,Commercial Banks,1451.87
+2026-04-07,Development Banks,5909.18
+2026-04-07,Finance,2429.78
+2026-04-07,Hotels And Tourism,7529.75
+2026-04-07,Hydro Power,3807.64
+2026-04-07,Investment,105.34
+2026-04-07,Life Insurance,12698.52
+2026-04-07,Manufacturing And Processing,10753.83
+2026-04-07,Microfinance,4881.91
+2026-04-07,Non Life Insurance,11024.09
+2026-04-07,Others,2102.04
+2026-04-07,Tradings,3793.86
+2026-04-08,Commercial Banks,1468.72
+2026-04-08,Development Banks,6026.71
+2026-04-08,Finance,2465.06
+2026-04-08,Hotels And Tourism,7722.85
+2026-04-08,Hydro Power,3907.16
+2026-04-08,Investment,106.77
+2026-04-08,Life Insurance,12865.81
+2026-04-08,Manufacturing And Processing,11170.97
+2026-04-08,Microfinance,4944.55
+2026-04-08,Non Life Insurance,11135.74
+2026-04-08,Others,2105.26
+2026-04-08,Tradings,3817.38
+2026-04-09,Commercial Banks,1486.99
+2026-04-09,Development Banks,6074.02
+2026-04-09,Finance,2501.42
+2026-04-09,Hotels And Tourism,7907.86
+2026-04-09,Hydro Power,4012.68
+2026-04-09,Investment,107.84
+2026-04-09,Life Insurance,12993.36
+2026-04-09,Manufacturing And Processing,11459.99
+2026-04-09,Microfinance,5003.96
+2026-04-09,Non Life Insurance,11247.69
+2026-04-09,Others,2177.62
+2026-04-09,Tradings,3841.31
+2026-04-10,Commercial Banks,1475.94
+2026-04-10,Development Banks,6033.17
+2026-04-10,Finance,2486.22
+2026-04-10,Hotels And Tourism,7872.88
+2026-04-10,Hydro Power,4016.17
+2026-04-10,Investment,106.63
+2026-04-10,Life Insurance,12899.98
+2026-04-10,Manufacturing And Processing,11642.37
+2026-04-10,Microfinance,4966.96
+2026-04-10,Non Life Insurance,11194.27
+2026-04-10,Others,2147.24
+2026-04-10,Tradings,3800.37
+2026-04-13,Commercial Banks,1468.9
+2026-04-13,Development Banks,5999.85
+2026-04-13,Finance,2478.96
+2026-04-13,Hotels And Tourism,7953.24
+2026-04-13,Hydro Power,4042.84
+2026-04-13,Investment,106.77
+2026-04-13,Life Insurance,12840.53
+2026-04-13,Manufacturing And Processing,11689.89
+2026-04-13,Microfinance,4945.92
+2026-04-13,Non Life Insurance,11245.96
+2026-04-13,Others,2112.45
+2026-04-13,Tradings,3792.16
+2026-04-15,Commercial Banks,1488.0
+2026-04-15,Development Banks,6091.7
+2026-04-15,Finance,2509.19
+2026-04-15,Hotels And Tourism,8204.89
+2026-04-15,Hydro Power,4129.68
+2026-04-15,Investment,107.72
+2026-04-15,Life Insurance,12900.62
+2026-04-15,Manufacturing And Processing,11703.55
+2026-04-15,Microfinance,4977.73
+2026-04-15,Non Life Insurance,11290.17
+2026-04-15,Others,2114.79
+2026-04-15,Tradings,3880.89
+2026-04-16,Commercial Banks,1475.99
+2026-04-16,Development Banks,6020.95
+2026-04-16,Finance,2459.27
+2026-04-16,Hotels And Tourism,8163.53
+2026-04-16,Hydro Power,4067.28
+2026-04-16,Investment,106.35
+2026-04-16,Life Insurance,12783.6
+2026-04-16,Manufacturing And Processing,11523.14
+2026-04-16,Microfinance,4942.11
+2026-04-16,Non Life Insurance,11144.58
+2026-04-16,Others,2074.49
+2026-04-16,Tradings,3841.66
+2026-04-17,Commercial Banks,1471.96
+2026-04-17,Development Banks,5998.07
+2026-04-17,Finance,2451.33
+2026-04-17,Hotels And Tourism,8276.85
+2026-04-17,Hydro Power,4094.65
+2026-04-17,Investment,106.25
+2026-04-17,Life Insurance,12773.56
+2026-04-17,Manufacturing And Processing,11685.31
+2026-04-17,Microfinance,4925.53
+2026-04-17,Non Life Insurance,11086.7
+2026-04-17,Others,2086.23
+2026-04-17,Tradings,3843.03
+2026-04-20,Commercial Banks,1459.49
+2026-04-20,Development Banks,5988.41
+2026-04-20,Finance,2434.03
+2026-04-20,Hotels And Tourism,8360.91
+2026-04-20,Hydro Power,4085.03
+2026-04-20,Investment,105.36
+2026-04-20,Life Insurance,12693.38
+2026-04-20,Manufacturing And Processing,11586.63
+2026-04-20,Microfinance,4901.0
+2026-04-20,Non Life Insurance,11073.86
+2026-04-20,Others,2077.86
+2026-04-20,Tradings,3862.49
+2026-04-21,Commercial Banks,1452.92
+2026-04-21,Development Banks,5988.35
+2026-04-21,Finance,2407.37
+2026-04-21,Hotels And Tourism,8457.99
+2026-04-21,Hydro Power,4034.5
+2026-04-21,Investment,104.72
+2026-04-21,Life Insurance,12663.86
+2026-04-21,Manufacturing And Processing,11525.1
+2026-04-21,Microfinance,4876.58
+2026-04-21,Non Life Insurance,10977.55
+2026-04-21,Others,2051.45
+2026-04-21,Tradings,3825.23
+2026-04-22,Commercial Banks,1454.83
+2026-04-22,Development Banks,5971.63
+2026-04-22,Finance,2421.5
+2026-04-22,Hotels And Tourism,8258.24
+2026-04-22,Hydro Power,4031.94
+2026-04-22,Investment,104.83
+2026-04-22,Life Insurance,12631.88
+2026-04-22,Manufacturing And Processing,11554.91
+2026-04-22,Microfinance,4868.93
+2026-04-22,Non Life Insurance,11020.28
+2026-04-22,Others,2050.88
+2026-04-22,Tradings,3783.02
+2026-04-23,Commercial Banks,1443.63
+2026-04-23,Development Banks,5966.55
+2026-04-23,Finance,2395.78
+2026-04-23,Hotels And Tourism,8140.53
+2026-04-23,Hydro Power,3989.49
+2026-04-23,Investment,104.27
+2026-04-23,Life Insurance,12577.35
+2026-04-23,Manufacturing And Processing,11624.53
+2026-04-23,Microfinance,4842.76
+2026-04-23,Non Life Insurance,10888.87
+2026-04-23,Others,2033.25
+2026-04-23,Tradings,3799.66
+2026-04-24,Commercial Banks,1446.82
+2026-04-24,Development Banks,5980.07
+2026-04-24,Finance,2380.8
+2026-04-24,Hotels And Tourism,8167.38
+2026-04-24,Hydro Power,3999.67
+2026-04-24,Investment,104.24
+2026-04-24,Life Insurance,12543.62
+2026-04-24,Manufacturing And Processing,11702.19
+2026-04-24,Microfinance,4825.55
+2026-04-24,Non Life Insurance,10881.84
+2026-04-24,Others,2012.43
+2026-04-24,Tradings,3821.95
+2026-04-27,Commercial Banks,1456.75
+2026-04-27,Development Banks,6048.34
+2026-04-27,Finance,2391.31
+2026-04-27,Hotels And Tourism,8246.77
+2026-04-27,Hydro Power,3991.88
+2026-04-27,Investment,103.94
+2026-04-27,Life Insurance,12560.48
+2026-04-27,Manufacturing And Processing,11881.08
+2026-04-27,Microfinance,4839.84
+2026-04-27,Non Life Insurance,10898.21
+2026-04-27,Others,2003.46
+2026-04-27,Tradings,3768.54
+2026-04-28,Commercial Banks,1445.02
+2026-04-28,Development Banks,5974.06
+2026-04-28,Finance,2377.68
+2026-04-28,Hotels And Tourism,8035.56
+2026-04-28,Hydro Power,3922.11
+2026-04-28,Investment,103.45
+2026-04-28,Life Insurance,12539.73
+2026-04-28,Manufacturing And Processing,11588.14
+2026-04-28,Microfinance,4818.11
+2026-04-28,Non Life Insurance,10854.86
+2026-04-28,Others,2018.19
+2026-04-28,Tradings,3753.77
+2026-04-29,Commercial Banks,1434.0
+2026-04-29,Development Banks,5982.43
+2026-04-29,Finance,2362.27
+2026-04-29,Hotels And Tourism,7903.05
+2026-04-29,Hydro Power,3865.06
+2026-04-29,Investment,102.76
+2026-04-29,Life Insurance,12434.07
+2026-04-29,Manufacturing And Processing,11327.72
+2026-04-29,Microfinance,4791.73
+2026-04-29,Non Life Insurance,10733.97
+2026-04-29,Others,1999.58
+2026-04-29,Tradings,3794.94
+2026-04-30,Commercial Banks,1434.32
+2026-04-30,Development Banks,5953.49
+2026-04-30,Finance,2357.48
+2026-04-30,Hotels And Tourism,7899.3
+2026-04-30,Hydro Power,3849.42
+2026-04-30,Investment,102.32
+2026-04-30,Life Insurance,12401.21
+2026-04-30,Manufacturing And Processing,11423.84
+2026-04-30,Microfinance,4775.31
+2026-04-30,Non Life Insurance,10730.98
+2026-04-30,Others,1980.01
+2026-04-30,Tradings,3770.87
+2026-05-04,Commercial Banks,1421.96
+2026-05-04,Development Banks,5825.92
+2026-05-04,Finance,2334.81
+2026-05-04,Hotels And Tourism,7792.29
+2026-05-04,Hydro Power,3763.58
+2026-05-04,Investment,100.93
+2026-05-04,Life Insurance,12339.88
+2026-05-04,Manufacturing And Processing,11133.16
+2026-05-04,Microfinance,4775.46
+2026-05-04,Non Life Insurance,10630.37
+2026-05-04,Others,1970.1
+2026-05-04,Tradings,3718.8
+2026-05-05,Commercial Banks,1428.17
+2026-05-05,Development Banks,5823.02
+2026-05-05,Finance,2331.92
+2026-05-05,Hotels And Tourism,7788.08
+2026-05-05,Hydro Power,3802.29
+2026-05-05,Investment,101.11
+2026-05-05,Life Insurance,12353.08
+2026-05-05,Manufacturing And Processing,11203.55
+2026-05-05,Microfinance,4765.08
+2026-05-05,Non Life Insurance,10616.58
+2026-05-05,Others,1971.86
+2026-05-05,Tradings,3707.66
+2026-05-06,Commercial Banks,1430.58
+2026-05-06,Development Banks,5792.8
+2026-05-06,Finance,2336.41
+2026-05-06,Hotels And Tourism,7805.45
+2026-05-06,Hydro Power,3785.68
+2026-05-06,Investment,101.52
+2026-05-06,Life Insurance,12313.32
+2026-05-06,Manufacturing And Processing,11140.12
+2026-05-06,Microfinance,4787.98
+2026-05-06,Non Life Insurance,10636.97
+2026-05-06,Others,1972.58
+2026-05-06,Tradings,3698.38
+2026-05-07,Commercial Banks,1435.3
+2026-05-07,Development Banks,5809.86
+2026-05-07,Finance,2334.43
+2026-05-07,Hotels And Tourism,7821.79
+2026-05-07,Hydro Power,3786.01
+2026-05-07,Investment,101.45
+2026-05-07,Life Insurance,12350.88
+2026-05-07,Manufacturing And Processing,11131.03
+2026-05-07,Microfinance,4805.13
+2026-05-07,Non Life Insurance,10576.8
+2026-05-07,Others,1988.98
+2026-05-07,Tradings,3756.66
+2026-05-08,Commercial Banks,1444.93
+2026-05-08,Development Banks,5864.09
+2026-05-08,Finance,2378.29
+2026-05-08,Hotels And Tourism,7938.12
+2026-05-08,Hydro Power,3850.87
+2026-05-08,Investment,102.58
+2026-05-08,Life Insurance,12430.11
+2026-05-08,Manufacturing And Processing,11287.55
+2026-05-08,Microfinance,4813.29
+2026-05-08,Non Life Insurance,10738.52
+2026-05-08,Others,2011.66
+2026-05-08,Tradings,3756.66
+2026-05-11,Commercial Banks,1459.7
+2026-05-11,Development Banks,5944.1
+2026-05-11,Finance,2421.41
+2026-05-11,Hotels And Tourism,7993.11
+2026-05-11,Hydro Power,3920.08
+2026-05-11,Investment,103.87
+2026-05-11,Life Insurance,12553.38
+2026-05-11,Manufacturing And Processing,11435.0
+2026-05-11,Microfinance,4895.4
+2026-05-11,Non Life Insurance,10911.29
+2026-05-11,Others,2054.24
+2026-05-11,Tradings,3800.06
+2026-05-12,Commercial Banks,1447.55
+2026-05-12,Development Banks,5862.14
+2026-05-12,Finance,2372.2
+2026-05-12,Hotels And Tourism,7831.11
+2026-05-12,Hydro Power,3833.04
+2026-05-12,Investment,102.51
+2026-05-12,Life Insurance,12484.89
+2026-05-12,Manufacturing And Processing,11245.85
+2026-05-12,Microfinance,4821.39
+2026-05-12,Non Life Insurance,10826.82
+2026-05-12,Others,2023.6
+2026-05-12,Tradings,3711.42
+2026-05-13,Commercial Banks,1444.04
+2026-05-13,Development Banks,5850.75
+2026-05-13,Finance,2363.57
+2026-05-13,Hotels And Tourism,7797.5
+2026-05-13,Hydro Power,3828.21
+2026-05-13,Investment,102.29
+2026-05-13,Life Insurance,12421.76
+2026-05-13,Manufacturing And Processing,11299.83
+2026-05-13,Microfinance,4795.94
+2026-05-13,Non Life Insurance,10760.31
+2026-05-13,Others,2017.44
+2026-05-13,Tradings,3767.37
+2026-05-14,Commercial Banks,1443.04
+2026-05-14,Development Banks,5819.4
+2026-05-14,Finance,2346.35
+2026-05-14,Hotels And Tourism,7774.55
+2026-05-14,Hydro Power,3818.39
+2026-05-14,Investment,102.01
+2026-05-14,Life Insurance,12423.49
+2026-05-14,Manufacturing And Processing,11239.95
+2026-05-14,Microfinance,4784.1
+2026-05-14,Non Life Insurance,10705.07
+2026-05-14,Others,1977.09
+2026-05-14,Tradings,3779.66
+2026-05-15,Commercial Banks,1445.04
+2026-05-15,Development Banks,5816.89
+2026-05-15,Finance,2355.09
+2026-05-15,Hotels And Tourism,7796.08
+2026-05-15,Hydro Power,3820.96
+2026-05-15,Investment,101.74
+2026-05-15,Life Insurance,12402.93
+2026-05-15,Manufacturing And Processing,11227.36
+2026-05-15,Microfinance,4777.13
+2026-05-15,Non Life Insurance,10773.87
+2026-05-15,Others,1981.04
+2026-05-15,Tradings,3792.17
+2026-05-18,Commercial Banks,1447.16
+2026-05-18,Development Banks,5818.87
+2026-05-18,Finance,2354.66
+2026-05-18,Hotels And Tourism,7777.48
+2026-05-18,Hydro Power,3827.39
+2026-05-18,Investment,101.84
+2026-05-18,Life Insurance,12393.49
+2026-05-18,Manufacturing And Processing,11161.68
+2026-05-18,Microfinance,4765.48
+2026-05-18,Non Life Insurance,10699.13
+2026-05-18,Others,1987.32
+2026-05-18,Tradings,3773.96
+2026-05-19,Commercial Banks,1445.6
+2026-05-19,Development Banks,5864.23
+2026-05-19,Finance,2356.5
+2026-05-19,Hotels And Tourism,7733.2
+2026-05-19,Hydro Power,3807.99
+2026-05-19,Investment,101.61
+2026-05-19,Life Insurance,12365.5
+2026-05-19,Manufacturing And Processing,11085.89
+2026-05-19,Microfinance,4771.63
+2026-05-19,Non Life Insurance,10759.24
+2026-05-19,Others,1980.85
+2026-05-19,Tradings,3727.04
+2026-05-20,Commercial Banks,1456.27
+2026-05-20,Development Banks,5890.28
+2026-05-20,Finance,2389.69
+2026-05-20,Hotels And Tourism,7880.06
+2026-05-20,Hydro Power,3880.23
+2026-05-20,Investment,102.77
+2026-05-20,Life Insurance,12486.5
+2026-05-20,Manufacturing And Processing,11214.0
+2026-05-20,Microfinance,4801.54
+2026-05-20,Non Life Insurance,10806.84
+2026-05-20,Others,2002.62
+2026-05-20,Tradings,3783.66
+2026-05-21,Commercial Banks,1447.94
+2026-05-21,Development Banks,5871.92
+2026-05-21,Finance,2384.6
+2026-05-21,Hotels And Tourism,7811.73
+2026-05-21,Hydro Power,3853.57
+2026-05-21,Investment,102.43
+2026-05-21,Life Insurance,12473.07
+2026-05-21,Manufacturing And Processing,11173.35
+2026-05-21,Microfinance,4779.93
+2026-05-21,Non Life Insurance,10760.7
+2026-05-21,Others,1996.29
+2026-05-21,Tradings,3783.66
+2026-05-22,Commercial Banks,1456.78
+2026-05-22,Development Banks,5895.2
+2026-05-22,Finance,2391.47
+2026-05-22,Hotels And Tourism,7870.98
+2026-05-22,Hydro Power,3903.48
+2026-05-22,Investment,102.91
+2026-05-22,Life Insurance,12516.34
+2026-05-22,Manufacturing And Processing,11280.19
+2026-05-22,Microfinance,4789.45
+2026-05-22,Non Life Insurance,10791.28
+2026-05-22,Others,2001.7
+2026-05-22,Tradings,3767.66
+2026-05-25,Commercial Banks,1469.45
+2026-05-25,Development Banks,5936.44
+2026-05-25,Finance,2405.25
+2026-05-25,Hotels And Tourism,7951.31
+2026-05-25,Hydro Power,3962.23
+2026-05-25,Investment,103.68
+2026-05-25,Life Insurance,12597.67
+2026-05-25,Manufacturing And Processing,11433.2
+2026-05-25,Microfinance,4837.13
+2026-05-25,Non Life Insurance,10895.01
+2026-05-25,Others,2026.33
+2026-05-25,Tradings,3779.97
+2026-05-26,Commercial Banks,1465.82
+2026-05-26,Development Banks,5907.44
+2026-05-26,Finance,2394.52
+2026-05-26,Hotels And Tourism,7946.84
+2026-05-26,Hydro Power,3946.79
+2026-05-26,Investment,102.96
+2026-05-26,Life Insurance,12529.95
+2026-05-26,Manufacturing And Processing,11378.64
+2026-05-26,Microfinance,4809.88
+2026-05-26,Non Life Insurance,10933.39
+2026-05-26,Others,2025.06
+2026-05-26,Tradings,3775.36
+2026-05-27,Commercial Banks,1469.8
+2026-05-27,Development Banks,5915.63
+2026-05-27,Finance,2385.35
+2026-05-27,Hotels And Tourism,7927.36
+2026-05-27,Hydro Power,3949.19
+2026-05-27,Investment,103.55
+2026-05-27,Life Insurance,12616.09
+2026-05-27,Manufacturing And Processing,11328.89
+2026-05-27,Microfinance,4824.54
+2026-05-27,Non Life Insurance,10992.63
+2026-05-27,Others,2018.99
+2026-05-27,Tradings,3802.97
+2026-06-01,Commercial Banks,1455.2
+2026-06-01,Development Banks,5867.31
+2026-06-01,Finance,2373.31
+2026-06-01,Hotels And Tourism,7815.7
+2026-06-01,Hydro Power,3871.02
+2026-06-01,Investment,102.29
+2026-06-01,Life Insurance,12515.85
+2026-06-01,Manufacturing And Processing,11167.64
+2026-06-01,Microfinance,4780.91
+2026-06-01,Non Life Insurance,11143.55
+2026-06-01,Others,2086.84
+2026-06-01,Tradings,3569.23
+2026-06-02,Commercial Banks,1461.21
+2026-06-02,Development Banks,5902.23
+2026-06-02,Finance,2516.5
+2026-06-02,Hotels And Tourism,7825.15
+2026-06-02,Hydro Power,3894.91
+2026-06-02,Investment,102.5
+2026-06-02,Life Insurance,12550.87
+2026-06-02,Manufacturing And Processing,11120.71
+2026-06-02,Microfinance,4800.3
+2026-06-02,Non Life Insurance,11257.73
+2026-06-02,Others,2167.05
+2026-06-02,Tradings,3616.41
+2026-06-03,Commercial Banks,1459.27
+2026-06-03,Development Banks,5941.52
+2026-06-03,Finance,2487.07
+2026-06-03,Hotels And Tourism,7839.43
+2026-06-03,Hydro Power,3890.41
+2026-06-03,Investment,102.28
+2026-06-03,Life Insurance,12768.27
+2026-06-03,Manufacturing And Processing,11168.06
+2026-06-03,Microfinance,4822.34
+2026-06-03,Non Life Insurance,11637.89
+2026-06-03,Others,2115.9
+2026-06-03,Tradings,3607.71
+2026-06-04,Commercial Banks,1458.78
+2026-06-04,Development Banks,5915.14
+2026-06-04,Finance,2481.37
+2026-06-04,Hotels And Tourism,7754.99
+2026-06-04,Hydro Power,3870.51
+2026-06-04,Investment,101.81
+2026-06-04,Life Insurance,12708.37
+2026-06-04,Manufacturing And Processing,11108.5
+2026-06-04,Microfinance,4813.35
+2026-06-04,Non Life Insurance,11496.87
+2026-06-04,Others,2099.87
+2026-06-04,Tradings,3545.83
+2026-06-05,Commercial Banks,1452.22
+2026-06-05,Development Banks,5905.4
+2026-06-05,Finance,2550.27
+2026-06-05,Hotels And Tourism,7759.2
+2026-06-05,Hydro Power,3841.8
+2026-06-05,Investment,101.42
+2026-06-05,Life Insurance,12652.03
+2026-06-05,Manufacturing And Processing,11020.72
+2026-06-05,Microfinance,4805.17
+2026-06-05,Non Life Insurance,11504.01
+2026-06-05,Others,2084.2
+2026-06-05,Tradings,3537.66
+2026-06-08,Commercial Banks,1445.6
+2026-06-08,Development Banks,5847.31
+2026-06-08,Finance,2557.12
+2026-06-08,Hotels And Tourism,7703.38
+2026-06-08,Hydro Power,3804.96
+2026-06-08,Investment,101.03
+2026-06-08,Life Insurance,12583.34
+2026-06-08,Manufacturing And Processing,10971.31
+2026-06-08,Microfinance,4779.71
+2026-06-08,Non Life Insurance,11407.98
+2026-06-08,Others,2052.95
+2026-06-08,Tradings,3474.76
+2026-06-09,Commercial Banks,1445.56
+2026-06-09,Development Banks,5843.53
+2026-06-09,Finance,2531.27
+2026-06-09,Hotels And Tourism,7713.55
+2026-06-09,Hydro Power,3805.49
+2026-06-09,Investment,100.9
+2026-06-09,Life Insurance,12536.01
+2026-06-09,Manufacturing And Processing,11000.7
+2026-06-09,Microfinance,4770.69
+2026-06-09,Non Life Insurance,11360.98
+2026-06-09,Others,2058.92
+2026-06-09,Tradings,3461.4
+2026-06-10,Commercial Banks,1445.57
+2026-06-10,Development Banks,5855.97
+2026-06-10,Finance,2533.4
+2026-06-10,Hotels And Tourism,7755.3
+2026-06-10,Hydro Power,3830.54
+2026-06-10,Investment,100.82
+2026-06-10,Life Insurance,12495.25
+2026-06-10,Manufacturing And Processing,11021.22
+2026-06-10,Microfinance,4770.25
+2026-06-10,Non Life Insurance,11332.64
+2026-06-10,Others,2058.2
+2026-06-10,Tradings,3446.49
+2026-06-11,Commercial Banks,1441.83
+2026-06-11,Development Banks,5826.01
+2026-06-11,Finance,2496.6
+2026-06-11,Hotels And Tourism,7792.23
+2026-06-11,Hydro Power,3823.51
+2026-06-11,Investment,100.61
+2026-06-11,Life Insurance,12467.78
+2026-06-11,Manufacturing And Processing,11050.4
+2026-06-11,Microfinance,4756.43
+2026-06-11,Non Life Insurance,11312.27
+2026-06-11,Others,2039.42
+2026-06-11,Tradings,3403.81
+2026-06-12,Commercial Banks,1439.97
+2026-06-12,Development Banks,5818.32
+2026-06-12,Finance,2487.05
+2026-06-12,Hotels And Tourism,7759.12
+2026-06-12,Hydro Power,3813.7
+2026-06-12,Investment,100.57
+2026-06-12,Life Insurance,12443.41
+2026-06-12,Manufacturing And Processing,10995.57
+2026-06-12,Microfinance,4737.89
+2026-06-12,Non Life Insurance,11352.87
+2026-06-12,Others,2043.28
+2026-06-12,Tradings,3416.48
+2026-06-15,Commercial Banks,1439.64
+2026-06-15,Development Banks,5786.48
+2026-06-15,Finance,2455.66
+2026-06-15,Hotels And Tourism,7724.56
+2026-06-15,Hydro Power,3794.86
+2026-06-15,Investment,100.22
+2026-06-15,Life Insurance,12411.88
+2026-06-15,Manufacturing And Processing,11008.43
+2026-06-15,Microfinance,4735.28
+2026-06-15,Non Life Insurance,11249.05
+2026-06-15,Others,2006.07
+2026-06-15,Tradings,3367.86
+2026-06-16,Commercial Banks,1434.95
+2026-06-16,Development Banks,5762.13
+2026-06-16,Finance,2440.32
+2026-06-16,Hotels And Tourism,7711.48
+2026-06-16,Hydro Power,3784.0
+2026-06-16,Investment,99.95
+2026-06-16,Life Insurance,12386.93
+2026-06-16,Manufacturing And Processing,10992.31
+2026-06-16,Microfinance,4729.85
+2026-06-16,Non Life Insurance,11203.34
+2026-06-16,Others,2004.76
+2026-06-16,Tradings,3378.43
+2026-06-17,Commercial Banks,1432.27
+2026-06-17,Development Banks,5762.59
+2026-06-17,Finance,2443.76
+2026-06-17,Hotels And Tourism,7661.66
+2026-06-17,Hydro Power,3795.54
+2026-06-17,Investment,100.48
+2026-06-17,Life Insurance,12378.07
+2026-06-17,Manufacturing And Processing,11048.38
+2026-06-17,Microfinance,4727.86
+2026-06-17,Non Life Insurance,11140.84
+2026-06-17,Others,2003.0
+2026-06-17,Tradings,3357.97
+2026-06-18,Commercial Banks,1432.63
+2026-06-18,Development Banks,5730.13
+2026-06-18,Finance,2448.83
+2026-06-18,Hotels And Tourism,7630.65
+2026-06-18,Hydro Power,3790.76
+2026-06-18,Investment,99.85
+2026-06-18,Life Insurance,12359.72
+2026-06-18,Manufacturing And Processing,11036.38
+2026-06-18,Microfinance,4729.99
+2026-06-18,Non Life Insurance,11106.7
+2026-06-18,Others,1985.77
+2026-06-18,Tradings,3368.59
+2026-06-19,Commercial Banks,1432.55
+2026-06-19,Development Banks,5722.61
+2026-06-19,Finance,2465.01
+2026-06-19,Hotels And Tourism,7606.8
+2026-06-19,Hydro Power,3794.48
+2026-06-19,Investment,99.97
+2026-06-19,Life Insurance,12400.72
+2026-06-19,Manufacturing And Processing,11063.62
+2026-06-19,Microfinance,4731.37
+2026-06-19,Non Life Insurance,11069.95
+2026-06-19,Others,1979.84
+2026-06-19,Tradings,3394.12
+2026-06-22,Commercial Banks,1431.03
+2026-06-22,Development Banks,5718.59
+2026-06-22,Finance,2490.06
+2026-06-22,Hotels And Tourism,7595.89
+2026-06-22,Hydro Power,3786.59
+2026-06-22,Investment,99.94
+2026-06-22,Life Insurance,12344.51
+2026-06-22,Manufacturing And Processing,11056.47
+2026-06-22,Microfinance,4751.25
+2026-06-22,Non Life Insurance,11046.52
+2026-06-22,Others,1975.7
+2026-06-22,Tradings,3425.38
+2026-06-23,Commercial Banks,1426.87
+2026-06-23,Development Banks,5693.68
+2026-06-23,Finance,2457.98
+2026-06-23,Hotels And Tourism,7511.31
+2026-06-23,Hydro Power,3724.77
+2026-06-23,Investment,98.91
+2026-06-23,Life Insurance,12239.39
+2026-06-23,Manufacturing And Processing,10843.33
+2026-06-23,Microfinance,4718.2
+2026-06-23,Non Life Insurance,10934.39
+2026-06-23,Others,1962.41
+2026-06-23,Tradings,3371.38
+2026-06-24,Commercial Banks,1419.9
+2026-06-24,Development Banks,5661.12
+2026-06-24,Finance,2462.71
+2026-06-24,Hotels And Tourism,7464.22
+2026-06-24,Hydro Power,3701.31
+2026-06-24,Investment,98.59
+2026-06-24,Life Insurance,12181.89
+2026-06-24,Manufacturing And Processing,10723.5
+2026-06-24,Microfinance,4700.11
+2026-06-24,Non Life Insurance,10863.36
+2026-06-24,Others,1942.39
+2026-06-24,Tradings,3398.71
+2026-06-25,Commercial Banks,1417.2
+2026-06-25,Development Banks,5652.55
+2026-06-25,Finance,2453.82
+2026-06-25,Hotels And Tourism,7424.41
+2026-06-25,Hydro Power,3685.91
+2026-06-25,Investment,98.43
+2026-06-25,Life Insurance,12154.76
+2026-06-25,Manufacturing And Processing,10739.0
+2026-06-25,Microfinance,4692.67
+2026-06-25,Non Life Insurance,10819.63
+2026-06-25,Others,1933.26
+2026-06-25,Tradings,3331.77
+2026-06-26,Commercial Banks,1416.24
+2026-06-26,Development Banks,5636.85
+2026-06-26,Finance,2446.0
+2026-06-26,Hotels And Tourism,7441.87
+2026-06-26,Hydro Power,3688.31
+2026-06-26,Investment,97.85
+2026-06-26,Life Insurance,12147.5
+2026-06-26,Manufacturing And Processing,10697.95
+2026-06-26,Microfinance,4666.19
+2026-06-26,Non Life Insurance,10878.27
+2026-06-26,Others,1931.7
+2026-06-26,Tradings,3367.81
+2026-06-29,Commercial Banks,1414.88
+2026-06-29,Development Banks,5592.14
+2026-06-29,Finance,2418.15
+2026-06-29,Hotels And Tourism,7356.46
+2026-06-29,Hydro Power,3661.4
+2026-06-29,Investment,97.05
+2026-06-29,Life Insurance,12063.84
+2026-06-29,Manufacturing And Processing,10575.54
+2026-06-29,Microfinance,4638.5
+2026-06-29,Non Life Insurance,10726.15
+2026-06-29,Others,1921.72
+2026-06-29,Tradings,3356.89
+2026-06-30,Commercial Banks,1404.49
+2026-06-30,Development Banks,5591.27
+2026-06-30,Finance,2393.78
+2026-06-30,Hotels And Tourism,7287.6
+2026-06-30,Hydro Power,3608.74
+2026-06-30,Investment,96.33
+2026-06-30,Life Insurance,11996.07
+2026-06-30,Manufacturing And Processing,10447.58
+2026-06-30,Microfinance,4612.21
+2026-06-30,Non Life Insurance,10659.79
+2026-06-30,Others,1896.53
+2026-06-30,Tradings,3298.37
+2026-07-01,Commercial Banks,1420.59
+2026-07-01,Development Banks,5655.9
+2026-07-01,Finance,2429.48
+2026-07-01,Hotels And Tourism,7408.74
+2026-07-01,Hydro Power,3696.3
+2026-07-01,Investment,97.92
+2026-07-01,Life Insurance,12174.72
+2026-07-01,Manufacturing And Processing,10692.75
+2026-07-01,Microfinance,4663.43
+2026-07-01,Non Life Insurance,10877.2
+2026-07-01,Others,1930.01
+2026-07-01,Tradings,3384.2
+2026-07-02,Commercial Banks,1449.65
+2026-07-02,Development Banks,5649.54
+2026-07-02,Finance,2436.4
+2026-07-02,Hotels And Tourism,7398.56
+2026-07-02,Hydro Power,3686.66
+2026-07-02,Investment,97.89
+2026-07-02,Life Insurance,12194.86
+2026-07-02,Manufacturing And Processing,10600.3
+2026-07-02,Microfinance,4666.23
+2026-07-02,Non Life Insurance,10839.38
+2026-07-02,Others,1926.03
+2026-07-02,Tradings,3367.18
+2026-07-03,Commercial Banks,1435.73
+2026-07-03,Development Banks,5649.83
+2026-07-03,Finance,2462.25
+2026-07-03,Hotels And Tourism,7370.34
+2026-07-03,Hydro Power,3692.61
+2026-07-03,Investment,97.28
+2026-07-03,Life Insurance,12108.14
+2026-07-03,Manufacturing And Processing,10553.36
+2026-07-03,Microfinance,4673.62
+2026-07-03,Non Life Insurance,10847.95
+2026-07-03,Others,1923.35
+2026-07-03,Tradings,3385.13
+2026-07-06,Commercial Banks,1420.46
+2026-07-06,Development Banks,5632.62
+2026-07-06,Finance,2431.4
+2026-07-06,Hotels And Tourism,7312.46
+2026-07-06,Hydro Power,3656.31
+2026-07-06,Investment,96.58
+2026-07-06,Life Insurance,12024.59
+2026-07-06,Manufacturing And Processing,10429.1
+2026-07-06,Microfinance,4631.83
+2026-07-06,Non Life Insurance,10740.77
+2026-07-06,Others,1913.25
+2026-07-06,Tradings,3278.42
+2026-07-07,Commercial Banks,1442.0
+2026-07-07,Development Banks,5689.36
+2026-07-07,Finance,2445.49
+2026-07-07,Hotels And Tourism,7352.65
+2026-07-07,Hydro Power,3692.58
+2026-07-07,Investment,96.95
+2026-07-07,Life Insurance,12107.62
+2026-07-07,Manufacturing And Processing,10473.76
+2026-07-07,Microfinance,4643.58
+2026-07-07,Non Life Insurance,10818.52
+2026-07-07,Others,1928.37
+2026-07-07,Tradings,3340.44
+2026-07-08,Commercial Banks,1424.87
+2026-07-08,Development Banks,5606.14
+2026-07-08,Finance,2410.35
+2026-07-08,Hotels And Tourism,7257.23
+2026-07-08,Hydro Power,3629.79
+2026-07-08,Investment,96.57
+2026-07-08,Life Insurance,12007.05
+2026-07-08,Manufacturing And Processing,10355.24
+2026-07-08,Microfinance,4605.88
+2026-07-08,Non Life Insurance,10704.9
+2026-07-08,Others,1906.09
+2026-07-08,Tradings,3333.17
+2026-07-09,Commercial Banks,1417.67
+2026-07-09,Development Banks,5543.87
+2026-07-09,Finance,2395.2
+2026-07-09,Hotels And Tourism,7201.43
+2026-07-09,Hydro Power,3604.05
+2026-07-09,Investment,95.65
+2026-07-09,Life Insurance,11933.69
+2026-07-09,Manufacturing And Processing,10231.32
+2026-07-09,Microfinance,4573.78
+2026-07-09,Non Life Insurance,10633.97
+2026-07-09,Others,1902.52
+2026-07-09,Tradings,3254.23
+2026-07-10,Commercial Banks,1415.17
+2026-07-10,Development Banks,5522.03
+2026-07-10,Finance,2388.47
+2026-07-10,Hotels And Tourism,7174.3
+2026-07-10,Hydro Power,3594.18
+2026-07-10,Investment,95.79
+2026-07-10,Life Insurance,11923.74
+2026-07-10,Manufacturing And Processing,10257.21
+2026-07-10,Microfinance,4579.86
+2026-07-10,Non Life Insurance,10642.71
+2026-07-10,Others,1899.89
+2026-07-10,Tradings,3299.28
+2026-07-13,Commercial Banks,1405.52
+2026-07-13,Development Banks,5475.84
+2026-07-13,Finance,2356.86
+2026-07-13,Hotels And Tourism,7031.3
+2026-07-13,Hydro Power,3522.94
+2026-07-13,Investment,94.95
+2026-07-13,Life Insurance,11795.45
+2026-07-13,Manufacturing And Processing,10116.96
+2026-07-13,Microfinance,4539.86
+2026-07-13,Non Life Insurance,10562.46
+2026-07-13,Others,1883.62
+2026-07-13,Tradings,3223.33
+2026-07-14,Commercial Banks,1406.84
+2026-07-14,Development Banks,5492.16
+2026-07-14,Finance,2369.04
+2026-07-14,Hotels And Tourism,7036.83
+2026-07-14,Hydro Power,3532.48
+2026-07-14,Investment,95.46
+2026-07-14,Life Insurance,11839.77
+2026-07-14,Manufacturing And Processing,10098.62
+2026-07-14,Microfinance,4543.43
+2026-07-14,Non Life Insurance,10584.49
+2026-07-14,Others,1886.56
+2026-07-14,Tradings,3271.02
+2026-07-15,Commercial Banks,1417.34
+2026-07-15,Development Banks,5567.73
+2026-07-15,Finance,2381.3
+2026-07-15,Hotels And Tourism,7079.76
+2026-07-15,Hydro Power,3549.36
+2026-07-15,Investment,95.02
+2026-07-15,Life Insurance,11907.64
+2026-07-15,Manufacturing And Processing,10156.78
+2026-07-15,Microfinance,4556.05
+2026-07-15,Non Life Insurance,10694.49
+2026-07-15,Others,1892.36
+2026-07-15,Tradings,3290.84
+2026-07-16,Commercial Banks,1426.16
+2026-07-16,Development Banks,5572.23
+2026-07-16,Finance,2365.5
+2026-07-16,Hotels And Tourism,7073.09
+2026-07-16,Hydro Power,3537.3
+2026-07-16,Investment,95.14
+2026-07-16,Life Insurance,11938.24
+2026-07-16,Manufacturing And Processing,10145.5
+2026-07-16,Microfinance,4612.21
+2026-07-16,Non Life Insurance,10814.22
+2026-07-16,Others,1898.24
+2026-07-16,Tradings,3301.5
+2026-07-17,Commercial Banks,1460.6
+2026-07-17,Development Banks,5694.15
+2026-07-17,Finance,2445.74
+2026-07-17,Hotels And Tourism,7332.48
+2026-07-17,Hydro Power,3699.61
+2026-07-17,Investment,99.06
+2026-07-17,Life Insurance,12266.37
+2026-07-17,Manufacturing And Processing,10612.86
+2026-07-17,Microfinance,4695.63
+2026-07-17,Non Life Insurance,11043.12
+2026-07-17,Others,1950.92
+2026-07-17,Tradings,3329.2
+2026-07-20,Commercial Banks,1468.68
+2026-07-20,Development Banks,5778.86
+2026-07-20,Finance,2468.7
+2026-07-20,Hotels And Tourism,7477.96
+2026-07-20,Hydro Power,3802.89
+2026-07-20,Investment,100.6
+2026-07-20,Life Insurance,12369.66
+2026-07-20,Manufacturing And Processing,10955.4
+2026-07-20,Microfinance,4713.32
+2026-07-20,Non Life Insurance,11092.04
+2026-07-20,Others,2005.92
+2026-07-20,Tradings,3367.24
+2026-07-21,Commercial Banks,1470.24
+2026-07-21,Development Banks,5755.69
+2026-07-21,Finance,2451.5
+2026-07-21,Hotels And Tourism,7460.09
+2026-07-21,Hydro Power,3800.76
+2026-07-21,Investment,101.1
+2026-07-21,Life Insurance,12354.95
+2026-07-21,Manufacturing And Processing,11025.87
+2026-07-21,Microfinance,4712.15
+2026-07-21,Non Life Insurance,11075.86
+2026-07-21,Others,2030.05
+2026-07-21,Tradings,3464.43
+2026-07-22,Commercial Banks,1466.14
+2026-07-22,Development Banks,5741.82
+2026-07-22,Finance,2463.68
+2026-07-22,Hotels And Tourism,7436.49
+2026-07-22,Hydro Power,3778.85
+2026-07-22,Investment,100.59
+2026-07-22,Life Insurance,12274.93
+2026-07-22,Manufacturing And Processing,11076.44
+2026-07-22,Microfinance,4692.29
+2026-07-22,Non Life Insurance,10935.25
+2026-07-22,Others,2010.09
+2026-07-22,Tradings,3374.15
+2026-07-23,Commercial Banks,1471.79
+2026-07-23,Development Banks,5784.67
+2026-07-23,Finance,2470.46
+2026-07-23,Hotels And Tourism,7510.39
+2026-07-23,Hydro Power,3821.18
+2026-07-23,Investment,100.16
+2026-07-23,Life Insurance,12303.08
+2026-07-23,Manufacturing And Processing,11115.12
+2026-07-23,Microfinance,4698.69
+2026-07-23,Non Life Insurance,11005.85
+2026-07-23,Others,2008.47
+2026-07-23,Tradings,3461.3
+2026-07-24,Commercial Banks,1489.12
+2026-07-24,Development Banks,5840.76
+2026-07-24,Finance,2465.49
+2026-07-24,Hotels And Tourism,7542.4
+2026-07-24,Hydro Power,3816.33
+2026-07-24,Investment,100.46
+2026-07-24,Life Insurance,12319.59
+2026-07-24,Manufacturing And Processing,11049.18
+2026-07-24,Microfinance,4715.96
+2026-07-24,Non Life Insurance,11008.71
+2026-07-24,Others,2003.17
+2026-07-24,Tradings,3449.02
+2026-07-27,Commercial Banks,1490.75
+2026-07-27,Development Banks,5733.96
+2026-07-27,Finance,2448.04
+2026-07-27,Hotels And Tourism,7374.56
+2026-07-27,Hydro Power,3743.78
+2026-07-27,Investment,99.75
+2026-07-27,Life Insurance,12164.76
+2026-07-27,Manufacturing And Processing,10792.81
+2026-07-27,Microfinance,4655.75
+2026-07-27,Non Life Insurance,10875.18
+2026-07-27,Others,1969.13
+2026-07-27,Tradings,3372.01
+2026-07-28,Commercial Banks,1489.62
+2026-07-28,Development Banks,5722.99
+2026-07-28,Finance,2449.52
+2026-07-28,Hotels And Tourism,7388.24
+2026-07-28,Hydro Power,3749.73
+2026-07-28,Investment,98.98
+2026-07-28,Life Insurance,12093.88
+2026-07-28,Manufacturing And Processing,10764.11
+2026-07-28,Microfinance,4649.51
+2026-07-28,Non Life Insurance,10848.47
+2026-07-28,Others,1953.28
+2026-07-28,Tradings,3397.01
+2026-07-29,Commercial Banks,1485.48
+2026-07-29,Development Banks,5713.21
+2026-07-29,Finance,2435.54
+2026-07-29,Hotels And Tourism,7349.58
+2026-07-29,Hydro Power,3735.09
+2026-07-29,Investment,98.75
+2026-07-29,Life Insurance,12069.98
+2026-07-29,Manufacturing And Processing,10704.2
+2026-07-29,Microfinance,4621.23
+2026-07-29,Non Life Insurance,10785.97
+2026-07-29,Others,1961.84
+2026-07-29,Tradings,3396.39
+2026-07-30,Commercial Banks,1480.5
+2026-07-30,Development Banks,5648.79
+2026-07-30,Finance,2432.3
+2026-07-30,Hotels And Tourism,7334.15
+2026-07-30,Hydro Power,3690.16
+2026-07-30,Investment,98.21
+2026-07-30,Life Insurance,12018.4
+2026-07-30,Manufacturing And Processing,10632.14
+2026-07-30,Microfinance,4599.37
+2026-07-30,Non Life Insurance,10768.16
+2026-07-30,Others,1948.24
+2026-07-30,Tradings,3382.04
+2026-07-31,Commercial Banks,1491.29
+2026-07-31,Development Banks,5676.15
+2026-07-31,Finance,2436.71
+2026-07-31,Hotels And Tourism,7369.43
+2026-07-31,Hydro Power,3715.96
+2026-07-31,Investment,98.44
+2026-07-31,Life Insurance,12042.14
+2026-07-31,Manufacturing And Processing,10659.55
+2026-07-31,Microfinance,4610.43
+2026-07-31,Non Life Insurance,10749.96
+2026-07-31,Others,1966.42
+2026-07-31,Tradings,3379.6
+2026-08-03,Commercial Banks,1495.24
+2026-08-03,Development Banks,5689.48
+2026-08-03,Finance,2429.41
+2026-08-03,Hotels And Tourism,7370.59
+2026-08-03,Hydro Power,3716.27
+2026-08-03,Investment,98.33
+2026-08-03,Life Insurance,12053.94
+2026-08-03,Manufacturing And Processing,10598.42
+2026-08-03,Microfinance,4624.57
+2026-08-03,Non Life Insurance,10782.8
+2026-08-03,Others,1950.09
+2026-08-03,Tradings,3348.08
+2026-08-04,Commercial Banks,1483.14
+2026-08-04,Development Banks,5660.79
+2026-08-04,Finance,2426.0
+2026-08-04,Hotels And Tourism,7325.17
+2026-08-04,Hydro Power,3695.61
+2026-08-04,Investment,97.62
+2026-08-04,Life Insurance,11955.01
+2026-08-04,Manufacturing And Processing,10458.58
+2026-08-04,Microfinance,4590.92
+2026-08-04,Non Life Insurance,10723.6
+2026-08-04,Others,1929.75
+2026-08-04,Tradings,3308.16
+2026-08-05,Commercial Banks,1476.78
+2026-08-05,Development Banks,5632.33
+2026-08-05,Finance,2417.57
+2026-08-05,Hotels And Tourism,7341.93
+2026-08-05,Hydro Power,3749.4
+2026-08-05,Investment,97.56
+2026-08-05,Life Insurance,11946.28
+2026-08-05,Manufacturing And Processing,10460.84
+2026-08-05,Microfinance,4575.94
+2026-08-05,Non Life Insurance,10712.26
+2026-08-05,Others,1934.96
+2026-08-05,Tradings,3361.29
+2026-08-06,Commercial Banks,1464.26
+2026-08-06,Development Banks,5610.56
+2026-08-06,Finance,2415.14
+2026-08-06,Hotels And Tourism,7309.45
+2026-08-06,Hydro Power,3735.06
+2026-08-06,Investment,97.26
+2026-08-06,Life Insurance,11865.57
+2026-08-06,Manufacturing And Processing,10367.79
+2026-08-06,Microfinance,4562.05
+2026-08-06,Non Life Insurance,10633.61
+2026-08-06,Others,1929.45
+2026-08-06,Tradings,3381.3
+2026-08-07,Commercial Banks,1460.63
+2026-08-07,Development Banks,5598.39
+2026-08-07,Finance,2398.02
+2026-08-07,Hotels And Tourism,7289.43
+2026-08-07,Hydro Power,3729.96
+2026-08-07,Investment,97.09
+2026-08-07,Life Insurance,11828.29
+2026-08-07,Manufacturing And Processing,10394.12
+2026-08-07,Microfinance,4562.77
+2026-08-07,Non Life Insurance,10607.18
+2026-08-07,Others,1925.19
+2026-08-07,Tradings,3387.9
+2026-08-10,Commercial Banks,1449.97
+2026-08-10,Development Banks,5591.18
+2026-08-10,Finance,2388.14
+2026-08-10,Hotels And Tourism,7237.95
+2026-08-10,Hydro Power,3732.6
+2026-08-10,Investment,96.5
+2026-08-10,Life Insurance,11754.32
+2026-08-10,Manufacturing And Processing,10406.87
+2026-08-10,Microfinance,4571.78
+2026-08-10,Non Life Insurance,10609.77
+2026-08-10,Others,1916.58
+2026-08-10,Tradings,3358.7
+2026-08-11,Commercial Banks,1454.64
+2026-08-11,Development Banks,5585.4
+2026-08-11,Finance,2386.36
+2026-08-11,Hotels And Tourism,7274.48
+2026-08-11,Hydro Power,3734.77
+2026-08-11,Investment,96.57
+2026-08-11,Life Insurance,11765.84
+2026-08-11,Manufacturing And Processing,10397.55
+2026-08-11,Microfinance,4555.18
+2026-08-11,Non Life Insurance,10566.7
+2026-08-11,Others,1917.2
+2026-08-11,Tradings,3332.65
+2026-08-12,Commercial Banks,1455.41
+2026-08-12,Development Banks,5572.73
+2026-08-12,Finance,2392.29
+2026-08-12,Hotels And Tourism,7336.79
+2026-08-12,Hydro Power,3719.7
+2026-08-12,Investment,98.71
+2026-08-12,Life Insurance,11747.52
+2026-08-12,Manufacturing And Processing,10323.64
+2026-08-12,Microfinance,4553.27
+2026-08-12,Non Life Insurance,10576.56
+2026-08-12,Others,1915.1
+2026-08-12,Tradings,3325.58
+2026-08-13,Commercial Banks,1461.15
+2026-08-13,Development Banks,5602.35
+2026-08-13,Finance,2392.58
+2026-08-13,Hotels And Tourism,7363.35
+2026-08-13,Hydro Power,3740.77
+2026-08-13,Investment,98.22
+2026-08-13,Life Insurance,11771.43
+2026-08-13,Manufacturing And Processing,10382.96
+2026-08-13,Microfinance,4563.32
+2026-08-13,Non Life Insurance,10631.69
+2026-08-13,Others,1921.33
+2026-08-13,Tradings,3325.58
+2026-08-14,Commercial Banks,1458.99
+2026-08-14,Development Banks,5583.79
+2026-08-14,Finance,2374.89
+2026-08-14,Hotels And Tourism,7338.95
+2026-08-14,Hydro Power,3727.72
+2026-08-14,Investment,97.32
+2026-08-14,Life Insurance,11803.83
+2026-08-14,Manufacturing And Processing,10342.91
+2026-08-14,Microfinance,4576.54
+2026-08-14,Non Life Insurance,10585.05
+2026-08-14,Others,1929.84
+2026-08-14,Tradings,3239.86
+2026-08-17,Commercial Banks,1451.68
+2026-08-17,Development Banks,5567.07
+2026-08-17,Finance,2347.58
+2026-08-17,Hotels And Tourism,7316.22
+2026-08-17,Hydro Power,3744.97
+2026-08-17,Investment,96.74
+2026-08-17,Life Insurance,11761.01
+2026-08-17,Manufacturing And Processing,10477.79
+2026-08-17,Microfinance,4546.08
+2026-08-17,Non Life Insurance,10520.19
+2026-08-17,Others,1938.95
+2026-08-17,Tradings,3244.41
+2026-08-18,Commercial Banks,1443.05
+2026-08-18,Development Banks,5533.91
+2026-08-18,Finance,2338.62
+2026-08-18,Hotels And Tourism,7254.24
+2026-08-18,Hydro Power,3710.41
+2026-08-18,Investment,95.93
+2026-08-18,Life Insurance,11670.68
+2026-08-18,Manufacturing And Processing,10330.73
+2026-08-18,Microfinance,4529.07
+2026-08-18,Non Life Insurance,10459.52
+2026-08-18,Others,1920.03
+2026-08-18,Tradings,3257.86
+2026-08-19,Commercial Banks,1443.96
+2026-08-19,Development Banks,5532.51
+2026-08-19,Finance,2333.44
+2026-08-19,Hotels And Tourism,7226.25
+2026-08-19,Hydro Power,3713.91
+2026-08-19,Investment,95.65
+2026-08-19,Life Insurance,11633.71
+2026-08-19,Manufacturing And Processing,10326.02
+2026-08-19,Microfinance,4514.1
+2026-08-19,Non Life Insurance,10474.98
+2026-08-19,Others,1922.43
+2026-08-19,Tradings,3282.72
+2026-08-20,Commercial Banks,1448.15
+2026-08-20,Development Banks,5511.85
+2026-08-20,Finance,2328.83
+2026-08-20,Hotels And Tourism,7222.57
+2026-08-20,Hydro Power,3750.98
+2026-08-20,Investment,95.71
+2026-08-20,Life Insurance,11636.64
+2026-08-20,Manufacturing And Processing,10402.47
+2026-08-20,Microfinance,4511.5
+2026-08-20,Non Life Insurance,10424.34
+2026-08-20,Others,1924.31
+2026-08-20,Tradings,3275.58
+2026-08-21,Commercial Banks,1447.48
+2026-08-21,Development Banks,5481.67
+2026-08-21,Finance,2318.68
+2026-08-21,Hotels And Tourism,7214.87
+2026-08-21,Hydro Power,3725.94
+2026-08-21,Investment,95.53
+2026-08-21,Life Insurance,11593.42
+2026-08-21,Manufacturing And Processing,10354.56
+2026-08-21,Microfinance,4489.82
+2026-08-21,Non Life Insurance,10419.14
+2026-08-21,Others,1903.76
+2026-08-21,Tradings,3253.15
+2026-08-24,Commercial Banks,1437.66
+2026-08-24,Development Banks,5455.56
+2026-08-24,Finance,2300.07
+2026-08-24,Hotels And Tourism,7214.05
+2026-08-24,Hydro Power,3681.44
+2026-08-24,Investment,95.13
+2026-08-24,Life Insurance,11498.93
+2026-08-24,Manufacturing And Processing,10306.02
+2026-08-24,Microfinance,4465.59
+2026-08-24,Non Life Insurance,10302.38
+2026-08-24,Others,1888.87
+2026-08-24,Tradings,3236.69
+2026-08-25,Commercial Banks,1437.13
+2026-08-25,Development Banks,5460.4
+2026-08-25,Finance,2279.0
+2026-08-25,Hotels And Tourism,7162.44
+2026-08-25,Hydro Power,3665.62
+2026-08-25,Investment,95.04
+2026-08-25,Life Insurance,11488.28
+2026-08-25,Manufacturing And Processing,10275.27
+2026-08-25,Microfinance,4453.33
+2026-08-25,Non Life Insurance,10339.65
+2026-08-25,Others,1885.35
+2026-08-25,Tradings,3217.98
+2026-08-26,Commercial Banks,1426.46
+2026-08-26,Development Banks,5414.46
+2026-08-26,Finance,2253.76
+2026-08-26,Hotels And Tourism,7123.35
+2026-08-26,Hydro Power,3561.28
+2026-08-26,Investment,93.8
+2026-08-26,Life Insurance,11313.14
+2026-08-26,Manufacturing And Processing,10233.82
+2026-08-26,Microfinance,4412.62
+2026-08-26,Non Life Insurance,9935.59
+2026-08-26,Others,1858.18
+2026-08-26,Tradings,3216.43
+2026-08-27,Commercial Banks,1428.52
+2026-08-27,Development Banks,5438.37
+2026-08-27,Finance,2268.73
+2026-08-27,Hotels And Tourism,7164.16
+2026-08-27,Hydro Power,3541.5
+2026-08-27,Investment,93.94
+2026-08-27,Life Insurance,11285.04
+2026-08-27,Manufacturing And Processing,10412.01
+2026-08-27,Microfinance,4418.02
+2026-08-27,Non Life Insurance,9733.78
+2026-08-27,Others,1838.23
+2026-08-27,Tradings,3216.55
+2026-08-31,Commercial Banks,1414.12
+2026-08-31,Development Banks,5385.72
+2026-08-31,Finance,2236.65
+2026-08-31,Hotels And Tourism,6989.28
+2026-08-31,Hydro Power,3437.13
+2026-08-31,Investment,92.82
+2026-08-31,Life Insurance,11062.72
+2026-08-31,Manufacturing And Processing,10485.66
+2026-08-31,Microfinance,4368.48
+2026-08-31,Non Life Insurance,9243.71
+2026-08-31,Others,1777.44
+2026-08-31,Tradings,3180.71
+2026-09-01,Commercial Banks,1416.78
+2026-09-01,Development Banks,5391.91
+2026-09-01,Finance,2242.36
+2026-09-01,Hotels And Tourism,7035.66
+2026-09-01,Hydro Power,3472.14
+2026-09-01,Investment,93.39
+2026-09-01,Life Insurance,11162.14
+2026-09-01,Manufacturing And Processing,10380.1
+2026-09-01,Microfinance,4370.82
+2026-09-01,Non Life Insurance,9324.14
+2026-09-01,Others,1787.13
+2026-09-01,Tradings,3183.61
+2026-09-02,Commercial Banks,1427.15
+2026-09-02,Development Banks,5423.86
+2026-09-02,Finance,2262.83
+2026-09-02,Hotels And Tourism,7057.03
+2026-09-02,Hydro Power,3505.21
+2026-09-02,Investment,93.81
+2026-09-02,Life Insurance,11172.2
+2026-09-02,Manufacturing And Processing,10430.85
+2026-09-02,Microfinance,4389.97
+2026-09-02,Non Life Insurance,9316.86
+2026-09-02,Others,1801.6
+2026-09-02,Tradings,3206.61
+2026-09-03,Commercial Banks,1430.65
+2026-09-03,Development Banks,5434.72
+2026-09-03,Finance,2255.02
+2026-09-03,Hotels And Tourism,7063.55
+2026-09-03,Hydro Power,3496.87
+2026-09-03,Investment,94.99
+2026-09-03,Life Insurance,11181.24
+2026-09-03,Manufacturing And Processing,10479.15
+2026-09-03,Microfinance,4401.83
+2026-09-03,Non Life Insurance,9290.7
+2026-09-03,Others,1795.01
+2026-09-03,Tradings,3241.67
+2026-09-07,Commercial Banks,1447.14
+2026-09-07,Development Banks,5442.15
+2026-09-07,Finance,2245.11
+2026-09-07,Hotels And Tourism,7085.7
+2026-09-07,Hydro Power,3514.75
+2026-09-07,Investment,95.05
+2026-09-07,Life Insurance,11232.55
+2026-09-07,Manufacturing And Processing,10609.87
+2026-09-07,Microfinance,4428.75
+2026-09-07,Non Life Insurance,9484.94
+2026-09-07,Others,1804.04
+2026-09-07,Tradings,3238.64
+2026-09-09,Commercial Banks,1444.89
+2026-09-09,Development Banks,5312.84
+2026-09-09,Finance,2198.29
+2026-09-09,Hotels And Tourism,6987.77
+2026-09-09,Hydro Power,3497.36
+2026-09-09,Investment,94.27
+2026-09-09,Life Insurance,11209.11
+2026-09-09,Manufacturing And Processing,10579.45
+2026-09-09,Microfinance,4416.71
+2026-09-09,Non Life Insurance,9335.62
+2026-09-09,Others,1795.19
+2026-09-09,Tradings,3187.88
+2026-09-10,Commercial Banks,1437.96
+2026-09-10,Development Banks,5294.63
+2026-09-10,Finance,2183.58
+2026-09-10,Hotels And Tourism,6952.45
+2026-09-10,Hydro Power,3477.88
+2026-09-10,Investment,93.9
+2026-09-10,Life Insurance,11189.78
+2026-09-10,Manufacturing And Processing,10458.45
+2026-09-10,Microfinance,4391.68
+2026-09-10,Non Life Insurance,9262.31
+2026-09-10,Others,1783.59
+2026-09-10,Tradings,3179.06
+2026-09-11,Commercial Banks,1449.19
+2026-09-11,Development Banks,5350.68
+2026-09-11,Finance,2193.75
+2026-09-11,Hotels And Tourism,7025.2
+2026-09-11,Hydro Power,3541.79
+2026-09-11,Investment,95.39
+2026-09-11,Life Insurance,11299.25
+2026-09-11,Manufacturing And Processing,10539.22
+2026-09-11,Microfinance,4434.35
+2026-09-11,Non Life Insurance,9422.06
+2026-09-11,Others,1791.17
+2026-09-11,Tradings,3223.8
+2026-09-14,Commercial Banks,1460.51
+2026-09-14,Development Banks,5397.46
+2026-09-14,Finance,2230.54
+2026-09-14,Hotels And Tourism,7085.85
+2026-09-14,Hydro Power,3583.0
+2026-09-14,Investment,96.0
+2026-09-14,Life Insurance,11464.2
+2026-09-14,Manufacturing And Processing,10596.82
+2026-09-14,Microfinance,4469.38
+2026-09-14,Non Life Insurance,9565.18
+2026-09-14,Others,1816.11
+2026-09-14,Tradings,3268.36
+2026-09-15,Commercial Banks,1488.36
+2026-09-15,Development Banks,5492.54
+2026-09-15,Finance,2280.33
+2026-09-15,Hotels And Tourism,7186.66
+2026-09-15,Hydro Power,3648.98
+2026-09-15,Investment,98.42
+2026-09-15,Life Insurance,11761.61
+2026-09-15,Manufacturing And Processing,10679.31
+2026-09-15,Microfinance,4547.63
+2026-09-15,Non Life Insurance,9835.84
+2026-09-15,Others,1854.8
+2026-09-15,Tradings,3298.63
+2026-09-16,Commercial Banks,1478.89
+2026-09-16,Development Banks,5452.4
+2026-09-16,Finance,2262.82
+2026-09-16,Hotels And Tourism,7124.96
+2026-09-16,Hydro Power,3611.01
+2026-09-16,Investment,97.62
+2026-09-16,Life Insurance,11642.71
+2026-09-16,Manufacturing And Processing,10620.39
+2026-09-16,Microfinance,4509.9
+2026-09-16,Non Life Insurance,9745.87
+2026-09-16,Others,1838.53
+2026-09-16,Tradings,3275.42
+2026-09-17,Commercial Banks,1487.47
+2026-09-17,Development Banks,5473.54
+2026-09-17,Finance,2268.1
+2026-09-17,Hotels And Tourism,7185.78
+2026-09-17,Hydro Power,3633.99
+2026-09-17,Investment,97.44
+2026-09-17,Life Insurance,11768.63
+2026-09-17,Manufacturing And Processing,10650.01
+2026-09-17,Microfinance,4534.89
+2026-09-17,Non Life Insurance,9751.05
+2026-09-17,Others,1837.72
+2026-09-17,Tradings,3282.74
+2026-09-18,Commercial Banks,1511.16
+2026-09-18,Development Banks,5495.64
+2026-09-18,Finance,2267.53
+2026-09-18,Hotels And Tourism,7210.19
+2026-09-18,Hydro Power,3665.08
+2026-09-18,Investment,97.54
+2026-09-18,Life Insurance,11948.61
+2026-09-18,Manufacturing And Processing,10712.66
+2026-09-18,Microfinance,4568.91
+2026-09-18,Non Life Insurance,9798.18
+2026-09-18,Others,1835.65
+2026-09-18,Tradings,3310.87
+2026-09-22,Commercial Banks,1516.46
+2026-09-22,Development Banks,5519.32
+2026-09-22,Finance,2255.64
+2026-09-22,Hotels And Tourism,7232.77
+2026-09-22,Hydro Power,3659.63
+2026-09-22,Investment,98.01
+2026-09-22,Life Insurance,12047.44
+2026-09-22,Manufacturing And Processing,10686.34
+2026-09-22,Microfinance,4590.96
+2026-09-22,Non Life Insurance,9795.79
+2026-09-22,Others,1860.62
+2026-09-22,Tradings,3279.97
+2026-09-23,Commercial Banks,1497.87
+2026-09-23,Development Banks,5443.83
+2026-09-23,Finance,2230.87
+2026-09-23,Hotels And Tourism,7161.86
+2026-09-23,Hydro Power,3598.63
+2026-09-23,Investment,96.54
+2026-09-23,Life Insurance,11800.79
+2026-09-23,Manufacturing And Processing,10638.15
+2026-09-23,Microfinance,4530.62
+2026-09-23,Non Life Insurance,9666.0
+2026-09-23,Others,1829.74
+2026-09-23,Tradings,3238.56
+2026-09-24,Commercial Banks,1504.77
+2026-09-24,Development Banks,5444.56
+2026-09-24,Finance,2233.28
+2026-09-24,Hotels And Tourism,7171.19
+2026-09-24,Hydro Power,3603.41
+2026-09-24,Investment,96.65
+2026-09-24,Life Insurance,11884.47
+2026-09-24,Manufacturing And Processing,10833.44
+2026-09-24,Microfinance,4558.7
+2026-09-24,Non Life Insurance,9633.81
+2026-09-24,Others,1830.6
+2026-09-24,Tradings,3270.07
+2026-09-28,Commercial Banks,1501.9
+2026-09-28,Development Banks,5406.64
+2026-09-28,Finance,2214.28
+2026-09-28,Hotels And Tourism,7108.16
+2026-09-28,Hydro Power,3566.23
+2026-09-28,Investment,95.52
+2026-09-28,Life Insurance,11786.04
+2026-09-28,Manufacturing And Processing,10800.6
+2026-09-28,Microfinance,4521.11
+2026-09-28,Non Life Insurance,9517.39
+2026-09-28,Others,1819.62
+2026-09-28,Tradings,3277.73
+2026-09-29,Commercial Banks,1499.86
+2026-09-29,Development Banks,5382.0
+2026-09-29,Finance,2207.17
+2026-09-29,Hotels And Tourism,7061.48
+2026-09-29,Hydro Power,3547.52
+2026-09-29,Investment,95.31
+2026-09-29,Life Insurance,11741.65
+2026-09-29,Manufacturing And Processing,10746.08
+2026-09-29,Microfinance,4496.14
+2026-09-29,Non Life Insurance,9528.27
+2026-09-29,Others,1821.82
+2026-09-29,Tradings,3216.3
+2026-09-30,Commercial Banks,1494.06
+2026-09-30,Development Banks,5354.92
+2026-09-30,Finance,2199.79
+2026-09-30,Hotels And Tourism,7023.27
+2026-09-30,Hydro Power,3548.23
+2026-09-30,Investment,95.12
+2026-09-30,Life Insurance,11699.62
+2026-09-30,Manufacturing And Processing,10719.49
+2026-09-30,Microfinance,4494.42
+2026-09-30,Non Life Insurance,9512.14
+2026-09-30,Others,1817.75
+2026-09-30,Tradings,3254.3
+2026-10-01,Commercial Banks,1499.98
+2026-10-01,Development Banks,5367.11
+2026-10-01,Finance,2204.02
+2026-10-01,Hotels And Tourism,7013.88
+2026-10-01,Hydro Power,3549.53
+2026-10-01,Investment,95.12
+2026-10-01,Life Insurance,11686.92
+2026-10-01,Manufacturing And Processing,10711.16
+2026-10-01,Microfinance,4493.09
+2026-10-01,Non Life Insurance,9463.9
+2026-10-01,Others,1811.82
+2026-10-01,Tradings,3219.98
+2026-10-02,Commercial Banks,1494.47
+2026-10-02,Development Banks,5339.37
+2026-10-02,Finance,2198.99
+2026-10-02,Hotels And Tourism,6977.08
+2026-10-02,Hydro Power,3526.63
+2026-10-02,Investment,94.65
+2026-10-02,Life Insurance,11651.71
+2026-10-02,Manufacturing And Processing,10632.83
+2026-10-02,Microfinance,4474.25
+2026-10-02,Non Life Insurance,9458.17
+2026-10-02,Others,1809.49
+2026-10-02,Tradings,3188.89
+2026-10-05,Commercial Banks,1483.73
+2026-10-05,Development Banks,5310.21
+2026-10-05,Finance,2175.53
+2026-10-05,Hotels And Tourism,6903.8
+2026-10-05,Hydro Power,3489.67
+2026-10-05,Investment,93.63
+2026-10-05,Life Insurance,11562.14
+2026-10-05,Manufacturing And Processing,10528.31
+2026-10-05,Microfinance,4447.0
+2026-10-05,Non Life Insurance,9412.51
+2026-10-05,Others,1792.81
+2026-10-05,Tradings,3199.6
+2026-10-06,Commercial Banks,1493.43
+2026-10-06,Development Banks,5339.44
+2026-10-06,Finance,2178.84
+2026-10-06,Hotels And Tourism,6940.77
+2026-10-06,Hydro Power,3511.38
+2026-10-06,Investment,94.04
+2026-10-06,Life Insurance,11603.25
+2026-10-06,Manufacturing And Processing,10556.95
+2026-10-06,Microfinance,4446.83
+2026-10-06,Non Life Insurance,9406.28
+2026-10-06,Others,1799.94
+2026-10-06,Tradings,3225.86
+2026-10-07,Commercial Banks,1495.17
+2026-10-07,Development Banks,5335.47
+2026-10-07,Finance,2176.74
+2026-10-07,Hotels And Tourism,6936.59
+2026-10-07,Hydro Power,3510.03
+2026-10-07,Investment,93.52
+2026-10-07,Life Insurance,11571.84
+2026-10-07,Manufacturing And Processing,10479.26
+2026-10-07,Microfinance,4429.26
+2026-10-07,Non Life Insurance,9347.72
+2026-10-07,Others,1793.34
+2026-10-07,Tradings,3181.17
+2026-10-08,Commercial Banks,1498.07
+2026-10-08,Development Banks,5338.75
+2026-10-08,Finance,2176.16
+2026-10-08,Hotels And Tourism,6909.07
+2026-10-08,Hydro Power,3516.47
+2026-10-08,Investment,93.66
+2026-10-08,Life Insurance,11560.66
+2026-10-08,Manufacturing And Processing,10556.06
+2026-10-08,Microfinance,4427.97
+2026-10-08,Non Life Insurance,9363.77
+2026-10-08,Others,1785.44
+2026-10-08,Tradings,3165.83
+2026-10-09,Commercial Banks,1517.25
+2026-10-09,Development Banks,5371.53
+2026-10-09,Finance,2183.35
+2026-10-09,Hotels And Tourism,6971.79
+2026-10-09,Hydro Power,3542.77
+2026-10-09,Investment,93.82
+2026-10-09,Life Insurance,11612.14
+2026-10-09,Manufacturing And Processing,10595.42
+2026-10-09,Microfinance,4435.85
+2026-10-09,Non Life Insurance,9381.18
+2026-10-09,Others,1790.54
+2026-10-09,Tradings,3177.82
+2026-10-12,Commercial Banks,1532.58
+2026-10-12,Development Banks,5400.34
+2026-10-12,Finance,2188.06
+2026-10-12,Hotels And Tourism,6910.69
+2026-10-12,Hydro Power,3526.44
+2026-10-12,Investment,93.55
+2026-10-12,Life Insurance,11618.9
+2026-10-12,Manufacturing And Processing,10574.95
+2026-10-12,Microfinance,4435.14
+2026-10-12,Non Life Insurance,9369.58
+2026-10-12,Others,1782.88
+2026-10-12,Tradings,3210.37
+2026-10-13,Commercial Banks,1543.23
+2026-10-13,Development Banks,5403.37
+2026-10-13,Finance,2181.27
+2026-10-13,Hotels And Tourism,6870.57
+2026-10-13,Hydro Power,3510.69
+2026-10-13,Investment,93.67
+2026-10-13,Life Insurance,11825.33
+2026-10-13,Manufacturing And Processing,10532.13
+2026-10-13,Microfinance,4430.76
+2026-10-13,Non Life Insurance,9420.12
+2026-10-13,Others,1773.61
+2026-10-13,Tradings,3197.4
+2026-10-14,Commercial Banks,1565.68
+2026-10-14,Development Banks,5467.9
+2026-10-14,Finance,2182.25
+2026-10-14,Hotels And Tourism,6873.83
+2026-10-14,Hydro Power,3521.03
+2026-10-14,Investment,94.16
+2026-10-14,Life Insurance,11912.29
+2026-10-14,Manufacturing And Processing,10580.89
+2026-10-14,Microfinance,4465.99
+2026-10-14,Non Life Insurance,9533.98
+2026-10-14,Others,1784.89
+2026-10-14,Tradings,3223.18
+2026-10-15,Commercial Banks,1563.07
+2026-10-15,Development Banks,5487.56
+2026-10-15,Finance,2204.84
+2026-10-15,Hotels And Tourism,6892.47
+2026-10-15,Hydro Power,3543.32
+2026-10-15,Investment,94.9
+2026-10-15,Life Insurance,11931.59
+2026-10-15,Manufacturing And Processing,10574.0
+2026-10-15,Microfinance,4483.2
+2026-10-15,Non Life Insurance,9586.33
+2026-10-15,Others,1781.35
+2026-10-15,Tradings,3205.23
+2026-10-16,Commercial Banks,1574.47
+2026-10-16,Development Banks,5511.01
+2026-10-16,Finance,2199.3
+2026-10-16,Hotels And Tourism,6913.38
+2026-10-16,Hydro Power,3561.87
+2026-10-16,Investment,94.82
+2026-10-16,Life Insurance,11939.62
+2026-10-16,Manufacturing And Processing,10589.93
+2026-10-16,Microfinance,4507.17
+2026-10-16,Non Life Insurance,9572.38
+2026-10-16,Others,1776.04
+2026-10-16,Tradings,3187.89
+2026-10-26,Commercial Banks,1566.63
+2026-10-26,Development Banks,5444.1
+2026-10-26,Finance,2191.44
+2026-10-26,Hotels And Tourism,6879.62
+2026-10-26,Hydro Power,3570.62
+2026-10-26,Investment,94.52
+2026-10-26,Life Insurance,11886.38
+2026-10-26,Manufacturing And Processing,10699.67
+2026-10-26,Microfinance,4491.77
+2026-10-26,Non Life Insurance,9510.52
+2026-10-26,Others,1770.51
+2026-10-26,Tradings,3223.45
+2026-10-27,Commercial Banks,1560.74
+2026-10-27,Development Banks,5419.37
+2026-10-27,Finance,2187.29
+2026-10-27,Hotels And Tourism,6844.38
+2026-10-27,Hydro Power,3629.68
+2026-10-27,Investment,94.3
+2026-10-27,Life Insurance,11815.47
+2026-10-27,Manufacturing And Processing,10645.25
+2026-10-27,Microfinance,4492.54
+2026-10-27,Non Life Insurance,9504.36
+2026-10-27,Others,1771.65
+2026-10-27,Tradings,3215.05
+2026-10-28,Commercial Banks,1582.02
+2026-10-28,Development Banks,5479.76
+2026-10-28,Finance,2221.26
+2026-10-28,Hotels And Tourism,6936.22
+2026-10-28,Hydro Power,3704.71
+2026-10-28,Investment,95.76
+2026-10-28,Life Insurance,12003.68
+2026-10-28,Manufacturing And Processing,10715.65
+2026-10-28,Microfinance,4531.96
+2026-10-28,Non Life Insurance,9547.08
+2026-10-28,Others,1786.76
+2026-10-28,Tradings,3200.83
+2026-10-29,Commercial Banks,1618.22
+2026-10-29,Development Banks,5564.87
+2026-10-29,Finance,2258.97
+2026-10-29,Hotels And Tourism,7078.61
+2026-10-29,Hydro Power,3718.15
+2026-10-29,Investment,96.0
+2026-10-29,Life Insurance,12086.46
+2026-10-29,Manufacturing And Processing,10771.36
+2026-10-29,Microfinance,4556.49
+2026-10-29,Non Life Insurance,9559.94
+2026-10-29,Others,1830.69
+2026-10-29,Tradings,3201.8
+2026-10-30,Commercial Banks,1611.07
+2026-10-30,Development Banks,5654.72
+2026-10-30,Finance,2248.23
+2026-10-30,Hotels And Tourism,7062.09
+2026-10-30,Hydro Power,3696.68
+2026-10-30,Investment,95.78
+2026-10-30,Life Insurance,12066.23
+2026-10-30,Manufacturing And Processing,10729.8
+2026-10-30,Microfinance,4550.82
+2026-10-30,Non Life Insurance,9589.18
+2026-10-30,Others,1833.4
+2026-10-30,Tradings,3209.85
+2026-11-02,Commercial Banks,1593.73
+2026-11-02,Development Banks,5548.28
+2026-11-02,Finance,2213.73
+2026-11-02,Hotels And Tourism,7017.47
+2026-11-02,Hydro Power,3656.73
+2026-11-02,Investment,94.41
+2026-11-02,Life Insurance,11888.29
+2026-11-02,Manufacturing And Processing,10632.33
+2026-11-02,Microfinance,4497.71
+2026-11-02,Non Life Insurance,9423.88
+2026-11-02,Others,1803.8
+2026-11-02,Tradings,3181.99
+2026-11-03,Commercial Banks,1602.06
+2026-11-03,Development Banks,5552.02
+2026-11-03,Finance,2213.47
+2026-11-03,Hotels And Tourism,7093.24
+2026-11-03,Hydro Power,3668.22
+2026-11-03,Investment,94.37
+2026-11-03,Life Insurance,11899.08
+2026-11-03,Manufacturing And Processing,10625.14
+2026-11-03,Microfinance,4503.86
+2026-11-03,Non Life Insurance,9433.31
+2026-11-03,Others,1803.29
+2026-11-03,Tradings,3187.02
+2026-11-04,Commercial Banks,1588.82
+2026-11-04,Development Banks,5527.58
+2026-11-04,Finance,2195.39
+2026-11-04,Hotels And Tourism,7043.3
+2026-11-04,Hydro Power,3643.29
+2026-11-04,Investment,93.94
+2026-11-04,Life Insurance,11911.41
+2026-11-04,Manufacturing And Processing,10594.84
+2026-11-04,Microfinance,4494.48
+2026-11-04,Non Life Insurance,9418.88
+2026-11-04,Others,1914.88
+2026-11-04,Tradings,3222.44
+2026-11-05,Commercial Banks,1579.7
+2026-11-05,Development Banks,5488.68
+2026-11-05,Finance,2184.41
+2026-11-05,Hotels And Tourism,7013.27
+2026-11-05,Hydro Power,3618.68
+2026-11-05,Investment,93.66
+2026-11-05,Life Insurance,11855.62
+2026-11-05,Manufacturing And Processing,10528.72
+2026-11-05,Microfinance,4498.7
+2026-11-05,Non Life Insurance,9383.94
+2026-11-05,Others,1905.66
+2026-11-05,Tradings,3218.99
+2026-11-06,Commercial Banks,1581.16
+2026-11-06,Development Banks,5503.49
+2026-11-06,Finance,2185.24
+2026-11-06,Hotels And Tourism,7016.18
+2026-11-06,Hydro Power,3627.94
+2026-11-06,Investment,93.88
+2026-11-06,Life Insurance,11897.93
+2026-11-06,Manufacturing And Processing,10539.66
+2026-11-06,Microfinance,4502.51
+2026-11-06,Non Life Insurance,9445.31
+2026-11-06,Others,1888.84
+2026-11-06,Tradings,3221.67
+2026-11-13,Commercial Banks,1577.52
+2026-11-13,Development Banks,5506.11
+2026-11-13,Finance,2174.96
+2026-11-13,Hotels And Tourism,7033.66
+2026-11-13,Hydro Power,3637.91
+2026-11-13,Investment,93.67
+2026-11-13,Life Insurance,11817.55
+2026-11-13,Manufacturing And Processing,10461.35
+2026-11-13,Microfinance,4482.88
+2026-11-13,Non Life Insurance,9476.67
+2026-11-13,Others,1870.97
+2026-11-13,Tradings,3221.58
+2026-11-17,Commercial Banks,1570.05
+2026-11-17,Development Banks,5459.45
+2026-11-17,Finance,2162.85
+2026-11-17,Hotels And Tourism,6947.92
+2026-11-17,Hydro Power,3626.28
+2026-11-17,Investment,93.41
+2026-11-17,Life Insurance,11718.08
+2026-11-17,Manufacturing And Processing,10449.19
+2026-11-17,Microfinance,4455.77
+2026-11-17,Non Life Insurance,9410.84
+2026-11-17,Others,1860.06
+2026-11-17,Tradings,3220.65
+2026-11-18,Commercial Banks,1570.9
+2026-11-18,Development Banks,5423.62
+2026-11-18,Finance,2143.11
+2026-11-18,Hotels And Tourism,6925.19
+2026-11-18,Hydro Power,3609.07
+2026-11-18,Investment,93.25
+2026-11-18,Life Insurance,11676.84
+2026-11-18,Manufacturing And Processing,10397.22
+2026-11-18,Microfinance,4431.36
+2026-11-18,Non Life Insurance,9349.03
+2026-11-18,Others,1848.99
+2026-11-18,Tradings,3140.21
+2026-11-19,Commercial Banks,1579.52
+2026-11-19,Development Banks,5420.98
+2026-11-19,Finance,2150.67
+2026-11-19,Hotels And Tourism,7015.21
+2026-11-19,Hydro Power,3607.17
+2026-11-19,Investment,92.89
+2026-11-19,Life Insurance,11650.97
+2026-11-19,Manufacturing And Processing,10467.22
+2026-11-19,Microfinance,4424.46
+2026-11-19,Non Life Insurance,9320.14
+2026-11-19,Others,1839.11
+2026-11-19,Tradings,3147.66
+2026-11-20,Commercial Banks,1585.91
+2026-11-20,Development Banks,5408.49
+2026-11-20,Finance,2137.84
+2026-11-20,Hotels And Tourism,6917.36
+2026-11-20,Hydro Power,3596.43
+2026-11-20,Investment,92.67
+2026-11-20,Life Insurance,11535.56
+2026-11-20,Manufacturing And Processing,10382.07
+2026-11-20,Microfinance,4413.88
+2026-11-20,Non Life Insurance,9294.54
+2026-11-20,Others,1824.66
+2026-11-20,Tradings,3131.03
+2026-11-23,Commercial Banks,1596.27
+2026-11-23,Development Banks,5439.77
+2026-11-23,Finance,2134.06
+2026-11-23,Hotels And Tourism,6901.75
+2026-11-23,Hydro Power,3586.27
+2026-11-23,Investment,92.88
+2026-11-23,Life Insurance,11528.55
+2026-11-23,Manufacturing And Processing,10355.73
+2026-11-23,Microfinance,4386.28
+2026-11-23,Non Life Insurance,9204.52
+2026-11-23,Others,1839.44
+2026-11-23,Tradings,3111.0
+2026-11-24,Commercial Banks,1616.17
+2026-11-24,Development Banks,5496.66
+2026-11-24,Finance,2134.83
+2026-11-24,Hotels And Tourism,6970.78
+2026-11-24,Hydro Power,3602.78
+2026-11-24,Investment,93.17
+2026-11-24,Life Insurance,11545.74
+2026-11-24,Manufacturing And Processing,10419.31
+2026-11-24,Microfinance,4378.32
+2026-11-24,Non Life Insurance,9229.02
+2026-11-24,Others,1832.18
+2026-11-24,Tradings,3141.23
+2026-11-25,Commercial Banks,1620.16
+2026-11-25,Development Banks,5551.46
+2026-11-25,Finance,2136.76
+2026-11-25,Hotels And Tourism,6967.39
+2026-11-25,Hydro Power,3634.63
+2026-11-25,Investment,93.54
+2026-11-25,Life Insurance,11605.15
+2026-11-25,Manufacturing And Processing,10381.01
+2026-11-25,Microfinance,4374.16
+2026-11-25,Non Life Insurance,9238.61
+2026-11-25,Others,1834.39
+2026-11-25,Tradings,3156.96
+2026-11-26,Commercial Banks,1605.03
+2026-11-26,Development Banks,5524.78
+2026-11-26,Finance,2127.93
+2026-11-26,Hotels And Tourism,6923.69
+2026-11-26,Hydro Power,3631.52
+2026-11-26,Investment,94.21
+2026-11-26,Life Insurance,11564.92
+2026-11-26,Manufacturing And Processing,10362.59
+2026-11-26,Microfinance,4367.36
+2026-11-26,Non Life Insurance,9201.22
+2026-11-26,Others,1831.86
+2026-11-26,Tradings,3108.89
+2026-11-27,Commercial Banks,1606.25
+2026-11-27,Development Banks,5482.77
+2026-11-27,Finance,2127.05
+2026-11-27,Hotels And Tourism,6911.61
+2026-11-27,Hydro Power,3604.47
+2026-11-27,Investment,93.82
+2026-11-27,Life Insurance,11530.2
+2026-11-27,Manufacturing And Processing,10295.15
+2026-11-27,Microfinance,4344.53
+2026-11-27,Non Life Insurance,9229.09
+2026-11-27,Others,1823.7
+2026-11-27,Tradings,3103.37
+2026-11-30,Commercial Banks,1603.08
+2026-11-30,Development Banks,5462.63
+2026-11-30,Finance,2116.55
+2026-11-30,Hotels And Tourism,6925.74
+2026-11-30,Hydro Power,3574.5
+2026-11-30,Investment,93.36
+2026-11-30,Life Insurance,11475.57
+2026-11-30,Manufacturing And Processing,10204.58
+2026-11-30,Microfinance,4328.66
+2026-11-30,Non Life Insurance,9197.66
+2026-11-30,Others,1816.93
+2026-11-30,Tradings,3097.56
+2026-12-01,Commercial Banks,1620.32
+2026-12-01,Development Banks,5466.01
+2026-12-01,Finance,2123.82
+2026-12-01,Hotels And Tourism,6913.35
+2026-12-01,Hydro Power,3597.34
+2026-12-01,Investment,93.32
+2026-12-01,Life Insurance,11511.4
+2026-12-01,Manufacturing And Processing,10260.25
+2026-12-01,Microfinance,4323.32
+2026-12-01,Non Life Insurance,9169.62
+2026-12-01,Others,1819.72
+2026-12-01,Tradings,3083.81
+2026-12-02,Commercial Banks,1628.56
+2026-12-02,Development Banks,5481.03
+2026-12-02,Finance,2125.49
+2026-12-02,Hotels And Tourism,6931.85
+2026-12-02,Hydro Power,3587.16
+2026-12-02,Investment,93.02
+2026-12-02,Life Insurance,11495.28
+2026-12-02,Manufacturing And Processing,10305.52
+2026-12-02,Microfinance,4317.87
+2026-12-02,Non Life Insurance,9199.22
+2026-12-02,Others,1817.16
+2026-12-02,Tradings,3090.88
+2026-12-03,Commercial Banks,1629.35
+2026-12-03,Development Banks,5476.26
+2026-12-03,Finance,2115.9
+2026-12-03,Hotels And Tourism,6906.61
+2026-12-03,Hydro Power,3573.13
+2026-12-03,Investment,93.12
+2026-12-03,Life Insurance,11469.41
+2026-12-03,Manufacturing And Processing,10271.78
+2026-12-03,Microfinance,4292.54
+2026-12-03,Non Life Insurance,9217.76
+2026-12-03,Others,1809.13
+2026-12-03,Tradings,3033.96
+2026-12-04,Commercial Banks,1618.0
+2026-12-04,Development Banks,5432.35
+2026-12-04,Finance,2115.41
+2026-12-04,Hotels And Tourism,6849.89
+2026-12-04,Hydro Power,3562.2
+2026-12-04,Investment,92.89
+2026-12-04,Life Insurance,11425.22
+2026-12-04,Manufacturing And Processing,10152.14
+2026-12-04,Microfinance,4265.31
+2026-12-04,Non Life Insurance,9164.16
+2026-12-04,Others,1797.68
+2026-12-04,Tradings,2998.75
+2026-12-07,Commercial Banks,1605.05
+2026-12-07,Development Banks,5378.03
+2026-12-07,Finance,2102.23
+2026-12-07,Hotels And Tourism,6853.15
+2026-12-07,Hydro Power,3537.64
+2026-12-07,Investment,92.33
+2026-12-07,Life Insurance,11366.01
+2026-12-07,Manufacturing And Processing,10054.82
+2026-12-07,Microfinance,4325.01
+2026-12-07,Non Life Insurance,9081.17
+2026-12-07,Others,1788.3
+2026-12-07,Tradings,3038.74
+2026-12-08,Commercial Banks,1610.41
+2026-12-08,Development Banks,5391.06
+2026-12-08,Finance,2125.32
+2026-12-08,Hotels And Tourism,6856.26
+2026-12-08,Hydro Power,3545.27
+2026-12-08,Investment,92.42
+2026-12-08,Life Insurance,11385.79
+2026-12-08,Manufacturing And Processing,10025.49
+2026-12-08,Microfinance,4310.43
+2026-12-08,Non Life Insurance,9139.64
+2026-12-08,Others,1777.95
+2026-12-08,Tradings,3009.02
+2026-12-09,Commercial Banks,1613.48
+2026-12-09,Development Banks,5386.48
+2026-12-09,Finance,2171.84
+2026-12-09,Hotels And Tourism,6894.24
+2026-12-09,Hydro Power,3542.66
+2026-12-09,Investment,92.28
+2026-12-09,Life Insurance,11396.6
+2026-12-09,Manufacturing And Processing,10003.97
+2026-12-09,Microfinance,4287.77
+2026-12-09,Non Life Insurance,9327.38
+2026-12-09,Others,1775.76
+2026-12-09,Tradings,3016.93
+2026-12-10,Commercial Banks,1616.06
+2026-12-10,Development Banks,5383.35
+2026-12-10,Finance,2169.59
+2026-12-10,Hotels And Tourism,6898.42
+2026-12-10,Hydro Power,3547.31
+2026-12-10,Investment,92.16
+2026-12-10,Life Insurance,11405.06
+2026-12-10,Manufacturing And Processing,9985.38
+2026-12-10,Microfinance,4288.48
+2026-12-10,Non Life Insurance,9293.05
+2026-12-10,Others,1773.56
+2026-12-10,Tradings,3010.71
+2026-12-11,Commercial Banks,1607.61
+2026-12-11,Development Banks,5367.2
+2026-12-11,Finance,2144.44
+2026-12-11,Hotels And Tourism,6877.8
+2026-12-11,Hydro Power,3532.8
+2026-12-11,Investment,92.31
+2026-12-11,Life Insurance,11409.91
+2026-12-11,Manufacturing And Processing,9956.99
+2026-12-11,Microfinance,4270.73
+2026-12-11,Non Life Insurance,9229.68
+2026-12-11,Others,1762.26
+2026-12-11,Tradings,3008.08
+2026-12-14,Commercial Banks,1601.5
+2026-12-14,Development Banks,5320.05
+2026-12-14,Finance,2115.79
+2026-12-14,Hotels And Tourism,6831.06
+2026-12-14,Hydro Power,3515.51
+2026-12-14,Investment,91.75
+2026-12-14,Life Insurance,11368.68
+2026-12-14,Manufacturing And Processing,9927.93
+2026-12-14,Microfinance,4237.23
+2026-12-14,Non Life Insurance,9157.19
+2026-12-14,Others,1751.1
+2026-12-14,Tradings,2970.86
+2026-12-15,Commercial Banks,1601.47
+2026-12-15,Development Banks,5315.24
+2026-12-15,Finance,2095.73
+2026-12-15,Hotels And Tourism,6854.01
+2026-12-15,Hydro Power,3516.53
+2026-12-15,Investment,91.9
+2026-12-15,Life Insurance,11333.78
+2026-12-15,Manufacturing And Processing,9882.78
+2026-12-15,Microfinance,4221.58
+2026-12-15,Non Life Insurance,9147.46
+2026-12-15,Others,1739.56
+2026-12-15,Tradings,3000.06
+2026-12-16,Commercial Banks,1608.26
+2026-12-16,Development Banks,5332.01
+2026-12-16,Finance,2086.5
+2026-12-16,Hotels And Tourism,6846.42
+2026-12-16,Hydro Power,3517.8
+2026-12-16,Investment,92.19
+2026-12-16,Life Insurance,11349.7
+2026-12-16,Manufacturing And Processing,9881.91
+2026-12-16,Microfinance,4199.41
+2026-12-16,Non Life Insurance,9147.66
+2026-12-16,Others,1745.69
+2026-12-16,Tradings,3002.38
+2026-12-17,Commercial Banks,1606.08
+2026-12-17,Development Banks,5313.57
+2026-12-17,Finance,2082.72
+2026-12-17,Hotels And Tourism,6839.35
+2026-12-17,Hydro Power,3506.25
+2026-12-17,Investment,91.69
+2026-12-17,Life Insurance,11354.57
+2026-12-17,Manufacturing And Processing,9846.14
+2026-12-17,Microfinance,4191.54
+2026-12-17,Non Life Insurance,9111.84
+2026-12-17,Others,1743.25
+2026-12-17,Tradings,2948.81
+2026-12-18,Commercial Banks,1609.12
+2026-12-18,Development Banks,5308.21
+2026-12-18,Finance,2074.85
+2026-12-18,Hotels And Tourism,6825.09
+2026-12-18,Hydro Power,3509.85
+2026-12-18,Investment,92.06
+2026-12-18,Life Insurance,11331.1
+2026-12-18,Manufacturing And Processing,9854.3
+2026-12-18,Microfinance,4178.36
+2026-12-18,Non Life Insurance,9110.88
+2026-12-18,Others,1737.65
+2026-12-18,Tradings,2934.04
+2026-12-21,Commercial Banks,1603.8
+2026-12-21,Development Banks,5296.37
+2026-12-21,Finance,2069.11
+2026-12-21,Hotels And Tourism,6823.34
+2026-12-21,Hydro Power,3499.23
+2026-12-21,Investment,91.82
+2026-12-21,Life Insurance,11241.74
+2026-12-21,Manufacturing And Processing,9845.01
+2026-12-21,Microfinance,4130.32
+2026-12-21,Non Life Insurance,9087.49
+2026-12-21,Others,1731.16
+2026-12-21,Tradings,2913.8
+2026-12-22,Commercial Banks,1617.07
+2026-12-22,Development Banks,5310.88
+2026-12-22,Finance,2074.68
+2026-12-22,Hotels And Tourism,6827.96
+2026-12-22,Hydro Power,3503.79
+2026-12-22,Investment,91.46
+2026-12-22,Life Insurance,11280.72
+2026-12-22,Manufacturing And Processing,9834.18
+2026-12-22,Microfinance,4119.19
+2026-12-22,Non Life Insurance,9052.71
+2026-12-22,Others,1734.88
+2026-12-22,Tradings,2948.54
+2026-12-23,Commercial Banks,1637.79
+2026-12-23,Development Banks,5311.66
+2026-12-23,Finance,2059.43
+2026-12-23,Hotels And Tourism,6804.66
+2026-12-23,Hydro Power,3492.94
+2026-12-23,Investment,91.2
+2026-12-23,Life Insurance,11294.54
+2026-12-23,Manufacturing And Processing,9845.79
+2026-12-23,Microfinance,4089.44
+2026-12-23,Non Life Insurance,8977.35
+2026-12-23,Others,1732.8
+2026-12-23,Tradings,2942.31

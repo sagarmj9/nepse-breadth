@@ -35,6 +35,14 @@ jobs:
         run: python scripts/styles.py
         continue-on-error: true   # never block the daily breadth update
 
+      - name: Add today's scan stocks to the running watchlists
+        run: node scripts/watchlists.js
+        continue-on-error: true
+
+      - name: Sector indices and the Saturday brief's sector table
+        run: python scripts/sector_index.py
+        continue-on-error: true
+
       - name: Save results
         run: |
           git config user.name "github-actions[bot]"
