@@ -20,7 +20,7 @@ window.SP = (function () {
   const pctEl = (v, n = 1) => el("span", { class: v == null ? "" : sign(+v.toFixed(n)) }, pct(v, n));
 
   const PAGES = [["./", "Breadth"], ["scan.html", "Scanner"], ["journal.html", "Journal"], ["chart.html", "Chart"], null, /*PAGES*/
-    ["minervini.html", "Minervini"]];
+    ["minervini.html", "Minervini"], ["oneil.html", "O'Neil"]];
   function header(title, page) {
     document.title = title + " · by Sagar";
     const themes = el("div", { class: "themes", role: "group", "aria-label": "Colour theme" });
@@ -138,6 +138,20 @@ window.SP = (function () {
       ch.timeScale().setVisibleLogicalRange({ from: b.length - (o.bars || 150), to: b.length + 4 });
     }).catch(() => { if (ask === chart.ask) host.replaceChildren(el("p", { class: "empty" }, "The chart could not load. Click the stock again to retry.")); });
   }
+  /* Simple line chart that follows the theme. series: () => [{type, data, ...options}], built with the current colours */
+  function lines(host, series, o) {
+    let ch = null;
+    const css = (n) => getComputedStyle(root).getPropertyValue(n).trim(), L = window.LightweightCharts;
+    function draw() {
+      if (ch) ch.remove();
+      ch = L.createChart(host, { autoSize: true, layout: { background: { color: css("--surface-1") }, textColor: css("--text-secondary"), fontSize: 11, attributionLogo: true },
+        grid: { vertLines: { visible: false }, horzLines: { color: css("--surface-2") } }, rightPriceScale: { borderColor: css("--border") }, timeScale: { borderColor: css("--border") },
+        handleScroll: { mouseWheel: false }, handleScale: { mouseWheel: false }, ...(o || {}) });
+      series(css).forEach(({ type, data, ...rest }) => ch.addSeries(L[type || "LineSeries"], { lineWidth: 2, priceLineVisible: false, ...rest }).setData(data));
+      ch.timeScale().fitContent();
+    }
+    draw(); document.addEventListener("themechange", draw);
+  }
   const legend = (items) => el("div", { class: "legend" }, items.map(([c, t]) => el("span", {}, el("i", { style: "background:" + c }), t)));
   /* Right-hand panel: name, price, chart, then anything the page adds */
   function detail(host, x, o, ...more) {
@@ -150,5 +164,5 @@ window.SP = (function () {
   const checks = (list) => el("ul", { class: "checks" }, list.map(([t, ok, v]) => el("li", {}, t, el("b", { class: ok == null ? "" : ok ? "up" : "down" }, v != null ? v : ok ? "✓ Yes" : "✗ No"))));
   const STATE = { zone: ["In buy zone", "good"], near: ["Near pivot", "mid"], base: ["In base", ""], extended: ["Extended", "bad"], failed: ["Failed breakout", "bad"] };
   const stateTag = (b) => (b ? el("span", { class: "tag " + STATE[b.state][1] }, STATE[b.state][0]) : "–");
-  return { $, el, date, num, pct, rs, sign, pctEl, header, toast, load, copy, table, stockCols, secCol, filters, bars, chart, detail, checks, legend, stateTag, STATE };
+  return { $, el, date, num, pct, rs, sign, pctEl, header, toast, load, copy, table, stockCols, secCol, filters, bars, chart, detail, lines, checks, legend, stateTag, STATE };
 })();
