@@ -536,7 +536,7 @@ input[type="checkbox"], input[type="radio"] { accent-color: var(--text-primary);
     <datalist id="syms"></datalist>
     <button class="btn flag" id="symflag" type="button" title="Flag this stock (Alt+Enter, or Alt+Shift+Enter in a 2 / 4 chart layout)"></button>
     <button class="btn" id="next" type="button" title="Next stock">›</button>
-    <div class="seg" id="tf"><button type="button" data-tf="D" title="Daily">D</button><button type="button" data-tf="W" title="Weekly">W</button><button type="button" data-tf="M" title="Monthly">M</button></div>
+    <div class="seg" id="tf"><button type="button" data-tf="15" title="15 minutes">15m</button><button type="button" data-tf="60" title="1 hour">1h</button><button type="button" data-tf="D" title="Daily">D</button><button type="button" data-tf="W" title="Weekly">W</button><button type="button" data-tf="M" title="Monthly">M</button></div>
     <div class="ind">
       <button class="btn" id="ind-btn" type="button" aria-expanded="false" title="Indicators, Deep Volume and templates">ƒx Indicators</button>
       <div class="indpop" id="ind-pop">
@@ -706,7 +706,7 @@ input[type="checkbox"], input[type="radio"] { accent-color: var(--text-primary);
     ex: "NEPSE", data: "data/", idx: ["NEPSE"], first: "NABIL",
     store: "chart_", seed: null, own: [],          // browser storage prefix; seed = prefix to copy the first look from
     label: (x) => x.s, hide: [],                   // name shown in lists; ids of controls to hide
-    adj: true, events: true, journal: true, running: true, liq: null, tv: null,
+    adj: true, intra: true, events: true, journal: true, running: true, liq: null, tv: null,
     px: null,                                      // price text (null = two decimals)
     big: (v) => (v >= 1e7 ? (v / 1e7).toFixed(2) + " Cr" : v >= 1e5 ? (v / 1e5).toFixed(1) + " L" : v >= 1e3 ? (v / 1e3).toFixed(1) + " K" : String(Math.round(v))),
     tov: (v) => (v >= 1e7 ? (v / 1e7).toFixed(2) + " Cr" : (v / 1e5).toFixed(1) + " L"), tovMin: 1e7, tovTxt: "Rs 1 Cr", cur: "",
@@ -738,6 +738,7 @@ input[type="checkbox"], input[type="radio"] { accent-color: var(--text-primary);
   const MA = { D: [10, 20, 50, 200], W: [10, 30, 40], M: [10, 20] };
   // Moving averages indicator (like TradingView): any number of MAs, each with length, SMA/EMA, source, colour, width, style; kept per timeframe
   const MA_DEF = { D: [[10, "#1e88e5", 1.5], [20, "#ff8a00", 1.5], [50, "#2e9e44", 1.5], [200, "#8e44ad", 2]], W: [[10, "#1e88e5", 1.5], [30, "#2e9e44", 1.5]], M: [[10, "#1e88e5", 1.5], [20, "#ff8a00", 1.5]] };
+  MA_DEF[15] = MA_DEF[60] = MA_DEF.D.slice(0, 3);
   const maDefs = (tf, old) => MA_DEF[tf].map(([n, col, w]) => ({ n, type: "SMA", src: "close", col, w, ls: 0, on: !old || old[n] !== false }));
   const MA_COL = { 10: "#1e88e5", 20: "#ff8a00", 30: "#2e9e44", 40: "#8e44ad", 50: "#2e9e44", 200: "#8e44ad" }; // Sagar: 10 blue, 20 orange, 50 green, 200 purple
   // Deep Volume settings (like the indicator settings in TradingView); defaults = Nitin's / Sagar's script
@@ -752,10 +753,15 @@ input[type="checkbox"], input[type="radio"] { accent-color: var(--text-primary);
     vol: LS("vol", true), rs: LS("rs", true), ev: LS("ev", true), ind: LS("ind", { pdot: true, fast: false, w52: true, rvol: false, bforce: false, dma: false }), left: LS("left", true), maLab: LS("maLab", true), pvolMa: LS("pvolMa", false), pvs: Object.assign({ len: 20, prev: true, up: "#089981", dn: "#f23645", op: 50, ma: LS("pvolMa", false), maCol: "#2962ff", maW: 1, maLs: 0 }, LS("pvs", {})), lfold: LS("lfold", false), psz: LS("psz", {}), pcol: LS("pcol", {}), pmax: null, wmark: LS("wmark", true), place: LS("place", { rvol: "left", bforce: "left" }), ip: migIp(LS("ip", {}), LS("ocol", {})), porder: LS("porder", []), pscale: LS("pscale", {}), pside: LS("pside", {}), ofade: LS("ofade", 0.55), ctype: LS("ctype", "candles"), adj: LS("adj", true), hid: LS("hid", {}), cmp: LS("cmp", []), cfg: LS("cfg", { up: "", dn: "", grid: true, cross: 0, lastLine: true }), dvs: migDvs(Object.assign({}, DVS0, LS("dvs", {}))), magnet: LS("magnet", false), hideDraw: LS("hideDraw", false), trades: LS("trades", true), info: LS("info", true), draw: LS("draw", {}), span: LS("span", { D: 140, W: 80, M: 60 }), lines: LS("lines", {}) };
   if (st.ip && st.ip.w52 && st.ip.w52.len > 156) { st.ip.w52.len = Math.round(st.ip.w52.len * 52 / 252); SS("ip", st.ip); } // 52W look-back is in weeks now (was days)
   // an indicator is drawn when it is switched on and not hidden with the legend's eye
+  // 15m / 1h candles (data/intra, built after the close from NEPSE's trade list). Their time is text like "2026-12-23 11:15" (Nepal time)
+  const intra = () => st.tf === "15" || st.tf === "60";
+  if (intra() && !MK.intra) st.tf = "D";
+  if (!MK.intra) document.querySelectorAll('#tf [data-tf="15"], #tf [data-tf="60"]').forEach((b) => b.remove());
+  const TFL = { 15: "15m", 60: "1h" }, NOINTRA = ["rs", "wma", "w52"]; // these need daily or weekly bars
   if (!st.maset || !st.maset.D) st.maset = { D: maDefs("D", st.ma), W: maDefs("W", st.ma), M: maDefs("M", st.ma) };
   const maList = () => st.maset[st.tf] || (st.maset[st.tf] = maDefs(st.tf));
   const saveMa = () => SS("maset", st.maset);
-  const on = (k) => !st.hid[k] && (k === "vol" ? st.vol : k === "rs" ? st.rs : k === "ma" ? true : !!st.ind[k]);
+  const on = (k) => !st.hid[k] && !(intra() && NOINTRA.includes(k)) && (k === "vol" ? st.vol : k === "rs" ? st.rs : k === "ma" ? true : !!st.ind[k]);
   let paneKeys = ["price", "vol"], lastF = [];
   // after you drag a panel border, remember the new heights (like TradingView keeps them)
   document.addEventListener("pointerup", () => setTimeout(() => { if (st.pmax) return; const PN = chart.panes(); if (PN.length < 2 || lastF.length !== PN.length) return;
@@ -777,7 +783,15 @@ input[type="checkbox"], input[type="radio"] { accent-color: var(--text-primary);
   // ---------- chart
   const LW = LightweightCharts;
   const chart = LW.createChart($("chart"), { autoSize: true, layout: { attributionLogo: false, fontFamily: "-apple-system, BlinkMacSystemFont, 'Trebuchet MS', Roboto, Ubuntu, sans-serif" },
-    rightPriceScale: { borderVisible: false }, timeScale: { borderVisible: false, rightOffset: 6 }, crosshair: { mode: 0 } });
+    rightPriceScale: { borderVisible: false }, timeScale: { borderVisible: false, rightOffset: 6, secondsVisible: false }, crosshair: { mode: 0 } });
+  // the chart library wants intraday times as numbers; everything else in this page keeps them as text
+  const toLW = (t) => (typeof t === "string" && t.length > 10 ? Date.parse(t.replace(" ", "T") + ":00Z") / 1000 : t);
+  const fromLW = (t) => (typeof t === "number" ? new Date(t * 1000).toISOString().slice(0, 16).replace("T", " ") : t);
+  const timesLW = (d) => (d.length && typeof d[0].time === "string" && d[0].time.length > 10 ? d.map((x) => Object.assign({}, x, { time: toLW(x.time) })) : d);
+  { const add = chart.addSeries.bind(chart); chart.addSeries = (...a) => { const x = add(...a), set = x.setData.bind(x); x.setData = (d) => set(timesLW(d)); return x; };
+    ["subscribeCrosshairMove", "subscribeClick"].forEach((k) => { const f = chart[k].bind(chart); chart[k] = (h) => f((q) => h(q && typeof q.time === "number" ? Object.assign({}, q, { time: fromLW(q.time) }) : q)); });
+    const sc = chart.setCrosshairPosition.bind(chart); chart.setCrosshairPosition = (v, t, x) => sc(v, toLW(t), x); }
+  const makeMarkers = (x) => { const m = LW.createSeriesMarkers(x, []); return { setMarkers: (d) => m.setMarkers(timesLW(d)) }; };
   const candles = chart.addSeries(LW.CandlestickSeries, { priceLineVisible: false });
   if (MK.px) setTimeout(() => [candles, altLine, altArea, altBars, stopLine, ...wmaS, ...bbS, ...Object.values(maSeries)].forEach((s) => s.applyOptions({ priceFormat: { type: "custom", minMove: 1, formatter: MK.px } })), 0);
   // volume has its own panel, so its scale shows 1K / 2K / 1M (not prices)
@@ -808,8 +822,8 @@ input[type="checkbox"], input[type="radio"] { accent-color: var(--text-primary);
   const altLine = chart.addSeries(LW.LineSeries, { lineWidth: 2, priceLineVisible: false, lastValueVisible: false, crosshairMarkerVisible: true });
   const altArea = chart.addSeries(LW.AreaSeries, { lineWidth: 2, priceLineVisible: false, lastValueVisible: false });
   const altBars = chart.addSeries(LW.BarSeries, { priceLineVisible: false, lastValueVisible: false, thinBars: false });
-  const markers = LW.createSeriesMarkers(candles, []);
-  const volMarkers = LW.createSeriesMarkers(vol, []);
+  const markers = makeMarkers(candles);
+  const volMarkers = makeMarkers(vol);
   const stopLine = chart.addSeries(LW.LineSeries, { color: "#c0262d", lineWidth: 2, lineType: 1, lastValueVisible: false, priceLineVisible: false, crosshairMarkerVisible: false });
 
   function applyColors() {
@@ -826,7 +840,8 @@ input[type="checkbox"], input[type="radio"] { accent-color: var(--text-primary);
 
   // ---------- data
   const sma = (arr, n) => { const out = []; let s = 0; arr.forEach((v, i) => { s += v; if (i >= n) s -= arr[i - n]; if (i >= n - 1) out.push([i, s / n]); }); return out; };
-  const tfBars = (d) => (st.tf === "W" ? weekly(d) : st.tf === "M" ? weekly(d, true) : d);
+  // d = a stock's daily bars; s = its symbol, needed for the intraday candles
+  const tfBars = (d, s) => (intra() ? intraBars(s) : st.tf === "W" ? weekly(d) : st.tf === "M" ? weekly(d, true) : d);
   function weekly(d, monthly) {
     const out = []; let cur = null, key = null;
     d.forEach((b) => {
@@ -835,6 +850,20 @@ input[type="checkbox"], input[type="radio"] { accent-color: var(--text-primary);
       else { cur.high = Math.max(cur.high, b.high); cur.low = Math.min(cur.low, b.low); cur.close = b.close; cur.volume += b.volume; }
     });
     if (cur) out.push(cur); return out;
+  }
+  // files: index.json, one file per day of this month, and one file per stock for the finished months (scripts/intraday.py)
+  let IX = null; const IDAY = {}, ISYM = {};
+  const getJ = (u, o) => fetch("data/intra/" + u, o).then((r) => (r.ok ? r.json() : null)).catch(() => null);
+  const loadIntra = (s) => (!MK.intra || !intra() ? Promise.resolve() : (IX ? Promise.resolve() : getJ("index.json", { cache: "no-cache" }).then((j) => (IX = j)))
+    .then(() => IX && Promise.all([...IX.days.map((d) => IDAY[d] || getJ("days/" + d + ".json").then((j) => (IDAY[d] = j))),
+      ISYM[s] || IX.first === IX.days[0] ? null : getJ(encodeURIComponent(s) + ".json").then((j) => (ISYM[s] = j || []))])));
+  function intraBars(s) {
+    const mins = +st.tf, out = [], put = (d, L) => L.forEach(([k, o, h, l, c, v]) => {
+      const m = 660 + Math.floor((k * 15) / mins) * mins, time = d + " " + String(Math.floor(m / 60)).padStart(2, "0") + ":" + String(m % 60).padStart(2, "0"), q = out[out.length - 1];
+      if (q && q.time === time) { q.high = Math.max(q.high, h); q.low = Math.min(q.low, l); q.close = c; q.volume += v; } else out.push({ time, open: o, high: h, low: l, close: c, volume: v }); });
+    (ISYM[s] || []).forEach((x) => put(x[0], [x.slice(1)]));
+    ((IX && IX.days) || []).forEach((d) => { const L = IDAY[d] && IDAY[d].stocks[s]; if (L) put(d, L); });
+    return adjusted(s, out);
   }
   function loadP26() {
     if (P26 || MK.load) return Promise.resolve();
@@ -860,7 +889,7 @@ input[type="checkbox"], input[type="radio"] { accent-color: var(--text-primary);
   let EVD = null;
   const loadEv = () => (!MK.events ? Promise.resolve({}) : EVD ? Promise.resolve(EVD) : fetch("data/events.json", { cache: "no-cache" }).then((r) => (r.ok ? r.json() : {})).catch(() => ({})).then((j) => (EVD = (j && j.ev) || {})));
   const EVC = { D: "#1565c0", B: "#7b1fa2", R: "#e65100" };
-  const fmtD = (d) => { if (!d) return ""; const [y, m, dd] = d.split("-"); return +dd + " " + "Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec".split(" ")[+m - 1] + " " + y; };
+  const fmtD = (d) => { if (!d) return ""; const [y, m, dd] = d.slice(0, 10).split("-"); return +dd + " " + "Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec".split(" ")[+m - 1] + " " + y; };
   const wdays = (a, b) => { let n = 0; const d = new Date(a + "T00:00:00Z"), e = new Date(b + "T00:00:00Z"); while (d < e) { d.setUTCDate(d.getUTCDate() + 1); const w = d.getUTCDay(); if (w !== 0 && w !== 6) n++; } return n; };
   function evText(e, up, isAnn) {
     const [bc, k] = e; let h;
@@ -873,7 +902,7 @@ input[type="checkbox"], input[type="radio"] { accent-color: var(--text-primary);
   }
   function evDraw() {
     const L = $("evl"), tip = $("evtip"); if (!L) return; L.textContent = ""; tip.style.display = "none";
-    if (!MK.events || !st.ev || !bars.length || !ALL.length) return;
+    if (!MK.events || !st.ev || intra() || !bars.length || !ALL.length) return;
     if (!EVD) { loadEv().then(() => evDraw()); return; }
     const list = EVD[st.sym]; if (!list || !list.length) return;
     const ce = $("chart"); L.style.left = ce.offsetLeft + "px"; L.style.top = ce.offsetTop + "px"; L.style.width = ce.clientWidth + "px";
@@ -952,6 +981,12 @@ input[type="checkbox"], input[type="radio"] { accent-color: var(--text-primary);
       const ex = { snort: S.snort && avg != null && v >= avg * S.snortX && pv && b.close > pv.close && (rng <= 0 || (b.close - b.low) / rng >= 1 - S.snortTop / 100),
         power: S.power && v >= S.powerVol && mv >= S.powerMove ? (upD ? "up" : "dn") : null, avg };
       const o = (c, tag) => Object.assign({ c, tag }, ex);
+      if (intra()) { // no "highest in a quarter / year" labels here: the history is only days or weeks long
+        if (avg != null && v <= avg * S.dryFrac) return o(S.dry);
+        if (upD && i >= S.ppLen) { let mx = 0; for (let k = i - S.ppLen; k < i; k++) if (k && bars[k].close < bars[k - 1].close) mx = Math.max(mx, V[k]); if (v > mx) return o(S.pp, "PP"); }
+        if (avg != null && v > avg) { if (upD) return o(S.up); if (dnD) return o(S.down); }
+        return o(g);
+      }
       if (i === 0) return o(S.hv, "IPO");
       const hve = hiPrev(i, 2520), hvy = hiPrev(i, 252), hvq = hiPrev(i, 63), lvy = loPrev(i, 252), lvq = loPrev(i, 63), hvOk = !S.hvUp || upD;
       if (hvOk && hve != null && v > hve) return o(S.hv, "HVE");
@@ -970,7 +1005,8 @@ input[type="checkbox"], input[type="radio"] { accent-color: var(--text-primary);
   function journalTrades() { if (!MK.journal) return []; try { const j = JSON.parse(localStorage.getItem("sagar_journal_v1")); return (j && j.trades) || []; } catch (e) { return []; } }
   function draw(keepRange) {
     const range = chart.timeScale().getVisibleLogicalRange();
-    const full = tfBars(ALL);
+    const full = tfBars(ALL, st.sym);
+    chart.applyOptions({ timeScale: { timeVisible: intra() } });
     const n = cut == null ? full.length : Math.min(cut, full.length);
     bars = full.slice(0, n);
     const up = st.cfg.up || css("--cup"), dn = st.cfg.dn || css("--cdn");
@@ -1016,7 +1052,7 @@ input[type="checkbox"], input[type="radio"] { accent-color: var(--text-primary);
           const w = m ? (4 * sd) / m : null; W.push(w); let sq = null; if (W.length >= 120) { let lo = Infinity; for (let j = W.length - 120; j < W.length; j++) lo = Math.min(lo, W[j]); sq = w <= lo * 1.1; } D.push({ t: bars[i].time, m, u: m + k * sd, l: m - k * sd, sq }); } }
       bbData = show ? D : null; bbS.forEach((s2, j) => { s2.applyOptions({ color: cols[j], lineWidth: +P("bb", "width") || 1 }); s2.setData(show ? D.map((q) => ({ time: q.t, value: [q.m, q.u, q.l][j] })) : []); }); if (bbFill.req) bbFill.req(); }
     // weekly moving averages drawn on the daily chart (step line: the week's value)
-    { const show = on("wma") && st.tf !== "M"; const lens = [P("wma", "len"), P("wma", "len2")], cols = [P("wma", "col"), P("wma", "col2")];
+    { const show = on("wma") && st.tf !== "M" && !intra(); const lens = [P("wma", "len"), P("wma", "len2")], cols = [P("wma", "col"), P("wma", "col2")];
       wmaS.forEach((s, j) => { s.applyOptions({ color: cols[j], lineWidth: +P("wma", "width") || 1.5 }); if (!show) { s.setData([]); return; }
         if (st.tf === "W") { s.setData(sma(bars.map((b) => b.close), lens[j]).map(([i, v]) => ({ time: bars[i].time, value: v }))); return; }
         const W = weekly(bars), wv = new Map(sma(W.map((w) => w.close), lens[j]).map(([i, v]) => [i, v])); let wi = 0; const out = [];
@@ -1041,7 +1077,7 @@ input[type="checkbox"], input[type="radio"] { accent-color: var(--text-primary);
     // my trades from the Journal
     const mk = [], stopPts = []; lineObjs.forEach((l) => candles.removePriceLine(l)); lineObjs = [];
     if (st.trades) {
-      const toBar = (d) => { const b = bars.find((x) => x.time >= d) || null; if (!b) return null; if (st.tf !== "D") { const i = bars.findIndex((x) => x.time > d); return i > 0 ? bars[i - 1].time : bars[bars.length - 1].time; } return b.time; };
+      const toBar = (d) => { const b = bars.find((x) => x.time >= d) || null; if (!b) return null; if (intra()) return b.time.slice(0, 10) === d ? b.time : null; if (st.tf !== "D") { const i = bars.findIndex((x) => x.time > d); return i > 0 ? bars[i - 1].time : bars[bars.length - 1].time; } return b.time; };
       journalTrades().filter((t) => t.sym === st.sym).forEach((t) => {
         const F = (d) => adjF(st.sym, d); // trade prices are original NEPSE prices; scale them like the candles
         const e = toBar(t.date); if (e && (cut == null || e <= bars[bars.length - 1].time)) mk.push({ time: e, position: "belowBar", shape: "arrowUp", color: up, text: "E " + t.price });
@@ -1053,7 +1089,7 @@ input[type="checkbox"], input[type="radio"] { accent-color: var(--text-primary);
         if (t.curStop && !(t.stops || []).length && +t.curStop !== +t.stop) sh.push([bars[bars.length - 1].time, +t.curStop]);
         if (sh.length) {
           const lastEx = (t.exits || []).map((x) => x.date).sort().pop(), endD = sold >= t.qty && lastEx ? lastEx : bars[bars.length - 1].time;
-          bars.forEach((b) => { if (b.time < t.date || b.time > endD) return; let v = null; sh.forEach(([d, p]) => { if (d <= b.time) v = p; }); if (v != null) stopPts.push({ time: b.time, value: v * F(b.time) }); });
+          bars.forEach((b) => { if (b.time < t.date || b.time.slice(0, 10) > endD.slice(0, 10)) return; let v = null; sh.forEach(([d, p]) => { if (d <= b.time) v = p; }); if (v != null) stopPts.push({ time: b.time, value: v * F(b.time) }); });
         }
         if (sold < t.qty && cut == null) {
           const s = +(t.curStop || t.stop) * F(((t.stops || []).map((x) => x.date).sort().pop()) || t.date); if (s) lineObjs.push(candles.createPriceLine({ price: s, color: "#c0262d", lineWidth: 1, lineStyle: 2, axisLabelVisible: true, title: "stop" }));
@@ -1082,7 +1118,7 @@ input[type="checkbox"], input[type="radio"] { accent-color: var(--text-primary);
     if (!st.hideDraw) (st.lines[st.sym] || []).forEach((p, i) => { const on = typeof sel !== "undefined" && sel && sel.k === "h" && sel.i === i; lineObjs.push(candles.createPriceLine({ price: p, color: on ? "#1784C7" : css("--text-secondary"), lineWidth: on ? 2 : 1, lineStyle: on ? 0 : 2, axisLabelVisible: true, title: "" })); });
     // zoom: keep the same number of bars on screen, anchored to the right edge
     if (keepRange && range) chart.timeScale().setVisibleLogicalRange(range);
-    else { const span = st.span[st.tf] || 140; chart.timeScale().setVisibleLogicalRange({ from: bars.length - span, to: bars.length + 5 }); }
+    else { const span = intra() ? Math.min(st.span[st.tf] || 140, Math.max(40, bars.length)) : st.span[st.tf] || 140; chart.timeScale().setVisibleLogicalRange({ from: bars.length - span, to: bars.length + 5 }); }
     if (typeof drawCmp === "function" && st.cmp.length) drawCmp();
     legend(null); renderDet(); if (typeof evDraw === "function") evDraw();
     $("rpinfo").textContent = cut != null && bars.length ? "Replay at " + bars[bars.length - 1].time + " · " + (full.length - n) + " bars hidden" : "";
@@ -1090,18 +1126,19 @@ input[type="checkbox"], input[type="radio"] { accent-color: var(--text-primary);
   chart.timeScale().subscribeVisibleLogicalRangeChange((r) => {
     if (window.__evAgain) window.__evAgain();
     if (!r || !bars.length) return; const span = Math.round(r.to - r.from - 5);
-    if (span > 10 && span !== st.span[st.tf]) { st.span[st.tf] = span; SS("span", st.span); }
+    if (span > 10 && span !== st.span[st.tf] && !(intra() && bars.length < 140)) { st.span[st.tf] = span; SS("span", st.span); }
   });
 
   // ---------- symbol details (top of the watchlist, like TradingView's details panel)
-  function renderDet() {
+  const renderDet = () => detOf(intra() ? ALL : bars); // 15m / 1h charts still show the day's numbers here
+  function detOf(bars) {
     const D = $("det"); if (!D) return; D.textContent = ""; if (!bars.length) return;
     const x = (typeof STK !== "undefined" && STK[st.sym]) || {}, b = bars[bars.length - 1], pv = bars[bars.length - 2], ch = pv ? (b.close / pv.close - 1) * 100 : 0;
     const el = (tag, cls, txt, par) => { const e = (par || D).appendChild(document.createElement(tag)); if (cls) e.className = cls; if (txt != null) e.textContent = txt; return e; };
     const t = el("div", "t"); el("b", "", lab(st.sym), t); el("span", "", x.sec || "", t).style.cssText = "color:var(--text-muted);font-size:11.5px";
     el("div", "nm", lab(st.sym) !== st.sym ? st.sym : x.n || "");
     const pr = el("div", "t"); el("span", "px", f2(b.close), pr); el("span", ch >= 0 ? "up" : "down", (ch >= 0 ? "+" : "") + f2(b.close - (pv ? pv.close : b.close)) + "  " + (ch >= 0 ? "+" : "") + ch.toFixed(2) + "%", pr);
-    const nD = ({ D: 252, W: 52, M: 12 })[st.tf], seg = bars.slice(-nD); const hi = Math.max(...seg.map((q) => q.high)), lo = Math.min(...seg.map((q) => q.low));
+    const nD = ({ W: 52, M: 12 })[st.tf] || 252, seg = bars.slice(-nD); const hi = Math.max(...seg.map((q) => q.high)), lo = Math.min(...seg.map((q) => q.low));
     const rg = el("div", "rng"); const mk = el("i", "", null, rg); mk.style.left = Math.max(0, Math.min(100, ((b.close - lo) / (hi - lo || 1)) * 100)) + "%";
     const rl = el("div", "t"); el("span", "", "52W L " + f2(lo), rl).style.color = "var(--text-muted)"; el("span", "", "52W H " + f2(hi), rl).style.color = "var(--text-muted)";
     const a50 = bars.length >= 50 ? bars.slice(-50).reduce((a, q) => a + q.volume, 0) / 50 : null;
@@ -1317,7 +1354,7 @@ input[type="checkbox"], input[type="radio"] { accent-color: var(--text-primary);
       const go = () => { const v = $("gd-in").value; if (!v || !bars.length) return; let j = bars.findIndex((b) => b.time >= v); if (j < 0) j = bars.length - 1; const r = chart.timeScale().getVisibleLogicalRange(), w = r ? (r.to - r.from) : 120;
         chart.timeScale().setVisibleLogicalRange({ from: j - w / 2, to: j + w / 2 }); D.hidden = true; };
       $("gd-go").onclick = go; $("gd-x").onclick = () => (D.hidden = true); $("gd-in").addEventListener("keydown", (e) => { e.stopPropagation(); if (e.key === "Enter") go(); if (e.key === "Escape") D.hidden = true; }); }
-    if (bars.length) { $("gd-in").min = bars[0].time; $("gd-in").max = bars[bars.length - 1].time; if (!$("gd-in").value) $("gd-in").value = bars[bars.length - 1].time; }
+    if (bars.length) { const a = bars[0].time.slice(0, 10), z = bars[bars.length - 1].time.slice(0, 10); $("gd-in").min = a; $("gd-in").max = z; if (!$("gd-in").value) $("gd-in").value = z; }
     D.hidden = false; setTimeout(() => $("gd-in").focus(), 30);
   }
   function showKeys() {
@@ -1331,7 +1368,7 @@ input[type="checkbox"], input[type="radio"] { accent-color: var(--text-primary);
   // faint symbol watermark in the middle of the price pane, like TradingView (Chart settings)
   let wmObj = null;
   function setWatermark() { try { if (wmObj) { wmObj.detach(); wmObj = null; } if (EMB && !st.wmark) return; if (!st.wmark || !LW.createTextWatermark) return;
-      wmObj = LW.createTextWatermark(chart.panes()[0], { horzAlign: "center", vertAlign: "center", lines: [{ text: lab(st.sym), color: css("--text-muted") + "26", fontSize: 64, fontStyle: "bold" }, { text: st.tf === "D" ? "1D" : st.tf === "W" ? "1W" : "1M", color: css("--text-muted") + "26", fontSize: 22 }] }); } catch (e) {} }
+      wmObj = LW.createTextWatermark(chart.panes()[0], { horzAlign: "center", vertAlign: "center", lines: [{ text: lab(st.sym), color: css("--text-muted") + "26", fontSize: 64, fontStyle: "bold" }, { text: TFL[st.tf] || (st.tf === "D" ? "1D" : st.tf === "W" ? "1W" : "1M"), color: css("--text-muted") + "26", fontSize: 22 }] }); } catch (e) {} }
   // pane buttons like TradingView: ⛶ maximize (others shrink to a strip) and ▁ collapse (pane folds to a thin strip, remembered)
   function paneBtns(ic, k) {
     const mx = document.createElement("button"); mx.type = "button"; mx.textContent = st.pmax === k ? "🗗" : "⛶"; mx.title = st.pmax === k ? "Restore panes" : "Maximize this pane";
@@ -1345,7 +1382,7 @@ input[type="checkbox"], input[type="radio"] { accent-color: var(--text-primary);
   function legend(p) {
     const L = $("legend"); L.textContent = "";
     { let lw = 0; try { lw = chart.options().leftPriceScale.visible ? chart.priceScale("left").width() : 0; } catch (e) {} L.style.left = (lw + 64) + "px"; let rw = 60; try { rw = chart.priceScale("right").width(); } catch (e) {} $("vlab").style.right = (rw + 44) + "px"; $("vlab").style.left = (lw + 64) + "px"; }
-    if (!bars.length) { L.textContent = st.sym + ": no data"; return; }
+    if (!bars.length) { L.textContent = lab(st.sym) + (intra() ? ": no " + TFL[st.tf] + " candles yet" + (IX ? ", the history starts " + fmtD(IX.first) : "") : ": no data"); $("vlab").textContent = ""; $("toplab").textContent = ""; return; }
     let i = bars.length - 1;
     if (p && p.time) { const j = bars.findIndex((b) => b.time === p.time); if (j >= 0) i = j; }
     { const TL = $("toplab"); TL.textContent = ""; let rw = 60; try { rw = chart.priceScale("right").width(); } catch (e) {} TL.style.right = (rw + 10) + "px";
@@ -1354,11 +1391,12 @@ input[type="checkbox"], input[type="radio"] { accent-color: var(--text-primary);
     const b = bars[i], pv = bars[i - 1], ch = pv ? (b.close / pv.close - 1) * 100 : 0;
     const l1 = L.appendChild(document.createElement("div"));
     const add = (parent, txt, cls) => { const s = parent.appendChild(document.createElement("span")); s.textContent = txt; if (cls) s.className = cls; return s; };
-    const nm = l1.appendChild(document.createElement("b")); nm.textContent = lab(st.sym) + " · " + (lab(st.sym) !== st.sym ? st.sym + " · " : "") + st.tf + " · " + MK.ex;
+    const nm = l1.appendChild(document.createElement("b")); nm.textContent = lab(st.sym) + " · " + (lab(st.sym) !== st.sym ? st.sym + " · " : "") + (TFL[st.tf] || st.tf) + " · " + MK.ex;
     { const dc = b.close >= b.open ? "up" : "down"; [["O", b.open], ["H", b.high], ["L", b.low], ["C", b.close]].forEach(([k, v]) => { const s2 = add(l1, k); s2.className = "ok"; add(l1, f2(v), dc); }); }
     { const pc = b.close / (1 + ch / 100); add(l1, (ch >= 0 ? "+" : "") + f2(b.close - pc) + " (" + (ch >= 0 ? "+" : "") + ch.toFixed(2) + "%)", ch >= 0 ? "up" : "down"); }
     { const s3 = add(l1, "Vol"); s3.className = "ok"; add(l1, fmtV(b.volume), b.close >= b.open ? "up" : "down"); }
     add(l1, b.time, "ldate");
+    if (intra() && IX) add(L.appendChild(document.createElement("div")), (TFL[st.tf] === "1h" ? "1-hour" : "15-minute") + " history starts " + fmtD(IX.first) + ", updated after the close", "ldate");
     // one row per indicator, like TradingView: name + value, and on hover 👁 hide / ✕ remove
     const row = (key, label, off) => { const r = L.appendChild(document.createElement("div")); r.className = "lrow" + (st.hid[key] ? " hid" : ""); const n = r.appendChild(document.createElement("span")); n.className = "ln"; n.textContent = label;
       const ic = r.appendChild(document.createElement("span")); ic.className = "lic";
@@ -1381,14 +1419,14 @@ input[type="checkbox"], input[type="radio"] { accent-color: var(--text-primary);
       if (ic) { const m = document.createElement("button"); m.type = "button"; m.textContent = st.pvs.ma ? "MA✓" : "MA"; m.title = st.pvs.len + "-bar volume average line"; m.onclick = (e) => { e.stopPropagation(); st.pvs.ma = !st.pvs.ma; SS("pvs", st.pvs); draw(true); }; ic.insertBefore(m, ic.firstChild);
         const g = document.createElement("button"); g.type = "button"; g.textContent = "⚙"; g.title = "Volume settings (like TradingView's)"; g.onclick = (e) => { e.stopPropagation(); openPvolSet(); }; ic.insertBefore(g, ic.firstChild); } }
     if (st.ind.bb && bbData) { const q = bbData.find((x) => x.t === b.time); let sqn = 0; if (q && q.sq) { for (let j = bbData.indexOf(q); j >= 0 && bbData[j].sq; j--) sqn++; }
-      indRow("bb", "BB " + P("bb", "len") + " " + P("bb", "mult"), q && !st.hid.bb ? f2(q.m) + " / " + f2(q.u) + " / " + f2(q.l) + (sqn ? " · squeeze " + sqn + (sqn === 1 ? " day" : " days") : "") : null, P("bb", "col")); igear("bb"); }
-    if (st.ind.pdot) { indRow("pdot", "Purple Dot", null); igear("pdot"); } if (st.ind.fast) { indRow("fast", "Fast movers", null); igear("fast"); } if (st.ind.nr) { indRow("nr", "NR4 / NR7 + IB", null); igear("nr"); } if (st.ind.wma) { indRow("wma", "Weekly MA " + P("wma", "len") + " / " + P("wma", "len2"), null); igear("wma"); }
-    OSC.forEach((o) => { if (!st.ind[o.k]) return; const Ls = o.lines(bars.slice(0, i + 1)); indRow(o.k, o.k === "rsi" ? "RSI " + P("rsi", "len") : o.k === "macd" ? "MACD " + P("macd", "fast") + " " + P("macd", "slow") + " " + P("macd", "sig") : o.t, Ls.filter((l) => !l.h || o.k === "macd").map((l) => { const last = l.d[l.d.length - 1]; return last ? oscFmt(o, last.value) : "–"; }).join(" / "), (Ls.find((l) => !l.h) || Ls[0]).c);
+      indRow("bb", "BB " + P("bb", "len") + " " + P("bb", "mult"), q && !st.hid.bb ? f2(q.m) + " / " + f2(q.u) + " / " + f2(q.l) + (sqn ? " · squeeze " + sqn + (intra() ? " candles" : sqn === 1 ? " day" : " days") : "") : null, P("bb", "col")); igear("bb"); }
+    if (st.ind.pdot) { indRow("pdot", "Purple Dot", null); igear("pdot"); } if (st.ind.fast) { indRow("fast", "Fast movers", null); igear("fast"); } if (st.ind.nr) { indRow("nr", "NR4 / NR7 + IB", null); igear("nr"); } if (st.ind.wma && !intra()) { indRow("wma", "Weekly MA " + P("wma", "len") + " / " + P("wma", "len2"), null); igear("wma"); }
+    OSC.forEach((o) => { if (!st.ind[o.k] || (intra() && NOINTRA.includes(o.k))) return; const Ls = o.lines(bars.slice(0, i + 1)); indRow(o.k, o.k === "rsi" ? "RSI " + P("rsi", "len") : o.k === "macd" ? "MACD " + P("macd", "fast") + " " + P("macd", "slow") + " " + P("macd", "sig") : o.t, Ls.filter((l) => !l.h || o.k === "macd").map((l) => { const last = l.d[l.d.length - 1]; return last ? oscFmt(o, last.value) : "–"; }).join(" / "), (Ls.find((l) => !l.h) || Ls[0]).c);
       const ic = igear(o.k); if (!ic) return;
       if (oscPlace(o.k) === "pane") paneBtns(ic, o.k);
       const mv = document.createElement("button"); mv.type = "button"; const lf = oscPlace(o.k) === "left"; mv.textContent = lf ? "⇩" : "⇧"; mv.title = lf ? "Move to its own panel below" : "Move onto the price chart (left % scale)";
       mv.onclick = (e) => { e.stopPropagation(); plSnap(); st.place[o.k] = lf ? "pane" : "left"; SS("place", st.place); draw(true); }; ic.insertBefore(mv, ic.children[1]); });
-    if (st.rs) { const r = row("rs", "RS vs " + MK.idx[0], () => { st.rs = false; SS("rs", st.rs); }); if (on("rs")) paneBtns(r.querySelector(".lic"), "rs"); }
+    if (st.rs && !intra()) { const r = row("rs", "RS vs " + MK.idx[0], () => { st.rs = false; SS("rs", st.rs); }); if (on("rs")) paneBtns(r.querySelector(".lic"), "rs"); }
     st.cmp.forEach((c, k) => { const r = L.appendChild(document.createElement("div")); r.className = "lrow"; const n = r.appendChild(document.createElement("span")); n.className = "ln"; n.textContent = "⇄ " + lab(c); n.style.color = CMP_COL[k % CMP_COL.length];
       const ic = r.appendChild(document.createElement("span")); ic.className = "lic"; const x = ic.appendChild(document.createElement("button")); x.type = "button"; x.textContent = "✕"; x.title = "Remove compare"; x.onclick = (e) => { e.stopPropagation(); st.cmp.splice(k, 1); SS("cmp", st.cmp); drawCmp(); legend(null); }; });
     { const rows = [...L.querySelectorAll(".lrow")]; if (rows.length) { const fb = L.firstChild.appendChild(document.createElement("button")); fb.type = "button"; fb.className = "lfold"; fb.dataset.tip = st.lfold ? "Show indicator names" : "Hide indicator names";
@@ -1406,9 +1444,9 @@ input[type="checkbox"], input[type="radio"] { accent-color: var(--text-primary);
     add(VL, "Deep Volume").className = "vt";
     { const vc = (window.__volCol && window.__volCol[i]) || "var(--text-primary)"; const vv = add(VL, fmtV(b.volume)); vv.style.color = vc; const av = add(VL, fmtV(aV)); av.style.color = "#795548"; av.title = "Average volume (" + S.avgLen + ")"; }
     const TG = document.createElement("span"); TG.className = "vtags"; const tag = (txt, good, tip) => { const t = TG.appendChild(document.createElement("span")); t.className = "vtag " + (good ? "g" : "r"); t.textContent = txt; t.title = tip; };
-    if (S.tov && i >= S.tovLen - 1) { let t = 0; for (let k = i - S.tovLen + 1; k <= i; k++) t += bars[k].close * bars[k].volume; t /= S.tovLen; const U2 = { cr: [1e7, " Cr"], l: [1e5, " L"], m: [1e6, " M"], b: [1e9, " B"], t: [1e12, " T"] }[S.tovUnit], tv = U2 ? (MK.cur || "") + (t / U2[0]).toLocaleString("en-US", { maximumFractionDigits: t / U2[0] >= 100 ? 0 : 2 }) + U2[1] : MK.tov(t);
+    if (S.tov && !intra() && i >= S.tovLen - 1) { let t = 0; for (let k = i - S.tovLen + 1; k <= i; k++) t += bars[k].close * bars[k].volume; t /= S.tovLen; const U2 = { cr: [1e7, " Cr"], l: [1e5, " L"], m: [1e6, " M"], b: [1e9, " B"], t: [1e12, " T"] }[S.tovUnit], tv = U2 ? (MK.cur || "") + (t / U2[0]).toLocaleString("en-US", { maximumFractionDigits: t / U2[0] >= 100 ? 0 : 2 }) + U2[1] : MK.tov(t);
       tag("AvgTVol: " + tv, t >= MK.tovMin, "Average turnover (" + S.tovLen + " days). Green = " + MK.tovTxt + " or more"); }
-    if (aR) { const r = b.volume / aR; tag("RVol: " + (S.rvolFmt === "x" ? r.toFixed(2) + "x" : Math.round(r * 100) + " %"), r >= 1, "Volume vs " + S.rvolLen + "-day average. Green = above average"); }
+    if (aR) { const r = b.volume / aR; tag("RVol: " + (S.rvolFmt === "x" ? r.toFixed(2) + "x" : Math.round(r * 100) + " %"), r >= 1, "Volume vs " + S.rvolLen + (intra() ? "-candle" : "-day") + " average. Green = above average"); }
     if (i >= U) { let u = 0, d = 0; for (let k = i - U + 1; k <= i; k++) { if (bars[k].close > bars[k - 1].close) u += bars[k].volume; else if (bars[k].close < bars[k - 1].close) d += bars[k].volume; } if (d) tag("U/D Vol: " + (u / d).toFixed(2), u / d >= 1, "Up-day volume ÷ down-day volume (" + U + " days). Green = 1 or more"); }
     const gear = VL.appendChild(document.createElement("button")); gear.type = "button"; gear.className = "dvgear"; gear.textContent = "⚙"; gear.title = "Deep Volume settings"; gear.onclick = (e) => { e.stopPropagation(); openDvs(); }; { const ic = VL.appendChild(document.createElement("span")); ic.className = "vpb"; paneBtns(ic, "vol"); } if (TG.childNodes.length) VL.appendChild(TG);
   }
@@ -1418,7 +1456,7 @@ input[type="checkbox"], input[type="radio"] { accent-color: var(--text-primary);
   function setSym(s, keep) {
     s = SYMS.length ? findSym(s) || (MK.load ? null : String(s || "").trim().toUpperCase()) : s; if (!s) { $("sym").value = lab(st.sym); return; }
     st.sym = s; SS("sym", s); $("sym").value = lab(s); if (typeof paintSymFlag === "function") try { paintSymFlag(); } catch (e) {} if (window.__clearSel) window.__clearSel(); if (window.__scrMark) window.__scrMark(); stopPlay(); cut = null; $("rpbar").classList.remove("on"); $("rp").setAttribute("aria-pressed", "false");
-    Promise.all([loadSym(s), loadAdj()]).then(([d]) => { ALL = adjusted(s, d); draw(false); setWatermark(); if (EMB && typeof tellState === "function") tellState(); });
+    Promise.all([loadSym(s), loadAdj(), loadIntra(s)]).then(([d]) => { if (s !== st.sym) return; ALL = adjusted(s, d); draw(false); setWatermark(); if (EMB && typeof tellState === "function") tellState(); });
     if (!EMB && typeof broadcastSym === "function") broadcastSym(s);
     if (Object.keys(STK).length) { renderWl(); if (panel === "sec") renderSec(); } if (typeof renderObj === "function" && panel === "obj") renderObj();
   }
@@ -1428,7 +1466,7 @@ input[type="checkbox"], input[type="radio"] { accent-color: var(--text-primary);
   $("prev").onclick = () => step(-1); $("next").onclick = () => step(1);
   const tfBtns = [...document.querySelectorAll("#tf button")];
   const markTf = () => tfBtns.forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.tf === st.tf)));
-  tfBtns.forEach((b) => (b.onclick = () => { st.tf = b.dataset.tf; SS("tf", st.tf); cut = null; stopPlay(); $("rpbar").classList.remove("on"); markTf(); renderMaBoxes(); draw(false); setWatermark(); }));
+  tfBtns.forEach((b) => (b.onclick = () => { st.tf = b.dataset.tf; SS("tf", st.tf); cut = null; stopPlay(); $("rpbar").classList.remove("on"); markTf(); renderMaBoxes(); const was = st.tf + st.sym; loadIntra(st.sym).then(() => { if (was !== st.tf + st.sym) return; draw(false); setWatermark(); if (EMB && typeof tellState === "function") tellState(); }); }));
   function renderMaBoxes(tf, other) {
     const M = $("mas"); M.textContent = "";
     (Array.isArray(other) ? other : maList()).forEach((m, k) => {
@@ -1443,7 +1481,7 @@ input[type="checkbox"], input[type="radio"] { accent-color: var(--text-primary);
   function openMa() {
     const box = $("ind-set"); box.hidden = false; box.textContent = "";
     const el = (t, cls, txt, par) => { const e = (par || box).appendChild(document.createElement(t)); if (cls) e.className = cls; if (txt != null) e.textContent = txt; return e; };
-    const TFN = { D: "Daily", W: "Weekly", M: "Monthly" };
+    const TFN = { 15: "15-minute", 60: "1-hour", D: "Daily", W: "Weekly", M: "Monthly" };
     const hd = el("header"); el("b", "", "Moving averages (" + TFN[st.tf] + ")", hd); const x = el("button", "btn", "✕", hd); x.type = "button"; x.onclick = () => (box.hidden = true);
     const body = el("div", "body"), ft = el("footer");
     const ch = () => { saveMa(); draw(true); renderMaBoxes(); };
@@ -1458,7 +1496,7 @@ input[type="checkbox"], input[type="radio"] { accent-color: var(--text-primary);
         const ls = el("select", "", null, r); [[0, "Solid"], [2, "Dashed"], [1, "Dotted"]].forEach(([v, t]) => (el("option", "", t, ls).value = v)); ls.value = m.ls || 0; ls.title = "Line style"; ls.onchange = () => { m.ls = +ls.value; ch(); };
         const d = el("button", "btn", "✕", r); d.type = "button"; d.title = "Remove this MA"; d.onclick = () => { maList().splice(k, 1); ch(); render(); }; });
       if (maList().length < 10) { const a = el("button", "btn wide", "+ Add moving average", body); a.type = "button"; a.onclick = () => { const L = maList(), cols = ["#1e88e5", "#ff8a00", "#2e9e44", "#8e44ad", "#e91e63", "#00acc1", "#795548", "#607d8b", "#f23645", "#089981"]; L.push({ n: 100, type: "SMA", src: "close", col: cols[L.length % cols.length], w: 1.5, ls: 0, on: true }); ch(); render(); }; }
-      el("div", "hint", "These MAs are saved for the " + TFN[st.tf] + " chart only, so Daily, Weekly and Monthly can each have their own (for example 10 / 30 on Weekly).", body); };
+      el("div", "hint", "These MAs are saved for the " + TFN[st.tf] + " chart only, so every timeframe can have its own (for example 10 / 30 on Weekly).", body); };
     const rs = el("button", "btn", "Reset " + TFN[st.tf] + " to defaults", ft); rs.type = "button"; rs.onclick = () => { st.maset[st.tf] = maDefs(st.tf); ch(); render(); };
     const dn = el("button", "btn", "Done", ft); dn.type = "button"; dn.onclick = () => (box.hidden = true);
     render();
@@ -1615,7 +1653,7 @@ input[type="checkbox"], input[type="radio"] { accent-color: var(--text-primary);
   // zoom / auto / refresh
   const zoom = (f) => { const ts = chart.timeScale(), r = ts.getVisibleLogicalRange(); if (!r) return; const w = (r.to - r.from) * f, to = r.to; ts.setVisibleLogicalRange({ from: to - w, to }); };
   $("z-in").onclick = () => zoom(0.7); $("z-out").onclick = () => zoom(1.4);
-  $("z-fit").onclick = () => { candles.priceScale().applyOptions({ autoScale: true }); if (typeof ps !== "undefined") { ps.auto = true; SS("ps", ps); applyPs(); } vol.priceScale().applyOptions({ autoScale: true }); const span = ({ D: 140, W: 80, M: 60 })[st.tf]; st.span[st.tf] = span; SS("span", st.span); chart.timeScale().setVisibleLogicalRange({ from: bars.length - span, to: bars.length + 5 }); };
+  $("z-fit").onclick = () => { candles.priceScale().applyOptions({ autoScale: true }); if (typeof ps !== "undefined") { ps.auto = true; SS("ps", ps); applyPs(); } vol.priceScale().applyOptions({ autoScale: true }); const span = ({ D: 140, W: 80, M: 60 })[st.tf] || Math.min(140, Math.max(40, bars.length)); st.span[st.tf] = span; SS("span", st.span); chart.timeScale().setVisibleLogicalRange({ from: bars.length - span, to: bars.length + 5 }); };
   $("z-all").onclick = () => chart.timeScale().fitContent();
   $("refresh").onclick = () => {
     // reload the latest data for this stock AND reset the view: normal zoom, price scale back to auto-fit
@@ -1644,7 +1682,12 @@ input[type="checkbox"], input[type="radio"] { accent-color: var(--text-primary);
   const drawsOf = () => (st.draw[st.sym] = st.draw[st.sym] || []);
   // like TradingView, drawings can go past the last candle into the empty space on the right (stored as a future date)
   const perTF = () => (st.tf === "W" ? 5 : st.tf === "M" ? 21 : 1);
-  const futDate = (k) => { const d = new Date(bars[bars.length - 1].time + "T00:00:00Z"); let n = k * perTF(); while (n > 0) { d.setUTCDate(d.getUTCDate() + 1); const w = d.getUTCDay(); if (w !== 0 && w !== 6) n--; } return d.toISOString().slice(0, 10); };
+  // 15m / 1h: a drawing's place counted in candles from the last one (before = minus), so lines keep their slope outside the saved days
+  const perDay = () => (st.tf === "15" ? 16 : 4), slotAt = (t) => (t.length > 10 ? Math.max(0, Math.min(perDay() - 1, Math.floor((+t.slice(11, 13) * 60 + +t.slice(14, 16) - 660) / +st.tf))) : 0);
+  const slotsFrom = (a, b) => (b >= a ? wdays(a.slice(0, 10), b.slice(0, 10)) : -wdays(b.slice(0, 10), a.slice(0, 10))) * perDay() + slotAt(b) - slotAt(a);
+  const futDate = (k) => { if (intra()) { const L = bars[bars.length - 1].time, n = slotAt(L) + k, d = new Date(L.slice(0, 10) + "T00:00:00Z"); let q = Math.floor(n / perDay()); while (q > 0) { d.setUTCDate(d.getUTCDate() + 1); const w = d.getUTCDay(); if (w !== 0 && w !== 6) q--; }
+      const m = 660 + (n % perDay()) * +st.tf; return d.toISOString().slice(0, 10) + " " + String(Math.floor(m / 60)).padStart(2, "0") + ":" + String(m % 60).padStart(2, "0"); }
+     const d = new Date(bars[bars.length - 1].time + "T00:00:00Z"); let n = k * perTF(); while (n > 0) { d.setUTCDate(d.getUTCDate() + 1); const w = d.getUTCDay(); if (w !== 0 && w !== 6) n--; } return d.toISOString().slice(0, 10); };
   const timeAt = (i) => (i <= bars.length - 1 ? bars[Math.max(0, i)].time : futDate(i - (bars.length - 1)));
   let shiftDown = false; document.addEventListener("keydown", (e) => { if (e.key === "Shift") shiftDown = true; }); document.addEventListener("keyup", (e) => { if (e.key === "Shift") shiftDown = false; }); window.addEventListener("blur", () => (shiftDown = false));
   const magV = (i, pr, y) => { if (!st.magnet || i >= bars.length || i < 0) return pr; const b = bars[i]; let best = pr, bd = 12; [b.open, b.high, b.low, b.close].forEach((c) => { const cy0 = candles.priceToCoordinate(c); if (cy0 == null) return; const d = Math.abs(cy0 - y); if (d < bd) { bd = d; best = c; } }); return best; };
@@ -1652,7 +1695,9 @@ input[type="checkbox"], input[type="radio"] { accent-color: var(--text-primary);
     if (shiftDown && tool && pend.length) v = pend[pend.length - 1][1]; // Shift = keep the line flat, like TradingView
     return [timeAt(i), +v.toFixed(2)]; };
   const idxOf = (d) => { let lo = 0, hi = bars.length - 1, a = 0; while (lo <= hi) { const m = (lo + hi) >> 1; if (bars[m].time <= d) { a = m; lo = m + 1; } else hi = m - 1; } return a; };
-  const lgOf = (d) => { const n = bars.length; if (n && d > bars[n - 1].time) return n - 1 + Math.max(1, Math.round(wdays(bars[n - 1].time, d) / perTF())); return idxOf(d); };
+  const lgOf = (d) => { const n = bars.length;
+    if (n && intra()) { const f = bars[0].time, l = bars[n - 1].time; if (d.length === 10 && d >= f.slice(0, 10)) { const i = bars.findIndex((b) => b.time > d); if (i >= 0) return i; } return d < f ? slotsFrom(f, d) : d > l ? n - 1 + Math.max(1, slotsFrom(l, d)) : idxOf(d); }
+    d = d.slice(0, 10); if (n && d > bars[n - 1].time) return n - 1 + Math.max(1, Math.round(wdays(bars[n - 1].time, d) / perTF())); return idxOf(d); };
   const cx = (d) => chart.timeScale().logicalToCoordinate(lgOf(d)), cy = (v) => candles.priceToCoordinate(v);
   let hovD = -1; // the drawing under the mouse: its handles show, like TradingView
   const fibLevels = (d) => d.t === "fib" ? FIB_R.map((k) => [k, d.b[1] - (d.b[1] - d.a[1]) * k]) : FIB_X.map((k) => [k, d.c[1] + (d.b[1] - d.a[1]) * k]);
@@ -1705,7 +1750,7 @@ input[type="checkbox"], input[type="radio"] { accent-color: var(--text-primary);
         const ruler = (m, temp) => { const x1 = X(m.a[0]), y1 = Y(m.a[1]), x2 = X(m.b[0]), y2 = Y(m.b[1]); if ([x1, y1, x2, y2].some((v) => v == null)) return;
           const upM = m.b[1] >= m.a[1], c = upM ? "#2962ff" : "#f23645"; ctx.save(); ctx.fillStyle = c; ctx.globalAlpha = 0.14; ctx.fillRect(Math.min(x1, x2), Math.min(y1, y2), Math.abs(x2 - x1), Math.abs(y2 - y1)); ctx.globalAlpha = 1;
           ctx.strokeStyle = c; ctx.lineWidth = 1.4 * hr; ctx.setLineDash(temp ? [5 * hr, 4 * hr] : []); ctx.beginPath(); ctx.moveTo(x1, (y1 + y2) / 2); ctx.lineTo(x2, (y1 + y2) / 2); ctx.moveTo((x1 + x2) / 2, y1); ctx.lineTo((x1 + x2) / 2, y2); ctx.stroke();
-          const nB = idxOf(m.b[0]) - idxOf(m.a[0]), days = Math.round((Date.parse(m.b[0]) - Date.parse(m.a[0])) / 864e5), pc = (m.b[1] / m.a[1] - 1) * 100;
+          const nB = idxOf(m.b[0]) - idxOf(m.a[0]), days = Math.round((Date.parse(m.b[0].slice(0, 10)) - Date.parse(m.a[0].slice(0, 10))) / 864e5), pc = (m.b[1] / m.a[1] - 1) * 100;
           const lines = [(m.b[1] - m.a[1] >= 0 ? "+" : "") + f2(m.b[1] - m.a[1]) + "  (" + (pc >= 0 ? "+" : "") + pc.toFixed(2) + "%)", nB + " bars, " + days + " days"];
           ctx.font = (12 * vr) + "px system-ui, sans-serif"; const w = Math.max(...lines.map((l) => ctx.measureText(l).width)) + 16 * hr, h = 38 * vr;
           const bx = (x1 + x2) / 2 - w / 2, by = upM ? Math.min(y1, y2) - h - 6 * vr : Math.max(y1, y2) + 6 * vr;
@@ -1825,7 +1870,7 @@ input[type="checkbox"], input[type="radio"] { accent-color: var(--text-primary);
       if (cur === "co") {
         el("div", "hint", "Date and price of each point. Dates after the last candle are allowed (empty space on the right).", body);
         [["a", "Point 1"], ["b", "Point 2"], ["c", "Point 3"]].forEach(([k, lab]) => { if (!d[k]) return; const r = el("div", "crd", null, body); el("span", "", lab, r);
-          const dt = el("input", "", null, r); dt.type = "date"; dt.value = d[k][0]; const pr = el("input", "", null, r); pr.type = "number"; pr.step = "0.1"; pr.value = d[k][1];
+          const dt = el("input", "", null, r); dt.type = "date"; dt.value = d[k][0].slice(0, 10); const pr = el("input", "", null, r); pr.type = "number"; pr.step = "0.1"; pr.value = d[k][1];
           const upd = () => { if (dt.value && pr.value !== "") { d[k] = [dt.value, +(+pr.value).toFixed(2)]; save(); } }; dt.onchange = upd; pr.onchange = upd; });
       } };
     T.forEach(([t, id]) => { const b = el("button", "", t, tabs); b.type = "button"; b.dataset.t = id; b.onclick = () => { cur = id; render(); }; });
@@ -1918,7 +1963,7 @@ input[type="checkbox"], input[type="radio"] { accent-color: var(--text-primary);
       if (pend.length < NEED[tool] - 1) { pend.push(pt); hover = pt; drawLayer.update(); return; }
       return finish(pt);
     }
-    if (cut != null && p.time) { const full = tfBars(ALL); const i = full.findIndex((b) => b.time === p.time); if (i > 0) { cut = i + 1; draw(true); } return; }
+    if (cut != null && p.time) { const full = tfBars(ALL, st.sym); const i = full.findIndex((b) => b.time === p.time); if (i > 0) { cut = i + 1; draw(true); } return; }
     if (p.point) { const h = hitTest(p.point.x, p.point.y); if (h || sel) select(h); }
   }
   markTools();
@@ -2031,7 +2076,7 @@ input[type="checkbox"], input[type="radio"] { accent-color: var(--text-primary);
   // date ranges under the chart (like TradingView's bottom bar)
   const rBtns = [...document.querySelectorAll("#ranges button")];
   rBtns.forEach((b) => (b.onclick = () => {
-    if (!bars.length) return; const last = new Date(bars[bars.length - 1].time + "T00:00:00Z"), r = b.dataset.r;
+    if (!bars.length) return; const last = new Date(bars[bars.length - 1].time.slice(0, 10) + "T00:00:00Z"), r = b.dataset.r;
     let from = 0;
     if (r !== "ALL") { const d = new Date(last); if (r === "YTD") { d.setUTCMonth(0, 1); } else { const m = { "1M": 1, "3M": 3, "6M": 6, "1Y": 12, "2Y": 24, "5Y": 60 }[r]; d.setUTCMonth(d.getUTCMonth() - m); } from = idxOf(d.toISOString().slice(0, 10)); }
     candles.priceScale().applyOptions({ autoScale: true });
@@ -2039,7 +2084,7 @@ input[type="checkbox"], input[type="radio"] { accent-color: var(--text-primary);
   }));
   chart.timeScale().subscribeVisibleLogicalRangeChange(() => { if (!document.activeElement || !document.activeElement.closest || !document.activeElement.closest("#ranges")) rBtns.forEach((x) => x.setAttribute("aria-pressed", "false")); });
   // snapshot + full screen
-  $("snap").onclick = () => { const c = chart.takeScreenshot(); const a = document.createElement("a"); a.download = st.sym + "-" + (bars.length ? bars[bars.length - 1].time : "chart") + ".png"; a.href = c.toDataURL("image/png"); a.click(); };
+  $("snap").onclick = () => { const c = chart.takeScreenshot(); const a = document.createElement("a"); a.download = st.sym + "-" + (bars.length ? bars[bars.length - 1].time.replace(/[ :]/g, "-") : "chart") + ".png"; a.href = c.toDataURL("image/png"); a.click(); };
   $("fs").onclick = () => { const el = document.querySelector(".cw"); if (document.fullscreenElement) document.exitFullscreen(); else if (el.requestFullscreen) el.requestFullscreen(); };
   // (Process = a Korean keyboard) type a letter anywhere to jump to the symbol box (like TradingView)
   document.addEventListener("keydown", (e) => { if (e.ctrlKey || e.metaKey || e.altKey || /INPUT|SELECT|TEXTAREA/.test(e.target.tagName) || !(/^[a-z0-9]$/i.test(e.key) || (MK.load && (e.key === "Process" || /^[ㄱ-힣]$/.test(e.key))))) return; const i = $("sym"); i.value = ""; i.focus(); });
@@ -2053,8 +2098,8 @@ input[type="checkbox"], input[type="radio"] { accent-color: var(--text-primary);
     cmpSeries.forEach((s, k) => {
       const c = st.cmp[k]; if (!c || !bars.length) { s.setData([]); s.applyOptions({ title: "" }); return; }
       const fill = (d) => { const m = new Map(d.map((b) => [b.time, b.close])); let last = null; const out = []; bars.forEach((b) => { if (m.has(b.time)) last = m.get(b.time); if (last != null) out.push({ time: b.time, value: last }); }); s.setData(out); s.applyOptions({ title: lab(c) }); };
-      if (MK.idx.includes(c)) { if (!IDXS[c]) return; const raw = [...IDXS[c].entries()].sort((a, b) => a[0].localeCompare(b[0])).map(([t, v]) => ({ time: t, open: v, high: v, low: v, close: v, volume: 0 })); fill(tfBars(raw)); }
-      else Promise.all([loadSym(c), loadAdj()]).then(([d]) => fill(tfBars(adjusted(c, d))));
+      if (MK.idx.includes(c)) { if (!IDXS[c]) return; const raw = [...IDXS[c].entries()].sort((a, b) => a[0].localeCompare(b[0])).map(([t, v]) => ({ time: t, open: v, high: v, low: v, close: v, volume: 0 })); if (!intra()) fill(tfBars(raw)); else { s.setData([]); s.applyOptions({ title: "" }); } }
+      else Promise.all([loadSym(c), loadAdj(), loadIntra(c)]).then(([d]) => fill(tfBars(adjusted(c, d), c)));
     });
   }
   $("cmp-btn").onclick = (e) => { e.stopPropagation(); $("cmp-pop").classList.toggle("on"); $("cfg-pop").classList.remove("on"); $("cmp-sym").focus(); };
@@ -2095,14 +2140,14 @@ input[type="checkbox"], input[type="radio"] { accent-color: var(--text-primary);
   applyPs();
 
   // bar replay
-  const fullLen = () => tfBars(ALL).length;
+  const fullLen = () => tfBars(ALL, st.sym).length, RP0 = () => (intra() ? 2 : 30);
   $("rp").onclick = () => {
     if (cut != null) return exitReplay();
-    cut = Math.max(30, fullLen() - (st.tf === "M" ? 12 : st.tf === "W" ? 26 : 60)); $("rpbar").classList.add("on"); $("rp").setAttribute("aria-pressed", "true"); draw(false);
+    cut = Math.max(RP0(), fullLen() - (intra() ? (st.tf === "15" ? 16 : 4) : (st.tf === "M" ? 12 : st.tf === "W" ? 26 : 60))); $("rpbar").classList.add("on"); $("rp").setAttribute("aria-pressed", "true"); draw(false);
   };
   function exitReplay() { stopPlay(); cut = null; $("rpbar").classList.remove("on"); $("rp").setAttribute("aria-pressed", "false"); draw(false); }
   const fwd = () => { if (cut == null) return; if (cut >= fullLen()) return stopPlay(); cut++; draw(true); };
-  const back = () => { if (cut == null || cut <= 30) return; cut--; draw(true); };
+  const back = () => { if (cut == null || cut <= RP0()) return; cut--; draw(true); };
   $("rp-fwd").onclick = fwd; $("rp-back").onclick = back; $("rp-exit").onclick = exitReplay;
   let speed = LS("speed", 400);
   const spBtns = [...document.querySelectorAll("#rp-speed button")];
@@ -2456,12 +2501,12 @@ input[type="checkbox"], input[type="radio"] { accent-color: var(--text-primary);
   let syncLock = 0;
   const syncIn = (d) => { syncLock = Date.now();
     if (d.kind === "xh") { if (d.time == null || !bars.length) { chart.clearCrosshairPosition(); return; } let j = -1; for (let i = bars.length - 1; i >= 0; i--) if (bars[i].time <= d.time) { j = i; break; } if (j < 0) return chart.clearCrosshairPosition(); try { chart.setCrosshairPosition(bars[j].close, bars[j].time, candles); } catch (e) {} }
-    else if (d.kind === "tr") { try { chart.timeScale().setVisibleRange({ from: d.from, to: d.to }); } catch (e) {} }
+    else if (d.kind === "tr") { try { const t = (x, end) => (typeof x !== "string" ? x : intra() ? toLW(x.length > 10 ? x : x + (end ? " 14:45" : " 11:00")) : x.slice(0, 10)); chart.timeScale().setVisibleRange({ from: t(d.from), to: t(d.to, true) }); } catch (e) {} }
     else if (d.kind === "dr") { st.draw = LS("draw", {}); st.lines = LS("lines", {}); draw(true); drawLayer.update(); if (window.__objR) window.__objR(); } };
   const syncOut = (kind, data) => { if (Date.now() - syncLock < 80) return; const msg = Object.assign({ kind }, data);
     if (EMB) parent.postMessage(Object.assign({ t: "sx", k: +EMB }, msg), location.origin); else if (typeof relaySync === "function") relaySync(0, msg); };
   chart.subscribeCrosshairMove((p) => { if (EMB || mgrid) syncOut("xh", { time: p && p.time ? p.time : null }); });
-  chart.timeScale().subscribeVisibleTimeRangeChange((r) => { if (r && (EMB || mgrid)) syncOut("tr", { from: r.from, to: r.to }); });
+  chart.timeScale().subscribeVisibleTimeRangeChange((r) => { if (r && (EMB || mgrid)) syncOut("tr", { from: fromLW(r.from), to: fromLW(r.to) }); });
   window.__drSync = () => { if (EMB || mgrid) syncOut("dr", {}); };
   if (EMB) window.addEventListener("message", (e) => { if (e.origin === location.origin && e.data && e.data.t === "chart-sx") syncIn(e.data); });
   else { var relaySync = (from, msg) => { if (!mgrid) return; const on = { xh: syncs.xh, tr: syncs.time, dr: syncs.draw }[msg.kind]; if (!on) return;
