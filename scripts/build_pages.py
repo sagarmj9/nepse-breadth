@@ -96,7 +96,8 @@ KR_CHART_MARKET = '''/*MARKET*/
     tv: (s) => "https://www.tradingview.com/chart/?symbol=KRX%3A" + encodeURIComponent(s),
     px: (v) => Math.round(v).toLocaleString("en-US"),
     big: (v) => (v >= 1e12 ? (v / 1e12).toFixed(2) + " T" : v >= 1e9 ? (v / 1e9).toFixed(1) + " B" : v >= 1e6 ? (v / 1e6).toFixed(1) + " M" : v >= 1e3 ? (v / 1e3).toFixed(1) + " K" : String(Math.round(v))),
-    tov: (v) => "₩" + MK.big(v), tovMin: 1e9, tovTxt: "₩1 billion",
+    tov: (v) => "₩" + MK.big(v), tovMin: 1e9, tovTxt: "₩1 billion", cur: "₩",
+    tovUnits: [["auto", "Auto"], ["m", "Million"], ["b", "Billion"], ["t", "Trillion"]],
     // files made by scripts/krx_chart.py: one per stock (older months) + recent.json (newest bars of every stock)
     load: (() => {
       let rec = null;
