@@ -469,7 +469,7 @@ body *, body button, body input, body select { font-family: var(--tvf); }
 .dvs .tabs button[aria-pressed=true] { border-bottom-color: var(--text-primary) !important; color: var(--text-primary) !important; }
 .dvs .btn { border-radius: 6px !important; border-color: var(--border) !important; font-size: 14px !important; padding: 7px 16px !important; }
 .btn { border-radius: 6px; }
-.dvs { z-index: 80 !important; } #mas .ma-t { font-weight: 600; margin-right: 10px; }
+.dvs { z-index: 80 !important; } #ind-pop .iadd { border: 1px solid var(--border); background: none; color: var(--text-primary); border-radius: 4px; width: 22px; height: 22px; line-height: 1; cursor: pointer; font-size: 15px; padding: 0; } #ind-pop .iadd:hover { background: #2962ff; color: #fff; border-color: #2962ff; } #mas .ma-t { font-weight: 600; margin-right: 10px; }
 #ind-set .marow { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; padding: 4px 0; border-bottom: 1px solid var(--border); } #ind-set .marow select, #ind-set .marow input[type=number] { padding: 2px 4px; font: inherit; } #ind-set .marow input[type=color] { width: 30px; height: 24px; padding: 0; border: 0; background: none; }
 .wlh select#wl-sel { flex: 1 1 calc(100% - 44px) !important; } .wlh .wlmenu { font-size: 16px !important; padding: 2px 8px !important; line-height: 1; }
 .wlundo { display: flex; align-items: center; gap: 8px; padding: 6px 10px; font-size: 12.5px; background: rgba(41,98,255,.1); border-bottom: 1px solid var(--border); } .wlundo[hidden] { display: none; }
@@ -722,7 +722,7 @@ input[type="checkbox"], input[type="radio"] { accent-color: var(--text-primary);
   if (EMB) document.documentElement.classList.add("emb");
   // each chart of a 2 / 4 chart layout keeps these for itself, like TradingView: stock, timeframe, type, and its own indicators + settings
   const boxSel = (i) => (i.dataset.ind ? '[data-ind="' + i.dataset.ind + '"]' : i.dataset.ma ? '[data-ma="' + i.dataset.ma + '"]' : i.id ? "#" + i.id : null);
-  const OWN = ["sym", "tf", "cmp", "ps", "ctype", "ma", "maset", "vol", "rs", "trades", "ev", "info", "ind", "hid", "place", "ip", "porder", "pscale", "pside", "dvs", "left", "lfold", "pcol", "psz", "maLab", "adj", "pvolMa", "pvs"];
+  const OWN = ["sym", "tf", "cmp", "ps", "ctype", "ma", "maset", "vol", "rs", "trades", "ev", "info", "ind", "hid", "place", "ip", "porder", "pscale", "pside", "dvs", "left", "lfold", "pcol", "psz", "maLab", "adj", "pvolMa", "pvs", "copies"];
   const key = (k) => MK.store + (EMB && OWN.includes(k) ? "e" + EMB + "_" : "") + k;
   const LS = (k, d) => { try { let v = JSON.parse(localStorage.getItem(key(k)));
       if (v == null && EMB && OWN.includes(k) && !["sym", "tf"].includes(k)) v = JSON.parse(localStorage.getItem(MK.store + k)); // a new extra chart starts with the main chart's indicators
@@ -754,7 +754,7 @@ input[type="checkbox"], input[type="radio"] { accent-color: var(--text-primary);
     paint: false, paintPP: true, paintHV: true, paintUp: true, paintDn: true, paintDry: true, paintKeep: true, snort: true, snortBg: false, snortX: 3, snortTop: 35, snortCol: "#9c27b0", snortBgCol: "#9c27b0", power: true, powerVol: 500000, powerMove: 5, powerOp: 13, powerUp: "#2e7d32", powerDn: "#c62828", powerDnShow: true,
     info: true, rvolLen: 50, rvolFmt: "pct", udLen: 50, tov: true, tovLen: 20, tovUnit: "auto", maLab: true };
   const st = { sym: LS("sym", MK.first), tf: LS("tf", EMB === "1" ? "W" : EMB === "2" ? "M" : "D"), ma: LS("ma", { 10: true, 20: true, 30: true, 40: true, 50: true, 200: true }), maset: LS("maset", null),
-    vol: LS("vol", true), rs: LS("rs", true), ev: LS("ev", true), ind: LS("ind", { pdot: true, fast: false, w52: true, rvol: false, bforce: false, dma: false }), left: LS("left", true), maLab: LS("maLab", true), pvolMa: LS("pvolMa", false), pvs: Object.assign({ len: 20, prev: true, up: "#089981", dn: "#f23645", op: 50, ma: LS("pvolMa", false), maCol: "#2962ff", maW: 1, maLs: 0 }, LS("pvs", {})), lfold: LS("lfold", false), psz: LS("psz", {}), pcol: LS("pcol", {}), pmax: null, wmark: LS("wmark", true), place: LS("place", { rvol: "left", bforce: "left" }), ip: migIp(LS("ip", {}), LS("ocol", {})), porder: LS("porder", []), pscale: LS("pscale", {}), pside: LS("pside", {}), ofade: LS("ofade", 0.55), ctype: LS("ctype", "candles"), adj: LS("adj", true), hid: LS("hid", {}), cmp: LS("cmp", []), cfg: LS("cfg", { up: "", dn: "", grid: true, cross: 0, lastLine: true }), dvs: migDvs(Object.assign({}, DVS0, LS("dvs", {}))), magnet: LS("magnet", false), hideDraw: LS("hideDraw", false), trades: LS("trades", true), info: LS("info", true), draw: LS("draw", {}), span: LS("span", { D: 140, W: 80, M: 60 }), lines: LS("lines", {}) };
+    vol: LS("vol", true), rs: LS("rs", true), ev: LS("ev", true), ind: LS("ind", { pdot: true, fast: false, w52: true, rvol: false, bforce: false, dma: false }), copies: LS("copies", []), left: LS("left", true), maLab: LS("maLab", true), pvolMa: LS("pvolMa", false), pvs: Object.assign({ len: 20, prev: true, up: "#089981", dn: "#f23645", op: 50, ma: LS("pvolMa", false), maCol: "#2962ff", maW: 1, maLs: 0 }, LS("pvs", {})), lfold: LS("lfold", false), psz: LS("psz", {}), pcol: LS("pcol", {}), pmax: null, wmark: LS("wmark", true), place: LS("place", { rvol: "left", bforce: "left" }), ip: migIp(LS("ip", {}), LS("ocol", {})), porder: LS("porder", []), pscale: LS("pscale", {}), pside: LS("pside", {}), ofade: LS("ofade", 0.55), ctype: LS("ctype", "candles"), adj: LS("adj", true), hid: LS("hid", {}), cmp: LS("cmp", []), cfg: LS("cfg", { up: "", dn: "", grid: true, cross: 0, lastLine: true }), dvs: migDvs(Object.assign({}, DVS0, LS("dvs", {}))), magnet: LS("magnet", false), hideDraw: LS("hideDraw", false), trades: LS("trades", true), info: LS("info", true), draw: LS("draw", {}), span: LS("span", { D: 140, W: 80, M: 60 }), lines: LS("lines", {}) };
   if (st.ip && st.ip.w52 && st.ip.w52.len > 156) { st.ip.w52.len = Math.round(st.ip.w52.len * 52 / 252); SS("ip", st.ip); } // 52W look-back is in weeks now (was days)
   // an indicator is drawn when it is switched on and not hidden with the legend's eye
   // 15m / 1h candles (data/intra, built after the close from NEPSE's trade list). Their time is text like "2026-12-23 11:15" (Nepal time)
@@ -1156,7 +1156,7 @@ input[type="checkbox"], input[type="radio"] { accent-color: var(--text-primary);
 
   // ---------- indicators (our own maths, same formulas as Sagar's NepseAlpha scripts; inputs editable in ⚙ like TradingView)
   // IND_DEF = defaults (Sagar's originals). st.ip[k] = his changes. P(k, name) reads the current value.
-  const IND_DEF = {
+  const IND_DEF0 = {
     rvol: { t: "RVOL", len: 20, col: "#089981", width: 1.5, op: 0, scale: false, lbl: true },
     bforce: { t: "Buying Force", len: 66, col: "#089981", width: 1.2, op: 25, scale: true, lbl: false },
     dma: { t: "Dist 10 MA", len: 10, col: "#00acc1", width: 1.2, op: 25 },
@@ -1171,7 +1171,7 @@ input[type="checkbox"], input[type="radio"] { accent-color: var(--text-primary);
     rsi: { t: "RSI", len: 14, up: 70, dn: 30, col: "#7e57c2", width: 1, op: 100, scale: true, lbl: false, tv: true },
     macd: { t: "MACD", fast: 12, slow: 26, sig: 9, col: "#2962ff", col2: "#ff6d00", width: 1, op: 100, scale: true, lbl: false, tv: true },
   };
-  const IND_IN = { // inputs shown on the Inputs tab: [key, label, min, max, step]
+  const IND_IN0 = { // inputs shown on the Inputs tab: [key, label, min, max, step]
     rvol: [["len", "Average length (bars)", 2, 200, 1]], bforce: [["len", "Lowest low of the last (bars)", 2, 400, 1]],
     dma: [["len", "Moving average length", 2, 200, 1], ["ema", "Use EMA (1 = EMA, 0 = SMA)", 0, 1, 1]], dhl: [["len", "High / low of the last (bars)", 2, 400, 1]],
     pdot: [["pct", "Move of at least (%)", 0.5, 20, 0.5], ["vol", "Volume above (shares)", 0, 10000000, 1000]],
@@ -1183,37 +1183,49 @@ input[type="checkbox"], input[type="radio"] { accent-color: var(--text-primary);
     rsi: [["len", "Length", 2, 100, 1], ["up", "Upper band", 50, 100, 1], ["dn", "Lower band", 0, 50, 1]],
     macd: [["fast", "Fast length", 2, 100, 1], ["slow", "Slow length", 2, 200, 1], ["sig", "Signal smoothing", 1, 50, 1]],
   };
+  // extra copies of an indicator ("rsi~2"), like adding RSI twice in TradingView: they use the base indicator's defaults
+  const baseK = (k) => (typeof k === "string" && k.includes("~") ? k.split("~")[0] : k);
+  const byBase = (o) => new Proxy(o, { get: (t, k) => (k in t ? t[k] : t[baseK(k)]), has: (t, k) => k in t || baseK(k) in t });
+  const IND_DEF = byBase(IND_DEF0), IND_IN = byBase(IND_IN0);
+  const MULTI = ["rvol", "bforce", "dma", "adr", "rsi", "macd"];
   const P = (k, n) => { const o = st.ip[k]; return o && o[n] != null ? o[n] : IND_DEF[k][n]; };
   const emaS = (v, n) => { const o = []; if (v.length < n) return o; let e = v.slice(0, n).reduce((a, x) => a + x, 0) / n; o.push([n - 1, e]); const k = 2 / (n + 1); for (let i = n; i < v.length; i++) { e = v[i] * k + e * (1 - k); o.push([i, e]); } return o; };
   const OSC = [
-    { k: "rvol", t: "RVOL", lines: (B) => { const a = [], L = P("rvol", "len"); sma(B.map((b) => b.volume), L).forEach(([i, v]) => a.push({ time: B[i].time, value: v ? (B[i].volume / v) * 100 : 0 })); return [{ c: P("rvol", "col"), d: a }]; }, base: 100 },
-    { k: "bforce", t: "Buying Force", lines: (B) => { const a = [], L = P("bforce", "len"); B.forEach((b, i) => { if (i < L - 1) return; let lo = Infinity; for (let j = i - L + 1; j <= i; j++) lo = Math.min(lo, B[j].low); a.push({ time: b.time, value: ((b.close - lo) / lo) * 100 }); }); return [{ c: P("bforce", "col"), d: a }]; }, base: 0 },
-    { k: "dma", t: "Dist 10 MA", lines: (B) => { const a = []; (+P("dma", "ema") ? emaS : sma)(B.map((b) => b.close), P("dma", "len")).forEach(([i, v]) => a.push({ time: B[i].time, value: ((B[i].close - v) / v) * 100 })); return [{ c: P("dma", "col"), d: a }]; }, base: 0 },
-    { k: "w52", t: "52W distance", lines: (B) => { const h = [], l = [], L = Math.max(2, Math.round(P("w52", "len") * ({ D: 5, W: 1, M: 5 / 21 })[st.tf] || P("w52", "len") * 5)); B.forEach((b, i) => { const j0 = Math.max(0, i - L + 1); let hi = -Infinity, lo = Infinity; for (let j = j0; j <= i; j++) { hi = Math.max(hi, B[j].high); lo = Math.min(lo, B[j].low); } h.push({ time: b.time, value: (b.close / hi - 1) * 100 }); l.push({ time: b.time, value: (b.close / lo - 1) * 100 }); }); return [{ c: P("w52", "col"), d: h, t: "from 52W high" }, { c: P("w52", "col2"), d: l, t: "from 52W low" }]; }, base: 0 },
-    { k: "adr", t: "ADR%", lines: (B) => { // always from DAILY bars (like the script's security('D')); on W / M each bar shows the daily ADR on its last day
-        const D = ALL || [], L = P("adr", "len"), byDay = []; let s2 = 0; for (let i = 0; i < D.length; i++) { s2 += D[i].low > 0 ? D[i].high / D[i].low : 1; if (i >= L) s2 -= D[i - L].low > 0 ? D[i - L].high / D[i - L].low : 1; if (i >= L - 1) byDay.push([D[i].time, 100 * (s2 / L - 1)]); }
+    { k: "rvol", t: "RVOL", lines: (B, K = "rvol") => { const a = [], L = P(K, "len"); sma(B.map((b) => b.volume), L).forEach(([i, v]) => a.push({ time: B[i].time, value: v ? (B[i].volume / v) * 100 : 0 })); return [{ c: P(K, "col"), d: a }]; }, base: 100 },
+    { k: "bforce", t: "Buying Force", lines: (B, K = "bforce") => { const a = [], L = P(K, "len"); B.forEach((b, i) => { if (i < L - 1) return; let lo = Infinity; for (let j = i - L + 1; j <= i; j++) lo = Math.min(lo, B[j].low); a.push({ time: b.time, value: ((b.close - lo) / lo) * 100 }); }); return [{ c: P(K, "col"), d: a }]; }, base: 0 },
+    { k: "dma", t: "Dist 10 MA", lines: (B, K = "dma") => { const a = []; (+P(K, "ema") ? emaS : sma)(B.map((b) => b.close), P(K, "len")).forEach(([i, v]) => a.push({ time: B[i].time, value: ((B[i].close - v) / v) * 100 })); return [{ c: P(K, "col"), d: a }]; }, base: 0 },
+    { k: "w52", t: "52W distance", lines: (B, K = "w52") => { const h = [], l = [], L = Math.max(2, Math.round(P(K, "len") * ({ D: 5, W: 1, M: 5 / 21 })[st.tf] || P(K, "len") * 5)); B.forEach((b, i) => { const j0 = Math.max(0, i - L + 1); let hi = -Infinity, lo = Infinity; for (let j = j0; j <= i; j++) { hi = Math.max(hi, B[j].high); lo = Math.min(lo, B[j].low); } h.push({ time: b.time, value: (b.close / hi - 1) * 100 }); l.push({ time: b.time, value: (b.close / lo - 1) * 100 }); }); return [{ c: P(K, "col"), d: h, t: "from 52W high" }, { c: P(K, "col2"), d: l, t: "from 52W low" }]; }, base: 0 },
+    { k: "adr", t: "ADR%", lines: (B, K = "adr") => { // always from DAILY bars (like the script's security('D')); on W / M each bar shows the daily ADR on its last day
+        const D = ALL || [], L = P(K, "len"), byDay = []; let s2 = 0; for (let i = 0; i < D.length; i++) { s2 += D[i].low > 0 ? D[i].high / D[i].low : 1; if (i >= L) s2 -= D[i - L].low > 0 ? D[i - L].high / D[i - L].low : 1; if (i >= L - 1) byDay.push([D[i].time, 100 * (s2 / L - 1)]); }
         const a = []; if (st.tf === "D") { const m = new Map(byDay); B.forEach((b) => { const v = m.get(b.time); if (v != null) a.push({ time: b.time, value: v }); }); }
         else { let j = 0; B.forEach((b, i) => { const nx = B[i + 1] ? B[i + 1].time : "9999"; let v = null; while (j < byDay.length && byDay[j][0] < nx) { v = byDay[j][1]; j++; } if (v != null) a.push({ time: b.time, value: v }); }); }
-        return [{ c: P("adr", "col"), d: a }]; }, base: null },
-    { k: "rsi", t: "RSI", pct: false, levels: () => [P("rsi", "up"), 50, P("rsi", "dn")], lines: (B) => { // Wilder RSI, like TradingView's built-in RSI (14)
-        const L = P("rsi", "len"), a = []; let up = 0, dn = 0; for (let i = 1; i < B.length; i++) { const ch = B[i].close - B[i - 1].close, u = Math.max(ch, 0), d = Math.max(-ch, 0);
+        return [{ c: P(K, "col"), d: a }]; }, base: null },
+    { k: "rsi", t: "RSI", pct: false, levels: (K = "rsi") => [P(K, "up"), 50, P(K, "dn")], lines: (B, K = "rsi") => { // Wilder RSI, like TradingView's built-in RSI (14)
+        const L = P(K, "len"), a = []; let up = 0, dn = 0; for (let i = 1; i < B.length; i++) { const ch = B[i].close - B[i - 1].close, u = Math.max(ch, 0), d = Math.max(-ch, 0);
           if (i <= L) { up += u; dn += d; if (i === L) { up /= L; dn /= L; a.push({ time: B[i].time, value: dn === 0 ? 100 : 100 - 100 / (1 + up / dn) }); } }
           else { up = (up * (L - 1) + u) / L; dn = (dn * (L - 1) + d) / L; a.push({ time: B[i].time, value: dn === 0 ? 100 : 100 - 100 / (1 + up / dn) }); } }
-        return [{ c: P("rsi", "col"), d: a }]; }, base: null },
-    { k: "macd", t: "MACD", pct: false, lines: (B) => { // TradingView's built-in MACD (12, 26, 9): EMA fast - EMA slow, EMA signal, histogram
-        const c = B.map((b) => b.close), f = new Map(emaS(c, P("macd", "fast"))), sl = new Map(emaS(c, P("macd", "slow"))), m = [];
+        return [{ c: P(K, "col"), d: a }]; }, base: null },
+    { k: "macd", t: "MACD", pct: false, lines: (B, K = "macd") => { // TradingView's built-in MACD (12, 26, 9): EMA fast - EMA slow, EMA signal, histogram
+        const c = B.map((b) => b.close), f = new Map(emaS(c, P(K, "fast"))), sl = new Map(emaS(c, P(K, "slow"))), m = [];
         B.forEach((b, i) => { if (f.has(i) && sl.has(i)) m.push([i, f.get(i) - sl.get(i)]); });
-        const sg = emaS(m.map((x) => x[1]), P("macd", "sig")), mm = [], ss = [], hh = []; let prev = null;
+        const sg = emaS(m.map((x) => x[1]), P(K, "sig")), mm = [], ss = [], hh = []; let prev = null;
         m.forEach(([i, v]) => mm.push({ time: B[i].time, value: v }));
         sg.forEach(([j, v]) => { const [i, mv] = m[j], h = mv - v; ss.push({ time: B[i].time, value: v });
           hh.push({ time: B[i].time, value: h, color: h >= 0 ? (prev != null && h < prev ? "#B2DFDB" : "#26A69A") : (prev != null && h > prev ? "#FFCDD2" : "#FF5252") }); prev = h; });
-        return [{ h: true, c: "#26A69A", t: "Histogram", d: hh }, { c: P("macd", "col"), t: "MACD", d: mm }, { c: P("macd", "col2"), t: "Signal", d: ss }]; }, base: 0 },
+        return [{ h: true, c: "#26A69A", t: "Histogram", d: hh }, { c: P(K, "col"), t: "MACD", d: mm }, { c: P(K, "col2"), t: "Signal", d: ss }]; }, base: 0 },
   ];
-  OSC.forEach((o) => { Object.defineProperty(o, "t", { get: () => o.k === "dma" ? "Dist " + P("dma", "len") + (+P("dma", "ema") ? " EMA" : " MA") : IND_DEF[o.k].t }); });
+  const oscTitle = (o) => { const b = baseK(o.k), K = o.k; return b === "dma" ? "Dist " + P(K, "len") + (+P(K, "ema") ? " EMA" : " MA") : IND_DEF0[b].t + (K !== b && IND_IN0[b] && IND_IN0[b].some((x) => x[0] === "len") ? " " + P(K, "len") : ""); };
+  OSC.forEach((o) => { Object.defineProperty(o, "t", { get: () => oscTitle(o) }); });
+  const OSC_N = OSC.length;
+  st.copies = Array.isArray(st.copies) ? st.copies.filter((k) => MULTI.includes(baseK(k))) : [];
+  function syncCopies() { OSC.length = OSC_N; st.copies.forEach((ck) => { const b = OSC.find((o) => o.k === baseK(ck)); if (!b) return; const c = { k: ck, pct: b.pct, base: b.base, lines: (B) => b.lines(B, ck) }; if (b.levels) c.levels = () => b.levels(ck); Object.defineProperty(c, "t", { get: () => oscTitle(c) }); OSC.push(c); }); }
+  syncCopies();
+  function addCopy(b) { let n = 2; while (st.copies.includes(b + "~" + n) || st.ind[b + "~" + n]) n++; const ck = b + "~" + n; st.copies.push(ck); SS("copies", st.copies); st.ind[ck] = true; SS("ind", st.ind); syncCopies(); draw(true); openInd(ck); }
+  function dropCopy(ck) { st.copies = st.copies.filter((x) => x !== ck); SS("copies", st.copies); delete st.ind[ck]; SS("ind", st.ind); ["ip", "place", "pscale", "pside", "hid"].forEach((f) => { if (st[f] && st[f][ck] != null) { delete st[f][ck]; SS(f, st[f]); } }); syncCopies(); }
   let oscSeries = [], oscKey = "";
   // placement like TradingView: "left" = price chart with a left % scale, "pane" = own panel; st.porder = panel order (move up / down)
-  const oscPlace = (k) => st.place[k] || (k === "adr" || k === "rsi" || k === "macd" ? "pane" : "left");
-  const oscFmt = (o, v) => (o.pct === false ? v.toFixed(2) : v.toFixed(o.k === "rvol" ? 0 : 1) + "%");
+  const oscPlace = (k) => st.place[k] || (["adr", "rsi", "macd"].includes(baseK(k)) ? "pane" : "left");
+  const oscFmt = (o, v) => (o.pct === false ? v.toFixed(2) : v.toFixed(baseK(o.k) === "rvol" ? 0 : 1) + "%");
   const plStack = []; // placement moves for Ctrl+Z, like TradingView's undo
   const plSnap = () => { plStack.push({ at: Date.now(), v: JSON.stringify({ place: st.place, pside: st.pside, pscale: st.pscale, porder: st.porder || null }) }); if (plStack.length > 30) plStack.shift(); };
   window.__plUndo = (since) => { const t = plStack[plStack.length - 1]; if (!t || t.at < since) return false; plStack.pop(); const o = JSON.parse(t.v); ["place", "pside", "pscale"].forEach((k) => { st[k] = o[k] || {}; SS(k, st[k]); }); st.porder = o.porder; SS("porder", st.porder); draw(true); return true; };
@@ -1240,7 +1252,7 @@ input[type="checkbox"], input[type="radio"] { accent-color: var(--text-primary);
         const sOpt = { priceLineVisible: false, lastValueVisible: sc && !rt, title: sc && !left && !ln.h ? (ln.t || o.t) : "", priceScaleId: !sc ? "ov_" + o.k : rt ? "ovR" : side === "left" ? "left" : "right", priceFormat: { type: "custom", minMove: 0.01, formatter: (v) => oscFmt(o, v) } };
         const s = ln.h ? chart.addSeries(LW.HistogramSeries, Object.assign(sOpt, { color: lc, base: 0 }), pane) : chart.addSeries(LW.LineSeries, Object.assign(sOpt, { color: fade(lc, op / 100), lineVisible: op > 0, lineWidth: w, crosshairMarkerVisible: false }), pane);
         if (o.levels && ln === LL[0]) o.levels().forEach((lv, li) => s.createPriceLine({ price: lv, color: li === 1 ? fade(css("--text-muted"), 0.5) : css("--text-muted"), lineWidth: 1, lineStyle: 2, axisLabelVisible: false }));
-        if ((!left || o.k === "dma") && op > 0 && o.base != null) s.createPriceLine({ price: o.base, color: left ? fade(lc, op / 200) : css("--text-muted"), lineWidth: 1, lineStyle: 2, axisLabelVisible: false });
+        if ((!left || baseK(o.k) === "dma") && op > 0 && o.base != null) s.createPriceLine({ price: o.base, color: left ? fade(lc, op / 200) : css("--text-muted"), lineWidth: 1, lineStyle: 2, axisLabelVisible: false });
         if (!left) s.priceScale().applyOptions({ scaleMargins: { top: 0.08, bottom: 0.06 } }); else if (!sc || rt) s.priceScale().applyOptions({ visible: false, scaleMargins: { top: 0.1, bottom: 0.06 } });
         oscSeries.push({ s, o, c: ln.c, t: ln.t, rt: rt && sc });
       }); });
@@ -1319,7 +1331,7 @@ input[type="checkbox"], input[type="radio"] { accent-color: var(--text-primary);
     const ip = (st.ip[k] = st.ip[k] || {});
     const save = () => { if (!Object.keys(ip).length) delete st.ip[k]; SS("ip", st.ip); draw(true); };
     const el = (t, cls, txt, par) => { const e = (par || box).appendChild(document.createElement(t)); if (cls) e.className = cls; if (txt != null) e.textContent = txt; return e; };
-    const hd = el("header"); el("b", "", D.t + " settings", hd); const x = el("button", "btn", "✕", hd); x.type = "button"; x.title = "Close"; x.onclick = () => (box.hidden = true);
+    const hd = el("header"); el("b", "", (k.includes("~") ? (OSC.find((o) => o.k === k) || D).t + " (copy)" : D.t) + " settings", hd); const x = el("button", "btn", "✕", hd); x.type = "button"; x.title = "Close"; x.onclick = () => (box.hidden = true);
     const tabs = el("div", "tabs"), body = el("div", "body"), ft = el("footer");
     const T = [["Inputs", "in"], ["Style", "st"], ["Placement", "pl"]].filter(([, id]) => id !== "pl" || OSC.some((o) => o.k === k)).filter(([, id]) => id !== "st" || D.col);
     let cur = T[0][1];
@@ -1328,7 +1340,7 @@ input[type="checkbox"], input[type="radio"] { accent-color: var(--text-primary);
       if (cur === "in") { (IND_IN[k] || []).forEach(([n, lab, mn, mx, stp]) => { const r = row(lab), i = el("input", "", null, r); i.type = "number"; i.min = mn; i.max = mx; i.step = stp; i.value = P(k, n);
           i.onchange = () => { const v = +i.value; if (!isFinite(v) || v < mn) return; if (v === D[n]) delete ip[n]; else ip[n] = v; save(); }; });
         el("div", "hint", D.tv ? "Defaults are TradingView's built-in values." : "Defaults are your NepseAlpha script values.", body); }
-      if (cur === "st") { (k === "nr" ? [["col", "NR7 colour"], ["col2", "NR4 colour"], ["col3", "Inside bar colour"]] : k === "bb" ? [["col", "Basis colour"], ["col2", "Upper band colour"], ["col3", "Lower band colour"]] : [["col", D.dot ? "Dot colour" : k === "macd" ? "MACD line colour" : D.col2 ? "Line 1 colour" : "Line colour"], ["col2", k === "macd" ? "Signal line colour" : "Line 2 colour"]]).filter(([n]) => D[n]).forEach(([n, lab]) => { const r = row(lab), i = el("input", "", null, r); i.type = "color"; i.value = P(k, n); i.oninput = () => { ip[n] = i.value; save(); }; });
+      if (cur === "st") { const kb = baseK(k); (kb === "nr" ? [["col", "NR7 colour"], ["col2", "NR4 colour"], ["col3", "Inside bar colour"]] : kb === "bb" ? [["col", "Basis colour"], ["col2", "Upper band colour"], ["col3", "Lower band colour"]] : [["col", D.dot ? "Dot colour" : kb === "macd" ? "MACD line colour" : D.col2 ? "Line 1 colour" : "Line colour"], ["col2", kb === "macd" ? "Signal line colour" : "Line 2 colour"]]).filter(([n]) => D[n]).forEach(([n, lab]) => { const r = row(lab), i = el("input", "", null, r); i.type = "color"; i.value = P(k, n); i.oninput = () => { ip[n] = i.value; save(); }; });
         if (D.width) { const r = row("Line width"), s = el("select", "", null, r); [...new Set([1, 1.5, 2, 3, +P(k, "width")])].sort((x, y) => x - y).forEach((w) => { const o = el("option", "", w + " px", s); o.value = w; }); s.value = P(k, "width"); s.onchange = () => { ip.width = +s.value; save(); }; }
         if (OSC.some((o) => o.k === k)) {
           const r = row("Line opacity"), sl = el("input", "", null, r), out = el("b", "opv", "", r); sl.type = "range"; sl.min = 0; sl.max = 100; sl.step = 5; sl.value = indOp(k, oscPlace(k) === "left");
@@ -1420,7 +1432,7 @@ input[type="checkbox"], input[type="radio"] { accent-color: var(--text-primary);
     // 52W distance (Sagar's script): close vs highest high / lowest low of the last 252 days (52 weeks / 12 months)
     if (false) { const nB = Math.max(2, Math.round(P("w52", "len") / ({ D: 1, W: 252 / 52, M: 21 })[st.tf])), j0 = Math.max(0, i - nB + 1); let hi = -Infinity, lo = Infinity; for (let k = j0; k <= i; k++) { hi = Math.max(hi, bars[k].high); lo = Math.min(lo, bars[k].low); }
       const dh = add(l2, "52W H " + Math.round((b.close / hi - 1) * 100) + "%"); dh.style.color = "#f23645"; const dl = add(l2, "52W L +" + Math.round((b.close / lo - 1) * 100) + "%"); dl.style.color = "#089981"; }
-    const indRow = (k, label, val, col) => { if (!st.ind[k]) return; const r = row(k, label, () => { st.ind[k] = false; SS("ind", st.ind); }); if (val != null && !st.hid[k]) { const v = add(r, val); if (col) v.style.color = col; } };
+    const indRow = (k, label, val, col) => { if (!st.ind[k]) return; const r = row(k, label, () => { if (k.includes("~")) dropCopy(k); else { st.ind[k] = false; SS("ind", st.ind); } }); if (val != null && !st.hid[k]) { const v = add(r, val); if (col) v.style.color = col; } };
     // ⚙ on hover opens that indicator's settings (Inputs / Style / Placement), double-click the name does the same, like TradingView
     const igear = (k) => { const r = L.lastChild, ic = r && r.querySelector(".lic"); if (!ic) return; const g = document.createElement("button"); g.type = "button"; g.textContent = "⚙"; g.title = "Settings"; g.onclick = (e) => { e.stopPropagation(); openInd(k); }; ic.insertBefore(g, ic.firstChild); const nm = r.querySelector(".ln"); if (nm) nm.ondblclick = () => openInd(k); return ic; };
     if (st.ind.pvol) { indRow("pvol", on("vol") ? "Volume (hidden while Deep Volume is on)" : "Volume", st.hid.pvol ? null : fmtV(b.volume)); const r = L.lastChild, ic = r && r.querySelector(".lic");
@@ -1429,7 +1441,7 @@ input[type="checkbox"], input[type="radio"] { accent-color: var(--text-primary);
     if (st.ind.bb && bbData) { const q = bbData.find((x) => x.t === b.time); let sqn = 0; if (q && q.sq) { for (let j = bbData.indexOf(q); j >= 0 && bbData[j].sq; j--) sqn++; }
       indRow("bb", "BB " + P("bb", "len") + " " + P("bb", "mult"), q && !st.hid.bb ? f2(q.m) + " / " + f2(q.u) + " / " + f2(q.l) + (sqn ? " · squeeze " + sqn + (intra() ? " candles" : sqn === 1 ? " day" : " days") : "") : null, P("bb", "col")); igear("bb"); }
     if (st.ind.pdot) { indRow("pdot", "Purple Dot", null); igear("pdot"); } if (st.ind.fast) { indRow("fast", "Fast movers", null); igear("fast"); } if (st.ind.nr) { indRow("nr", "NR4 / NR7 + IB", null); igear("nr"); } if (st.ind.wma && !intra()) { indRow("wma", "Weekly MA " + P("wma", "len") + " / " + P("wma", "len2"), null); igear("wma"); }
-    OSC.forEach((o) => { if (!st.ind[o.k] || (intra() && NOINTRA.includes(o.k))) return; const Ls = o.lines(bars.slice(0, i + 1)); indRow(o.k, o.k === "rsi" ? "RSI " + P("rsi", "len") : o.k === "macd" ? "MACD " + P("macd", "fast") + " " + P("macd", "slow") + " " + P("macd", "sig") : o.t, Ls.filter((l) => !l.h || o.k === "macd").map((l) => { const last = l.d[l.d.length - 1]; return last ? oscFmt(o, last.value) : "–"; }).join(" / "), (Ls.find((l) => !l.h) || Ls[0]).c);
+    OSC.forEach((o) => { if (!st.ind[o.k] || (intra() && NOINTRA.includes(o.k))) return; const Ls = o.lines(bars.slice(0, i + 1)); const bk = baseK(o.k); indRow(o.k, bk === "rsi" ? "RSI " + P(o.k, "len") : bk === "macd" ? "MACD " + P(o.k, "fast") + " " + P(o.k, "slow") + " " + P(o.k, "sig") : o.t, Ls.filter((l) => !l.h || bk === "macd").map((l) => { const last = l.d[l.d.length - 1]; return last ? oscFmt(o, last.value) : "–"; }).join(" / "), (Ls.find((l) => !l.h) || Ls[0]).c);
       const ic = igear(o.k); if (!ic) return;
       if (oscPlace(o.k) === "pane") paneBtns(ic, o.k);
       const mv = document.createElement("button"); mv.type = "button"; const lf = oscPlace(o.k) === "left"; mv.textContent = lf ? "⇩" : "⇧"; mv.title = lf ? "Move to its own panel below" : "Move onto the price chart (left % scale)";
@@ -1516,7 +1528,8 @@ input[type="checkbox"], input[type="radio"] { accent-color: var(--text-primary);
   [["c-vol", "vol"], ["c-rs", "rs"], ["c-trades", "trades"], ["c-ev", "ev"]].forEach(([id, k]) => { $(id).checked = !!st[k]; $(id).onchange = () => { st[k] = $(id).checked; SS(k, st[k]); draw(true); }; });
 
   const indBoxes = [...document.querySelectorAll("[data-ind]")];
-  document.querySelectorAll("#ind-pop input[data-ind]").forEach((c) => { const k = c.dataset.ind; if (!IND_DEF[k]) return; const lab = c.closest("label"); lab.style.display = "flex"; lab.style.alignItems = "center"; lab.style.gap = "4px"; const g = lab.appendChild(document.createElement("button")); g.type = "button"; g.className = "igear"; g.textContent = "⚙"; g.title = "Settings"; g.addEventListener("click", (e) => { e.preventDefault(); e.stopPropagation(); $("ind-pop").classList.remove("on"); openInd(k); }); });
+  document.querySelectorAll("#ind-pop input[data-ind]").forEach((c) => { const k = c.dataset.ind; if (!IND_DEF[k]) return; const lab = c.closest("label"); lab.style.display = "flex"; lab.style.alignItems = "center"; lab.style.gap = "4px"; const g = lab.appendChild(document.createElement("button")); g.type = "button"; g.className = "igear"; g.textContent = "⚙"; g.title = "Settings"; g.addEventListener("click", (e) => { e.preventDefault(); e.stopPropagation(); $("ind-pop").classList.remove("on"); openInd(k); });
+    if (MULTI.includes(k)) { const ad = lab.appendChild(document.createElement("button")); ad.type = "button"; ad.className = "iadd"; ad.textContent = "+"; ad.title = "Add another copy (for example RSI 14 and RSI 2 together)"; ad.addEventListener("click", (e) => { e.preventDefault(); e.stopPropagation(); closeIndPop(); addCopy(k); }); } });
   const syncBoxes = () => { indBoxes.forEach((c) => (c.checked = !!st.ind[c.dataset.ind])); [["c-vol", "vol"], ["c-rs", "rs"], ["c-trades", "trades"], ["c-ev", "ev"]].forEach(([id, k]) => ($(id).checked = !!st[k])); renderMaBoxes(); };
   indBoxes.forEach((c) => (c.onchange = () => { st.ind[c.dataset.ind] = c.checked; SS("ind", st.ind); draw(true); }));
   // indicator templates: save the whole set (MAs, panels, my indicators) under a name
@@ -1526,8 +1539,8 @@ input[type="checkbox"], input[type="radio"] { accent-color: var(--text-primary);
   $("tpl-quick").onchange = () => { const n = $("tpl-quick").value; if (!n) return; $("tpl-sel").value = n; $("tpl-sel").onchange(); $("tpl-quick").value = ""; };
   $("tpl-name").addEventListener("input", () => ($("tpl-save").disabled = !$("tpl-name").value.trim()));
   $("tpl-name").addEventListener("keydown", (e) => { e.stopPropagation(); if (e.key === "Enter") $("tpl-save").click(); });
-  $("tpl-save").onclick = () => { const n = $("tpl-name").value.trim(); if (!n) return; tpls[n] = JSON.parse(JSON.stringify({ ma: st.ma, maset: st.maset, vol: st.vol, rs: st.rs, trades: st.trades, dvs: st.dvs, pvs: st.pvs, ind: st.ind, left: st.left, place: st.place, ip: st.ip, porder: st.porder, pscale: st.pscale, pside: st.pside })); SS("tpl", tpls); $("tpl-name").value = ""; $("tpl-save").disabled = true; renderTpl(); $("tpl-sel").value = n; $("tpl-del").disabled = false; };
-  $("tpl-sel").onchange = () => { const t = tpls[$("tpl-sel").value]; $("tpl-del").disabled = !t; if (!t) return; ["ma", "maset", "vol", "rs", "trades", "info", "dvs", "pvs", "ind", "left", "place", "ip", "porder", "pscale", "pside"].forEach((k) => { if (t[k] != null) { st[k] = JSON.parse(JSON.stringify(t[k])); SS(k, st[k]); } }); syncBoxes(); draw(true); };
+  $("tpl-save").onclick = () => { const n = $("tpl-name").value.trim(); if (!n) return; tpls[n] = JSON.parse(JSON.stringify({ copies: st.copies, ma: st.ma, maset: st.maset, vol: st.vol, rs: st.rs, trades: st.trades, dvs: st.dvs, pvs: st.pvs, ind: st.ind, left: st.left, place: st.place, ip: st.ip, porder: st.porder, pscale: st.pscale, pside: st.pside })); SS("tpl", tpls); $("tpl-name").value = ""; $("tpl-save").disabled = true; renderTpl(); $("tpl-sel").value = n; $("tpl-del").disabled = false; };
+  $("tpl-sel").onchange = () => { const t = tpls[$("tpl-sel").value]; $("tpl-del").disabled = !t; if (!t) return; ["copies", "ma", "maset", "vol", "rs", "trades", "info", "dvs", "pvs", "ind", "left", "place", "ip", "porder", "pscale", "pside"].forEach((k) => { if (t[k] != null) { st[k] = JSON.parse(JSON.stringify(t[k])); SS(k, st[k]); } }); if (!Array.isArray(t.copies)) { st.copies = []; SS("copies", st.copies); } syncCopies(); (0); syncBoxes(); draw(true); };
 
   // ---------- our own line icons in TradingView's style (28 x 28, 1px lines)
   const IC = (d, sz) => '<svg width="' + (sz || 28) + '" height="' + (sz || 28) + '" viewBox="0 0 28 28" fill="none" stroke="currentColor" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + d + "</svg>";
@@ -1622,13 +1635,13 @@ input[type="checkbox"], input[type="radio"] { accent-color: var(--text-primary);
   setTimeout(markAdjSeg, 0);
   // saved layouts: the whole setup, used for every stock and timeframe
   let lays = LS("lays", {});
-  const LAY_KEYS = ["ma", "maset", "vol", "rs", "trades", "info", "dvs", "pvs", "ind", "left", "place", "ip", "porder", "pscale", "pside", "cfg", "ctype", "tf", "adj", "ev"];
+  const LAY_KEYS = ["copies", "ma", "maset", "vol", "rs", "trades", "info", "dvs", "pvs", "ind", "left", "place", "ip", "porder", "pscale", "pside", "cfg", "ctype", "tf", "adj", "ev"];
   const renderLays = () => { const L = $("lay-list"); L.textContent = ""; const ns = Object.keys(lays);
     if (!ns.length) { const e = L.appendChild(document.createElement("div")); e.className = "h"; e.textContent = "No saved layouts yet."; }
     ns.forEach((n) => { const r = L.appendChild(document.createElement("div")); r.className = "lr"; const a = r.appendChild(document.createElement("button")); a.type = "button"; a.className = "btn"; a.textContent = "↺ " + n; a.onclick = () => loadLay(n);
       const d = r.appendChild(document.createElement("button")); d.type = "button"; d.className = "btn mini"; d.textContent = "×"; d.setAttribute("aria-label", "Delete layout " + n); d.onclick = () => { delete lays[n]; SS("lays", lays); renderLays(); }; }); };
   function loadLay(n) { const t = lays[n]; if (!t) return; if (t.syncs) SS("syncs", t.syncs);
-    if (t.emb) Object.entries(t.emb).forEach(([e, x]) => Object.entries(x).forEach(([k, v]) => localStorage.setItem(MK.store + "e" + e + "_" + k, JSON.stringify(v)))); LAY_KEYS.forEach((k) => { if (t[k] != null) { st[k] = JSON.parse(JSON.stringify(t[k])); SS(k, st[k]); } });
+    if (t.emb) Object.entries(t.emb).forEach(([e, x]) => Object.entries(x).forEach(([k, v]) => localStorage.setItem(MK.store + "e" + e + "_" + k, JSON.stringify(v)))); LAY_KEYS.forEach((k) => { if (t[k] != null) { st[k] = JSON.parse(JSON.stringify(t[k])); SS(k, st[k]); } }); if (!Array.isArray(t.copies)) { st.copies = []; SS("copies", st.copies); } syncCopies();
     if (t.grid && $("layout").value !== t.grid) { $("layout").value = t.grid; $("layout").dispatchEvent(new Event("change")); }
     location.reload(); }
   { const MP = $("menu-pop"), mk = document.querySelector("header .markets"); if (mk) MP.appendChild(mk); MP.appendChild($("theme")); MP.appendChild($("upd")); const nt = document.querySelector(".wrap > .note"); if (nt) MP.appendChild(nt);
@@ -2474,6 +2487,7 @@ input[type="checkbox"], input[type="radio"] { accent-color: var(--text-primary);
       if (i.id === "tpl-sel") { e.stopImmediatePropagation(); if (i.value) send(active, { t: "chart-tpl", name: i.value }); return; }
       if (i.type !== "checkbox") return; const sel = boxSel(i); if (!sel) return; e.stopImmediatePropagation(); send(active, { t: "chart-box", sel, v: i.checked }); }, true);
     POP.addEventListener("click", (e) => { if (!mgrid || active === 0) return; const t = e.target.closest("button"); if (!t) return;
+      if (t.classList.contains("iadd")) { const c = t.closest("label") && t.closest("label").querySelector("input[data-ind]"); if (c) { e.preventDefault(); e.stopImmediatePropagation(); closeIndPop(); send(active, { t: "chart-click", sel: '#ind-pop input[data-ind="' + c.dataset.ind + '"] ~ .iadd' }); return; } }
       if (t.classList.contains("igear")) { const c = t.closest("label") && t.closest("label").querySelector("input[data-ind]"); if (c) { e.preventDefault(); e.stopImmediatePropagation(); closeIndPop(); send(active, { t: "chart-click", sel: '#ind-pop input[data-ind="' + c.dataset.ind + '"] ~ .igear' }); return; } }
       if (t.id === "ma-add") { e.preventDefault(); e.stopImmediatePropagation(); closeIndPop(); send(active, { t: "chart-click", sel: "#ma-add" }); return; }
       if (t.id === "ma-edit") { e.preventDefault(); e.stopImmediatePropagation(); closeIndPop(); send(active, { t: "chart-click", sel: "#ma-edit" }); return; }
