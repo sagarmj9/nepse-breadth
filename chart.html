@@ -377,7 +377,6 @@ button, .btn, input, select, textarea { transition: background-color .15s ease, 
         <label class="chk"><input type="checkbox" data-ind="rvol"> <i style="background:#089981"></i> RVOL (volume ÷ 20-day avg)</label>
         <label class="chk"><input type="checkbox" data-ind="bforce"> <i style="background:#089981"></i> Buying Force</label>
         <label class="chk"><input type="checkbox" data-ind="dma"> <i style="background:#00acc1"></i> Distance from 10 MA (%)</label>
-        <label class="chk"><input type="checkbox" data-ind="dhl"> <i style="background:#e53935"></i> Distance from high / low (52 bars)</label>
         <div class="hint">Hover an indicator's name on the chart: ⇧ puts it on the price chart (left % scale), ⇩ gives it its own panel.</div>
         <div class="k">Templates</div>
         <div class="tpl"><select id="tpl-sel" aria-label="Indicator template"><option value="">Load a template…</option></select>
@@ -532,7 +531,8 @@ button, .btn, input, select, textarea { transition: background-color .15s ease, 
     paint: false, paintPP: true, paintHV: true, paintUp: true, paintDn: true, paintDry: true, paintKeep: true, snort: true, snortBg: false, snortX: 3, snortTop: 35, snortCol: "#9c27b0", snortBgCol: "#9c27b0", power: true, powerVol: 500000, powerMove: 5, powerOp: 13, powerUp: "#2e7d32", powerDn: "#c62828", powerDnShow: true,
     info: true, rvolLen: 50, rvolFmt: "pct", udLen: 50, tov: true, tovLen: 20 };
   const st = { sym: LS("sym", "NABIL"), tf: LS("tf", EMB === "1" ? "W" : EMB === "2" ? "M" : "D"), ma: LS("ma", { 10: true, 20: true, 30: true, 40: true, 50: true, 200: true }),
-    vol: LS("vol", true), rs: LS("rs", true), ev: LS("ev", true), ind: LS("ind", { pdot: true, fast: false, w52: true, rvol: false, bforce: false, dma: false, dhl: false }), left: LS("left", true), maLab: LS("maLab", true), pvolMa: LS("pvolMa", false), lfold: LS("lfold", false), psz: LS("psz", {}), pcol: LS("pcol", {}), pmax: null, wmark: LS("wmark", true), place: LS("place", { rvol: "left", bforce: "left" }), ip: migIp(LS("ip", {}), LS("ocol", {})), porder: LS("porder", []), pscale: LS("pscale", {}), pside: LS("pside", {}), ofade: LS("ofade", 0.55), ctype: LS("ctype", "candles"), adj: LS("adj", true), hid: LS("hid", {}), cmp: LS("cmp", []), cfg: LS("cfg", { up: "", dn: "", grid: true, cross: 0, lastLine: true }), dvs: migDvs(Object.assign({}, DVS0, LS("dvs", {}))), magnet: LS("magnet", false), hideDraw: LS("hideDraw", false), trades: LS("trades", true), info: LS("info", true), draw: LS("draw", {}), span: LS("span", { D: 140, W: 80, M: 60 }), lines: LS("lines", {}) };
+    vol: LS("vol", true), rs: LS("rs", true), ev: LS("ev", true), ind: LS("ind", { pdot: true, fast: false, w52: true, rvol: false, bforce: false, dma: false }), left: LS("left", true), maLab: LS("maLab", true), pvolMa: LS("pvolMa", false), lfold: LS("lfold", false), psz: LS("psz", {}), pcol: LS("pcol", {}), pmax: null, wmark: LS("wmark", true), place: LS("place", { rvol: "left", bforce: "left" }), ip: migIp(LS("ip", {}), LS("ocol", {})), porder: LS("porder", []), pscale: LS("pscale", {}), pside: LS("pside", {}), ofade: LS("ofade", 0.55), ctype: LS("ctype", "candles"), adj: LS("adj", true), hid: LS("hid", {}), cmp: LS("cmp", []), cfg: LS("cfg", { up: "", dn: "", grid: true, cross: 0, lastLine: true }), dvs: migDvs(Object.assign({}, DVS0, LS("dvs", {}))), magnet: LS("magnet", false), hideDraw: LS("hideDraw", false), trades: LS("trades", true), info: LS("info", true), draw: LS("draw", {}), span: LS("span", { D: 140, W: 80, M: 60 }), lines: LS("lines", {}) };
+  if (st.ip && st.ip.w52 && st.ip.w52.len > 156) { st.ip.w52.len = Math.round(st.ip.w52.len * 52 / 252); SS("ip", st.ip); } // 52W look-back is in weeks now (was days)
   // an indicator is drawn when it is switched on and not hidden with the legend's eye
   const on = (k) => !st.hid[k] && (k === "vol" ? st.vol : k === "rs" ? st.rs : k === "ma" ? true : !!st.ind[k]);
   let paneKeys = ["price", "vol"], lastF = [];
@@ -739,7 +739,7 @@ button, .btn, input, select, textarea { transition: background-color .15s ease, 
     sma(vs, AVL).forEach(([i, v]) => (va[i] = v));
     const vi = volInfo(bars, css("--text-muted") + "99");
     // paint bars (Nitin's option): candles take the volume bar colour for the chosen kinds
-    if (st.dvs.paint && (st.ctype === "candles" || st.ctype === "ha" || st.ctype === "bars" || !st.ctype)) {
+    if (on("vol") && st.dvs.paint && (st.ctype === "candles" || st.ctype === "ha" || st.ctype === "bars" || !st.ctype)) {
       const S = st.dvs, kind = (x) => (x.tag === "PP" ? "PP" : x.tag === "HVE" || x.tag === "HVY" || x.tag === "HVQ" || x.tag === "IPO" ? "HV" : x.tag === "Y" || x.tag === "Q" || x.c === S.dry ? "Dry" : x.c === S.up ? "Up" : x.c === S.down ? "Dn" : "");
       const grey = css("--text-muted") || "#999";
       const src = ha || bars, painted = src.map((b, i) => { const k = kind(vi[i]); const c = k && S["paint" + k] ? vi[i].c : S.paintKeep ? null : grey; return c ? Object.assign({}, b, { color: c, borderColor: c, wickColor: c }) : b; });
@@ -854,22 +854,21 @@ button, .btn, input, select, textarea { transition: background-color .15s ease, 
     dhl: { t: "Dist H/L", len: 52, col: "#e53935", col2: "#8d6e63", width: 1.2, op: 25 },
     pdot: { t: "Purple Dot", pct: 5, vol: 200000, col: "#9c27b0", dot: true },
     fast: { t: "Fast movers", pct: 5, mult: 2, len: 50, col: "#9c27b0", dot: true },
-    w52: { t: "52W distance", len: 252, col: "#f23645", col2: "#089981", width: 1.2, op: 25 },
+    w52: { t: "52W distance", len: 52, col: "#f23645", col2: "#089981", width: 1.2, op: 35 },
   };
   const IND_IN = { // inputs shown on the Inputs tab: [key, label, min, max, step]
     rvol: [["len", "Average length (bars)", 2, 200, 1]], bforce: [["len", "Lowest low of the last (bars)", 2, 400, 1]],
     dma: [["len", "Moving average length", 2, 200, 1]], dhl: [["len", "High / low of the last (bars)", 2, 400, 1]],
     pdot: [["pct", "Move of at least (%)", 0.5, 20, 0.5], ["vol", "Volume above (shares)", 0, 10000000, 1000]],
     fast: [["pct", "Move of at least (%)", 0.5, 20, 0.5], ["mult", "Volume above average ×", 1, 10, 0.1], ["len", "Volume average length", 5, 200, 1]],
-    w52: [["len", "Look-back (daily bars)", 20, 600, 1]],
+    w52: [["len", "Look-back (weeks)", 4, 156, 1]],
   };
   const P = (k, n) => { const o = st.ip[k]; return o && o[n] != null ? o[n] : IND_DEF[k][n]; };
   const OSC = [
     { k: "rvol", t: "RVOL", lines: (B) => { const a = [], L = P("rvol", "len"); sma(B.map((b) => b.volume), L).forEach(([i, v]) => a.push({ time: B[i].time, value: v ? (B[i].volume / v) * 100 : 0 })); return [{ c: P("rvol", "col"), d: a }]; }, base: 100 },
     { k: "bforce", t: "Buying Force", lines: (B) => { const a = [], L = P("bforce", "len"); B.forEach((b, i) => { if (i < L - 1) return; let lo = Infinity; for (let j = i - L + 1; j <= i; j++) lo = Math.min(lo, B[j].low); a.push({ time: b.time, value: ((b.close - lo) / lo) * 100 }); }); return [{ c: P("bforce", "col"), d: a }]; }, base: 0 },
     { k: "dma", t: "Dist 10 MA", lines: (B) => { const a = []; sma(B.map((b) => b.close), P("dma", "len")).forEach(([i, v]) => a.push({ time: B[i].time, value: ((B[i].close - v) / v) * 100 })); return [{ c: P("dma", "col"), d: a }]; }, base: 0 },
-    { k: "dhl", t: "Dist H/L", lines: (B) => { const h = [], l = [], L = P("dhl", "len"); B.forEach((b, i) => { if (i < L - 1) return; let hi = -Infinity, lo = Infinity; for (let j = i - L + 1; j <= i; j++) { hi = Math.max(hi, B[j].high); lo = Math.min(lo, B[j].low); } h.push({ time: b.time, value: -((hi - b.close) / hi) * 100 }); l.push({ time: b.time, value: ((b.close - lo) / lo) * 100 }); }); return [{ c: P("dhl", "col"), d: h, t: "from " + L + "-bar high" }, { c: P("dhl", "col2"), d: l, t: "from " + L + "-bar low" }]; }, base: 0 },
-    { k: "w52", t: "52W distance", lines: (B) => { const h = [], l = [], L = Math.max(2, Math.round(P("w52", "len") / ({ D: 1, W: 252 / 52, M: 21 })[st.tf])); B.forEach((b, i) => { const j0 = Math.max(0, i - L + 1); let hi = -Infinity, lo = Infinity; for (let j = j0; j <= i; j++) { hi = Math.max(hi, B[j].high); lo = Math.min(lo, B[j].low); } h.push({ time: b.time, value: (b.close / hi - 1) * 100 }); l.push({ time: b.time, value: (b.close / lo - 1) * 100 }); }); return [{ c: P("w52", "col"), d: h, t: "from 52W high" }, { c: P("w52", "col2"), d: l, t: "from 52W low" }]; }, base: 0 },
+    { k: "w52", t: "52W distance", lines: (B) => { const h = [], l = [], L = Math.max(2, Math.round(P("w52", "len") * ({ D: 5, W: 1, M: 5 / 21 })[st.tf] || P("w52", "len") * 5)); B.forEach((b, i) => { const j0 = Math.max(0, i - L + 1); let hi = -Infinity, lo = Infinity; for (let j = j0; j <= i; j++) { hi = Math.max(hi, B[j].high); lo = Math.min(lo, B[j].low); } h.push({ time: b.time, value: (b.close / hi - 1) * 100 }); l.push({ time: b.time, value: (b.close / lo - 1) * 100 }); }); return [{ c: P("w52", "col"), d: h, t: "from 52W high" }, { c: P("w52", "col2"), d: l, t: "from 52W low" }]; }, base: 0 },
   ];
   OSC.forEach((o) => { Object.defineProperty(o, "t", { get: () => o.k === "dma" ? "Dist " + P("dma", "len") + " MA" : IND_DEF[o.k].t }); });
   let oscSeries = [], oscKey = "";
