@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Sectors · by Sagar</title>
+<link rel="stylesheet" href="styles/common.css">
+<style>
+.two { display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr); gap: 20px; align-items: start; }
+@media (max-width: 980px) { .two { grid-template-columns: minmax(0, 1fr); } }
+#map { width: 100%; height: auto; display: block; }
+#map text { font: 600 12px system-ui, sans-serif; fill: var(--text-primary); }
+#map .q { font: 700 13px system-ui, sans-serif; fill: var(--text-muted); }
+#map .ax { font: 12px system-ui, sans-serif; fill: var(--text-muted); }
+#map g.pt { cursor: pointer; } #map g.pt.dim { opacity: .13; } #map g.pt:focus-visible { outline: none; } #map g.pt:focus-visible circle:last-of-type { stroke: var(--text-primary); stroke-width: 3; }
+.key { list-style: none; margin: 0; padding: 0; font-size: 13.5px; }
+.key li { border-top: 1px solid var(--border); padding: 9px 0; } .key b { display: block; }
+.key button { font: inherit; font-size: 12.5px; margin: 5px 5px 0 0; padding: 3px 9px; border-radius: 999px; border: 1px solid var(--border); background: var(--surface-2); color: var(--text-primary); cursor: pointer; }
+.key button:hover, .key button[aria-pressed="true"] { background: #1784C7; border-color: #1784C7; color: #fff; }
+#heat { position: relative; width: 100%; height: 620px; }
+@media (max-width: 700px) { #heat { height: 900px; } }
+#heat .g { position: absolute; font-size: 11px; font-weight: 700; color: var(--text-secondary); overflow: hidden; white-space: nowrap; padding: 1px 3px; }
+#heat a { position: absolute; overflow: hidden; text-decoration: none; color: #fff; display: flex; flex-direction: column; align-items: center; justify-content: center; font-weight: 700; line-height: 1.15; border: 1px solid var(--surface-1); }
+#heat a:hover, #heat a:focus-visible { outline: 2px solid var(--text-primary); z-index: 2; }
+.season td, .season th { text-align: center; } .season td { color: var(--text-primary); }
+.mapbox { overflow-x: auto; } @media (max-width: 700px) { #map { min-width: 640px; } }
+.chips { display: flex; flex-wrap: wrap; gap: 6px; margin: 0 0 12px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <section class="card">
+    <h2>Rotation map</h2>
+    <p class="sub">Where the money is moving. Right means stronger than the average NEPSE stock, up means getting stronger. Groups usually travel clockwise. The big dot is now, the tail is the last weeks. Tap a dot or a name to follow it.</p>
+    <div class="filters"><label>Show<select id="show"></select></label></div>
+    <div class="two"><div class="mapbox"><svg id="map" viewBox="0 0 760 520" role="group" aria-label="Rotation map"></svg></div><ul class="key" id="key"></ul></div>
+  </section>
+  <section class="card">
+    <h2>Sector table</h2>
+    <p class="sub">Every stock counts the same inside its sector, so one big bank cannot hide the others. New listings are left out for their first 60 trading days.</p>
+    <div class="table-wrap" id="table"></div>
+  </section>
+  <section class="card">
+    <h2>Heat map</h2>
+    <p class="sub">Box size = average turnover a day. Colour = price change. Tap a box to open the chart.</p>
+    <div class="chips" id="span"></div>
+    <div id="heat"></div>
+  </section>
+  <section class="card">
+    <h2>Best and worst months</h2>
+    <p class="sub">Change in each month. Few years of data, so treat it as background and not as a signal.</p>
+    <div class="filters"><label>Of<select id="who"></select></label></div>
+    <div class="table-wrap"><table class="season" id="season"></table></div>
+  </section>
+</div>
+<script src="styles/common.js"></script>
+<script>
+(function () {
+  const { $, el, pct } = SP, NS = "http://www.w3.org/2000/svg";
+  SP.header("Sectors", "sectors.html");
+  const se = (t, a, txt) => { const e = document.createElementNS(NS, t); for (const k in a) e.setAttribute(k, a[k]); if (txt != null) e.textContent = txt; return e; };
+  const SHORT = { "Commercial Banks": "Banks", "Development Banks": "Dev banks", "Hotels And Tourism": "Hotels", "Hydro Power": "Hydro", "Life Insurance": "Life ins.", "Manufacturing And Processing": "Manufacturing", "Non Life Insurance": "Non-life ins.", Tradings: "Trading" };
+  const sh = (s) => SHORT[s] || s;
+  const Q = [["Leading", "stronger and still improving", "var(--teal)", (x, y) => x >= 100 && y >= 100], ["Weakening", "strong but losing speed", "var(--amber)", (x, y) => x >= 100 && y < 100],
+    ["Improving", "weak but gaining speed", "var(--blue)", (x, y) => x < 100 && y >= 100], ["Lagging", "weak and getting weaker", "var(--clay)", (x, y) => x < 100 && y < 100]];
+  const quad = (p) => Q.find((q) => q[3](p[0], p[1]));
+  // green / red strength for a % change; cap = change that gets the full colour
+  const tint = (v, cap, solid) => { if (v == null) return "transparent"; const a = Math.min(1, Math.abs(v) / cap); return solid ? (v >= 0 ? `hsl(168 ${20 + 45 * a}% ${36 - 9 * a}%)` : `hsl(12 ${20 + 45 * a}% ${42 - 4 * a}%)`) : `color-mix(in srgb, var(${v >= 0 ? "--teal" : "--clay"}) ${Math.round(8 + 50 * a)}%, transparent)`; };
+  Promise.all([SP.load("sectors.json"), SP.load("styles.json")]).then(([J, ST]) => {
+    $("updated").textContent = "Market day: " + SP.date(J.date);
+    const SEC = J.sectors, by = Object.fromEntries(ST.stocks.map((x) => [x.s, x]));
+    // ---- rotation map
+    let pin = null;
+    $("show").append(el("option", { value: "" }, "All sectors"), ...SEC.map((s) => el("option", { value: s.sec }, sh(s.sec) + ": its stocks")));
+    $("show").addEventListener("change", () => { pin = null; draw(); });
+    function draw() {
+      const sec = $("show").value, svg = $("map"), key = $("key");
+      const pts = sec ? ST.stocks.filter((x) => x.sec === sec && J.stocks[x.s]).sort((a, b) => b.to50 - a.to50).slice(0, 25).map((x) => ({ id: x.s, t: x.s, p: J.stocks[x.s] })) : SEC.filter((s) => s.rot.length).map((s) => ({ id: s.sec, t: sh(s.sec), p: s.rot.map((r) => r.slice(1)) }));
+      const all = pts.flatMap((o) => o.p), mx = Math.max(1, ...all.map((p) => Math.abs(p[0] - 100))) * 1.12, my = Math.max(1, ...all.map((p) => Math.abs(p[1] - 100))) * 1.12;
+      const X = (v) => 380 + ((v - 100) / mx) * 360, Y = (v) => 245 - ((v - 100) / my) * 225;
+      svg.replaceChildren();
+      [[380, 20, 2], [20, 20, 2], [380, 245, 2], [20, 245, 2]].forEach(([x, y], i) => { const q = [Q[0], Q[2], Q[1], Q[3]][i], r = se("rect", { x, y, width: 360, height: 225 }); r.style.fill = q[2]; r.style.opacity = 0.07; svg.append(r);
+        svg.append(se("text", { class: "q", x: x === 20 ? 30 : 730, y: y === 20 ? 40 : 460, "text-anchor": x === 20 ? "start" : "end" }, q[0])); });
+      svg.append(se("text", { class: "ax", x: 380, y: 495, "text-anchor": "middle" }, "weaker  ←  strength against the average stock  →  stronger"));
+      const ax = se("text", { class: "ax", x: 12, y: 245, "text-anchor": "middle", transform: "rotate(-90 12 245)" }, "slowing  ←  →  speeding up"); svg.append(ax);
+      const used = [];
+      pts.forEach((o) => {
+        const e = o.p[o.p.length - 1], q = quad(e), g = se("g", { class: "pt" + (pin && pin !== o.id ? " dim" : ""), tabindex: 0, role: "button", "aria-label": o.t + ", " + q[0] });
+        const full = pin === o.id || !sec, tail = full ? o.p : o.p.slice(-2);
+        const pl = se("polyline", { points: tail.map((p) => X(p[0]).toFixed(1) + "," + Y(p[1]).toFixed(1)).join(" "), fill: "none", "stroke-width": 2, "stroke-linejoin": "round", opacity: 0.55 }); pl.style.stroke = q[2]; g.append(pl);
+        if (full) tail.slice(0, -1).forEach((p) => { const c = se("circle", { cx: X(p[0]), cy: Y(p[1]), r: 2.4, opacity: 0.7 }); c.style.fill = q[2]; g.append(c); });
+        const c = se("circle", { cx: X(e[0]), cy: Y(e[1]), r: 6.5 }); c.style.fill = q[2]; g.append(c);
+        const right = X(e[0]) < 640, lx = X(e[0]) + (right ? 10 : -10); let ly = Y(e[1]) + 4;
+        while (used.some((u) => Math.abs(u[1] - ly) < 13 && Math.abs(u[0] - lx) < 85) && ly < 465) ly += 13;
+        used.push([lx, ly]); g.append(se("text", { x: lx, y: ly, "text-anchor": right ? "start" : "end" }, o.t));
+        const tap = () => { pin = pin === o.id ? null : o.id; draw(); }; g.addEventListener("click", tap); g.addEventListener("keydown", (ev) => { if (ev.key === "Enter") tap(); }); svg.append(g);
+      });
+      key.replaceChildren(...Q.map((q) => el("li", {}, el("b", { style: "color:" + q[2] }, q[0] + ": ", el("span", { class: "muted", style: "font-weight:400" }, q[1])),
+        pts.filter((o) => quad(o.p[o.p.length - 1]) === q).map((o) => el("button", { type: "button", "aria-pressed": String(pin === o.id), onclick: () => { pin = pin === o.id ? null : o.id; draw(); } }, o.t)))),
+        sec ? el("li", { class: "muted" }, "The 25 most traded stocks of this sector.") : "");
+    }
+    draw();
+    // ---- table
+    const R = ["1D", "1W", "1M", "3M", "6M", "1Y"], caps = { "1D": 3, "1W": 6, "1M": 12, "3M": 25, "6M": 35, "1Y": 50 };
+    const tb = SP.table($("table"), [{ k: "sec", t: "Sector", l: 1, cell: (x) => el("span", { class: "sym" }, sh(x.sec)) }, { k: "n", t: "Stocks" },
+      { k: "q", t: "Rotation", l: 1, get: (x) => (x.rot.length ? Q.indexOf(quad(x.rot[x.rot.length - 1].slice(1))) : null), cell: (x) => { if (!x.rot.length) return "–"; const q = quad(x.rot[x.rot.length - 1].slice(1)); return el("b", { style: "color:" + q[2] }, q[0]); } },
+      ...R.map((r) => ({ k: r, t: r, get: (x) => x.ret[r], cell: (x) => el("span", { style: "display:block;margin:-7px -9px;padding:7px 9px;background:" + tint(x.ret[r], caps[r]) }, pct(x.ret[r])) })),
+      { k: "a50", t: "Above 50-day", cell: (x) => x.a50 + "%" }, { k: "s2", t: "In stage 2", cell: (x) => x.s2 + "%" }, { k: "up", t: "Up / down today", cell: (x) => el("span", {}, el("span", { class: "up" }, String(x.up)), " / ", el("span", { class: "down" }, String(x.dn))) }, { k: "to", t: "Turnover today", cell: (x) => SP.rs(x.to) }], { sort: ["1M", -1] });
+    tb.set(SEC.map((x) => ({ ...x, s: x.sec })));
+    // ---- heat map (squarified boxes)
+    function squarify(items, x, y, w, h, put) {
+      let list = items.filter((i) => i.v > 0).sort((a, b) => b.v - a.v), total = list.reduce((s, i) => s + i.v, 0);
+      while (list.length) {
+        const side = Math.min(w, h), k = (w * h) / total; let n = 1, best = Infinity;
+        for (; n <= list.length; n++) { const s = list.slice(0, n).reduce((q, i) => q + i.v, 0) * k, t = s / side; const worst = Math.max(...[list[0].v, list[n - 1].v].map((v) => { const l = (v * k) / t; return Math.max(l / t, t / l); })); if (worst > best) break; best = worst; }
+        n--; if (n < 1) n = 1; const row = list.slice(0, n), sum = row.reduce((q, i) => q + i.v, 0), t = (sum * k) / side; let o = 0;
+        row.forEach((i) => { const l = (i.v / sum) * side; w >= h ? put(i, x, y + o, t, l) : put(i, x + o, y, l, t); o += l; });
+        if (w >= h) { x += t; w -= t; } else { y += t; h -= t; } total -= sum; list = list.slice(n);
+      }
+    }
+    const SP_ = [["Today", (x) => x.chg, 4], ["1 week", (x) => x.ret["5"], 8], ["1 month", (x) => x.ret["20"], 15], ["3 months", (x) => x.ret["60"], 30], ["1 year", (x) => x.ret["250"], 60]]; let sp = 0;
+    function heat() {
+      $("span").replaceChildren(...SP_.map((s, i) => el("button", { type: "button", class: "chip", "aria-pressed": String(i === sp), onclick: () => { sp = i; heat(); } }, s[0])));
+      const box = $("heat"), W = box.clientWidth, H = box.clientHeight, [, f, cap] = SP_[sp]; box.replaceChildren();
+      const groups = SEC.map((s) => ({ s: s.sec, v: ST.stocks.filter((x) => x.sec === s.sec).reduce((a, x) => a + x.to50, 0) }));
+      squarify(groups, 0, 0, W, H, (g, x, y, w, h) => {
+        const top = h > 34 && w > 40 ? 16 : 0; if (top) box.append(el("div", { class: "g", style: `left:${x}px;top:${y}px;width:${w}px` }, sh(g.s)));
+        squarify(ST.stocks.filter((q) => q.sec === g.s).map((q) => ({ q, v: q.to50 })), x, y + top, w, h - top, (i, a, b, c, d) => { const v = f(i.q), big = c > 34 && d > 26;
+          box.append(el("a", { href: "chart.html?s=" + i.q.s, title: i.q.s + " · " + i.q.n + " · " + pct(v), "aria-label": i.q.s + " " + pct(v), style: `left:${a}px;top:${b}px;width:${c}px;height:${d}px;background:${v == null ? "#777" : tint(v, cap, true)};font-size:${Math.max(9, Math.min(17, Math.sqrt(c * d) / 5))}px` }, big ? [i.q.s, el("span", { style: "font-weight:500" }, pct(v))] : "")); });
+      });
+    }
+    heat(); let rt; addEventListener("resize", () => { clearTimeout(rt); rt = setTimeout(heat, 200); });
+    // ---- months
+    $("who").append(el("option", { value: "" }, "NEPSE index"), ...SEC.map((s) => el("option", { value: s.sec }, sh(s.sec))));
+    const MN = "Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec".split(" "), mm = (i) => String(i + 1).padStart(2, "0");
+    function months() {
+      const m = $("who").value ? SEC.find((s) => s.sec === $("who").value).season : J.nepse, ys = [...new Set(Object.keys(m).map((k) => k.slice(0, 4)))].sort().reverse(), now = J.date.slice(0, 7);
+      const cell = (v, cap, t) => el("td", { style: "background:" + tint(v, cap), title: t }, pct(v));
+      const col = (i) => ys.map((y) => m[y + "-" + mm(i)]).filter((v, k) => v != null && ys[k] + "-" + mm(i) !== now);
+      $("season").replaceChildren(el("thead", {}, el("tr", {}, el("th", {}, "Year"), MN.map((x) => el("th", {}, x)))), el("tbody", {}, ys.map((y) => el("tr", {}, el("td", {}, el("b", {}, y)), MN.map((_, i) => cell(m[y + "-" + mm(i)], 15, y + "-" + mm(i) === now ? "This month so far" : null)))),
+        el("tr", {}, el("td", {}, el("b", {}, "Average")), MN.map((_, i) => { const v = col(i); return cell(v.length ? v.reduce((a, b) => a + b, 0) / v.length : null, 8); })),
+        el("tr", {}, el("td", {}, el("b", {}, "Up months")), MN.map((_, i) => { const v = col(i); return el("td", {}, v.filter((x) => x > 0).length + " of " + v.length); }))));
+    }
+    $("who").addEventListener("change", months); months();
+  });
+})();
+</script>
+</body>
+</html>
