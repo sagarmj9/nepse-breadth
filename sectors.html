@@ -42,6 +42,11 @@
     <div class="table-wrap" id="table"></div>
   </section>
   <section class="card">
+    <h2>NEPSE's official sector indices</h2>
+    <p class="sub" id="official-sub"></p>
+    <div class="table-wrap" id="official"></div>
+  </section>
+  <section class="card">
     <h2>Heat map</h2>
     <p class="sub">Box size = average turnover a day. Colour = price change. Tap a box to open the chart.</p>
     <div class="chips" id="span"></div>
@@ -108,6 +113,15 @@
       ...R.map((r) => ({ k: r, t: r, get: (x) => x.ret[r], cell: (x) => el("span", { style: "display:block;margin:-7px -9px;padding:7px 9px;background:" + tint(x.ret[r], caps[r]) }, pct(x.ret[r])) })),
       { k: "a50", t: "Above 50-day", cell: (x) => x.a50 + "%" }, { k: "s2", t: "In stage 2", cell: (x) => x.s2 + "%" }, { k: "up", t: "Up / down today", cell: (x) => el("span", {}, el("span", { class: "up" }, String(x.up)), " / ", el("span", { class: "down" }, String(x.dn))) }, { k: "to", t: "Turnover today", cell: (x) => SP.rs(x.to) }], { sort: ["1M", -1] });
     tb.set(SEC.map((x) => ({ ...x, s: x.sec })));
+    // ---- official indices + the strong-sectors ranking (same table as the Saturday brief)
+    SP.load("sector_brief.json").then((B) => {
+      const yes = (v) => (v == null ? "–" : el("span", { class: v ? "up" : "down" }, v ? "✓ Above" : "✗ Below")), pts = (v) => (v > 0 ? "+" : "") + v;
+      $("official-sub").textContent = B.of ? B.aboveBoth + " of " + B.of + " sector indices are above both their 10 and 20-day averages. Rank counts stocks above the 50-day average, stocks near their 52-week high and the middle RS, against 5 market days ago." : "The index numbers are not here yet. They come with the next daily update.";
+      SP.table($("official"), [{ k: "rank", t: "Rank", cell: (x) => x.was + " → " + x.rank }, { k: "sec", t: "Sector", l: 1, cell: (x) => el("span", { class: "sym" }, sh(x.sec)) },
+        { k: "verdict", t: "Verdict", l: 1, cell: (x) => el("span", { class: "tag " + ({ Improving: "good", Weakening: "bad" }[x.verdict] || "") }, x.verdict) },
+        ...[["close", "Index", (v) => SP.num(v, 2)], ["week", "1 week", (v) => SP.pctEl(v)], ["month", "1 month", (v) => SP.pctEl(v)], ["a10", "10-day", yes], ["a20", "20-day", yes], ["a50", "50-day", yes]].map(([k, t, f]) => ({ k, t, get: (x) => (x.index ? +x.index[k] : null), cell: (x) => (x.index ? f(x.index[k]) : "–") })),
+        { k: "above50", t: "Stocks above 50-day", cell: (x) => x.above50 + "% (" + pts(x.above50Chg) + ")" }, { k: "near52", t: "Near 52-week high", cell: (x) => x.near52 + "% (" + pts(x.near52Chg) + ")" }, { k: "rs", t: "Middle RS" }], { sort: ["rank", 1] }).set(B.sectors.map((x) => ({ ...x, s: x.sec })));
+    });
     // ---- heat map (squarified boxes)
     function squarify(items, x, y, w, h, put) {
       let list = items.filter((i) => i.v > 0).sort((a, b) => b.v - a.v), total = list.reduce((s, i) => s + i.v, 0);
