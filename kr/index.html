@@ -333,7 +333,7 @@ footer { margin-top: 26px; font-size: 12px; color: var(--text-muted); text-align
       <div class="rh-key" id="rh-key"></div>
       <button class="btn" id="rh-toggle" type="button" aria-expanded="false" aria-controls="rh-wrap">Show day by day</button>
       <div class="table-wrap" id="rh-wrap" hidden><table id="rh-table"></table></div>
-      <p class="note">Market read = Manas Arora's formula (0.4 × stocks above the 50-day average + 0.3 × net 1-month highs + 0.3 × net 6-month highs). Past days use today's rule on end-of-day figures.</p>
+      <p class="note">Market read formula (0.4 × stocks above the 50-day average + 0.3 × net 1-month highs + 0.3 × net 6-month highs). Past days use today's rule on end-of-day figures.</p>
     </div>
   </section>
 
@@ -382,7 +382,7 @@ footer { margin-top: 26px; font-size: 12px; color: var(--text-muted); text-align
     <div id="st-lines"></div>
     <div class="table-wrap st-wrap"><table id="st-table"></table></div>
     <div id="st-watch"></div>
-    <p class="sub st-note">How it works (copied from Manas Arora's "Strong themes" table, X 6 and 12 Dec 2026). Groups with 3+ stocks. <b>Rank</b> = % of its stocks above the 50 DMA + % within 10% of the 26-week high + median RS rating (higher is stronger). <b>Improving</b> = up 2+ places and neither breadth column fell; <b>Weakening</b> = down 2+ places and neither rose; anything else is <b>Mixed</b>. <b>Steam check</b>: Holding = the group's median 5-day return is 0% or better, else Fading. <b>Moved together</b> = days in the last 5 sessions when 3+ of its stocks rose 4% or more. Manas does not publish his rank formula, "near" distance or steam test, so those three are our closest guess. Tap a group to see its stocks. A strong theme alone is not a buy signal: wait for a setup.</p>
+    <p class="sub st-note">How it works. Groups with 3+ stocks. <b>Rank</b> = % of its stocks above the 50 DMA + % within 10% of the 26-week high + median RS rating (higher is stronger). <b>Improving</b> = up 2+ places and neither breadth column fell; <b>Weakening</b> = down 2+ places and neither rose; anything else is <b>Mixed</b>. <b>Steam check</b>: Holding = the group's median 5-day return is 0% or better, else Fading. <b>Moved together</b> = days in the last 5 sessions when 3+ of its stocks rose 4% or more. The rank formula, the "near" distance and the steam test are our own estimates. Tap a group to see its stocks. A strong theme alone is not a buy signal: wait for a setup.</p>
   </section>
 
   <section class="card" id="momentum">
@@ -1224,7 +1224,7 @@ footer { margin-top: 26px; font-size: 12px; color: var(--text-muted); text-align
       if (others.length) lines.appendChild(el("p", null, "Also Improving: " + others.slice(0, 5).map((r) => r.sec + " (" + r.was + " → " + r.rank + ")").join(", ") + (others.length > 5 ? " and " + (others.length - 5) + " more" : "") + "."));
       const fallers = now.filter((r) => r.verdict === "Weakening");
       if (fallers.length) lines.appendChild(el("p", null, "Weakening: " + fallers.slice(0, 5).map((r) => r.sec + " (" + r.was + " → " + r.rank + ")").join(", ") + (fallers.length > 5 ? " and " + (fallers.length - 5) + " more" : "") + "."));
-      lines.appendChild(el("p", { class: "st-view" }, "Manas's view: money is not made by buying, or staying in, the top-ranked theme. It is made when a theme from the middle of the ranking crosses into the strong ones. Inside that theme he prefers stocks with a mediocre RS rating that is rising, a higher ADR and good liquidity over stocks already rated 90+."));
+      lines.appendChild(el("p", { class: "st-view" }, "The idea: money is not made by buying, or staying in, the top-ranked theme. It is made when a theme from the middle of the ranking crosses into the strong ones. Inside that theme he prefers stocks with a mediocre RS rating that is rising, a higher ADR and good liquidity over stocks already rated 90+."));
       const t = document.getElementById("st-table"); t.textContent = "";
       const head = el("tr");
       ["Group", "Verdict", "Rank of " + total + ", 5 sessions ago → now", "Above 50 DMA (pts)", "Near 26W high (pts)", "Median RS", "Steam check", "Moved together (last 5 days)"].forEach((h) => head.appendChild(el("th", null, h)));
@@ -1270,7 +1270,7 @@ footer { margin-top: 26px; font-size: 12px; color: var(--text-muted); text-align
       x._pref = x.rs != null && x.rs < 90 && x.rs >= 40 && x._drs != null && x._drs > 0 && x._adrHi && x._liq;
     });
     list.sort((a, b) => (b._pref - a._pref) || ((b._drs == null ? -999 : b._drs) - (a._drs == null ? -999 : a._drs)) || (b.rs || 0) - (a.rs || 0));
-    box.appendChild(el("h3", { class: "st-h3" }, r.sec + ": its stocks, Manas's way"));
+    box.appendChild(el("h3", { class: "st-h3" }, r.sec + ": its stocks"));
     const pref = list.filter((x) => x._pref);
     box.appendChild(el("p", { class: "sub" }, pref.length
       ? pref.length + " of " + list.length + " fit his preference: RS rating 40-89 and rising over the last 20 sessions, ADR at or above the group's median (" + adrMed.toFixed(1) + "%), and liquid (50-day average value traded at least the market median). Still wait for a tight setup before buying."
