@@ -28,6 +28,7 @@ HISTORY_PRICES = os.path.join(DATA, "history_prices.csv")      # older years, se
 HISTORY_TURNOVER = os.path.join(DATA, "history_turnover.csv")
 STOCKS_FILE = os.path.join(DATA, "stocks.json")               # per-stock snapshot for the website lists
 SCANS_DIR = os.path.join(DATA, "scans")                         # one snapshot per day for the scanner's date picker (None = off)
+ADJ_FILE = os.path.join(DATA, "adj.json")                      # bonus/right factors for the Chart page (None = off)
 SNAP_DAYS = 60                                                  # how many recent market days keep a snapshot
 OUTPUT_START = "2020-01-01"
 
@@ -375,7 +376,8 @@ def compute():
     print(f"breadth: {len(out)} rows, {out[-1][0] if out else '-'} .. {out[0][0] if out else '-'}, "
           f"{adjustments} bonus/right price adjustments applied")
     # factors for the Chart page's adjusted prices: prices before each date are multiplied by its factor
-    write_json(os.path.join(DATA, "adj.json"), {k: v for k, v in sorted(adj_events.items())})
+    if ADJ_FILE:
+        write_json(ADJ_FILE, {k: v for k, v in sorted(adj_events.items())})
 
 
 RETURN_DAYS = (5, 10, 20, 30, 60, 90, 125, 180, 250)

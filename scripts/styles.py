@@ -19,6 +19,7 @@ from statistics import mean, median, pstdev
 DATA = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "data")
 O, H, L, C, V = range(5)
 BREAKOUT_DAYS = 15      # how many market days back a breakout is still listed
+MIN_SECTOR = 1          # sectors with fewer stocks get no rank (Korea overrides this)
 BUY_ZONE = 5.0          # % above the pivot that still counts as buyable (O'Neil and Minervini)
 
 
@@ -373,7 +374,8 @@ def month_returns(days, line):
     return {b: round((last[b] / last[a] - 1) * 100, 1) for a, b in zip(ks, ks[1:])}
 
 
-def main():
+def main(pages=True):
+    """pages=False (Korea): only the per-stock rows, for the Screener panel."""
     universe = {r["symbol"]: r["sector"] for r in rows("universe.csv")}
     snap = load_json("stocks.json")
     info = {x["s"]: x for x in snap["stocks"]}
@@ -426,9 +428,15 @@ def main():
     secs = defaultdict(list)
     for r in out:
         secs[r["sec"]].append(r["rs"])
-    rank = sorted(secs, key=lambda k: -(median([v for v in secs[k] if v is not None] or [0])))
+    rank = sorted((k for k in secs if len(secs[k]) >= MIN_SECTOR), key=lambda k: -(median([v for v in secs[k] if v is not None] or [0])))
     for r in out:
-        r["sr"] = rank.index(r["sec"]) + 1
+        r["sr"] = rank.index(r["sec"]) + 1 if r["sec"] in rank else None
+
+    if not pages:
+        with open(path("styles.json"), "w", encoding="utf-8") as f:
+            json.dump({"date": days[-1], "stocks": out}, f, ensure_ascii=False, separators=(",", ":"))
+        print(f"styles.json: {len(out)} stocks, {days[-1]}")
+        return
 
     weeks = sorted(stage_weeks)[-156:]
     res = {"date": days[-1], "market": market_direction(close, ivol), "stageWeeks": [[wk_date.get(w, ""), *stage_weeks[w]] for w in weeks],

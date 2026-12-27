@@ -283,7 +283,9 @@ footer { margin-top: 26px; font-size: 12px; color: var(--text-muted); text-align
     rows.forEach((x) => {
       const r = el("tr");
       const a = el("a", { href: M.chart(x), target: "_blank", rel: "noopener", title: "Open chart" }, M.label(x));
-      const c0 = el("td"); c0.appendChild(a); r.appendChild(c0);
+      const c0 = el("td"); c0.appendChild(a);
+      if (M.tv) c0.append(" ", el("a", { href: M.tv(x), target: "_blank", rel: "noopener", title: "Open on TradingView", style: "font-size:11px;opacity:.6" }, "TV↗"));
+      r.appendChild(c0);
       r.appendChild(el("td", { class: "muted" }, x.n === M.label(x) ? x.s : x.n));
       r.appendChild(el("td", { class: "muted" }, x.sec));
       r.appendChild(el("td", null, x.c.toLocaleString(M.locale)));

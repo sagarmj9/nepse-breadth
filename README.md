@@ -15,3 +15,5 @@ To update by hand: **Actions → Daily NEPSE breadth update → Run workflow**.
 Note: before 2026 the counts include fewer stocks (about 150 in 2020, 240 in 2024) because some merged/delisted companies are missing from the old data; compare old years using the % columns. NEPSE index change/close are only available from Nov 2025.
 
 For education and personal research only. Not investment advice.
+
+Korea: `kr/` pages are made from the Nepal pages by `scripts/build_pages.py` (run it after editing `index.html`, `scan.html` or `chart.html`). `scripts/krx_chart.py` makes the Korea Chart page's files: `data/kr/chart/CODE.json` (older months, rewritten about once a month), `data/kr/recent.json`, `styles.json` and `screen.json` (daily).
