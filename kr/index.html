@@ -302,7 +302,7 @@ footer { margin-top: 26px; font-size: 12px; color: var(--text-muted); text-align
     <div class="brand">
       <h1>KRX Market Breadth <span class="by">· by Sagar</span>
         <span class="markets"><a href="../">Nepal</a><a href="./" aria-current="page">Korea</a></span>
-        <span class="markets"><a href="scan.html">Scanner →</a></span></h1>
+        <span class="markets"><a href="scan.html">Scanner →</a></span><span class="markets jl"><a href="chart.html">Chart</a></span></h1>
       <p id="updated">Loading data…</p>
     </div>
     <div class="hdr-btns">
@@ -387,7 +387,7 @@ footer { margin-top: 26px; font-size: 12px; color: var(--text-muted); text-align
 
   <section class="card" id="momentum">
     <h2>Broad momentum</h2>
-    <p class="sub">Pick a sector, a gain and a number of trading days. See how many stocks gained at least that much, so you can tell a broad advance from a few stocks doing the work. Click a name to open its chart on TradingView.</p>
+    <p class="sub">Pick a sector, a gain and a number of trading days. See how many stocks gained at least that much, so you can tell a broad advance from a few stocks doing the work. Click a name to open it on your Chart page.</p>
     <div class="filters">
       <label>Sector<select id="m-sec"></select></label>
       <label>Gain of at least<select id="m-gain"></select></label>
@@ -402,7 +402,7 @@ footer { margin-top: 26px; font-size: 12px; color: var(--text-muted); text-align
 
   <section class="card" id="h52">
     <h2>52-week highs</h2>
-    <p class="sub">Stocks at a new high today, or close to their 52-week high (intraday prices). Click a name to open its chart on TradingView.</p>
+    <p class="sub">Stocks at a new high today, or close to their 52-week high (intraday prices). Click a name to open it on your Chart page.</p>
     <div class="filters">
       <label>Show<select id="h-mode"></select></label>
       <label>Within (%)<input id="h-pct" type="number" min="0.5" max="30" step="0.5" value="5"></label>
@@ -464,7 +464,7 @@ footer { margin-top: 26px; font-size: 12px; color: var(--text-muted); text-align
       <li><b>20 DMA</b> reacts first (early signal); <b>50 DMA</b> confirms the bigger trend. Green = most stocks above (strong), red = most below (weak).</li>
       <li><b>Monthly thrust</b> above zero means more stocks have jumped 25%+ in a month than crashed 25%+: strong momentum.</li>
       <li><b>Extremes matter:</b> too many solid greens in a row means the market is stretched and may pause; long red streaks can mean it is washed out and close to a bounce.</li>
-      <li>Click any stock name to open its chart on TradingView. <b>Copy symbols</b> copies the list as KRX:005930,KRX:000660,… which you can paste into a TradingView watchlist, or use <b>TradingView file</b> and import it (watchlist menu → Import list).</li>
+      <li>Click any stock name to open it on your Chart page (it has a link to TradingView). <b>Copy symbols</b> copies the list as KRX:005930,KRX:000660,… which you can paste into a TradingView watchlist, or use <b>TradingView file</b> and import it (watchlist menu → Import list).</li>
       <li>History since 2020 counts today's 1,000 most-traded stocks, so older years leave out companies that have since been delisted. The list of stocks is refreshed about once a month.</li>
     </ul>
   </section>
@@ -482,7 +482,7 @@ footer { margin-top: 26px; font-size: 12px; color: var(--text-muted); text-align
   /*MARKET*/
   const M = {
     data: "../data/kr/", index: "KOSPI", indexB: "KOSDAQ", turnoverNote: "KRW trillion (조원), KOSPI + KOSDAQ", turnoverCol: "Value traded (조원)",
-    chart: (x) => "https://www.tradingview.com/chart/?symbol=KRX%3A" + encodeURIComponent(x.s),
+    chart: (x) => "chart.html?s=" + encodeURIComponent(x.s),
     label: (x) => x.n || x.s, copy: (x) => "KRX:" + x.s, minSector: 3, indices: "indices.csv", tvFile: true, cur: "₩", locale: "en-US",
   };
   /*END MARKET*/

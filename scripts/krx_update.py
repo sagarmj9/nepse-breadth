@@ -238,6 +238,7 @@ def main():
     U.BREADTH = os.path.join(KR, "breadth.csv")
     U.STOCKS_FILE = os.path.join(KR, "stocks.json")
     U.SCANS_DIR = os.path.join(KR, "scans")   # day-picker snapshots (last 60 market days)
+    U.ADJ_FILE = None         # NEPSE's file; krx_chart.py adjusts the Korean chart prices itself
     U.TURNOVER_UNIT = 1e12   # KRW trillion (조원)
     U.OUTPUT_START = "2020-01-01"
     U.compute()

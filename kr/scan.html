@@ -92,7 +92,7 @@ footer { margin-top: 26px; font-size: 12px; color: var(--text-muted); text-align
     <div class="brand">
       <h1>KRX Scanner <span class="by">· by Sagar</span>
         <span class="markets"><a href="../scan.html">Nepal</a><a href="scan.html" aria-current="page">Korea</a></span>
-        <span class="markets"><a href="./">← Breadth</a></span></h1>
+        <span class="markets"><a href="./">← Breadth</a><a href="chart.html">Chart</a></span></h1>
       <p id="updated">Loading…</p>
     </div>
     <div class="themes" id="theme" role="group" aria-label="Colour theme"><button type="button" data-t="light">Light</button><button type="button" data-t="dark">Dark</button><button type="button" data-t="blue">Blue</button></div>
@@ -129,7 +129,8 @@ footer { margin-top: 26px; font-size: 12px; color: var(--text-muted); text-align
     // liquidity rule for every scan (Sagar): 50-day average volume at least 100,000 shares
     liq: (x) => x.vavg != null && x.vavg >= 100000,
     liqNote: "50-day avg volume 100K+ shares",
-    chart: (x) => "https://www.tradingview.com/chart/?symbol=KRX%3A" + encodeURIComponent(x.s),
+    chart: (x) => "chart.html?s=" + encodeURIComponent(x.s),
+    tv: (x) => "https://www.tradingview.com/chart/?symbol=KRX%3A" + encodeURIComponent(x.s),
   };
   /*END MARKET*/
   const root = document.documentElement;
@@ -286,7 +287,9 @@ footer { margin-top: 26px; font-size: 12px; color: var(--text-muted); text-align
     rows.forEach((x) => {
       const r = el("tr");
       const a = el("a", { href: M.chart(x), target: "_blank", rel: "noopener", title: "Open chart" }, M.label(x));
-      const c0 = el("td"); c0.appendChild(a); r.appendChild(c0);
+      const c0 = el("td"); c0.appendChild(a);
+      if (M.tv) c0.append(" ", el("a", { href: M.tv(x), target: "_blank", rel: "noopener", title: "Open on TradingView", style: "font-size:11px;opacity:.6" }, "TV↗"));
+      r.appendChild(c0);
       r.appendChild(el("td", { class: "muted" }, x.n === M.label(x) ? x.s : x.n));
       r.appendChild(el("td", { class: "muted" }, x.sec));
       r.appendChild(el("td", null, x.c.toLocaleString(M.locale)));

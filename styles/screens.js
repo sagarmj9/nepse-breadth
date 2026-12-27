@@ -73,12 +73,14 @@
     "Minervini: trend template 8 of 8": [["n8", ">=", 8]], "Minervini: VCP": [["mb", "=", "VCP"]], "Minervini: power play": [["mb", "=", "Power play"]],
     "O'Neil: cup with handle": [["ob", "=", "Cup with handle"]], "O'Neil: double bottom": [["ob", "=", "Double bottom"]], "Stage 2": [["st", "=", "2"]],
   };
-  const KEY = "sp_screens";
+  let KEY = "sp_screens", LIQ = null;
+  // another market (Korea chart): own saved screens, own money ranges, own volume rule for the scans
+  function market(o) { KEY = o.key; LIQ = o.liq || null; Object.assign(F, o.F(P)); }
   const read = () => { try { return JSON.parse(localStorage.getItem(KEY)) || {}; } catch (e) { return {}; } };
   const write = (o) => { try { localStorage.setItem(KEY, JSON.stringify(o)); return true; } catch (e) { return false; } };
   const mav = (z, id, y) => (id === "c" ? (y ? z.cy : z.c) : z[id + (y ? "y" : "")]);
   function test([k, op, v], x) {
-    if (k === "manas") { const f = MF[v]; try { return f ? !!f(x) : true; } catch (e) { return false; } }
+    if (k === "manas") { const f = MF[v]; try { return f ? (!LIQ || LIQ(x)) && !!f(x) : true; } catch (e) { return false; } }
     if (k === "nh" || k === "nl") return !!(x.z && x.z[k] && x.z[k].includes(+v));
     if (k === "ma") {
       const z = x.z; if (!z) return false; const [l, r, p] = v, a = mav(z, l), b = mav(z, r); if (a == null || b == null) return false;
@@ -232,5 +234,5 @@
 .sc-man select,.sc-man input,.sc-ma select,.sc-q{font:inherit;font-size:13px;padding:5px 6px;border:1px solid var(--border,#e0e3eb);border-radius:4px;background:var(--surface-1,#fff);color:inherit;min-width:0}
 .sc-man input{width:72px}.sc-mu{color:var(--text-muted,#787b86);font-size:12px}.sc-q{margin:0 0 6px;width:100%;box-sizing:border-box}`;
   if (typeof document !== "undefined") document.head.append(Object.assign(document.createElement("style"), { textContent: css }));
-  window.SCR = { F, READY, STYLE, MANAS, MAO, KEY, read, write, ok, test, title, value, groups, rulesOf, nameOf, load, ui };
+  window.SCR = { F, READY, STYLE, MANAS, MAO, market, read, write, ok, test, title, value, groups, rulesOf, nameOf, load, ui };
 })();

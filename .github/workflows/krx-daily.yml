@@ -36,6 +36,10 @@ jobs:
       - name: Fetch prices and calculate breadth
         run: python scripts/krx_update.py ${{ inputs.rerank && '--rerank' || '' }}
 
+      - name: Files for the Korea Chart page and its screener
+        run: python scripts/krx_chart.py
+        continue-on-error: true   # never block the daily breadth update
+
       - name: Save results
         run: |
           git config user.name "github-actions[bot]"
