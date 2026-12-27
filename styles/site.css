@@ -3,6 +3,7 @@
    Colours: Sagar's Beyond Ordinary Blue (sky #F5F8FF, navy #122A3F, blue #1784C7) + the Chart page's green and red.
    Keep the colour variables as 6-digit hex: the pages' scripts mix them. */
 @font-face { font-family: Archivo; src: url(fonts/archivo.woff2) format("woff2"); font-weight: 100 900; font-stretch: 62% 125%; font-display: swap; }
+@font-face { font-family: Gelasio; src: url(fonts/gelasio.woff2) format("woff2"); font-weight: 400 700; font-display: swap; } /* Georgia's twin, for devices without Georgia */
 :root, :root[data-theme="light"] {
   --bg: #EEF3FB; --surface-1: #FFFFFF; --surface-2: #F1F5FB; --border: #D9E2EF; --grid: #E3EAF4;
   --text-primary: #122A3F; --text-secondary: #435A71; --text-muted: #61758A;
@@ -33,6 +34,10 @@ body { font-size: 15px; line-height: 1.5; padding-left: var(--side-w); -webkit-f
 .wrap > header { align-items: center; border: 0; padding: 0 0 16px; }
 .brand h1, .wrap > header .brand h1 { font: 750 30px/1.1 var(--face); font-stretch: 112%; letter-spacing: -.02em; }
 .brand p { font-size: 13.5px; margin-top: 5px; color: var(--text-muted); }
+
+/* page titles and the market read use the older serif; menus, numbers and tables use Archivo */
+:root { --title: Georgia, Gelasio, "Times New Roman", serif; }
+.brand h1, .wrap > header .brand h1 { font: 700 32px/1.12 var(--title); font-stretch: normal; letter-spacing: -.01em; }
 
 /* ---- side menu ---- */
 .side { position: fixed; inset: 0 auto 0 0; z-index: 60; width: var(--side-w); display: flex; flex-direction: column; background: var(--side); color: #C7D5E4; padding: 18px 12px 12px; overflow: hidden auto; scrollbar-width: none; }
@@ -170,8 +175,8 @@ section.card.headline { padding: 0; margin-top: 0; overflow: hidden; }
 .verdict { --up: #2FCBA4; --down: #FF5D6A; --flat: #3B5C7A; background: #122A3F; color: #F5F8FF; padding: 30px 28px 26px; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.12fr); gap: 26px 44px; }
 :root[data-theme="dark"] .verdict { background: #1A1D21; --flat: #454C54; }
 :root[data-theme="blue"] .verdict { background: #16344F; }
-.headline .word { display: block; background: none; padding: 0; border-radius: 0; font: 800 clamp(36px, 4.1vw, 60px)/.98 var(--face); font-stretch: 118%; letter-spacing: -.035em; text-wrap: balance; }
-.headline #summary { font: 400 16px/1.6 var(--face); color: #C9D7E6; margin: 18px 0 0; max-width: 58ch; }
+.headline .word { display: block; background: none; padding: 0; border-radius: 0; font: 700 clamp(40px, 4.5vw, 66px)/1 var(--title); letter-spacing: -.02em; text-wrap: balance; }
+.headline #summary { font: 400 17.5px/1.55 var(--title); font-variant-numeric: lining-nums; color: #C9D7E6; margin: 18px 0 0; max-width: 58ch; }
 .crowd-top { display: flex; justify-content: space-between; align-items: center; gap: 10px 16px; flex-wrap: wrap; padding-right: 60px; }
 .crowd-top b { font-size: 15px; font-weight: 650; }
 .crowd-seg { display: inline-flex; gap: 3px; background: rgba(0,0,0,.26); border-radius: 9px; padding: 3px; }
@@ -188,6 +193,7 @@ section.card.headline { padding: 0; margin-top: 0; overflow: hidden; }
 @media (max-width: 900px) {
   .verdict { grid-template-columns: minmax(0, 1fr); padding: 24px 18px 20px; }
   .crowd-top { padding-right: 0; }
+  .headline .word { padding-right: 72px; } /* room for Hide */
   .headline .rh { padding: 18px; }
   section.card { padding: 18px 16px 20px; }
   .tick span { padding-right: 16px; margin-right: 16px; border-right: 0; }
