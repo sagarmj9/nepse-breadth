@@ -24,6 +24,33 @@ def ema_last2(xs, n):
     return e, prev
 
 
+BB_N, BB_K, SQ_LOOK, SQ_NEAR = 20, 2, 120, 1.10
+
+
+def bb_width(cl, end):
+    """Bollinger Band width (upper - lower) / middle * 100 on bar end-1: 20-bar SMA, 2 population standard deviations (as TradingView)."""
+    w = cl[end - BB_N:end]
+    m = sum(w) / BB_N
+    sd = (sum((v - m) ** 2 for v in w) / BB_N) ** 0.5
+    return 2 * BB_K * sd / m * 100 if m else None
+
+
+def squeeze(cl):
+    """Squeeze = the bands are within 10% of their narrowest width of the last 120 bars (about 6 months).
+    Returns (width today, days the squeeze has lasted; 0 = no squeeze)."""
+    if len(cl) < BB_N + SQ_LOOK:
+        return None, 0
+    ws = [bb_width(cl, e) for e in range(BB_N, len(cl) + 1)]
+    days = 0
+    for t in range(len(ws) - 1, SQ_LOOK - 2, -1):
+        lo = min(ws[t - SQ_LOOK + 1:t + 1])
+        if ws[t] is not None and lo is not None and ws[t] <= lo * SQ_NEAR:
+            days += 1
+        else:
+            break
+    return ws[-1], days
+
+
 def r2(x):
     return None if x is None else round(x, 2)
 
@@ -75,6 +102,8 @@ def main():
             st += 1 if cl[k] > cl[k - 1] else -1
             k -= 1
         x["upd"] = st
+        w, sq = squeeze(cl)
+        x["bbw"], x["sqd"] = r2(w), sq
         x["to"] = round(to[-1]) if ds[-1] == last else 0
         out[s] = x
     with open(path("screen.json"), "w", encoding="utf-8") as f:

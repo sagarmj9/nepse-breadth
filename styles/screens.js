@@ -33,6 +33,10 @@
     adr: ["ADR (average daily range)", (x) => x.adr, "%", 3, ">=", "Volatility", [P("Above 5%", ">=", 5), P("Above 4%", ">=", 4), P("Above 3%", ">=", 3), P("Below 3%", "<=", 3), P("Below 2%", "<=", 2)]],
     atr: ["ATR % (14 days)", Z("atr"), "%", 3, ">=", "Volatility", [P("Above 5%", ">=", 5), P("Above 3%", ">=", 3), P("Below 3%", "<=", 3), P("Below 2%", "<=", 2)]],
     rng: ["Day's range", Z("rng"), "%", 5, ">=", "Volatility", [P("Above 8%", ">=", 8), P("Above 5%", ">=", 5), P("Below 2% (tight day)", "<=", 2), P("Below 1%", "<=", 1)]],
+    sqd: ["Squeeze (days)", Z("sqd"), "days", 1, ">=", "Volatility", [P("In a squeeze now", ">=", 1), P("Squeezing 5+ days", ">=", 5), P("Squeezing 10+ days", ">=", 10), P("Not in a squeeze", "<=", 0)],
+      "Squeeze = the Bollinger Bands (20, 2) are within 10% of their narrowest in the last 120 days (about 6 months). The number is how many days in a row."],
+    bbw: ["Bollinger Band width", Z("bbw"), "%", 5, "<=", "Volatility", [P("Below 3% (very tight)", "<=", 3), P("Below 5%", "<=", 5), P("Below 8%", "<=", 8), P("Above 15% (wide)", ">=", 15)],
+      "Width = (upper band − lower band) ÷ middle band, for Bollinger Bands (20, 2)."],
     tight: ["5-day closing range", (x) => x.tight, "%", 3, "<=", "Volatility", [P("Below 2%", "<=", 2), P("Below 3%", "<=", 3), P("Below 5%", "<=", 5), P("Above 10%", ">=", 10)]],
     rs: ["RS rating", (x) => x.rs, "", 80, ">=", "Trend & strength", RS], sr: ["Sector rank (1 = strongest)", (x) => x.sr, "", 4, "<=", "Trend & strength", [P("Top 3 sectors", "<=", 3), P("Top 5 sectors", "<=", 5), P("Bottom 3", ">=", 10)]],
     mrs: ["Relative strength to NEPSE", (x) => (x.st ? x.st.rs : null), "%", 0, ">=", "Trend & strength", MAD], n8: ["Minervini checks", (x) => (x.tt ? x.tt.reduce((a, b) => a + b, 0) : null), "of 8", 7, ">=", "Trend & strength", [P("All 8", ">=", 8), P("7 or more", ">=", 7), P("6 or more", ">=", 6)]],
@@ -172,6 +176,7 @@
           return;
         }
         const d = F[k];
+        if (d[7]) P.append(h("div", { class: "sc-hint" }, d[7]));
         if (d[2] === null) {
           let cur = Array.isArray(r[2]) ? r[2].slice() : r[2] ? [r[2]] : [];
           return P.append(h("div", { class: "sc-list" }, d[3].map(([v, t]) => { const cb = h("input", { type: "checkbox" }); cb.checked = cur.includes(v);
@@ -221,6 +226,7 @@
 .sc-x{border:0;background:none;color:inherit;font-size:15px;padding:0 8px 0 2px;cursor:pointer;opacity:.7}.sc-x:hover{opacity:1}
 .sc-add{width:30px;height:30px;border:1px solid var(--border,#e0e3eb);border-radius:6px;background:transparent;color:inherit;font-size:18px;cursor:pointer}
 .sc-add:hover{background:var(--surface-2,rgba(128,128,128,.1))}
+.sc-hint{padding:6px 12px 8px;font-size:12px;line-height:1.35;color:var(--text-muted,#787b86);border-bottom:1px solid var(--border,#e0e3eb)}
 .sc-pop{position:fixed;z-index:90;width:300px;max-height:min(460px,80vh);display:flex;flex-direction:column;background:var(--surface-1,#fff);color:var(--text-primary,#131722);border:1px solid var(--border,#e0e3eb);border-radius:8px;box-shadow:0 6px 24px rgba(0,0,0,.18);padding:8px;font-size:13px}
 .sc-ph{display:flex;align-items:center;justify-content:space-between;padding:2px 4px 6px}.sc-ph b{font-size:14px}
 .sc-del{border:0;background:none;cursor:pointer;font-size:14px;opacity:.6}.sc-del:hover{opacity:1}
