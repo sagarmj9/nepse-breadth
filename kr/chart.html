@@ -267,7 +267,7 @@ header { display: flex; align-items: center; justify-content: space-between; gap
 #det-panel .det { border-bottom: 0; }
 /* 2 / 4 chart layouts */
 .mgrid { display: grid; gap: 8px; min-width: 0; }
-.mgrid.l2 { grid-template-columns: 1fr 1fr; } .mgrid.l2v { grid-template-columns: 1fr; } .mgrid.l4 { grid-template-columns: 1fr 1fr; }
+.mgrid.l2 { grid-template-columns: 1fr 1fr; } .mgrid.l2v { grid-template-columns: 1fr; } .mgrid.l3 { grid-template-columns: 1fr 1fr 1fr; } .mgrid.l4 { grid-template-columns: 1fr 1fr; }
 .mgrid .ifr { border: 1px solid var(--border); border-radius: 12px; overflow: hidden; background: var(--surface-1); min-width: 0; }
 .mgrid .ifr iframe { width: 100%; height: 100%; border: 0; display: block; }
 .mgrid .cell-on { outline: 2px solid #1784C7; outline-offset: -1px; }
@@ -280,10 +280,10 @@ header { display: flex; align-items: center; justify-content: space-between; gap
 .mgrid.maxed { grid-template-columns: 1fr !important; } .mgrid.maxed > .ifr:not(.maxcell), .mgrid.maxed > .chartbox:not(.maxcell) { display: none !important; }
 .mgrid.maxed #chart { height: calc(max(320px, var(--fitH, 72vh)) + var(--xh, 0px)) !important; }
 .mgrid.maxed > .ifr.maxcell { height: calc(max(320px, var(--fitH, 72vh)) + var(--xh, 0px) + var(--fx, 36px)) !important; }
-.mgrid.l2 #chart, .mgrid.l2v #chart { height: calc(max(320px, var(--fitH, 72vh)) + var(--xh, 0px)); }
+.mgrid.l2 #chart, .mgrid.l3 #chart, .mgrid.l2v #chart { height: calc(max(320px, var(--fitH, 72vh)) + var(--xh, 0px)); }
 .mgrid.l2v #chart { height: calc(max(180px, var(--fitH, 72vh) / 2 - var(--fx, 36px) / 2 - 4px) + var(--xh, 0px)); }
 .mgrid.l4 #chart { height: calc(max(180px, var(--fitH, 72vh) / 2 - var(--fx, 36px) / 2 - 4px) + var(--xh, 0px)); }
-.mgrid.l2 .ifr { height: calc(max(320px, var(--fitH, 72vh)) + var(--xh, 0px) + var(--fx, 36px)); }
+.mgrid.l2 .ifr, .mgrid.l3 .ifr { height: calc(max(320px, var(--fitH, 72vh)) + var(--xh, 0px) + var(--fx, 36px)); }
 .mgrid.l2v .ifr, .mgrid.l4 .ifr { height: calc(max(180px, var(--fitH, 72vh) / 2 - var(--fx, 36px) / 2 - 4px) + var(--xh, 0px) + var(--fx, 36px)); }
 /* a chart inside the layout: only the chart and its own small toolbar */
 html.emb body { padding: 0 !important; margin: 0 !important; max-width: none !important; }
@@ -578,7 +578,7 @@ input[type="checkbox"], input[type="radio"] { accent-color: var(--text-primary);
         <label><input type="checkbox" data-sync="xh"> Crosshair</label><label><input type="checkbox" data-sync="time"> Time (scroll and zoom)</label>
         <label><input type="checkbox" data-sync="range"> Date range (1M, 3M…)</label><label><input type="checkbox" data-sync="draw"> Drawings (show at once on the other charts)</label>
         <div class="hint">Each chart keeps its own indicators and settings. Click a chart first: the top bar and ƒx Indicators then work on that chart.</div></div></span>
-    <select id="layout" class="btn" aria-label="Chart layout" title="Layout: 1, 2 or 4 charts"><option value="1">▣ 1 chart</option><option value="l2">◫ 2 side by side</option><option value="l2v">⊟ 2 stacked</option><option value="l4">⊞ 4 charts</option></select>
+    <select id="layout" class="btn" aria-label="Chart layout" title="Layout: 1, 2, 3 or 4 charts"><option value="1">▣ 1 chart</option><option value="l2">◫ 2 side by side</option><option value="l2v">⊟ 2 stacked</option><option value="l3">⫼ 3 side by side</option><option value="l4">⊞ 4 charts</option></select>
     <select id="ctype" class="btn" aria-label="Chart type" title="Chart type"><option value="candles">🕯 Candles</option><option value="ha">Heikin Ashi</option><option value="bars">Bars</option><option value="line">Line</option><option value="area">Area</option></select>
     <select id="tpl-quick" class="btn" aria-label="Indicator template" title="Indicator templates: pick one to switch"><option value="">Templates ▾</option></select>
     <button class="btn" id="refresh" type="button" title="Refresh data and reset view">⟳</button>
@@ -1584,7 +1584,7 @@ input[type="checkbox"], input[type="radio"] { accent-color: var(--text-primary);
     fs: IC('<path d="M5.5 11V5.5H11M17 5.5h5.5V11M22.5 17v5.5H17M11 22.5H5.5V17"/>'),
     replay: IC('<path d="M14 9l-6.5 5 6.5 5zM21.5 9L15 14l6.5 5z"/><path d="M5.5 9v10"/>'),
     lay1: IC('<rect x="6" y="6" width="16" height="16" rx="1.5"/>'), lay2: IC('<rect x="6" y="6" width="16" height="16" rx="1.5"/><path d="M14 6v16"/>'),
-    lay2v: IC('<rect x="6" y="6" width="16" height="16" rx="1.5"/><path d="M6 14h16"/>'), lay4: IC('<rect x="6" y="6" width="16" height="16" rx="1.5"/><path d="M14 6v16M6 14h16"/>'),
+    lay3: IC('<rect x="6" y="6" width="16" height="16" rx="1.5"/><path d="M11.3 6v16M16.7 6v16"/>'), lay2v: IC('<rect x="6" y="6" width="16" height="16" rx="1.5"/><path d="M6 14h16"/>'), lay4: IC('<rect x="6" y="6" width="16" height="16" rx="1.5"/><path d="M14 6v16M6 14h16"/>'),
     list: IC('<path d="M9.5 9h12M9.5 14h12M9.5 19h12"/><circle cx="6.5" cy="9" r=".9"/><circle cx="6.5" cy="14" r=".9"/><circle cx="6.5" cy="19" r=".9"/>'),
     info: IC('<circle cx="14" cy="14" r="8.5"/><path d="M14 12.5v6"/><circle cx="14" cy="9.5" r=".5"/>'),
     idx: IC('<path d="M6.5 21.5v-7M11 21.5V8.5M15.5 21.5v-5M20 21.5V11M4.5 21.5h19"/>'),
@@ -1594,7 +1594,7 @@ input[type="checkbox"], input[type="radio"] { accent-color: var(--text-primary);
   const ico = (el, k) => { if (el && TVI[k]) { el.innerHTML = TVI[k]; } };
   // ---------- TradingView-style icon dropdowns (replace the text selects) + hover name pop-ups
   const SV = (d) => '<svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true">' + d + "</svg>";
-  const ICO = { "1": TVI.lay1, l2: TVI.lay2, l2v: TVI.lay2v, l4: TVI.lay4 }, ICS = {
+  const ICO = { "1": TVI.lay1, l2: TVI.lay2, l2v: TVI.lay2v, l3: TVI.lay3, l4: TVI.lay4 }, ICS = {
     candles: SV('<path d="M6 3v3M6 14v3M14 2v4M14 13v4"/><rect x="4" y="6" width="4" height="8" rx=".5"/><rect x="12" y="6" width="4" height="7" rx=".5" fill="currentColor"/>'),
     ha: SV('<path d="M6 4v3M6 14v2M14 3v3M14 13v3"/><rect x="4" y="7" width="4" height="7" rx=".5" fill="currentColor"/><rect x="12" y="6" width="4" height="7" rx=".5" fill="currentColor"/>'),
     bars: SV('<path d="M6 3v14M3 6h3M6 13h3M14 2v14M11 11h3M14 5h3"/>'),
@@ -2417,7 +2417,7 @@ input[type="checkbox"], input[type="radio"] { accent-color: var(--text-primary);
   let mgrid = null;
   function buildLayout() {
     if (EMB) return;
-    $("layout").value = layout; const n = { "1": 0, l2: 1, l2v: 1, l4: 3 }[layout];
+    $("layout").value = layout; const n = { "1": 0, l2: 1, l2v: 1, l3: 2, l4: 3 }[layout];
     document.body.classList.toggle("layout-on", !!n);
     if (!n) { if (mgrid) { cbox.prepend($("ltb")); cw.insertBefore(cbox, mgrid); mgrid.remove(); mgrid = null; } maxK = null; cbox.classList.remove("maxcell"); const mb = cbox.querySelector(":scope > .cmax"); if (mb) mb.remove(); active = 0; cbox.classList.remove("cell-on"); setTimeout(() => { sizePanes2(); legend(null); }, 60); return; }
     if (!mgrid) { mgrid = document.createElement("div"); mgrid.className = "mgrid"; cw.insertBefore(mgrid, cbox); mgrid.appendChild($("ltb")); mgrid.appendChild(cbox); }
