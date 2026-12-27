@@ -2,7 +2,7 @@
 
 Source: ShareSansar company pages (public). Writes data/events.json:
   {"asof": "YYYY-MM-DD", "ev": {"SYM": [[book_close, "D", bonus_pct, cash_pct, announced, fiscal_year],
-                                       [book_close, "R", ratio, issue_price, opens, closes], ...]}}
+                                       [book_close, "R", ratio, issue_price, opens, closes, announced], ...]}}
 book_close is "" when the company has announced the event but not yet set the date.
 """
 import json
@@ -56,7 +56,9 @@ def company(sess, sym):
     for r in rights:
         bc, op = day(strip(r.get("final_date"))), day(strip(r.get("opening_date")))
         if (bc or op) >= SINCE:
-            out.append([bc, "R", strip(r.get("ratio_value")), num(strip(r.get("issue_price"))), op, day(strip(r.get("closing_date")))])
+            link = strip(r.get("announcement_link"))
+            ann = re.search(r"(\d{4}-\d{2}-\d{2})/?$", link)  # the announcement link ends in its date
+            out.append([bc, "R", strip(r.get("ratio_value")), num(strip(r.get("issue_price"))), op, day(strip(r.get("closing_date"))), ann.group(1) if ann else ""])
     return sorted(out, key=lambda e: e[0] or "9")
 
 
