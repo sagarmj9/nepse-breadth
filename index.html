@@ -302,7 +302,7 @@ footer { margin-top: 26px; font-size: 12px; color: var(--text-muted); text-align
     <div class="brand">
       <h1>NEPSE Market Breadth <span class="by">· by Sagar</span>
         <span class="markets"><a href="./" aria-current="page">Nepal</a><a href="kr/">Korea</a></span>
-        <span class="markets"><a href="scan.html">Scanner →</a></span><span class="markets jl"><a href="journal.html">Journal</a><a href="chart.html">Chart</a></span></h1>
+        <span class="markets"><a href="scan.html">Scanner →</a></span><span class="markets jl"><a href="journal.html">Journal</a><a href="chart.html">Chart</a><a href="minervini.html">Styles</a></span></h1>
       <p id="updated">Loading data…</p>
     </div>
     <div class="hdr-btns">
@@ -387,7 +387,7 @@ footer { margin-top: 26px; font-size: 12px; color: var(--text-muted); text-align
 
   <section class="card" id="momentum">
     <h2>Broad momentum</h2>
-    <p class="sub">Pick a sector, a gain and a number of trading days. See how many stocks gained at least that much, so you can tell a broad advance from a few stocks doing the work. Click a name to open its chart on NepseAlpha.</p>
+    <p class="sub">Pick a sector, a gain and a number of trading days. See how many stocks gained at least that much, so you can tell a broad advance from a few stocks doing the work. Click a name to open it on your Chart page.</p>
     <div class="filters">
       <label>Sector<select id="m-sec"></select></label>
       <label>Gain of at least<select id="m-gain"></select></label>
@@ -402,7 +402,7 @@ footer { margin-top: 26px; font-size: 12px; color: var(--text-muted); text-align
 
   <section class="card" id="h52">
     <h2>52-week highs</h2>
-    <p class="sub">Stocks at a new high today, or close to their 52-week high (intraday prices, adjusted for bonus shares). Click a name to open its chart on NepseAlpha.</p>
+    <p class="sub">Stocks at a new high today, or close to their 52-week high (intraday prices, adjusted for bonus shares). Click a name to open it on your Chart page.</p>
     <div class="filters">
       <label>Show<select id="h-mode"></select></label>
       <label>Within (%)<input id="h-pct" type="number" min="0.5" max="30" step="0.5" value="5"></label>
@@ -464,7 +464,7 @@ footer { margin-top: 26px; font-size: 12px; color: var(--text-muted); text-align
       <li><b>20 DMA</b> reacts first (early signal); <b>50 DMA</b> confirms the bigger trend. Green = most stocks above (strong), red = most below (weak).</li>
       <li><b>Monthly thrust</b> above zero means more stocks have jumped 25%+ in a month than crashed 25%+: strong momentum.</li>
       <li><b>Extremes matter:</b> too many solid greens in a row means the market is stretched and may pause; long red streaks can mean it is washed out and close to a bounce.</li>
-      <li>Click any stock name to open its chart on NepseAlpha. <b>Copy symbols</b> copies the list (e.g. NABIL,NICA,UPPER) so you can paste it into a watchlist on your charting site.</li>
+      <li>Click any stock name to open it on your Chart page. <b>Copy symbols</b> copies the list (e.g. NABIL,NICA,UPPER) so you can paste it into a watchlist on your charting site.</li>
       <li>Before 2026 fewer stocks were counted (some merged companies are missing from old data), so compare old years with the % columns. NEPSE index values start from Nov 2025.</li>
     </ul>
   </section>
@@ -482,7 +482,7 @@ footer { margin-top: 26px; font-size: 12px; color: var(--text-muted); text-align
   /*MARKET*/
   const M = {
     data: "data/", index: "NEPSE", turnoverNote: "Rs Arba (billion)", turnoverCol: "Turnover (Arba)",
-    chart: (x) => "https://nepsealpha.com/trading/chart?symbol=" + encodeURIComponent(x.s),
+    chart: (x) => "chart.html?s=" + encodeURIComponent(x.s),
     label: (x) => x.s, copy: (x) => x.s, minSector: 1, indices: null, cur: "Rs", locale: "en-IN",
   };
   /*END MARKET*/
