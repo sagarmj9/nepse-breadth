@@ -6,8 +6,6 @@ on:
     - cron: '45 10 * * *'
     - cron: '45 12 * * *'
   workflow_dispatch:
-  push:
-    branches: [claude/project-thread-h2vfsq]   # test only, removed before merge
 
 permissions:
   contents: write

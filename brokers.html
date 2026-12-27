@@ -8,7 +8,7 @@
 <link rel="stylesheet" href="styles/common.css">
 <style>
 .chips { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin: 0 0 12px; }
-.sides { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-top: 12px; } @media (max-width: 480px) { .sides { grid-template-columns: 1fr; } }
+.sides { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 230px), 1fr)); gap: 14px; margin-top: 12px; } .sides td.l { white-space: normal; }
 .sides h4 { margin: 0 0 6px; font-size: 13px; } .sides table { font-size: 13px; } .sides th, .sides td { position: static !important; background: none !important; padding: 5px 4px; }
 </style>
 </head>
@@ -46,8 +46,8 @@
     const V = {
       col: ["Few buyers, many sellers", "5 biggest buyers took 15%+ more of the volume than the 5 biggest sellers gave", (x) => x.d5 >= 15, "d5", -1],
       give: ["Few sellers, many buyers", "the opposite: possible selling out", (x) => x.d5 <= -15, "d5", 1],
-      one: ["One big buyer", "one broker's net buying is 25%+ of all volume", (x) => x.top >= 25, "top", -1],
-      oneS: ["One big seller", "one broker's net selling is 25%+ of all volume", (x) => x.topS >= 25, "topS", -1],
+      one: ["One big buyer", "one broker's net buying is 40%+ of all volume", (x) => x.top >= 40, "top", -1],
+      oneS: ["One big seller", "one broker's net selling is 40%+ of all volume", (x) => x.topS >= 40, "topS", -1],
       every: ["Every stock", "", () => true, "to50", -1],
     };
     const pass = SP.filters($("filters"), J.stocks, () => draw());
@@ -57,7 +57,7 @@
       { k: "top", t: "Biggest buyer", cell: (x) => (x.b.buy[0] ? "No. " + x.b.buy[0][0] + ", " + p0(x.top) : "–") }, { k: "topS", t: "Biggest seller", cell: (x) => (x.b.sell[0] ? "No. " + x.b.sell[0][0] + ", " + p0(x.topS) : "–") },
       { k: "rs", t: "RS" }, { k: "to50", t: "Avg turnover", cell: (x) => SP.rs(x.to50) }, SP.secCol],
       { sort: ["d5", -1], pick: show, none: () => $("detail").replaceChildren(el("p", { class: "empty" }, "Pick a stock to see its brokers.")) });
-    const short = (b) => (B.names[b] || "").replace(/\s*(Pvt\.?|Private|Public|Limited|Ltd\.?|Company|Co\.|\(P\)|P\.)(?=\s|$|\.)\.?/gi, "").replace(/\s+/g, " ").trim().slice(0, 24);
+    const short = (b) => (B.names[b] || "").replace(/\s*(Pvt\.?|Private|Public|Limited|Ltd\.?|Company|Co\.|\(P\)|P\.)(?=\s|$|\.)\.?/gi, "").replace(/\(PVT\)/gi, "").replace(/\s+/g, " ").trim();
     const side = (t, L, k) => el("div", {}, el("h4", { class: k }, t), el("table", {}, el("thead", {}, el("tr", {}, el("th", { class: "l" }, "Broker"), el("th", {}, "Net shares"), el("th", {}, "Avg price"))), el("tbody", {}, L.map((r) => el("tr", {}, el("td", { class: "l", title: B.names[r[0]] || "" }, r[0] + (B.names[r[0]] ? ", " + short(r[0]) : "")), el("td", {}, num(Math.abs(r[1]), 0)), el("td", {}, num(r[2] / r[1] > 0 ? r[2] / r[1] : null, 1)))))));
     function show(x) {
       cur = x.s;
