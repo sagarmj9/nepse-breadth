@@ -10,18 +10,18 @@
 .rule { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; margin-bottom: 8px; } .rule input { width: 110px; } .rule .unit { font-size: 13px; color: var(--text-muted); min-width: 24px; }
 .del { width: 32px; padding: 6px 0; text-align: center; } .del:hover { background: var(--clay); border-color: var(--clay); }
 .chips { display: flex; flex-wrap: wrap; gap: 6px; margin: 0 0 14px; } .chips .grp { display: inline-flex; } .chips .grp .chip:first-child { border-radius: 8px 0 0 8px; } .chips .grp .chip:last-child { border-radius: 0 8px 8px 0; border-left: 0; }
-h3 { font-size: 14px; margin: 0 0 8px; }
+h3 { font-size: 14px; margin: 0 0 8px; } #rules { margin-bottom: 12px; }
 </style>
 </head>
 <body>
 <div class="wrap">
   <section class="card">
     <h2>Build your own screen</h2>
-    <p class="sub">Add rules. A stock must pass all of them. Save a screen to use it again on this device.</p>
-    <h3>Ready-made</h3><div class="chips" id="ready"></div>
+    <p class="sub">Add filters with + or tap a chip. A stock must pass all of them. Saved screens also show in the Chart page's Screener panel.</p>
+    <div id="ready"></div>
     <div id="mineBox" hidden><h3>Your saved screens</h3><div class="chips" id="mine"></div></div>
-    <h3>Rules</h3><div id="rules"></div>
-    <div class="actions"><button class="btn" id="add" type="button">+ Add a rule</button><button class="btn" id="clear" type="button">Clear all</button>
+    <h3>Filters</h3><div id="rules"></div>
+    <div class="actions"><button class="btn" id="clear" type="button">Clear all</button>
       <input id="name" placeholder="Name this screen" aria-label="Name this screen" maxlength="40"><button class="btn" id="save" type="button" disabled>Save screen</button></div>
     <div class="filters" id="filters"></div>
   </section>
@@ -37,46 +37,35 @@ h3 { font-size: 14px; margin: 0 0 8px; }
 (function () {
   const { $, el, num, pct } = SP;
   SP.header("Screener", "screener.html");
-  const { F, READY, STYLE, read } = SCR, write = (o) => SCR.write(o) || (SP.toast("This browser did not allow saving"), false);
-  let R = READY["Strong and quiet"].map((r) => [...r]);
+  const { F } = SCR, read = SCR.read, write = (o) => SCR.write(o) || (SP.toast("This browser did not allow saving"), false);
+  let R = SCR.rulesOf("r:Strong and quiet");
   const same = (a) => JSON.stringify(a) === JSON.stringify(R);
-  SP.load("styles.json").then((J) => {
-    $("updated").textContent = "Market day: " + SP.date(J.date) + " · " + J.stocks.length + " stocks";
-    const S = J.stocks, pass = SP.filters($("filters"), S, () => draw());
-    let tb;
+  SCR.load().then((D) => {
+    const J = D.styles || { date: D.date, stocks: D.rows };
+    $("updated").textContent = "Market day: " + SP.date(D.date) + " · " + D.rows.length + " stocks";
+    const S = D.rows, pass = SP.filters($("filters"), S, () => draw());
+    let tb, ui;
     function table() {
       const host = $("table"), fresh = el("div", { class: "table-wrap", id: "table" }); host.replaceWith(fresh);
-      const extra = [...new Set(R.map((r) => r[0]))].filter((k) => !["c", "chg", "rs"].includes(k)).map((k) => { const [t, get, u] = F[k]; return u === null ? { k, t, l: 1, get, cell: (x) => get(x) || "–" } : { k, t, get, cell: (x) => (u === "%" ? pct(get(x)) : num(get(x), ["sr", "n8", "stw", "days"].includes(k) ? 0 : 1) + (u === "×" && get(x) != null ? "×" : "")) }; });
-      tb = SP.table(fresh, [...SP.stockCols, { k: "rs", t: "RS" }, ...extra, { k: "to50", t: "Avg turnover", cell: (x) => SP.rs(x.to50) }, SP.secCol], { sort: ["rs", -1], pick: show, empty: "No stock passes every rule. Remove a rule or make one easier.", none: () => $("detail").replaceChildren(el("p", { class: "empty" }, "Pick a stock to see its chart.")) });
+      const extra = [...new Set(R.map((r) => r[0]))].filter((k) => F[k] && !["c", "chg", "rs", "sec"].includes(k)).map((k) => { const [t, get, u] = F[k]; return u === null ? { k, t, l: 1, get, cell: (x) => get(x) || "–" } : { k, t, get, cell: (x) => (u === "%" ? pct(get(x)) : num(get(x), ["sr", "n8", "stw", "days", "upd"].includes(k) ? 0 : 1) + (u === "×" && get(x) != null ? "×" : "")) }; });
+      tb = SP.table(fresh, [...SP.stockCols, { k: "rs", t: "RS" }, ...extra, { k: "to50", t: "Avg turnover", cell: (x) => SP.rs(x.to50) }, SP.secCol], { sort: ["rs", -1], pick: show, empty: "No stock passes every filter. Remove a filter or make one easier.", none: () => $("detail").replaceChildren(el("p", { class: "empty" }, "Pick a stock to see its chart.")) });
     }
     const ok = (x) => SCR.ok(R, x);
     function show(x) {
       SP.detail($("detail"), x, { mas: [[20, "#FF9800"], [50, "#4CAF50"], [200, "#9C27B0"]], bars: 150 },
-        R.length ? SP.checks(R.map(([k]) => { const [t, get, u] = F[k], v = get(x); return [t, null, u === null ? v || "–" : u === "%" ? pct(v) : num(v, 1)]; })) : null);
-    }
-    function rules() {
-      $("rules").replaceChildren(...R.map((r, i) => {
-        const [, , u, choices] = F[r[0]], change = () => { draw(); chips(); };
-        const f = el("select", { "aria-label": "Rule " + (i + 1), onchange: () => { const d = F[f.value]; R[i] = d[2] === null ? [f.value, "=", d[3][0][0]] : [f.value, d[4], d[3]]; all(); } }, Object.entries(F).map(([k, d]) => el("option", { value: k }, d[0]))); f.value = r[0];
-        const del = el("button", { class: "btn del", type: "button", "aria-label": "Remove rule " + (i + 1), onclick: () => { R.splice(i, 1); all(); } }, "×");
-        if (u === null) { const v = el("select", { "aria-label": "Value", onchange: () => { r[2] = v.value; change(); } }, choices.map(([a, b]) => el("option", { value: a }, b))); v.value = r[2]; return el("div", { class: "rule" }, f, "is", v, del); }
-        const op = el("select", { "aria-label": "Direction", onchange: () => { r[1] = op.value; change(); } }, el("option", { value: ">=" }, "at least"), el("option", { value: "<=" }, "at most")); op.value = r[1];
-        const v = el("input", { type: "number", step: "any", value: r[2], "aria-label": "Value", oninput: () => { r[2] = v.value === "" ? "" : +v.value; change(); } });
-        return el("div", { class: "rule" }, f, op, v, el("span", { class: "unit" }, u), del);
-      }), R.length ? "" : el("p", { class: "muted", style: "margin:0" }, "No rules yet, so every stock is shown."));
-      $("clear").disabled = !R.length;
+        R.length ? SP.checks(R.map((r) => [SCR.title(r) + ": " + SCR.value(r), SCR.test(r, x)])) : null);
     }
     function chips() {
-      const use = (r) => { R = r.map((q) => [...q]); all(); }, my = read();
-      $("ready").replaceChildren(...Object.entries({ ...READY, ...STYLE }).map(([n, r]) => el("button", { type: "button", class: "chip", "aria-pressed": String(same(r)), onclick: () => use(r) }, n)));
-      $("mineBox").hidden = !Object.keys(my).length;
-      $("mine").replaceChildren(...Object.entries(my).map(([n, r]) => { r = r.filter((q) => F[q[0]]); return el("span", { class: "grp" }, el("button", { type: "button", class: "chip", "aria-pressed": String(same(r)), onclick: () => use(r) }, n), el("button", { type: "button", class: "chip", "aria-label": "Delete screen " + n, title: "Delete", onclick: () => { const o = read(); delete o[n]; write(o); chips(); } }, "×")); }));
+      const use = (r) => { R = r.map((q) => JSON.parse(JSON.stringify(q))); all(); };
+      $("ready").replaceChildren(...SCR.groups().filter(([g]) => g !== "My screens").map(([g, L]) => el("div", null, el("h3", null, g), el("div", { class: "chips" }, L.map(([, n, r]) => el("button", { type: "button", class: "chip", "aria-pressed": String(same(r)), onclick: () => use(r) }, n))))));
+      const my = read(); $("mineBox").hidden = !Object.keys(my).length;
+      $("mine").replaceChildren(...Object.entries(my).map(([n, r]) => el("span", { class: "grp" }, el("button", { type: "button", class: "chip", "aria-pressed": String(same(r)), onclick: () => use(r) }, n), el("button", { type: "button", class: "chip", "aria-label": "Delete screen " + n, title: "Delete", onclick: () => { const o = read(); delete o[n]; write(o); chips(); } }, "×"))));
+      $("clear").disabled = !R.length;
     }
     function draw() { const rows = S.filter((x) => pass(x) && ok(x)); $("result").textContent = rows.length + (rows.length === 1 ? " stock passes" : " stocks pass"); $("copy").disabled = !rows.length; tb.set(rows); }
-    function all() { table(); rules(); chips(); draw(); btn(); }
+    function all() { table(); if (ui) ui.render(); else ui = SCR.ui($("rules"), { get: () => R, set: (Q) => { R = Q; table(); chips(); draw(); btn(); } }); chips(); draw(); btn(); }
     const btn = () => { $("save").disabled = !$("name").value.trim() || !R.length; };
     $("name").addEventListener("input", btn);
-    $("add").addEventListener("click", () => { const k = Object.keys(F).find((q) => !R.some((r) => r[0] === q) && F[q][2] !== null) || "rs"; R.push([k, F[k][4], F[k][3]]); all(); $("rules").querySelectorAll(".rule select")[0] && [...$("rules").querySelectorAll(".rule")].pop().querySelector("select").focus(); });
     $("clear").addEventListener("click", () => { R = []; all(); });
     $("save").addEventListener("click", () => { const n = $("name").value.trim(), o = read(); o[n] = R; if (write(o)) { $("name").value = ""; btn(); chips(); SP.toast("Saved: " + n); } });
     $("copy").addEventListener("click", () => SP.copy(tb.rows()));
