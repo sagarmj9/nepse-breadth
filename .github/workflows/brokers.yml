@@ -1,0 +1,41 @@
+name: Daily broker data (floorsheet)
+
+on:
+  schedule:
+    # 16:30 and 18:30 Nepal time, after the market closes. The second run is a backup.
+    - cron: '45 10 * * *'
+    - cron: '45 12 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: daily-brokers
+  cancel-in-progress: false
+
+jobs:
+  brokers:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Install NEPSE library
+        run: pip install git+https://github.com/basic-bgnr/NepseUnofficialApi
+      - name: Fetch the floorsheet
+        run: python scripts/brokers.py
+      - name: Save results
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add data
+          if git diff --cached --quiet; then
+            echo "No new data."
+          else
+            git commit -m "Broker data $(date -u +%F)"
+            git pull --rebase --autostash
+            git push
+          fi
