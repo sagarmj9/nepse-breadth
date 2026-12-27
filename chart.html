@@ -457,6 +457,18 @@ body *, body button, body input, body select { font-family: var(--tvf); }
 .dvs .tabs button[aria-pressed=true] { border-bottom-color: var(--text-primary) !important; color: var(--text-primary) !important; }
 .dvs .btn { border-radius: 6px !important; border-color: var(--border) !important; font-size: 14px !important; padding: 7px 16px !important; }
 .btn { border-radius: 6px; }
+/* watchlist with the stock details stacked below it, like TradingView */
+#wl-panel #wl-list { flex: 1 1 auto; min-height: 80px; overflow: auto; }
+#wl-panel .wldet { flex: none; border-top: 4px solid var(--bg); max-height: 46%; overflow: auto; }
+#wl-panel .wldet:empty { display: none; }
+/* indicator picker as a centred window, like TradingView's */
+.indpop { position: fixed !important; top: 64px !important; left: 50% !important; transform: translateX(-50%); width: min(680px, 94vw) !important; min-width: 0 !important; max-height: calc(100vh - 110px) !important; padding: 0 20px 16px !important; z-index: 70 !important; background: var(--surface-1); }
+:root[data-theme="dark"] .indpop { background: #1e1e1e !important; }
+.indpop::before { content: "Indicators, templates and my scripts"; display: block; font-size: 20px; font-weight: 600; padding: 18px 0 10px; position: sticky; top: 0; background: inherit; z-index: 1; }
+.indpop .k { font-size: 11px !important; letter-spacing: .06em; color: var(--text-muted) !important; text-transform: uppercase; margin-top: 10px; }
+.indpop label.chk { padding: 6px 8px; border-radius: 4px; } .indpop label.chk:hover { background: var(--hov); }
+#ind-q { height: 38px; font-size: 14px !important; border-radius: 6px !important; padding-left: 34px !important; background: var(--surface-1) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='18' height='18' viewBox='0 0 18 18' fill='none' stroke='%23787b86' stroke-width='1.3'%3E%3Ccircle cx='7.5' cy='7.5' r='5'/%3E%3Cpath d='M11.2 11.2L16 16'/%3E%3C/svg%3E") no-repeat 10px center !important; position: sticky; top: 58px; z-index: 1; }
+@media (max-width: 600px) { .indpop { top: 10px !important; max-height: calc(100vh - 20px) !important; } }
 .wlr.on { background: rgba(41, 98, 255, .12) !important; font-weight: 400 !important; }
 :root[data-theme="dark"] .wlr.on { background: rgba(41, 98, 255, .22) !important; }
 input[type="checkbox"], input[type="radio"] { accent-color: var(--text-primary); }
@@ -505,6 +517,8 @@ input[type="checkbox"], input[type="radio"] { accent-color: var(--text-primary);
         <label class="chk"><input type="checkbox" data-ind="rvol"> <i style="background:#089981"></i> RVOL (volume ÷ 20-day avg)</label>
         <label class="chk"><input type="checkbox" data-ind="bforce"> <i style="background:#089981"></i> Buying Force</label>
         <label class="chk"><input type="checkbox" data-ind="adr"> <i style="background:#ff9800"></i> ADR% (average daily range, 20 days, like MikeC's TradingView script)</label>
+        <label class="chk"><input type="checkbox" data-ind="nr"> <i style="background:#2962ff"></i> NR4 / NR7 + Inside bar (tight days marked above the candle)</label>
+        <label class="chk"><input type="checkbox" data-ind="wma"> <i style="background:#e91e63"></i> Weekly MAs on the daily chart (10 and 40 weeks)</label>
         <label class="chk"><input type="checkbox" data-ind="dma"> <i style="background:#00acc1"></i> Distance from 10 MA (%)</label>
         <div class="hint">Hover an indicator's name on the chart: ⇧ puts it on the price chart (left % scale), ⇩ gives it its own panel.</div>
         <div class="k">Templates</div>
@@ -586,6 +600,7 @@ input[type="checkbox"], input[type="radio"] { accent-color: var(--text-primary);
       </div>
       <div class="wlcols"><span></span><span data-sort="s" title="Sort by symbol">Symbol</span><span data-sort="c" title="Sort by last price">Last</span><span data-sort="chg" title="Sort by change %">Chg%</span><span></span></div>
       <div id="wl-list"></div>
+      <div class="det wldet" id="det2" aria-label="Stock details"></div>
     </aside>
     <aside class="wl" id="det-panel" aria-label="Stock details" hidden>
       <div class="det" id="det"></div>
@@ -683,6 +698,7 @@ input[type="checkbox"], input[type="radio"] { accent-color: var(--text-primary);
   const volAvg = chart.addSeries(LW.LineSeries, { priceFormat: volFmt, lineWidth: 1, lastValueVisible: false, priceLineVisible: false, crosshairMarkerVisible: false }, 1);
   vol.priceScale().applyOptions({ scaleMargins: { top: 0.18, bottom: 0 } });
   candles.priceScale().applyOptions({ scaleMargins: { top: 0.08, bottom: 0.04 } });
+  const wmaS = [0, 1].map(() => chart.addSeries(LW.LineSeries, { lineWidth: 1.5, lineType: 1, lastValueVisible: false, priceLineVisible: false, crosshairMarkerVisible: false }));
   const maSeries = {};
   [10, 20, 30, 40, 50, 200].forEach((n) => { maSeries[n] = chart.addSeries(LW.LineSeries, { color: MA_COL[n], lineWidth: n === 200 ? 2 : 1.5, lastValueVisible: true, priceLineVisible: false, crosshairMarkerVisible: false }); });
   const rsLine = chart.addSeries(LW.LineSeries, { lineWidth: 1.5, lastValueVisible: false, priceLineVisible: false, color: "#2e9be0" }, 2);
@@ -891,6 +907,12 @@ input[type="checkbox"], input[type="radio"] { accent-color: var(--text-primary);
     if (pv) volAvg.applyOptions({ color: PV.maCol, lineWidth: PV.maW, lineStyle: PV.maLs || 0 });
     if (pv) { const n = Math.max(1, PV.len | 0 || 20), out = bars.map((b, i) => { if (i < n - 1) return { time: b.time }; let t = 0; for (let k = i - n + 1; k <= i; k++) t += bars[k].volume; return { time: b.time, value: t / n }; }); volAvg.setData(out); } else
     volAvg.setData(on("vol") ? bars.map((b, i) => (va[i] != null ? { time: b.time, value: va[i] } : { time: b.time })) : []);
+    // weekly moving averages drawn on the daily chart (step line: the week's value)
+    { const show = on("wma") && st.tf !== "M"; const lens = [P("wma", "len"), P("wma", "len2")], cols = [P("wma", "col"), P("wma", "col2")];
+      wmaS.forEach((s, j) => { s.applyOptions({ color: cols[j], lineWidth: +P("wma", "width") || 1.5 }); if (!show) { s.setData([]); return; }
+        if (st.tf === "W") { s.setData(sma(bars.map((b) => b.close), lens[j]).map(([i, v]) => ({ time: bars[i].time, value: v }))); return; }
+        const W = weekly(bars), wv = new Map(sma(W.map((w) => w.close), lens[j]).map(([i, v]) => [i, v])); let wi = 0; const out = [];
+        bars.forEach((b) => { while (wi + 1 < W.length && W[wi + 1].time <= b.time) wi++; const v = wv.get(wi); if (v != null && W[wi].time <= b.time) out.push({ time: b.time, value: v }); }); s.setData(out); }); }
     // moving averages
     const cl = bars.map((b) => b.close);
     Object.keys(maSeries).forEach((k) => {
@@ -933,6 +955,11 @@ input[type="checkbox"], input[type="radio"] { accent-color: var(--text-primary);
     // Fast movers (Sagar's Alpha Coder): close +5% / -5% vs yesterday with volume over 2x the 50-day average
     const VF = new Array(bars.length).fill(null); sma(bars.map((b) => b.volume), P("fast", "len")).forEach(([i, v]) => (VF[i] = v));
     bars.forEach((b, i) => {
+      if (on("nr") && i >= 3) { const rg = b.high - b.low, nrN = (n) => { if (i < n - 1) return false; for (let k = i - n + 1; k < i; k++) if (bars[k].high - bars[k].low <= rg) return false; return true; };
+        const ib = b.high <= bars[i - 1].high && b.low >= bars[i - 1].low, n7 = nrN(7), n4 = !n7 && nrN(4); // narrowest range of the last 7 / 4 bars, inside bar
+        const s4 = n4 && +P("nr", "n4"), sIb = ib && +P("nr", "ib");
+        if (n7 || s4) mk.push({ time: b.time, position: "aboveBar", shape: "square", size: 0, color: n7 ? P("nr", "col") : P("nr", "col2"), text: (n7 ? "NR7" : "NR4") + (sIb ? "·IB" : "") });
+        else if (sIb) mk.push({ time: b.time, position: "aboveBar", shape: "circle", size: 0.3, color: P("nr", "col3") }); }
       const pv = bars[i - 1]; if (!pv) return; const roc = (b.close / pv.close - 1) * 100;
       if (on("pdot") && Math.abs(roc) >= P("pdot", "pct") && b.volume > P("pdot", "vol")) mk.push({ time: b.time, position: "belowBar", shape: "circle", size: 0.6, color: P("pdot", "col") });
       if (on("fast") && VF[i - 1] != null) {
@@ -972,6 +999,7 @@ input[type="checkbox"], input[type="radio"] { accent-color: var(--text-primary);
     const dl = el("dl");
     [["Open", f2(b.open)], ["Vol", fmtV(b.volume)], ["High", f2(b.high)], ["Avg 50", fmtV(a50)], ["Low", f2(b.low)], ["ADR", adr == null ? "–" : adr.toFixed(2) + "%"], ["RS", x.rs == null ? "–" : Math.round(x.rs)], ["From H", Math.round((b.close / hi - 1) * 100) + "%"]]
       .forEach(([k, v]) => { el("dt", "", k, dl); el("dd", "", v, dl); });
+    const D2 = $("det2"); if (D2) D2.innerHTML = D.innerHTML; // like TradingView: details under the watchlist
   }
 
   // ---------- indicators (our own maths, same formulas as Sagar's NepseAlpha scripts; inputs editable in ⚙ like TradingView)
@@ -985,19 +1013,24 @@ input[type="checkbox"], input[type="radio"] { accent-color: var(--text-primary);
     fast: { t: "Fast movers", pct: 5, mult: 2, len: 50, col: "#9c27b0", dot: true },
     w52: { t: "52W distance", len: 52, col: "#f23645", col2: "#089981", width: 1.2, op: 35 },
     adr: { t: "ADR%", len: 20, col: "#ff9800", width: 1, op: 100, scale: true, lbl: false },
+    nr: { t: "NR4 / NR7 + Inside bar", n4: 0, ib: 1, col: "#2962ff", col2: "#ff9800", col3: "#787b86", dot: true },
+    wma: { t: "Weekly MAs", len: 10, len2: 40, col: "#2962ff", col2: "#e91e63", width: 1.5 },
   };
   const IND_IN = { // inputs shown on the Inputs tab: [key, label, min, max, step]
     rvol: [["len", "Average length (bars)", 2, 200, 1]], bforce: [["len", "Lowest low of the last (bars)", 2, 400, 1]],
-    dma: [["len", "Moving average length", 2, 200, 1]], dhl: [["len", "High / low of the last (bars)", 2, 400, 1]],
+    dma: [["len", "Moving average length", 2, 200, 1], ["ema", "Use EMA (1 = EMA, 0 = SMA)", 0, 1, 1]], dhl: [["len", "High / low of the last (bars)", 2, 400, 1]],
     pdot: [["pct", "Move of at least (%)", 0.5, 20, 0.5], ["vol", "Volume above (shares)", 0, 10000000, 1000]],
     fast: [["pct", "Move of at least (%)", 0.5, 20, 0.5], ["mult", "Volume above average ×", 1, 10, 0.1], ["len", "Volume average length", 5, 200, 1]],
     w52: [["len", "Look-back (weeks)", 4, 156, 1]], adr: [["len", "Length (days)", 2, 200, 1]],
+    nr: [["n4", "Also mark NR4 (1 = yes, 0 = no)", 0, 1, 1], ["ib", "Mark inside bars (1 = yes, 0 = no)", 0, 1, 1]],
+    wma: [["len", "Weekly MA 1 (weeks)", 2, 100, 1], ["len2", "Weekly MA 2 (weeks)", 2, 200, 1]], dmaE: [],
   };
   const P = (k, n) => { const o = st.ip[k]; return o && o[n] != null ? o[n] : IND_DEF[k][n]; };
+  const emaS = (v, n) => { const o = []; if (v.length < n) return o; let e = v.slice(0, n).reduce((a, x) => a + x, 0) / n; o.push([n - 1, e]); const k = 2 / (n + 1); for (let i = n; i < v.length; i++) { e = v[i] * k + e * (1 - k); o.push([i, e]); } return o; };
   const OSC = [
     { k: "rvol", t: "RVOL", lines: (B) => { const a = [], L = P("rvol", "len"); sma(B.map((b) => b.volume), L).forEach(([i, v]) => a.push({ time: B[i].time, value: v ? (B[i].volume / v) * 100 : 0 })); return [{ c: P("rvol", "col"), d: a }]; }, base: 100 },
     { k: "bforce", t: "Buying Force", lines: (B) => { const a = [], L = P("bforce", "len"); B.forEach((b, i) => { if (i < L - 1) return; let lo = Infinity; for (let j = i - L + 1; j <= i; j++) lo = Math.min(lo, B[j].low); a.push({ time: b.time, value: ((b.close - lo) / lo) * 100 }); }); return [{ c: P("bforce", "col"), d: a }]; }, base: 0 },
-    { k: "dma", t: "Dist 10 MA", lines: (B) => { const a = []; sma(B.map((b) => b.close), P("dma", "len")).forEach(([i, v]) => a.push({ time: B[i].time, value: ((B[i].close - v) / v) * 100 })); return [{ c: P("dma", "col"), d: a }]; }, base: 0 },
+    { k: "dma", t: "Dist 10 MA", lines: (B) => { const a = []; (+P("dma", "ema") ? emaS : sma)(B.map((b) => b.close), P("dma", "len")).forEach(([i, v]) => a.push({ time: B[i].time, value: ((B[i].close - v) / v) * 100 })); return [{ c: P("dma", "col"), d: a }]; }, base: 0 },
     { k: "w52", t: "52W distance", lines: (B) => { const h = [], l = [], L = Math.max(2, Math.round(P("w52", "len") * ({ D: 5, W: 1, M: 5 / 21 })[st.tf] || P("w52", "len") * 5)); B.forEach((b, i) => { const j0 = Math.max(0, i - L + 1); let hi = -Infinity, lo = Infinity; for (let j = j0; j <= i; j++) { hi = Math.max(hi, B[j].high); lo = Math.min(lo, B[j].low); } h.push({ time: b.time, value: (b.close / hi - 1) * 100 }); l.push({ time: b.time, value: (b.close / lo - 1) * 100 }); }); return [{ c: P("w52", "col"), d: h, t: "from 52W high" }, { c: P("w52", "col2"), d: l, t: "from 52W low" }]; }, base: 0 },
     { k: "adr", t: "ADR%", lines: (B) => { // always from DAILY bars (like the script's security('D')); on W / M each bar shows the daily ADR on its last day
         const D = ALL || [], L = P("adr", "len"), byDay = []; let s2 = 0; for (let i = 0; i < D.length; i++) { s2 += D[i].low > 0 ? D[i].high / D[i].low : 1; if (i >= L) s2 -= D[i - L].low > 0 ? D[i - L].high / D[i - L].low : 1; if (i >= L - 1) byDay.push([D[i].time, 100 * (s2 / L - 1)]); }
@@ -1005,7 +1038,7 @@ input[type="checkbox"], input[type="radio"] { accent-color: var(--text-primary);
         else { let j = 0; B.forEach((b, i) => { const nx = B[i + 1] ? B[i + 1].time : "9999"; let v = null; while (j < byDay.length && byDay[j][0] < nx) { v = byDay[j][1]; j++; } if (v != null) a.push({ time: b.time, value: v }); }); }
         return [{ c: P("adr", "col"), d: a }]; }, base: null },
   ];
-  OSC.forEach((o) => { Object.defineProperty(o, "t", { get: () => o.k === "dma" ? "Dist " + P("dma", "len") + " MA" : IND_DEF[o.k].t }); });
+  OSC.forEach((o) => { Object.defineProperty(o, "t", { get: () => o.k === "dma" ? "Dist " + P("dma", "len") + (+P("dma", "ema") ? " EMA" : " MA") : IND_DEF[o.k].t }); });
   let oscSeries = [], oscKey = "";
   // placement like TradingView: "left" = price chart with a left % scale, "pane" = own panel; st.porder = panel order (move up / down)
   const oscPlace = (k) => st.place[k] || (k === "adr" ? "pane" : "left");
@@ -1120,7 +1153,7 @@ input[type="checkbox"], input[type="radio"] { accent-color: var(--text-primary);
       if (cur === "in") { (IND_IN[k] || []).forEach(([n, lab, mn, mx, stp]) => { const r = row(lab), i = el("input", "", null, r); i.type = "number"; i.min = mn; i.max = mx; i.step = stp; i.value = P(k, n);
           i.onchange = () => { const v = +i.value; if (!isFinite(v) || v < mn) return; if (v === D[n]) delete ip[n]; else ip[n] = v; save(); }; });
         el("div", "hint", "Defaults are your NepseAlpha script values.", body); }
-      if (cur === "st") { [["col", D.dot ? "Dot colour" : D.col2 ? "Line 1 colour" : "Line colour"], ["col2", "Line 2 colour"]].filter(([n]) => D[n]).forEach(([n, lab]) => { const r = row(lab), i = el("input", "", null, r); i.type = "color"; i.value = P(k, n); i.oninput = () => { ip[n] = i.value; save(); }; });
+      if (cur === "st") { (k === "nr" ? [["col", "NR7 colour"], ["col2", "NR4 colour"], ["col3", "Inside bar colour"]] : [["col", D.dot ? "Dot colour" : D.col2 ? "Line 1 colour" : "Line colour"], ["col2", "Line 2 colour"]]).filter(([n]) => D[n]).forEach(([n, lab]) => { const r = row(lab), i = el("input", "", null, r); i.type = "color"; i.value = P(k, n); i.oninput = () => { ip[n] = i.value; save(); }; });
         if (D.width) { const r = row("Line width"), s = el("select", "", null, r); [...new Set([1, 1.5, 2, 3, +P(k, "width")])].sort((x, y) => x - y).forEach((w) => { const o = el("option", "", w + " px", s); o.value = w; }); s.value = P(k, "width"); s.onchange = () => { ip.width = +s.value; save(); }; }
         if (OSC.some((o) => o.k === k)) {
           const r = row("Line opacity"), sl = el("input", "", null, r), out = el("b", "opv", "", r); sl.type = "range"; sl.min = 0; sl.max = 100; sl.step = 5; sl.value = indOp(k, oscPlace(k) === "left");
@@ -1212,7 +1245,7 @@ input[type="checkbox"], input[type="radio"] { accent-color: var(--text-primary);
     if (st.ind.pvol) { indRow("pvol", on("vol") ? "Volume (hidden while Deep Volume is on)" : "Volume", st.hid.pvol ? null : fmtV(b.volume)); const r = L.lastChild, ic = r && r.querySelector(".lic");
       if (ic) { const m = document.createElement("button"); m.type = "button"; m.textContent = st.pvs.ma ? "MA✓" : "MA"; m.title = st.pvs.len + "-bar volume average line"; m.onclick = (e) => { e.stopPropagation(); st.pvs.ma = !st.pvs.ma; SS("pvs", st.pvs); draw(true); }; ic.insertBefore(m, ic.firstChild);
         const g = document.createElement("button"); g.type = "button"; g.textContent = "⚙"; g.title = "Volume settings (like TradingView's)"; g.onclick = (e) => { e.stopPropagation(); openPvolSet(); }; ic.insertBefore(g, ic.firstChild); } }
-    if (st.ind.pdot) { indRow("pdot", "Purple Dot", null); igear("pdot"); } if (st.ind.fast) { indRow("fast", "Fast movers", null); igear("fast"); }
+    if (st.ind.pdot) { indRow("pdot", "Purple Dot", null); igear("pdot"); } if (st.ind.fast) { indRow("fast", "Fast movers", null); igear("fast"); } if (st.ind.nr) { indRow("nr", "NR4 / NR7 + IB", null); igear("nr"); } if (st.ind.wma) { indRow("wma", "Weekly MA " + P("wma", "len") + " / " + P("wma", "len2"), null); igear("wma"); }
     OSC.forEach((o) => { if (!st.ind[o.k]) return; const Ls = o.lines(bars.slice(0, i + 1)); indRow(o.k, o.t, Ls.map((l) => { const last = l.d[l.d.length - 1]; return last ? last.value.toFixed(o.k === "rvol" ? 0 : 1) + "%" : "–"; }).join(" / "), Ls[0].c);
       const ic = igear(o.k); if (!ic) return;
       if (oscPlace(o.k) === "pane") paneBtns(ic, o.k);
