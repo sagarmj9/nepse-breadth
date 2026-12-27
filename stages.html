@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Stage analysis · by Sagar</title>
+<link rel="stylesheet" href="styles/common.css">
+<style>
+:root { --s1: #7f9bb8; --s2: #1f9e88; --s3: #d9a02b; --s4: #df6a42; }
+#area { width: 100%; height: 190px; display: block; border-radius: 8px; }
+.axis { display: flex; justify-content: space-between; font-size: 12px; color: var(--text-muted); margin: 4px 0 8px; }
+.st { display: inline-block; width: 22px; height: 22px; line-height: 22px; text-align: center; border-radius: 6px; font-weight: 700; color: #fff; }
+.st1 { background: #55718f; } .st2 { background: #14806d; } .st3 { background: #8f6508; } .st4 { background: #b8482a; }
+#hover { font-size: 13px; min-height: 20px; margin: 4px 0; font-variant-numeric: tabular-nums; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <section class="card">
+    <h2>Stage analysis on NEPSE</h2>
+    <p class="sub">Stan Weinstein's four stages, from weekly prices and the 30-week average. Buy in stage 2, stay out of stage 4. Tap a box to see its stocks.</p>
+    <div class="tiles" id="tiles"></div>
+    <div class="filters" id="filters"></div>
+  </section>
+  <section class="card">
+    <h2>How many stocks are in each stage</h2>
+    <p class="sub" id="lead"></p>
+    <svg id="area" preserveAspectRatio="none" role="img" aria-label="Share of stocks in each stage, by week"></svg>
+    <div class="axis" id="axis"></div>
+    <div id="hover"></div>
+    <div id="leg"></div>
+  </section>
+  <div class="split">
+    <section class="card"><p class="result" id="result"></p><div class="table-wrap" id="table"></div><div class="actions"><button class="btn" id="copy" type="button">Copy symbols</button></div></section>
+    <section class="card detail" id="detail"></section>
+  </div>
+  <section class="card">
+    <h2>The rules used here</h2>
+    <ol class="rules" id="rules"></ol>
+    <p class="sub" style="margin-top:14px">Weinstein judges the stages by eye. This site needs a number, so "rising" and "falling" mean the 30-week average moved more than 0.5% in 4 weeks. The current week counts even before it is finished, so a stage can still change by the last trading day.</p>
+  </section>
+</div>
+<script src="vendor/lightweight-charts.standalone.production.js"></script>
+<script src="styles/common.js"></script>
+<script>
+(function () {
+  const { $, el, num, pct } = SP;
+  SP.header("Stage analysis", "stages.html");
+  const N = { 1: "Stage 1, bottoming", 2: "Stage 2, rising", 3: "Stage 3, topping", 4: "Stage 4, falling" };
+  $("rules").append(...["Stage 1: after a fall, the 30-week average goes flat and the price moves sideways around it. Watch, do not buy yet.",
+    "Stage 2: the price is above a rising 30-week average. This is the only stage to buy.",
+    "Stage 3: after a rise, the average goes flat again. Take profits and tighten stops.",
+    "Stage 4: the price is below a falling 30-week average. Never buy, never average down.",
+    "Best buy: the first weeks of stage 2, when the stock leaves stage 1 on a week with at least twice its normal volume.",
+    "Relative strength should be above zero, which means the stock is doing better than NEPSE compared with its own last year.",
+    "Second chance: a pullback close to the 30-week average inside stage 2.",
+    "Stop: under the 30-week average, or under the last low of the base."].map((t) => el("li", {}, t)));
+  SP.load("styles.json").then((J) => {
+    $("updated").textContent = "Market day: " + SP.date(J.date) + " · " + J.stocks.length + " stocks checked";
+    const S = J.stocks.filter((x) => x.st).map((x) => ({ ...x, stage: x.st.s }));
+    // ---- history
+    const W = J.stageWeeks.map((w) => ({ d: w[0], n: w.slice(1), t: w[1] + w[2] + w[3] + w[4] })), svg = $("area"), order = [2, 1, 3, 4];
+    svg.setAttribute("viewBox", "0 0 " + (W.length - 1) + " 100");
+    const NS = "http://www.w3.org/2000/svg"; let base = W.map(() => 100);
+    order.forEach((s) => { const top = base.map((b, i) => b - (100 * W[i].n[s - 1]) / W[i].t), p = document.createElementNS(NS, "path");
+      p.setAttribute("d", "M" + base.map((y, i) => i + " " + y.toFixed(2)).join("L") + "L" + top.map((y, i) => i + " " + y.toFixed(2)).reverse().join("L") + "Z"); p.style.fill = "var(--s" + s + ")"; svg.append(p); base = top; });
+    const cur = document.createElementNS(NS, "line"); cur.setAttribute("y1", 0); cur.setAttribute("y2", 100); cur.style.cssText = "stroke:var(--text-primary);stroke-width:1.5;vector-effect:non-scaling-stroke"; svg.append(cur);
+    const say = (i) => { cur.setAttribute("x1", i); cur.setAttribute("x2", i); const w = W[i]; $("hover").textContent = "Week to " + SP.date(w.d) + ": " + order.map((s) => "stage " + s + " " + Math.round((100 * w.n[s - 1]) / w.t) + "%").join(", "); };
+    svg.addEventListener("pointermove", (e) => { const r = svg.getBoundingClientRect(); say(Math.max(0, Math.min(W.length - 1, Math.round(((e.clientX - r.left) / r.width) * (W.length - 1))))); });
+    svg.addEventListener("pointerleave", () => say(W.length - 1)); say(W.length - 1);
+    $("axis").append(...[0, 0.25, 0.5, 0.75, 1].map((q) => el("span", {}, SP.date(W[Math.round(q * (W.length - 1))].d))));
+    $("leg").append(SP.legend(order.map((s) => ["var(--s" + s + ")", N[s]])));
+    const last = W[W.length - 1], ago = W[W.length - 14], sh = (w, s) => Math.round((100 * w.n[s - 1]) / w.t);
+    $("lead").textContent = sh(last, 2) + "% of stocks are in stage 2 now, against " + sh(ago, 2) + "% three months ago. " + sh(last, 4) + "% are in stage 4, against " + sh(ago, 4) + "%.";
+    // ---- lists
+    const VIEWS = {
+      fresh: ["New stage 2", "entered in the last 6 weeks", (x) => x.stage === 2 && x.st.wk <= 6],
+      s2: ["Stage 2", "price above a rising average", (x) => x.stage === 2],
+      pull: ["Stage 2 pullback", "within 5% of the 30-week average", (x) => x.stage === 2 && x.st.ma <= 5],
+      s1: ["Stage 1", "bottoming, to watch", (x) => x.stage === 1],
+      s3: ["Stage 3", "topping", (x) => x.stage === 3],
+      s4: ["Stage 4", "falling, stay out", (x) => x.stage === 4],
+    };
+    let view = "s2";
+    const pass = SP.filters($("filters"), S, () => draw());
+    const tb = SP.table($("table"), [...SP.stockCols,
+      { k: "stage", t: "Stage", cell: (x) => el("span", { class: "st st" + x.stage }, String(x.stage)) },
+      { k: "wk", t: "Weeks", tip: "Weeks in this stage", get: (x) => x.st.wk },
+      { k: "from", t: "Before", tip: "The stage before this one", get: (x) => x.st.from, cell: (x) => (x.st.from ? "stage " + x.st.from : "–") },
+      { k: "since", t: "Since start", tip: "Price change since the first week of this stage", get: (x) => x.st.since, cell: (x) => SP.pctEl(x.st.since) },
+      { k: "ma", t: "From average", tip: "Distance from the 30-week average", get: (x) => x.st.ma, cell: (x) => pct(x.st.ma) },
+      { k: "mrs", t: "Rel. strength", tip: "Against NEPSE, compared with its own one-year average (Mansfield)", get: (x) => x.st.rs, cell: (x) => SP.pctEl(x.st.rs) },
+      { k: "vx", t: "Start volume", tip: "Volume in the first week of this stage against the 10 weeks before", get: (x) => x.st.vx, cell: (x) => (x.st.vx == null ? "–" : x.st.vx.toFixed(1) + "×") },
+      { k: "to50", t: "Avg turnover", cell: (x) => SP.rs(x.to50) }, SP.secCol],
+      { sort: ["mrs", -1], pick: show, none: () => $("detail").replaceChildren(el("p", { class: "empty" }, "Pick a stock to see its weekly chart.")) });
+    function show(x) {
+      const t = x.st;
+      SP.detail($("detail"), x, { mas: [[30, "#FF9800"], [10, "#2962ff"]], weekly: true, bars: 110 },
+        el("p", {}, el("span", { class: "st st" + x.stage }, String(x.stage)), " ", el("b", {}, N[x.stage]), " for " + t.wk + (t.wk === 1 ? " week" : " weeks") + (t.from ? ", after stage " + t.from : "")),
+        SP.checks([["Price above 30-week average", t.ma > 0, pct(t.ma)], ["30-week average rising", t.slope > 0.5, pct(t.slope) + " in 4 weeks"], ["Stronger than NEPSE", t.rs > 0, pct(t.rs)], ["Stage began on 2× volume", t.vx >= 2, t.vx == null ? "–" : t.vx.toFixed(1) + "×"]]));
+    }
+    function draw() {
+      const L = S.filter(pass);
+      $("tiles").replaceChildren(...Object.entries(VIEWS).map(([k, [t, note, f]]) => el("button", { type: "button", class: "tile", "aria-pressed": String(k === view), onclick: () => { view = k; draw(); } },
+        el("div", { class: "value" }, String(L.filter(f).length)), el("div", { class: "label" }, t), el("div", { class: "note" }, note))));
+      const rows = L.filter(VIEWS[view][2]);
+      $("result").textContent = rows.length + (rows.length === 1 ? " stock: " : " stocks: ") + VIEWS[view][0];
+      $("copy").disabled = !rows.length;
+      tb.set(rows);
+    }
+    $("copy").addEventListener("click", () => SP.copy(tb.rows()));
+    draw();
+  });
+})();
+</script>
+</body>
+</html>
