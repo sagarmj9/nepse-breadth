@@ -711,7 +711,8 @@ input[type="checkbox"], input[type="radio"] { accent-color: var(--text-primary);
     tv: (s) => "https://www.tradingview.com/chart/?symbol=KRX%3A" + encodeURIComponent(s),
     px: (v) => Math.round(v).toLocaleString("en-US"),
     big: (v) => (v >= 1e12 ? (v / 1e12).toFixed(2) + " T" : v >= 1e9 ? (v / 1e9).toFixed(1) + " B" : v >= 1e6 ? (v / 1e6).toFixed(1) + " M" : v >= 1e3 ? (v / 1e3).toFixed(1) + " K" : String(Math.round(v))),
-    tov: (v) => "₩" + MK.big(v), tovMin: 1e9, tovTxt: "₩1 billion",
+    tov: (v) => "₩" + MK.big(v), tovMin: 1e9, tovTxt: "₩1 billion", cur: "₩",
+    tovUnits: [["auto", "Auto"], ["m", "Million"], ["b", "Billion"], ["t", "Trillion"]],
     // files made by scripts/krx_chart.py: one per stock (older months) + recent.json (newest bars of every stock)
     load: (() => {
       let rec = null;
@@ -771,7 +772,7 @@ input[type="checkbox"], input[type="radio"] { accent-color: var(--text-primary);
   const DVS0 = { pp: "#2196F3", up: "#4CAF50", down: "#FF5252", dry: "#FF9800", hv: "#2196F3", grey: "#787B86", ppLen: 10, avgLen: 50, dryFrac: 0.2,
     hvLab: true, hvVol: true, hvPct: false, hvAll: false, hvUp: false, lowLab: true, avgLine: true,
     paint: false, paintPP: true, paintHV: true, paintUp: true, paintDn: true, paintDry: true, paintKeep: true, snort: true, snortBg: false, snortX: 3, snortTop: 35, snortCol: "#9c27b0", snortBgCol: "#9c27b0", power: true, powerVol: 500000, powerMove: 5, powerOp: 13, powerUp: "#2e7d32", powerDn: "#c62828", powerDnShow: true,
-    info: true, rvolLen: 50, rvolFmt: "pct", udLen: 50, tov: true, tovLen: 20 };
+    info: true, rvolLen: 50, rvolFmt: "pct", udLen: 50, tov: true, tovLen: 20, tovUnit: "auto", maLab: true };
   const st = { sym: LS("sym", MK.first), tf: LS("tf", EMB === "1" ? "W" : EMB === "2" ? "M" : "D"), ma: LS("ma", { 10: true, 20: true, 30: true, 40: true, 50: true, 200: true }), maset: LS("maset", null),
     vol: LS("vol", true), rs: LS("rs", true), ev: LS("ev", true), ind: LS("ind", { pdot: true, fast: false, w52: true, rvol: false, bforce: false, dma: false }), left: LS("left", true), maLab: LS("maLab", true), pvolMa: LS("pvolMa", false), pvs: Object.assign({ len: 20, prev: true, up: "#089981", dn: "#f23645", op: 50, ma: LS("pvolMa", false), maCol: "#2962ff", maW: 1, maLs: 0 }, LS("pvs", {})), lfold: LS("lfold", false), psz: LS("psz", {}), pcol: LS("pcol", {}), pmax: null, wmark: LS("wmark", true), place: LS("place", { rvol: "left", bforce: "left" }), ip: migIp(LS("ip", {}), LS("ocol", {})), porder: LS("porder", []), pscale: LS("pscale", {}), pside: LS("pside", {}), ofade: LS("ofade", 0.55), ctype: LS("ctype", "candles"), adj: LS("adj", true), hid: LS("hid", {}), cmp: LS("cmp", []), cfg: LS("cfg", { up: "", dn: "", grid: true, cross: 0, lastLine: true }), dvs: migDvs(Object.assign({}, DVS0, LS("dvs", {}))), magnet: LS("magnet", false), hideDraw: LS("hideDraw", false), trades: LS("trades", true), info: LS("info", true), draw: LS("draw", {}), span: LS("span", { D: 140, W: 80, M: 60 }), lines: LS("lines", {}) };
   if (st.ip && st.ip.w52 && st.ip.w52.len > 156) { st.ip.w52.len = Math.round(st.ip.w52.len * 52 / 252); SS("ip", st.ip); } // 52W look-back is in weeks now (was days)
@@ -1030,7 +1031,7 @@ input[type="checkbox"], input[type="radio"] { accent-color: var(--text-primary);
     vm.sort((a, b) => a.time.localeCompare(b.time)); volMarkers.setMarkers(vm);
     { const S = st.dvs, a = (c, al) => { const h = c.replace("#", ""); return "rgba(" + parseInt(h.slice(0, 2), 16) + "," + parseInt(h.slice(2, 4), 16) + "," + parseInt(h.slice(4, 6), 16) + "," + al + ")"; };
       volBg.setData(on("vol") ? bars.map((b, i) => { const x = vi[i]; let c = null; if (x.snort && S.snortBg) c = a(S.snortBgCol || S.snortCol, 0.16); else if (x.power === "up") c = a(S.powerUp, (S.powerOp || 13) / 100); else if (x.power === "dn" && S.powerDnShow) c = a(S.powerDn, (S.powerOp || 13) / 100); return c ? { time: b.time, value: 1, color: c } : { time: b.time }; }) : []); }
-    volAvg.applyOptions({ visible: pv ? !!PV.ma : st.dvs.avgLine });
+    volAvg.applyOptions({ visible: pv ? !!PV.ma : st.dvs.avgLine, lastValueVisible: pv ? !!PV.ma : !!st.dvs.avgLine && st.dvs.maLab !== false });
     if (pv) volAvg.applyOptions({ color: PV.maCol, lineWidth: PV.maW, lineStyle: PV.maLs || 0 });
     if (pv) { const n = Math.max(1, PV.len | 0 || 20), out = bars.map((b, i) => { if (i < n - 1) return { time: b.time }; let t = 0; for (let k = i - n + 1; k <= i; k++) t += bars[k].volume; return { time: b.time, value: t / n }; }); volAvg.setData(out); } else
     volAvg.setData(on("vol") ? bars.map((b, i) => (va[i] != null ? { time: b.time, value: va[i] } : { time: b.time })) : []);
@@ -1430,7 +1431,8 @@ input[type="checkbox"], input[type="radio"] { accent-color: var(--text-primary);
     add(VL, "Deep Volume").className = "vt";
     { const vc = (window.__volCol && window.__volCol[i]) || "var(--text-primary)"; const vv = add(VL, fmtV(b.volume)); vv.style.color = vc; const av = add(VL, fmtV(aV)); av.style.color = "#795548"; av.title = "Average volume (" + S.avgLen + ")"; }
     const TG = document.createElement("span"); TG.className = "vtags"; const tag = (txt, good, tip) => { const t = TG.appendChild(document.createElement("span")); t.className = "vtag " + (good ? "g" : "r"); t.textContent = txt; t.title = tip; };
-    if (S.tov && i >= S.tovLen - 1) { let t = 0; for (let k = i - S.tovLen + 1; k <= i; k++) t += bars[k].close * bars[k].volume; t /= S.tovLen; tag("AvgTVol: " + MK.tov(t), t >= MK.tovMin, "Average turnover (" + S.tovLen + " days). Green = " + MK.tovTxt + " or more"); }
+    if (S.tov && i >= S.tovLen - 1) { let t = 0; for (let k = i - S.tovLen + 1; k <= i; k++) t += bars[k].close * bars[k].volume; t /= S.tovLen; const U2 = { cr: [1e7, " Cr"], l: [1e5, " L"], m: [1e6, " M"], b: [1e9, " B"], t: [1e12, " T"] }[S.tovUnit], tv = U2 ? (MK.cur || "") + (t / U2[0]).toLocaleString("en-US", { maximumFractionDigits: t / U2[0] >= 100 ? 0 : 2 }) + U2[1] : MK.tov(t);
+      tag("AvgTVol: " + tv, t >= MK.tovMin, "Average turnover (" + S.tovLen + " days). Green = " + MK.tovTxt + " or more"); }
     if (aR) { const r = b.volume / aR; tag("RVol: " + (S.rvolFmt === "x" ? r.toFixed(2) + "x" : Math.round(r * 100) + " %"), r >= 1, "Volume vs " + S.rvolLen + "-day average. Green = above average"); }
     if (i >= U) { let u = 0, d = 0; for (let k = i - U + 1; k <= i; k++) { if (bars[k].close > bars[k - 1].close) u += bars[k].volume; else if (bars[k].close < bars[k - 1].close) d += bars[k].volume; } if (d) tag("U/D Vol: " + (u / d).toFixed(2), u / d >= 1, "Up-day volume ÷ down-day volume (" + U + " days). Green = 1 or more"); }
     const gear = VL.appendChild(document.createElement("button")); gear.type = "button"; gear.className = "dvgear"; gear.textContent = "⚙"; gear.title = "Deep Volume settings"; gear.onclick = (e) => { e.stopPropagation(); openDvs(); }; { const ic = VL.appendChild(document.createElement("span")); ic.className = "vpb"; paneBtns(ic, "vol"); } if (TG.childNodes.length) VL.appendChild(TG);
@@ -2332,7 +2334,9 @@ input[type="checkbox"], input[type="radio"] { accent-color: var(--text-primary);
     power: [
       ["h", "Power volume (Nitin: 500K+ shares and a 5%+ move)"], ["b", "power", "Show power volume background"], ["n", "powerVol", "Volume at least (shares)", 10000, 10000000, 10000], ["n", "powerMove", "Price move at least %", 1, 15, 0.5], ["c", "powerUp", "Up day background colour"], ["c", "powerDn", "Down day background colour"], ["n", "powerOp", "Background strength %", 5, 60, 1], ["b", "powerDnShow", "Show down-day power volume"]],
     info: [["h", "Info line above the volume bars"], ["b", "info", "Show the info line (always with volume)"], ["n", "rvolLen", "RVol average length", 5, 100, 1], ["s", "rvolFmt", "RVol shown as", [["pct", "Percent (150%)"], ["x", "Times (1.50x)"]]],
-      ["n", "udLen", "U/D volume lookback", 10, 100, 1], ["b", "tov", "Show average turnover (Rs)"], ["n", "tovLen", "Turnover average length", 5, 100, 1]],
+      ["n", "udLen", "U/D volume lookback", 10, 100, 1], ["b", "tov", "Show average turnover"], ["n", "tovLen", "Turnover average length", 5, 100, 1], ["s", "tovUnit", "Turnover shown in", MK.tovUnits || [["auto", "Auto"]]],
+      ["hint", "The green / red rule stays the same amount in every unit (green = " + MK.tovTxt + " or more)."],
+      ["h", "Volume average line"], ["b", "avgLine", "Show the average line"], ["b", "maLab", "Show its value on the volume scale"]],
   };
   let dvsTab = "style";
   function renderDvs() {
