@@ -25,7 +25,7 @@ const latest = JSON.parse(read("data/stocks.json"));
 const saved = JSON.parse(read("data/scans/index.json")).dates;
 const old = fs.existsSync(OUT) ? JSON.parse(fs.readFileSync(OUT, "utf8")) : { lists: [] };
 
-// Each list is id -> { symbol: [first day in the scan, last day in the scan] }
+// Each list is id -> { symbol: [first day in the scan, last day in the scan, close on the first day (not adjusted)] }
 const lists = scans.map((scan) => {
   const before = old.lists.find((l) => l.id === scan.id);
   return { id: scan.id, name: NAMES[scan.id] || scan.t.split(/[:(]/)[0].trim().slice(0, 25), rule: scan.t, stocks: before ? before.stocks : {}, isNew: !before };
@@ -40,7 +40,7 @@ for (const day of days) {
     for (const x of stocks) {
       if (!f(x)) continue;
       const seen = list.stocks[x.s];
-      list.stocks[x.s] = [seen ? seen[0] : day, day];
+      list.stocks[x.s] = seen ? [seen[0], day, seen[2] != null ? seen[2] : seen[0] === day ? x.c : null] : [day, day, x.c];
     }
   }
 }
@@ -49,6 +49,10 @@ const cutoff = days.slice(-WEEK_DAYS)[0];
 for (const list of lists.filter((l) => WEEK_ONLY.has(l.id))) {
   for (const [sym, [, last]] of Object.entries(list.stocks)) if (last < cutoff) delete list.stocks[sym];
 }
+// close on the first day, for the chart's "since added" column (filled in once for stocks saved before it existed)
+const dayCache = {};
+const closeOn = (day, sym) => { if (!dayCache[day]) { try { dayCache[day] = Object.fromEntries((day === latest.date ? latest : JSON.parse(read(`data/scans/${day}.json`))).stocks.map((x) => [x.s, x.c])); } catch (e) { dayCache[day] = {}; } } return dayCache[day][sym] ?? null; };
+for (const list of lists) for (const [sym, v] of Object.entries(list.stocks)) if (v[2] == null) v[2] = closeOn(v[0], sym);
 lists.forEach((l) => { delete l.isNew; });
 fs.writeFileSync(OUT, JSON.stringify({ date: latest.date, from: START, weekFrom: cutoff, lists }));
 console.log(`watchlists.json: ${latest.date}, ` + lists.map((l) => `${l.name} ${Object.keys(l.stocks).length}`).join(", "));
