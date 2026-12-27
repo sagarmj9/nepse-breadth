@@ -475,6 +475,13 @@ body *, body button, body input, body select { font-family: var(--tvf); }
 .cgrid .cg-r { display: grid; grid-template-columns: repeat(10, 1fr); gap: 3px; margin-bottom: 3px; } .cgrid .cg-r:first-child { margin-bottom: 8px; }
 .cgrid .cg-r button { width: 20px; height: 20px; border: 1px solid rgba(128,128,128,.25); border-radius: 3px; padding: 0; cursor: pointer; } .cgrid .cg-r button:hover { transform: scale(1.18); box-shadow: 0 0 0 1px #2962ff; } .cgrid .cg-r button.on { box-shadow: 0 0 0 2px #2962ff; }
 .cgrid .cg-f { border-top: 1px solid var(--border); margin-top: 6px; padding-top: 6px; } .cgrid .cg-custom { border: 0; background: none; color: #2962ff; cursor: pointer; font: 600 12px/1.6 inherit; padding: 2px 0; }
+#lay-pop { width: 340px; } #lay-pop .lay-hd { display: flex; flex-direction: column; gap: 2px; margin-bottom: 8px; } #lay-pop .lay-hd b { font-size: 15px; }
+#lay-pop .lay-act { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 8px; } #lay-pop .lay-new { display: flex; gap: 6px; margin-bottom: 4px; } #lay-pop .lay-new input { flex: 1; min-width: 0; }
+#lay-pop .okb { background: #2962ff; color: #fff; border-color: #2962ff; } #lay-pop .okb:disabled { opacity: .45; } #lay-pop .lay-msg { min-height: 16px; font-size: 12px; color: #089981; }
+#lay-pop .lay-lh { display: flex; align-items: center; justify-content: space-between; gap: 8px; border-top: 1px solid var(--border); padding-top: 8px; margin: 4px 0 4px; } #lay-pop .lay-lh input { width: 120px; }
+#lay-pop .lay-list { max-height: 260px; overflow: auto; } #lay-pop .lr { display: flex; align-items: center; gap: 4px; padding: 2px 4px; border-radius: 4px; } #lay-pop .lr:hover { background: var(--surface-2, rgba(128,128,128,.1)); } #lay-pop .lr.cur .nm span { color: #2962ff; font-weight: 600; }
+#lay-pop .lr .nm { flex: 1; min-width: 0; display: flex; flex-direction: column; align-items: flex-start; text-align: left; background: none; border: 0; padding: 4px 2px; cursor: pointer; color: var(--text-primary); font: inherit; } #lay-pop .lr .nm small { color: var(--text-muted); font-size: 11px; } #lay-pop .lr input { flex: 1; }
+#lay-pop .lr .mini { opacity: .55; } #lay-pop .lr:hover .mini { opacity: 1; } #lay-pop .danger { background: #f23645; color: #fff; border-color: #f23645; opacity: 1 !important; } #lay-cur { font-size: 12px; margin-left: 4px; max-width: 110px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; vertical-align: middle; display: inline-block; }
 .dvs { z-index: 80 !important; } #ind-set footer { display: flex; align-items: center; gap: 8px; } #ind-set footer .sp { flex: 1; } #ind-set footer .okb { background: #2962ff !important; color: #fff !important; border-color: #2962ff !important; min-width: 64px; } #ind-set footer .defsel { width: auto; } #ind-pop .iadd { border: 1px solid var(--border); background: none; color: var(--text-primary); border-radius: 4px; width: 22px; height: 22px; line-height: 1; cursor: pointer; font-size: 15px; padding: 0; } #ind-pop .iadd:hover { background: #2962ff; color: #fff; border-color: #2962ff; } #mas .ma-t { font-weight: 600; margin-right: 10px; }
 #ind-set .marow { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; padding: 4px 0; border-bottom: 1px solid var(--border); } #ind-set .marow select, #ind-set .marow input[type=number] { padding: 2px 4px; font: inherit; } #ind-set .marow input[type=color] { width: 30px; height: 24px; padding: 0; border: 0; background: none; }
 .wlh select#wl-sel { flex: 1 1 calc(100% - 44px) !important; } .wlh .wlmenu { font-size: 16px !important; padding: 2px 8px !important; line-height: 1; }
@@ -590,7 +597,7 @@ input[type="checkbox"], input[type="radio"] { accent-color: var(--text-primary);
     <select id="tpl-quick" class="btn" aria-label="Indicator template" title="Indicator templates: pick one to switch"><option value="">Templates ▾</option></select>
     <button class="btn" id="refresh" type="button" title="Refresh data and reset view">⟳</button>
     <div class="seg" id="adjseg" title="Bonus/right adjusted prices"><button type="button" data-a="1">Adj</button><button type="button" data-a="0">Unadj</button></div>
-    <span class="rel"><button class="btn" id="lay-btn" type="button" title="Saved layouts">💾</button><div class="pop2" id="lay-pop"><div class="h">Save the whole chart setup (indicators, settings, chart type, timeframe, layout). It applies to every stock and timeframe.</div><div style="display:flex;gap:6px"><input type="text" id="lay-name" placeholder="Layout name" maxlength="30" style="text-transform:none"><button class="btn" id="lay-save" type="button" disabled>Save</button></div><div id="lay-list"></div></div></span>
+    <span class="rel"><button class="btn" id="lay-btn" type="button" title="Layouts: save, load, rename, copy, delete (Ctrl+S saves)">💾<span id="lay-cur"></span></button><div class="pop2" id="lay-pop"></div></span>
     <span class="rel"><button class="btn" id="cmp-btn" type="button" title="Compare with a stock or NEPSE">⇄</button>
       <div class="pop2" id="cmp-pop"><div style="display:flex;gap:6px"><input type="text" id="cmp-sym" list="syms" placeholder="Symbol" autocomplete="off"><button class="btn" id="cmp-add" type="button" disabled>Add</button></div><button class="btn" data-idx="NEPSE" type="button">+ NEPSE index</button><span style="font-size:12px;color:var(--text-muted)">Up to 3. The price scale switches to % so they line up.</span></div></span>
     <span class="rel"><button class="btn" id="cfg-btn" type="button" title="Chart settings">⚙</button>
@@ -1665,10 +1672,36 @@ input[type="checkbox"], input[type="radio"] { accent-color: var(--text-primary);
   // saved layouts: the whole setup, used for every stock and timeframe
   let lays = LS("lays", {});
   const LAY_KEYS = ["copies", "ma", "maset", "vol", "rs", "trades", "info", "dvs", "pvs", "ind", "left", "place", "ip", "porder", "pscale", "pside", "cfg", "ctype", "tf", "adj", "ev"];
-  const renderLays = () => { const L = $("lay-list"); L.textContent = ""; const ns = Object.keys(lays);
-    if (!ns.length) { const e = L.appendChild(document.createElement("div")); e.className = "h"; e.textContent = "No saved layouts yet."; }
-    ns.forEach((n) => { const r = L.appendChild(document.createElement("div")); r.className = "lr"; const a = r.appendChild(document.createElement("button")); a.type = "button"; a.className = "btn"; a.textContent = "↺ " + n; a.onclick = () => loadLay(n);
-      const d = r.appendChild(document.createElement("button")); d.type = "button"; d.className = "btn mini"; d.textContent = "×"; d.setAttribute("aria-label", "Delete layout " + n); d.onclick = () => { delete lays[n]; SS("lays", lays); renderLays(); }; }); };
+  let layQ = "", layEdit = null, layDel = null;
+  const renderLays = () => { const P2 = $("lay-pop"); P2.textContent = ""; const el = (t, cls, txt, par) => { const e = (par || P2).appendChild(document.createElement(t)); if (cls) e.className = cls; if (txt != null) e.textContent = txt; return e; };
+    const cur = curLay(), ns = Object.keys(lays).sort((a, b) => (lays[b].at || "").localeCompare(lays[a].at || "") || a.localeCompare(b));
+    const hd = el("div", "lay-hd"); el("span", "h", "Current layout", hd); el("b", "", cur || "Not saved yet", hd);
+    const act = el("div", "lay-act");
+    const b1 = el("button", "btn", "💾 Save", act); b1.type = "button"; b1.title = cur ? "Save changes to “" + cur + "” (Ctrl+S)" : "Give it a name below first"; b1.disabled = !cur; b1.onclick = () => saveLay(cur);
+    const b2 = el("button", "btn", "✎ Rename", act); b2.type = "button"; b2.disabled = !cur; b2.onclick = () => { layEdit = cur; renderLays(); };
+    const b3 = el("button", "btn", "⧉ Make a copy", act); b3.type = "button"; b3.disabled = !cur; b3.onclick = () => { let n = cur + " copy", i = 2; while (lays[n]) n = cur + " copy " + i++; saveLay(n); };
+    const nw = el("div", "lay-new"); const inp = el("input", "", null, nw); inp.id = "lay-name"; inp.type = "text"; inp.placeholder = "New layout name"; inp.maxLength = 30; inp.style.textTransform = "none";
+    const sv = el("button", "btn okb", "Save as new", nw); sv.type = "button"; sv.disabled = true;
+    inp.addEventListener("input", () => (sv.disabled = !inp.value.trim())); inp.addEventListener("keydown", (e) => { e.stopPropagation(); if (e.key === "Enter") sv.click(); });
+    sv.onclick = () => { const n = inp.value.trim(); if (!n) return; if (lays[n] && !confirmLay(n)) return; saveLay(n); };
+    el("div", "lay-msg", "", P2).id = "lay-msg";
+    const lh = el("div", "lay-lh"); el("span", "h", "Load layout (" + ns.length + ")", lh);
+    if (ns.length > 5) { const q = el("input", "", null, lh); q.type = "search"; q.placeholder = "Search"; q.value = layQ; q.addEventListener("input", () => { layQ = q.value; renderLays(); const n2 = $("lay-pop").querySelector(".lay-lh input"); if (n2) { n2.focus(); n2.setSelectionRange(n2.value.length, n2.value.length); } }); q.addEventListener("keydown", (e) => e.stopPropagation()); }
+    const L = el("div", "lay-list"); L.id = "lay-list";
+    if (!ns.length) el("div", "h", "No saved layouts yet. Type a name above and press Save as new.", L);
+    ns.filter((n) => !layQ || n.toLowerCase().includes(layQ.toLowerCase())).forEach((n) => { const r = el("div", "lr" + (n === cur ? " cur" : ""), null, L);
+      if (layEdit === n) { const ri = el("input", "", null, r); ri.type = "text"; ri.value = n; ri.maxLength = 30; ri.style.textTransform = "none"; setTimeout(() => { ri.focus(); ri.select(); }, 20);
+        const ok = () => { const v = ri.value.trim(); layEdit = null; if (v && v !== n && !lays[v]) { lays[v] = lays[n]; delete lays[n]; SS("lays", lays); if (cur === n) setCur(v); } renderLays(); };
+        ri.addEventListener("keydown", (e) => { e.stopPropagation(); if (e.key === "Enter") ok(); if (e.key === "Escape") { layEdit = null; renderLays(); } });
+        const k1 = el("button", "btn mini", "✓", r); k1.type = "button"; k1.title = "Rename"; k1.onclick = ok; return; }
+      if (layDel === n) { el("span", "nm", "Delete “" + n + "”?", r); const y = el("button", "btn mini danger", "Delete", r); y.type = "button"; y.onclick = () => { delete lays[n]; SS("lays", lays); if (cur === n) setCur(null); layDel = null; renderLays(); };
+        const no = el("button", "btn mini", "Keep", r); no.type = "button"; no.onclick = () => { layDel = null; renderLays(); }; return; }
+      const a = el("button", "nm", null, r); a.type = "button"; a.title = "Load this layout"; el("span", "", (n === cur ? "✓ " : "") + n, a); const g = lays[n].grid || "1"; el("small", "", ({ "1": "1 chart", l2: "2 charts", l2v: "2 stacked", l3: "3 charts", l4: "4 charts" })[g] + (lays[n].at ? " · " + lays[n].at.slice(0, 10) : ""), a); a.onclick = () => { setCur(n); loadLay(n); };
+      const e1 = el("button", "btn mini", "✎", r); e1.type = "button"; e1.title = "Rename"; e1.onclick = () => { layEdit = n; renderLays(); };
+      const c1 = el("button", "btn mini", "⧉", r); c1.type = "button"; c1.title = "Make a copy"; c1.onclick = () => { let m = n + " copy", i = 2; while (lays[m]) m = n + " copy " + i++; lays[m] = JSON.parse(JSON.stringify(lays[n])); lays[m].at = new Date().toISOString(); SS("lays", lays); renderLays(); };
+      const d = el("button", "btn mini", "×", r); d.type = "button"; d.title = "Delete"; d.setAttribute("aria-label", "Delete layout " + n); d.onclick = () => { layDel = n; renderLays(); }; });
+    el("div", "h", "A layout keeps indicators, settings, chart type, timeframe and the 1 / 2 / 3 / 4 chart grid. Drawings stay with each stock.", P2); };
+  const confirmLay = (n) => { flashLay("“" + n + "” already exists: press Save as new again to replace it"); if (confirmLay.n === n) { confirmLay.n = null; return true; } confirmLay.n = n; return false; };
   function loadLay(n) { const t = lays[n]; if (!t) return; if (t.syncs) SS("syncs", t.syncs);
     if (t.emb) Object.entries(t.emb).forEach(([e, x]) => Object.entries(x).forEach(([k, v]) => localStorage.setItem(MK.store + "e" + e + "_" + k, JSON.stringify(v)))); LAY_KEYS.forEach((k) => { if (t[k] != null) { st[k] = JSON.parse(JSON.stringify(t[k])); SS(k, st[k]); } }); if (!Array.isArray(t.copies)) { st.copies = []; SS("copies", st.copies); } syncCopies();
     if (t.grid && $("layout").value !== t.grid) { $("layout").value = t.grid; $("layout").dispatchEvent(new Event("change")); }
@@ -1694,11 +1727,16 @@ input[type="checkbox"], input[type="radio"] { accent-color: var(--text-primary);
     $("ind-btn").addEventListener("click", () => setTimeout(() => { addStars(); renderFav(); if (POP.offsetParent) $("ind-q").focus(); }, 30));
     addStars(); renderFav(); POP.addEventListener("change", () => setTimeout(renderFav, 30)); }
   $("lay-btn").onclick = (e) => { e.stopPropagation(); renderLays(); $("lay-pop").classList.toggle("on"); };
+  if (!EMB) document.addEventListener("keydown", (e) => { if ((e.ctrlKey || e.metaKey) && !e.shiftKey && !e.altKey && e.key.toLowerCase() === "s") { e.preventDefault(); window.__laySave(); } });
   $("lay-pop").addEventListener("click", (e) => e.stopPropagation()); document.addEventListener("click", () => $("lay-pop").classList.remove("on"));
-  $("lay-name").addEventListener("input", () => ($("lay-save").disabled = !$("lay-name").value.trim()));
-  $("lay-name").addEventListener("keydown", (e) => { e.stopPropagation(); if (e.key === "Enter") $("lay-save").click(); });
-  $("lay-save").onclick = () => { const n = $("lay-name").value.trim(); if (!n) return; const o = {}; LAY_KEYS.forEach((k) => { if (st[k] !== undefined) o[k] = JSON.parse(JSON.stringify(st[k])); }); o.grid = $("layout").value; o.syncs = LS("syncs", null);
-    o.emb = {}; [1, 2, 3].forEach((e) => { const x = {}; LAY_KEYS.concat(["sym", "pvolMa", "hid"]).forEach((k) => { const v = localStorage.getItem(MK.store + "e" + e + "_" + k); if (v != null) x[k] = JSON.parse(v); }); if (Object.keys(x).length) o.emb[e] = x; }); lays[n] = o; SS("lays", lays); $("lay-name").value = ""; $("lay-save").disabled = true; renderLays(); };
+  const snapLay = () => { const o = {}; LAY_KEYS.forEach((k) => { if (st[k] !== undefined) o[k] = JSON.parse(JSON.stringify(st[k])); }); o.grid = $("layout").value; o.syncs = LS("syncs", null);
+    o.emb = {}; [1, 2, 3].forEach((e) => { const x = {}; LAY_KEYS.concat(["sym", "pvolMa", "hid"]).forEach((k) => { const v = localStorage.getItem(MK.store + "e" + e + "_" + k); if (v != null) x[k] = JSON.parse(v); }); if (Object.keys(x).length) o.emb[e] = x; }); o.at = new Date().toISOString(); return o; };
+  const curLay = () => { const n = localStorage.getItem(MK.store + "layCur"); return n && lays[n] ? n : null; };
+  const setCur = (n) => { if (n) localStorage.setItem(MK.store + "layCur", n); else localStorage.removeItem(MK.store + "layCur"); let c = $("lay-cur"); if (!c) { c = $("lay-btn").appendChild(document.createElement("span")); c.id = "lay-cur"; } c.textContent = n || ""; };
+  const saveLay = (n) => { lays[n] = snapLay(); SS("lays", lays); setCur(n); renderLays(); flashLay("Saved “" + n + "”"); };
+  const flashLay = (t) => { const f = $("lay-msg"); if (f) { f.textContent = t; clearTimeout(flashLay.t); flashLay.t = setTimeout(() => (f.textContent = ""), 2500); } };
+  window.__laySave = () => { const n = curLay(); if (n) { saveLay(n); return true; } $("lay-pop").classList.add("on"); renderLays(); setTimeout(() => $("lay-name") && $("lay-name").focus(), 30); return true; };
+  setCur(curLay());
   $("tpl-del").onclick = () => { const n = $("tpl-sel").value; if (!n) return; delete tpls[n]; SS("tpl", tpls); renderTpl(); };
   syncBoxes(); renderTpl();
 
