@@ -110,11 +110,11 @@
   // ---- groups for the screen menu: [group, [[id, name, rules]]]
   function groups() {
     const my = read();
-    return [["Manas scans", MANAS.map(([n]) => ["m:" + n, n, [["manas", "=", n]]])], ["Ready screens", Object.entries(READY).map(([n, r]) => ["r:" + n, n, r])],
-      ["Other styles", Object.entries(STYLE).map(([n, r]) => ["o:" + n, n, r])], ["My screens", Object.entries(my).map(([n, r]) => ["u:" + n, n, r])]];
+    // only your own saved screens (Sagar: no ready-made screens; build any search with the + filters, like a new TradingView screen)
+    return [["My screens", Object.entries(my).map(([n, r]) => ["u:" + n, n, r])]];
   }
   const rulesOf = (id) => { for (const [, L] of groups()) for (const [i, , r] of L) if (i === id) return r.map((q) => JSON.parse(JSON.stringify(q))); return null; };
-  const nameOf = (id) => { for (const [, L] of groups()) for (const [i, n] of L) if (i === id) return n; return "Custom screen"; };
+  const nameOf = (id) => { for (const [, L] of groups()) for (const [i, n] of L) if (i === id) return n; return "New screen"; };
 
   // ---- merge data: styles.json rows + stocks.json fields (for Manas scans) + screen.json (z)
   function load(base) {
