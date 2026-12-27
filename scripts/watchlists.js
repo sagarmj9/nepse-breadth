@@ -1,4 +1,4 @@
-// Running watchlists, one per scan, for the Lists page (lists.html).
+// Running watchlists, one per scan, shown under "Scan lists" in the Chart page's watchlist menu (chart.html).
 // Rule (Sagar, 21 Dec 2026): add each market day's scan stocks, never remove any.
 // Except (Sagar, 27 Dec 2026): RS and MACD Buy lists keep only stocks seen in the scan in the last 1 week
 // (5 market days); a stock is dropped once its last day in the scan is older than that.
