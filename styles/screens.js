@@ -51,7 +51,7 @@
   const CMP = [["gt", "Above"], ["lt", "Below"], ["xa", "Crosses above"], ["xb", "Crosses below"], ["gtp", "Above by at least"], ["ltp", "Below by at least"], ["near", "Within"]];
   const HLO = [[5, "5 days"], [10, "2 weeks"], [20, "1 month"], [60, "3 months"], [120, "6 months"], [250, "52 weeks"], [0, "All time"]];
   const SP = {
-    ma: ["Moving average", "Moving averages"], nh: ["New high", "Highs & lows"], nl: ["New low", "Highs & lows"], manas: ["Manas scan", "Manas scans"],
+    ma: ["Moving average", "Moving averages"], nh: ["New high", "Highs & lows"], nl: ["New low", "Highs & lows"], manas: ["Sagar scan", "Sagar scans"],
   };
   // Sagar's Manas scans: same tests as scan.html (needs the stocks.json fields hi, a50, a200, rsm, rsl)
   const MANAS = [
@@ -130,7 +130,7 @@
 
   // ---- chip bar UI (like TradingView's screener filters)
   const QUICK = ["manas", "c", "chg", "r20", "vx", "rs", "ma", "nh", "sec", "adr"];
-  const CATS = ["Manas scans", "Price & volume", "Performance", "Moving averages", "Highs & lows", "Volatility", "Trend & strength", "Patterns", "Security info"];
+  const CATS = ["Sagar scans", "Price & volume", "Performance", "Moving averages", "Highs & lows", "Volatility", "Trend & strength", "Patterns", "Security info"];
   const ITEMS = () => [...Object.entries(SP).map(([k, d]) => [k, d[0], d[1]]), ...Object.entries(F).map(([k, d]) => [k, d[0], d[5]])];
   const h = (t, a, ...c) => { const e = document.createElement(t); for (const k in a || {}) { if (k.startsWith("on")) e.addEventListener(k.slice(2), a[k]); else if (a[k] != null) e.setAttribute(k, a[k]); } c.flat().forEach((x) => x != null && e.append(x.nodeType ? x : String(x))); return e; };
   function defRule(k) {

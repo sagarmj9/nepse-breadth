@@ -457,6 +457,10 @@ body *, body button, body input, body select { font-family: var(--tvf); }
 .dvs .tabs button[aria-pressed=true] { border-bottom-color: var(--text-primary) !important; color: var(--text-primary) !important; }
 .dvs .btn { border-radius: 6px !important; border-color: var(--border) !important; font-size: 14px !important; padding: 7px 16px !important; }
 .btn { border-radius: 6px; }
+.wlh select#wl-sel { flex: 1 1 calc(100% - 44px) !important; } .wlh .wlmenu { font-size: 16px !important; padding: 2px 8px !important; line-height: 1; }
+.wlundo { display: flex; align-items: center; gap: 8px; padding: 6px 10px; font-size: 12.5px; background: rgba(41,98,255,.1); border-bottom: 1px solid var(--border); } .wlundo[hidden] { display: none; }
+.wlundo button { margin-left: auto; border: 0; background: #2962ff; color: #fff; border-radius: 4px; padding: 3px 10px; font: inherit; cursor: pointer; }
+.scr-menu button.danger { color: #f23645; } .scr-menu button.danger.sure { background: #f23645; color: #fff; }
 @media (min-width: 901px) { .cw.wide { grid-template-columns: 1fr 460px 46px; } .cw.wide.xw { grid-template-columns: minmax(380px, 1fr) minmax(560px, 52vw) 46px; } }
 .scr-top { display: flex; align-items: center; gap: 6px; padding: 8px 10px 4px; }
 .scr-name { border: 0; background: none; color: var(--text-primary); font: inherit; font-size: 17px; font-weight: 700; cursor: pointer; padding: 2px 4px; border-radius: 4px; max-width: 60%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
@@ -617,13 +621,14 @@ input[type="checkbox"], input[type="radio"] { accent-color: var(--text-primary);
     </div>
     <aside class="wl" id="wl-panel" aria-label="Watchlist">
       <div class="wlh">
-        <select id="wl-sel" aria-label="Choose a list"></select>
+        <select id="wl-sel" aria-label="Choose a list"></select><button class="btn wlmenu" id="wl-menu" type="button" title="List menu: rename, copy, clear, delete, hide">⋯</button>
         <button class="btn" id="wl-add" type="button" title="Add the stock on the chart to this list">+ Add</button>
         <button class="btn" id="wl-new" type="button" title="Make a new list">New list</button>
         <button class="btn" id="wl-sec" type="button" title="Add a section title to this list (drag stocks under it)">+ Section</button>
         <span id="wl-newbox" style="display:none;width:100%;gap:6px"><input id="wl-name" placeholder="List name" maxlength="30"><button class="btn" id="wl-ok" type="button">Save</button></span>
       </div>
       <div class="wlcols"><span></span><span data-sort="s" title="Sort by symbol">Symbol</span><span data-sort="c" title="Sort by last price">Last</span><span data-sort="chg" title="Sort by change %">Chg%</span><span></span></div>
+      <div class="wlundo" id="wl-undo" hidden></div>
       <div id="wl-list"></div>
       <div class="det wldet" id="det2" aria-label="Stock details"></div>
     </aside>
@@ -1199,7 +1204,7 @@ input[type="checkbox"], input[type="radio"] { accent-color: var(--text-primary);
           const sh = () => { out.textContent = sl.value + "%" + (+sl.value === 0 ? " (hidden)" : ""); }; sh(); sl.oninput = sh; sl.onchange = () => { ip.op = +sl.value; save(); };
           const ck = (n, lab) => { const r2 = row(lab), c = el("input", "", null, r2); c.type = "checkbox"; c.checked = n === "scale" ? indScale(k) : indLbl(k); c.onchange = () => { ip[n] = c.checked; save(); }; };
           ck("lbl", "Show value label at top right"); ck("scale", "Show value on the price scale");
-          el("div", "hint", "Opacity 0% hides the line but keeps the label, like Manas's RVOL.", body); } }
+          el("div", "hint", "Opacity 0% hides the line but keeps the label, for a label-only RVOL.", body); } }
       if (cur === "pl") { const lf = oscPlace(k) === "left";
         el("div", "hint", "Move to", body);
         const b1 = el("button", "btn wide", lf ? "✓ On the price chart" : "Move onto the price chart", body); b1.type = "button"; b1.onclick = () => { plSnap(); st.place[k] = "left"; SS("place", st.place); draw(true); render(); };
@@ -2042,13 +2047,14 @@ input[type="checkbox"], input[type="radio"] { accent-color: var(--text-primary);
     const sel = $("wl-sel"); sel.textContent = "";
     const grp = (label) => { const g = sel.appendChild(document.createElement("optgroup")); g.label = label; return g; };
     const opt = (g, v, t) => { const o = g.appendChild(document.createElement("option")); o.value = v; o.textContent = t; };
+    const hid = new Set(wl.hidden || []), vis = (v) => !hid.has(v) || v === wl.cur, gvis = (g) => !hid.has("g:" + g);
     const g1 = grp("My lists"); Object.keys(wl.lists).forEach((n) => opt(g1, "u:" + n, n + " (" + wl.lists[n].filter((x) => !x.startsWith("§")).length + ")"));
     opt(g1, "hold", "My holdings (Journal)");
     const used = FLAGS.filter(([n]) => Object.values(flags).includes(n));
     if (used.length) { const gf = grp("Flagged lists"); used.forEach(([n]) => opt(gf, "f:" + n, "⚑ " + n[0].toUpperCase() + n.slice(1) + " list (" + Object.values(flags).filter((v) => v === n).length + ")")); }
     // running scan lists (data/watchlists.json, updated every market day: add-only, RS and MACD Buy lists keep the last week)
-    const g0 = grp("Today's scans"); WL_SCANS.forEach(([n]) => opt(g0, "s:" + n, n + " (" + STOCKS.filter(WL_SCANS.find((x) => x[0] === n)[1]).length + ")"));
-    if (SCAN_LISTS.length) { const g2 = grp("Running scan lists (since " + (SCAN_FROM || "start") + ")"); SCAN_LISTS.forEach((l) => opt(g2, "l:" + l.id, l.name + " (" + wlSyms0("l:" + l.id).length + ")")); }
+    if (gvis("Today's scans")) { const g0 = grp("Today's scans"); WL_SCANS.filter(([n]) => vis("s:" + n)).forEach(([n]) => opt(g0, "s:" + n, n + " (" + STOCKS.filter(WL_SCANS.find((x) => x[0] === n)[1]).length + ")")); }
+    if (SCAN_LISTS.length && gvis("Running scan lists")) { const g2 = grp("Running scan lists (since " + (SCAN_FROM || "start") + ")"); SCAN_LISTS.filter((l) => vis("l:" + l.id)).forEach((l) => opt(g2, "l:" + l.id, l.name + " (" + wlSyms0("l:" + l.id).length + ")")); }
     opt(grp("Everything"), "all", "All stocks");
     if (wl.cur && !wl.cur.includes(":") && wl.cur !== "hold" && wl.cur !== "all") wl.cur = "u:" + wl.cur;
     if (![...sel.options].some((o) => o.value === wl.cur)) wl.cur = "u:" + Object.keys(wl.lists)[0];
@@ -2074,7 +2080,10 @@ input[type="checkbox"], input[type="radio"] { accent-color: var(--text-primary);
       const cnt = r.appendChild(document.createElement("small")); { let n = 0; for (let i = raw.indexOf(sec) + 1; i < raw.length && !raw[i].startsWith("§"); i++) if (STK[raw[i]]) n++; cnt.textContent = n; }
       const x = r.appendChild(document.createElement("button")); x.type = "button"; x.className = "x"; x.textContent = "×"; x.title = "Remove this section title (its stocks stay)";
       const tog = (e) => { e.stopPropagation(); if (wl.fold[fk]) delete wl.fold[fk]; else wl.fold[fk] = true; saveWl(); renderWl(); }; ar.onclick = tog; r.onclick = tog;
-      x.onclick = (e) => { e.stopPropagation(); raw.splice(raw.indexOf(sec), 1); saveWl(); renderWl(); };
+      x.title = "Remove this section";
+      x.onclick = (e) => { e.stopPropagation(); const i0 = raw.indexOf(sec); let j = i0 + 1; while (j < raw.length && !raw[j].startsWith("§")) j++; const n = raw.slice(i0 + 1, j).filter((q) => STK[q]).length;
+        wlMenu(x, [["Remove the title only (keep its " + n + " stocks)", () => { wlSnap("Removed section " + sec.slice(1)); raw.splice(raw.indexOf(sec), 1); saveWl(); renderWlSel(); renderWl(); }],
+          ["Remove the title and its " + n + " stocks", () => { wlSnap("Removed section " + sec.slice(1) + " and " + n + " stocks"); const a = raw.indexOf(sec); let b = a + 1; while (b < raw.length && !raw[b].startsWith("§")) b++; raw.splice(a, b - a); saveWl(); renderWlSel(); renderWl(); }, "danger"]]); };
       nm.ondblclick = (e) => { e.stopPropagation(); const inp = document.createElement("input"); inp.value = sec.slice(1); inp.className = "wlsecin"; nm.replaceWith(inp); inp.focus(); inp.select();
         const done = (ok) => { const v = inp.value.trim(); if (ok && v && !raw.includes("§" + v)) { raw[raw.indexOf(sec)] = "§" + v; if (wl.fold[fk]) { wl.fold[wl.cur + "|§" + v] = true; delete wl.fold[fk]; } saveWl(); } renderWl(); };
         inp.onkeydown = (ev) => { ev.stopPropagation(); if (ev.key === "Enter") done(true); if (ev.key === "Escape") done(false); }; inp.onblur = () => done(true); inp.onclick = (ev) => ev.stopPropagation(); };
@@ -2426,6 +2435,45 @@ input[type="checkbox"], input[type="radio"] { accent-color: var(--text-primary);
         tabs(); draw(); });
     };
   })();
+  // ---------- watchlist list menu (like TradingView's): rename, copy, clear, delete with undo; hide scan lists or whole groups
+  let wlUndo = null, wlUndoT = 0;
+  function wlSnap(what) { wlUndo = JSON.stringify(wl); const U = $("wl-undo"); U.hidden = false; U.innerHTML = ""; U.append(what + "."); const b = document.createElement("button"); b.type = "button"; b.textContent = "Undo"; U.append(b);
+    b.onclick = () => { const o = JSON.parse(wlUndo); Object.keys(wl).forEach((k) => delete wl[k]); Object.assign(wl, o); saveWl(); renderWlSel(); renderWl(); U.hidden = true; }; clearTimeout(wlUndoT); wlUndoT = setTimeout(() => (U.hidden = true), 15000); }
+  let wlM = null; const wlClose = () => { if (wlM) { wlM.remove(); wlM = null; } };
+  document.addEventListener("mousedown", (e) => { if (wlM && !wlM.contains(e.target)) wlClose(); }, true);
+  // items: [label, action, class] ; "danger" asks once more ("Yes, …") before acting; null = separator; [label] alone = heading
+  function wlMenu(anchor, items) {
+    wlClose(); wlM = document.createElement("div"); wlM.className = "scr-menu";
+    items.forEach((it) => { if (!it) { wlM.append(document.createElement("hr")); return; } const [t, fn, c] = it; if (!fn) { const k = document.createElement("div"); k.className = "k"; k.textContent = t; wlM.append(k); return; }
+      const b = document.createElement("button"); b.type = "button"; b.textContent = t; if (c) b.className = c;
+      b.onclick = () => { if (c === "danger" && !b.classList.contains("sure")) { b.classList.add("sure"); b.textContent = "Yes, " + t[0].toLowerCase() + t.slice(1); return; } wlClose(); fn(); }; wlM.append(b); });
+    document.body.append(wlM); const r = anchor.getBoundingClientRect(); wlM.style.left = Math.max(6, Math.min(innerWidth - wlM.offsetWidth - 6, r.right - wlM.offsetWidth)) + "px"; wlM.style.top = Math.min(r.bottom + 4, innerHeight - wlM.offsetHeight - 6) + "px";
+  }
+  function wlAsk(label, val, done) { const row = document.createElement("div"); row.className = "row"; row.innerHTML = '<input maxlength="30"><button type="button">OK</button>'; const i = row.querySelector("input"); i.placeholder = label; i.value = val || "";
+    const go = () => { const n = i.value.trim(); if (n) { wlClose(); done(n); } }; row.querySelector("button").onclick = go; i.addEventListener("keydown", (e) => { e.stopPropagation(); if (e.key === "Enter") go(); if (e.key === "Escape") wlClose(); }); wlM.prepend(row); i.focus(); i.select(); }
+  $("wl-menu").addEventListener("click", (e) => {
+    const cur = wl.cur, own = cur.startsWith("u:"), nm = own ? cur.slice(2) : "", items = [];
+    const uniq = (b) => { let n = b, k = 2; while (wl.lists[n]) n = b + " " + k++; return n; };
+    if (own) {
+      const n = (wl.lists[nm] || []).filter((x) => !x.startsWith("§")).length;
+      items.push(["List: " + nm + " (" + n + ")"]);
+      items.push(["Rename…", () => { wlMenu($("wl-menu"), [["Rename " + nm]]); wlAsk("New name", nm, (v) => { if (v === nm || wl.lists[v]) return; wlSnap("Renamed " + nm + " to " + v); const o = {}; Object.keys(wl.lists).forEach((k) => (o[k === nm ? v : k] = wl.lists[k])); wl.lists = o; wl.cur = "u:" + v; saveWl(); renderWlSel(); renderWl(); }); }]);
+      items.push(["Make a copy", () => { const v = uniq(nm + " copy"); wl.lists[v] = (wl.lists[nm] || []).slice(); wl.cur = "u:" + v; saveWl(); renderWlSel(); renderWl(); }]);
+      items.push(["Clear all " + n + " stocks", () => { wlSnap("Cleared " + nm); wl.lists[nm] = []; saveWl(); renderWlSel(); renderWl(); }, "danger"]);
+      items.push(["Delete list " + nm + " (" + n + " stocks)", () => { wlSnap("Deleted list " + nm); delete wl.lists[nm]; if (!Object.keys(wl.lists).length) wl.lists["My watchlist"] = []; wl.cur = "u:" + Object.keys(wl.lists)[0]; saveWl(); renderWlSel(); renderWl(); }, "danger"]);
+    } else if (cur.startsWith("s:") || cur.startsWith("l:")) {
+      const g = cur.startsWith("s:") ? "Today's scans" : "Running scan lists", t = $("wl-sel").selectedOptions[0] ? $("wl-sel").selectedOptions[0].textContent : cur;
+      items.push(["Scan list: " + t]);
+      items.push(["Hide this list from the menu", () => { wl.hidden = [...new Set([...(wl.hidden || []), cur])]; wl.cur = "u:" + Object.keys(wl.lists)[0]; saveWl(); renderWlSel(); renderWl(); }]);
+      items.push(["Hide the whole group " + g, () => { wl.hidden = [...new Set([...(wl.hidden || []), "g:" + g])]; wl.cur = "u:" + Object.keys(wl.lists)[0]; saveWl(); renderWlSel(); renderWl(); }]);
+      items.push(["Copy into a new list of my own", () => { const v = uniq(t.replace(/ \(\d+\)$/, "")); wl.lists[v] = wlSyms(cur).slice(); wl.cur = "u:" + v; saveWl(); renderWlSel(); renderWl(); }]);
+    } else items.push(["This list can't be changed"]);
+    const hid = wl.hidden || [];
+    if (hid.length) { items.push(null, ["Hidden from the menu"]); hid.forEach((h) => { const lab = h.startsWith("g:") ? "Group: " + h.slice(2) : h.startsWith("s:") ? "Today's scan: " + h.slice(2) : "Running list: " + ((SCAN_LISTS.find((l) => "l:" + l.id === h) || {}).name || h.slice(2));
+      items.push(["Show " + lab, () => { wl.hidden = (wl.hidden || []).filter((x) => x !== h); saveWl(); renderWlSel(); renderWl(); }]); }); }
+    items.push(null, ["New list…", () => { wlMenu($("wl-menu"), [["New list"]]); wlAsk("List name", "", (v) => { if (!wl.lists[v]) wl.lists[v] = []; wl.cur = "u:" + v; saveWl(); renderWlSel(); renderWl(); }); }]);
+    wlMenu(e.currentTarget, items);
+  });
   // ---------- start
   markTf(); renderMaBoxes();
   const q = new URLSearchParams(location.search).get("s"); if (q) st.sym = q.toUpperCase();
