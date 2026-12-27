@@ -4,6 +4,7 @@ Broker buying and selling per stock, from NEPSE's own floorsheet (nepalstock.com
 Runs once after the market closes. NEPSE only serves the latest day, so history grows from the first run.
 Writes:
   data/brokers/<date>.json  every broker's net shares and net rupees per stock for that day (last KEEP days)
+  data/intra/               15-minute candles, see intraday.py
   data/brokers.json         top net buyers and sellers per stock over 1, 5 and 20 days, for the Brokers page
 """
 import json
@@ -11,6 +12,8 @@ import os
 import sys
 import time
 from collections import defaultdict
+
+import intraday
 
 DATA = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "data")
 DAYS_DIR = os.path.join(DATA, "brokers")
@@ -26,7 +29,7 @@ def write_json(path, obj):
 
 
 def fetch():
-    """All trades of the latest day: contract id -> (symbol, buyer, seller, shares, rupees, date)."""
+    """All trades of the latest day: contract id -> (symbol, buyer, seller, shares, rupees, date, rate, time)."""
     from nepse import Nepse
     n = Nepse()
     n.setTLSVerification(False)  # NEPSE's SSL certificate issue (library guidance), same as update.py
@@ -47,7 +50,7 @@ def fetch():
     if not first or not first.get("content"):
         return {}, 0
     day = first["content"][0]["businessDate"][:10]
-    if os.path.exists(os.path.join(DAYS_DIR, day + ".json")):
+    if os.path.exists(os.path.join(DAYS_DIR, day + ".json")) and os.path.exists(intraday.path(day)):
         print(f"{day} is already saved.")
         return {}, 0
     trades, pages = {}, first["totalPages"]
@@ -60,7 +63,8 @@ def fetch():
             for side in ("buyer", "seller"):
                 NAMES[str(t[side + "MemberId"])] = (t.get(side + "BrokerName") or "").strip()
             trades[t["contractId"]] = (t["stockSymbol"], str(t["buyerMemberId"]), str(t["sellerMemberId"]),
-                                       float(t["contractQuantity"]), float(t["contractAmount"]), t["businessDate"][:10])
+                                       float(t["contractQuantity"]), float(t["contractAmount"]), t["businessDate"][:10],
+                                       float(t["contractRate"]), t["tradeTime"])
     return trades, first.get("totalElements") or 0
 
 
@@ -68,7 +72,7 @@ def day_file(trades, universe):
     net = defaultdict(lambda: defaultdict(lambda: [0.0, 0.0]))
     total, brokers = defaultdict(float), defaultdict(lambda: [0.0, 0.0])
     day = max(t[5] for t in trades.values())
-    for sym, buyer, seller, q, amt, d in trades.values():
+    for sym, buyer, seller, q, amt, d, *_ in trades.values():
         if sym not in universe or d != day:
             continue
         total[sym] += q
@@ -134,6 +138,10 @@ def main():
             raise SystemExit("Too many trades missing, nothing saved")
         d = day_file(trades, universe)
         write_json(os.path.join(DAYS_DIR, d["date"] + ".json"), d)
+        try:  # the broker data is saved even if the candles fail; the backup run tries them again
+            intraday.save(trades, universe, d["date"])
+        except Exception as e:
+            print(f"::warning::15-minute candles not saved: {type(e).__name__}: {e}")
     summary()
 
 
