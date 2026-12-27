@@ -2022,7 +2022,7 @@ input[type="checkbox"], input[type="radio"] { accent-color: var(--text-primary);
   document.addEventListener("keydown", (e) => { if (e.altKey && !e.ctrlKey && e.key === "Enter") { toggleFlag(st.sym); e.preventDefault(); e.stopImmediatePropagation(); } }, true);
   document.addEventListener("click", (e) => { if (!e.target.closest(".flagpop") && !e.target.closest(".flag")) $("flagpop").classList.remove("on"); });
   const wl = LS("wl", { lists: { "My watchlist": [] }, cur: "My watchlist" });
-  let SCAN_LISTS = [], SCAN_DATE = "";
+  let SCAN_LISTS = [], SCAN_DATE = "", SCAN_FROM = "";
   const saveWl = () => SS("wl", wl);
   // scan / holdings / all lists can't be edited, so × hides a stock from that list (wl.hide[key]), with "Show hidden" to undo
   function wlSyms(key) {
@@ -2047,8 +2047,8 @@ input[type="checkbox"], input[type="radio"] { accent-color: var(--text-primary);
     const used = FLAGS.filter(([n]) => Object.values(flags).includes(n));
     if (used.length) { const gf = grp("Flagged lists"); used.forEach(([n]) => opt(gf, "f:" + n, "⚑ " + n[0].toUpperCase() + n.slice(1) + " list (" + Object.values(flags).filter((v) => v === n).length + ")")); }
     // running scan lists (data/watchlists.json, updated every market day: add-only, RS and MACD Buy lists keep the last week)
-    if (SCAN_LISTS.length) { const g2 = grp("Scan lists" + (SCAN_DATE ? " · " + SCAN_DATE : "")); SCAN_LISTS.forEach((l) => opt(g2, "l:" + l.id, l.name + " (" + wlSyms0("l:" + l.id).length + ")")); }
-    if (wl.cur && wl.cur.startsWith("s:")) { const m = { "1M High": "h1m", "3M High": "h3m", "6M High": "h6m", "52W High": "h52" }[wl.cur.slice(2)]; wl.cur = m && SCAN_LISTS.some((l) => l.id === m) ? "l:" + m : wl.cur; }
+    const g0 = grp("Today's scans"); WL_SCANS.forEach(([n]) => opt(g0, "s:" + n, n + " (" + STOCKS.filter(WL_SCANS.find((x) => x[0] === n)[1]).length + ")"));
+    if (SCAN_LISTS.length) { const g2 = grp("Running scan lists (since " + (SCAN_FROM || "start") + ")"); SCAN_LISTS.forEach((l) => opt(g2, "l:" + l.id, l.name + " (" + wlSyms0("l:" + l.id).length + ")")); }
     opt(grp("Everything"), "all", "All stocks");
     if (wl.cur && !wl.cur.includes(":") && wl.cur !== "hold" && wl.cur !== "all") wl.cur = "u:" + wl.cur;
     if (![...sel.options].some((o) => o.value === wl.cur)) wl.cur = "u:" + Object.keys(wl.lists)[0];
@@ -2346,7 +2346,8 @@ input[type="checkbox"], input[type="radio"] { accent-color: var(--text-primary);
 
   // ---------- Screener panel (like TradingView's screener beside the chart). Filters, data and saved screens shared with screener.html via styles/screens.js
   (function () {
-    let ROWS = null, DATE = "", S0 = LS("scr2", null) || { id: "m:New 1-month high", tab: "ov", sort: { k: "rs", d: -1 }, wide: false };
+    let ROWS = null, DATE = "", S0 = LS("scr2", null) || { id: "c:", tab: "ov", sort: { k: 6, d: -1 }, wide: false };
+    if (S0.id !== "c:" && !S0.id.startsWith("u:")) { S0.id = "c:"; S0.R = []; } // ready-made screens removed (Sagar): start from a blank screen like TradingView
     let R = S0.R || SCR.rulesOf(S0.id) || [], rows = [], q = "", ui = null;
     const save = () => SS("scr2", Object.assign(S0, { R }));
     const P = (v, d) => (v == null ? "–" : (v > 0 ? "+" : "") + v.toFixed(d == null ? 2 : d) + "%"), N = (v, d) => (v == null ? "–" : (+v).toFixed(d == null ? 2 : d));
@@ -2403,11 +2404,11 @@ input[type="checkbox"], input[type="radio"] { accent-color: var(--text-primary);
     $("scr-name").addEventListener("click", (e) => {
       if (menu) return closeMenu(); menu = document.createElement("div"); menu.className = "scr-menu";
       const my = S0.id.startsWith("u:"), nm = SCR.nameOf(S0.id), add = (t, on) => { const b = document.createElement("button"); b.type = "button"; b.textContent = t; b.onclick = on; menu.append(b); return b; };
-      add(my ? "Save screen" : "Save as my screen…", () => (my ? (() => { const o = SCR.read(); o[nm] = R; SCR.write(o); draw(); closeMenu(); })() : ask("Screen name", nm === "Custom screen" ? "" : nm, (n) => { const o = SCR.read(); o[n] = R; SCR.write(o); pickScreen("u:" + n); })));
+      add(my ? "Save screen" : "Save as my screen…", () => (my ? (() => { const o = SCR.read(); o[nm] = R; SCR.write(o); draw(); closeMenu(); })() : ask("Screen name", nm === "New screen" ? "" : nm, (n) => { const o = SCR.read(); o[n] = R; SCR.write(o); pickScreen("u:" + n); })));
       if (my) { add("Save as copy…", () => ask("Name of the copy", nm + " copy", (n) => { const o = SCR.read(); o[n] = R; SCR.write(o); pickScreen("u:" + n); }));
         add("Rename…", () => ask("New name", nm, (n) => { const o = SCR.read(), v = o[nm]; delete o[nm]; o[n] = v || R; SCR.write(o); pickScreen("u:" + n); }));
-        add("Delete this screen", () => { const o = SCR.read(); delete o[nm]; SCR.write(o); pickScreen("m:New 1-month high"); }); }
-      add("Clear all filters", () => { S0.id = "c:"; R = []; save(); ui.render(); draw(); closeMenu(); });
+        add("Delete this screen", () => { const o = SCR.read(); delete o[nm]; SCR.write(o); S0.id = "c:"; R = []; save(); ui.render(); draw(); closeMenu(); }); }
+      add("New blank screen", () => { S0.id = "c:"; R = []; save(); ui.render(); draw(); closeMenu(); });
       add("Put results in a watchlist", () => { if (!rows.length) return; const n = ("Screen: " + nm).slice(0, 30); wl.lists[n] = rows.map((x) => x.s); wl.cur = "u:" + n; saveWl(); renderWlSel(); renderWl(); draw(); closeMenu(); });
       menu.append(document.createElement("hr"));
       SCR.groups().forEach(([g, L]) => { if (!L.length) return; const k = document.createElement("div"); k.className = "k"; k.textContent = g; menu.append(k); L.forEach(([id, n]) => add(n, () => pickScreen(id)).classList.toggle("on", id === S0.id)); });
@@ -2429,7 +2430,7 @@ input[type="checkbox"], input[type="radio"] { accent-color: var(--text-primary);
   markTf(); renderMaBoxes();
   const q = new URLSearchParams(location.search).get("s"); if (q) st.sym = q.toUpperCase();
   Promise.all([fetch("data/stocks.json", { cache: "no-cache" }).then((r) => r.json()), loadP26(), loadIdx(), fetch("data/watchlists.json", { cache: "no-cache" }).then((r) => (r.ok ? r.json() : null)).catch(() => null)]).then(([j, , , W]) => {
-    if (W && W.lists) { SCAN_LISTS = W.lists; SCAN_DATE = W.date || ""; }
+    if (W && W.lists) { SCAN_LISTS = W.lists; SCAN_DATE = W.date || ""; SCAN_FROM = W.from || ""; }
     SYMS = j.stocks.map((s) => s.s).sort(); STOCKS = j.stocks; j.stocks.forEach((x) => (STK[x.s] = x));
     renderWlSel();
     const dl = $("syms"); j.stocks.forEach((s) => { const o = dl.appendChild(document.createElement("option")); o.value = s.s; o.textContent = s.n || ""; });
