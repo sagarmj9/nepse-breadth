@@ -504,6 +504,7 @@ input[type="checkbox"], input[type="radio"] { accent-color: var(--text-primary);
         <label class="chk"><input type="checkbox" data-ind="w52"> <i style="background:#f23645"></i> 52W distance from high / low (%)</label>
         <label class="chk"><input type="checkbox" data-ind="rvol"> <i style="background:#089981"></i> RVOL (volume ÷ 20-day avg)</label>
         <label class="chk"><input type="checkbox" data-ind="bforce"> <i style="background:#089981"></i> Buying Force</label>
+        <label class="chk"><input type="checkbox" data-ind="adr"> <i style="background:#ff9800"></i> ADR% (average daily range, 20 days, like MikeC's TradingView script)</label>
         <label class="chk"><input type="checkbox" data-ind="dma"> <i style="background:#00acc1"></i> Distance from 10 MA (%)</label>
         <div class="hint">Hover an indicator's name on the chart: ⇧ puts it on the price chart (left % scale), ⇩ gives it its own panel.</div>
         <div class="k">Templates</div>
@@ -983,13 +984,14 @@ input[type="checkbox"], input[type="radio"] { accent-color: var(--text-primary);
     pdot: { t: "Purple Dot", pct: 5, vol: 200000, col: "#9c27b0", dot: true },
     fast: { t: "Fast movers", pct: 5, mult: 2, len: 50, col: "#9c27b0", dot: true },
     w52: { t: "52W distance", len: 52, col: "#f23645", col2: "#089981", width: 1.2, op: 35 },
+    adr: { t: "ADR%", len: 20, col: "#ff9800", width: 1, op: 100, scale: true, lbl: false },
   };
   const IND_IN = { // inputs shown on the Inputs tab: [key, label, min, max, step]
     rvol: [["len", "Average length (bars)", 2, 200, 1]], bforce: [["len", "Lowest low of the last (bars)", 2, 400, 1]],
     dma: [["len", "Moving average length", 2, 200, 1]], dhl: [["len", "High / low of the last (bars)", 2, 400, 1]],
     pdot: [["pct", "Move of at least (%)", 0.5, 20, 0.5], ["vol", "Volume above (shares)", 0, 10000000, 1000]],
     fast: [["pct", "Move of at least (%)", 0.5, 20, 0.5], ["mult", "Volume above average ×", 1, 10, 0.1], ["len", "Volume average length", 5, 200, 1]],
-    w52: [["len", "Look-back (weeks)", 4, 156, 1]],
+    w52: [["len", "Look-back (weeks)", 4, 156, 1]], adr: [["len", "Length (days)", 2, 200, 1]],
   };
   const P = (k, n) => { const o = st.ip[k]; return o && o[n] != null ? o[n] : IND_DEF[k][n]; };
   const OSC = [
@@ -997,11 +999,16 @@ input[type="checkbox"], input[type="radio"] { accent-color: var(--text-primary);
     { k: "bforce", t: "Buying Force", lines: (B) => { const a = [], L = P("bforce", "len"); B.forEach((b, i) => { if (i < L - 1) return; let lo = Infinity; for (let j = i - L + 1; j <= i; j++) lo = Math.min(lo, B[j].low); a.push({ time: b.time, value: ((b.close - lo) / lo) * 100 }); }); return [{ c: P("bforce", "col"), d: a }]; }, base: 0 },
     { k: "dma", t: "Dist 10 MA", lines: (B) => { const a = []; sma(B.map((b) => b.close), P("dma", "len")).forEach(([i, v]) => a.push({ time: B[i].time, value: ((B[i].close - v) / v) * 100 })); return [{ c: P("dma", "col"), d: a }]; }, base: 0 },
     { k: "w52", t: "52W distance", lines: (B) => { const h = [], l = [], L = Math.max(2, Math.round(P("w52", "len") * ({ D: 5, W: 1, M: 5 / 21 })[st.tf] || P("w52", "len") * 5)); B.forEach((b, i) => { const j0 = Math.max(0, i - L + 1); let hi = -Infinity, lo = Infinity; for (let j = j0; j <= i; j++) { hi = Math.max(hi, B[j].high); lo = Math.min(lo, B[j].low); } h.push({ time: b.time, value: (b.close / hi - 1) * 100 }); l.push({ time: b.time, value: (b.close / lo - 1) * 100 }); }); return [{ c: P("w52", "col"), d: h, t: "from 52W high" }, { c: P("w52", "col2"), d: l, t: "from 52W low" }]; }, base: 0 },
+    { k: "adr", t: "ADR%", lines: (B) => { // always from DAILY bars (like the script's security('D')); on W / M each bar shows the daily ADR on its last day
+        const D = ALL || [], L = P("adr", "len"), byDay = []; let s2 = 0; for (let i = 0; i < D.length; i++) { s2 += D[i].low > 0 ? D[i].high / D[i].low : 1; if (i >= L) s2 -= D[i - L].low > 0 ? D[i - L].high / D[i - L].low : 1; if (i >= L - 1) byDay.push([D[i].time, 100 * (s2 / L - 1)]); }
+        const a = []; if (st.tf === "D") { const m = new Map(byDay); B.forEach((b) => { const v = m.get(b.time); if (v != null) a.push({ time: b.time, value: v }); }); }
+        else { let j = 0; B.forEach((b, i) => { const nx = B[i + 1] ? B[i + 1].time : "9999"; let v = null; while (j < byDay.length && byDay[j][0] < nx) { v = byDay[j][1]; j++; } if (v != null) a.push({ time: b.time, value: v }); }); }
+        return [{ c: P("adr", "col"), d: a }]; }, base: null },
   ];
   OSC.forEach((o) => { Object.defineProperty(o, "t", { get: () => o.k === "dma" ? "Dist " + P("dma", "len") + " MA" : IND_DEF[o.k].t }); });
   let oscSeries = [], oscKey = "";
   // placement like TradingView: "left" = price chart with a left % scale, "pane" = own panel; st.porder = panel order (move up / down)
-  const oscPlace = (k) => st.place[k] || "left";
+  const oscPlace = (k) => st.place[k] || (k === "adr" ? "pane" : "left");
   const plStack = []; // placement moves for Ctrl+Z, like TradingView's undo
   const plSnap = () => { plStack.push({ at: Date.now(), v: JSON.stringify({ place: st.place, pside: st.pside, pscale: st.pscale, porder: st.porder || null }) }); if (plStack.length > 30) plStack.shift(); };
   window.__plUndo = (since) => { const t = plStack[plStack.length - 1]; if (!t || t.at < since) return false; plStack.pop(); const o = JSON.parse(t.v); ["place", "pside", "pscale"].forEach((k) => { st[k] = o[k] || {}; SS(k, st[k]); }); st.porder = o.porder; SS("porder", st.porder); draw(true); return true; };
@@ -1026,7 +1033,7 @@ input[type="checkbox"], input[type="radio"] { accent-color: var(--text-primary);
       paneOrder(onL).forEach((o) => { const left = isLeft(o), pane = left ? 0 : n++; const LL = o.lines(bars); LL.forEach((ln) => {
         const lc = ln.c, w = P(o.k, "width") || 1.5, op = indOp(o.k, left), sc = indScale(o.k), side = oscSide(o.k), rt = left && side === "right"; // on the price chart, right side = own hidden scale + our own % tag on the right edge (price scale untouched)
         const s = chart.addSeries(LW.LineSeries, { color: fade(lc, op / 100), lineVisible: op > 0, lineWidth: w, priceLineVisible: false, lastValueVisible: sc && !rt, title: sc && !left ? (ln.t || o.t) : "", crosshairMarkerVisible: false, priceScaleId: !sc ? "ov_" + o.k : rt ? "ovR" : side === "left" ? "left" : "right", priceFormat: { type: "custom", minMove: 0.01, formatter: (v) => v.toFixed(o.k === "rvol" ? 0 : 1) + "%" } }, pane);
-        if ((!left || o.k === "dma") && op > 0) s.createPriceLine({ price: o.base, color: left ? fade(lc, op / 200) : css("--text-muted"), lineWidth: 1, lineStyle: 2, axisLabelVisible: false });
+        if ((!left || o.k === "dma") && op > 0 && o.base != null) s.createPriceLine({ price: o.base, color: left ? fade(lc, op / 200) : css("--text-muted"), lineWidth: 1, lineStyle: 2, axisLabelVisible: false });
         if (!left) s.priceScale().applyOptions({ scaleMargins: { top: 0.08, bottom: 0.06 } }); else if (!sc || rt) s.priceScale().applyOptions({ visible: false, scaleMargins: { top: 0.1, bottom: 0.06 } });
         oscSeries.push({ s, o, c: ln.c, t: ln.t, rt: rt && sc });
       }); });
@@ -1183,6 +1190,7 @@ input[type="checkbox"], input[type="radio"] { accent-color: var(--text-primary);
     const nm = l1.appendChild(document.createElement("b")); nm.textContent = st.sym + " · " + st.tf + " · NEPSE";
     { const dc = b.close >= b.open ? "up" : "down"; [["O", b.open], ["H", b.high], ["L", b.low], ["C", b.close]].forEach(([k, v]) => { const s2 = add(l1, k); s2.className = "ok"; add(l1, f2(v), dc); }); }
     { const pc = b.close / (1 + ch / 100); add(l1, (ch >= 0 ? "+" : "") + f2(b.close - pc) + " (" + (ch >= 0 ? "+" : "") + ch.toFixed(2) + "%)", ch >= 0 ? "up" : "down"); }
+    { const s3 = add(l1, "Vol"); s3.className = "ok"; add(l1, fmtV(b.volume), b.close >= b.open ? "up" : "down"); }
     add(l1, b.time, "ldate");
     // one row per indicator, like TradingView: name + value, and on hover 👁 hide / ✕ remove
     const row = (key, label, off) => { const r = L.appendChild(document.createElement("div")); r.className = "lrow" + (st.hid[key] ? " hid" : ""); const n = r.appendChild(document.createElement("span")); n.className = "ln"; n.textContent = label;
@@ -1538,8 +1546,8 @@ input[type="checkbox"], input[type="radio"] { accent-color: var(--text-primary);
     const B = $("selbar"); B.textContent = ""; if (!sel) { B.classList.remove("on"); return; }
     if (sel.k === "d") { const d = drawsOf()[sel.i]; if (!d) { B.classList.remove("on"); return; }
       DCOL.forEach((c) => { const b = B.appendChild(document.createElement("button")); b.type = "button"; b.className = "sw" + ((d.col || "") === c ? " cur" : ""); b.style.background = c; b.title = "Colour";
-        b.onclick = (e) => { e.stopPropagation(); d.col = c; SS("draw", st.draw); showSelBar(); drawLayer.update(); }; });
-      const sb = (txt, tip, on, fn) => { const b = B.appendChild(document.createElement("button")); b.type = "button"; b.className = "b" + (on ? " cur" : ""); b.textContent = txt; b.title = tip; b.onclick = (e) => { e.stopPropagation(); fn(); SS("draw", st.draw); showSelBar(); drawLayer.update(); }; return b; };
+        b.onclick = (e) => { e.stopPropagation(); d.col = c; SS("draw", st.draw); remStyle(d); showSelBar(); drawLayer.update(); }; });
+      const sb = (txt, tip, on, fn) => { const b = B.appendChild(document.createElement("button")); b.type = "button"; b.className = "b" + (on ? " cur" : ""); b.textContent = txt; b.title = tip; b.onclick = (e) => { e.stopPropagation(); fn(); SS("draw", st.draw); remStyle(d); showSelBar(); drawLayer.update(); }; return b; };
       if (d.t !== "text") { B.appendChild(document.createElement("i")).className = "sep";
         [[1, "1px"], [1.6, "2px"], [2.6, "3px"], [4, "4px"]].forEach(([w, t]) => sb(t, "Line width " + t, (d.w || 1.6) === w, () => (d.w = w)));
         B.appendChild(document.createElement("i")).className = "sep";
@@ -1591,11 +1599,12 @@ input[type="checkbox"], input[type="radio"] { accent-color: var(--text-primary);
   renderDFav();
   { const b = $("staydraw"); const mk = () => b.setAttribute("aria-pressed", String(!!st.stay)); mk(); b.onclick = () => { st.stay = !st.stay; SS("stayDraw", st.stay); mk(); }; }
   // ---------- drawing settings window (TradingView: Style / Text / Coordinates)
+  const remStyle = (d) => { if (!d || !d.t) return; const D = LS("drawDef", {}) || {}, o = {}; ["col", "w", "ls", "fo", "fs"].forEach((k) => { if (d[k] != null) o[k] = d[k]; }); D[d.t] = o; SS("drawDef", D); };
   function openDrawSet(i) {
     const d = drawsOf()[i]; if (!d) return; const box = $("draw-set"); box.hidden = false; box.textContent = "";
     const el = (t, cls, txt, par) => { const e = (par || box).appendChild(document.createElement(t)); if (cls) e.className = cls; if (txt != null) e.textContent = txt; return e; };
     const NAME = { trend: d.ext === "right" ? "Ray" : d.ext === "both" ? "Extended line" : "Trend line", box: "Rectangle", fib: "Fib retracement", fibx: "Fib extension", text: "Text", vline: "Vertical line", hray: "Horizontal ray" };
-    const save = () => { SS("draw", st.draw); drawLayer.update(); showSelBar(); };
+    const save = () => { SS("draw", st.draw); remStyle(d); drawLayer.update(); showSelBar(); };
     const hd = el("header"); el("b", "", (NAME[d.t] || "Drawing") + " settings", hd); const x = el("button", "btn", "✕", hd); x.type = "button"; x.onclick = () => (box.hidden = true);
     const tabs = el("div", "tabs"), body = el("div", "body"), ft = el("footer");
     const T = [["Style", "st"], ["Text", "tx"], ["Coordinates", "co"]];
