@@ -34,6 +34,7 @@
     const by = Object.fromEntries(J.stocks.map((x) => [x.s, x]));
     const L = W.lists.map((l) => ({ ...l, rows: Object.entries(l.stocks).filter(([s]) => by[s]).map(([s, [first, last]]) => ({ ...by[s], first, last })) }));
     let cur = L[0]; try { cur = L.find((l) => l.id === localStorage.getItem("sp_list")) || cur; } catch (e) {}
+    const WEEK = new Set(["rs80", "rsm", "rsl", "mb0"]); // RS and MACD Buy lists keep only the last week
     const isNew = (x) => x.first === W.date, isNow = (x) => x.last === W.date;
     const cols = [...SP.stockCols, { k: "rs", t: "RS", tip: "RS rating 1 to 99, against all NEPSE stocks" },
       { k: "fromHigh", t: "From high", tip: "Below the 52-week high", cell: (x) => pct(x.fromHigh) },
@@ -47,7 +48,7 @@
           el("div", { class: "value" }, String(l.rows.length)), el("div", { class: "label" }, l.name), el("div", { class: "note" }, n ? n + " new" : "nothing new")); }));
       const show = $("show").value, rows = cur.rows.filter((x) => (show === "new" ? isNew(x) : show === "now" ? isNow(x) : true));
       $("result").textContent = cur.name + ": " + rows.length + (rows.length === 1 ? " stock" : " stocks");
-      $("rule").textContent = "Scan: " + cur.rule;
+      $("rule").textContent = "Scan: " + cur.rule + (WEEK.has(cur.id) && W.weekFrom ? " · keeps only stocks in the scan since " + date(W.weekFrom) + " (last 1 week)" : "");
       $("copy").disabled = $("save").disabled = !rows.length;
       tb.set(rows);
     }

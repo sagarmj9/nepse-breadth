@@ -1,5 +1,7 @@
 // Running watchlists, one per scan, for the Lists page (lists.html).
 // Rule (Sagar, 21 Dec 2026): add each market day's scan stocks, never remove any.
+// Except (Sagar, 27 Dec 2026): RS and MACD Buy lists keep only stocks seen in the scan in the last 1 week
+// (5 market days); a stock is dropped once its last day in the scan is older than that.
 // Reads the SCANS array in scan.html, so a new or renamed scan is picked up on its own.
 // Usage: node scripts/watchlists.js   (after update.py; writes data/watchlists.json)
 "use strict";
@@ -8,7 +10,9 @@ const ROOT = path.join(__dirname, "..");
 const read = (f) => fs.readFileSync(path.join(ROOT, f), "utf8");
 const OUT = path.join(ROOT, "data/watchlists.json");
 
-const START = "2026-11-25"; // the lists begin with the 20 market days up to 22 Dec 2026
+const START = "2026-11-25";
+const WEEK_ONLY = new Set(["rs80", "rsm", "rsl", "mb0"]); // RS 80+, RS 20MA, RS Line, MACD Buy
+const WEEK_DAYS = 5; // market days // the lists begin with the 20 market days up to 22 Dec 2026
 const SKIP = new Set(["n52", "ms"]); // dropped by Sagar: within 5% of 52-week high; MACD sell is not a buy list
 const NAMES = { h1m: "1M High", h3m: "3M High", h6m: "6M High", h52: "52W High", u20: "Up 20% in 1M", u30: "Up 30% in 3M", u100: "Up 100% in 1Y",
   rs80: "RS 80+", rsm: "RS 20MA", rsl: "RS Line", ipo: "IPO 6M", rbull: "Raging Bulls", mb0: "MACD Buy" };
@@ -40,6 +44,11 @@ for (const day of days) {
     }
   }
 }
+// RS and MACD Buy: keep a stock only if it passed the scan on one of the last WEEK_DAYS market days
+const cutoff = days.slice(-WEEK_DAYS)[0];
+for (const list of lists.filter((l) => WEEK_ONLY.has(l.id))) {
+  for (const [sym, [, last]] of Object.entries(list.stocks)) if (last < cutoff) delete list.stocks[sym];
+}
 lists.forEach((l) => { delete l.isNew; });
-fs.writeFileSync(OUT, JSON.stringify({ date: latest.date, from: START, lists }));
+fs.writeFileSync(OUT, JSON.stringify({ date: latest.date, from: START, weekFrom: cutoff, lists }));
 console.log(`watchlists.json: ${latest.date}, ` + lists.map((l) => `${l.name} ${Object.keys(l.stocks).length}`).join(", "));
