@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Brokers · by Sagar</title>
+<link rel="stylesheet" href="styles/common.css">
+<style>
+.chips { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin: 0 0 12px; }
+.sides { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-top: 12px; } @media (max-width: 480px) { .sides { grid-template-columns: 1fr; } }
+.sides h4 { margin: 0 0 6px; font-size: 13px; } .sides table { font-size: 13px; } .sides th, .sides td { position: static !important; background: none !important; padding: 5px 4px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <section class="card">
+    <h2>Which brokers are buying</h2>
+    <p class="sub">From NEPSE's floorsheet, the list of every trade. When a few brokers take most of the shares while many sell, someone may be collecting. One broker has many clients, so this is a hint and not proof. Always check the chart first.</p>
+    <div class="chips" id="win"></div>
+    <div class="tiles" id="tiles"></div>
+    <div class="filters" id="filters"></div>
+  </section>
+  <div class="split">
+    <section class="card"><p class="result" id="result"></p><div class="table-wrap" id="table"></div><div class="actions"><button class="btn" id="copy" type="button">Copy symbols</button></div></section>
+    <section class="card detail" id="detail"></section>
+  </div>
+  <section class="card">
+    <h2>All brokers</h2>
+    <p class="sub">Total bought and sold in company shares by each broker number, in the days chosen above.</p>
+    <div class="table-wrap" id="all" style="max-height:480px"></div>
+  </section>
+</div>
+<script src="vendor/lightweight-charts.standalone.production.js"></script>
+<script src="styles/common.js"></script>
+<script>
+(function () {
+  const { $, el, num, pct } = SP;
+  SP.header("Brokers", "brokers.html");
+  Promise.all([SP.load("brokers.json"), SP.load("styles.json")]).then(([B, J]) => {
+    const n = B.days.length;
+    $("updated").textContent = "Market day: " + SP.date(B.date) + " · " + (n === 1 ? "1 day" : n + " days") + " collected";
+    let w = "1", view = "col", cur = null;
+    const rows = () => J.stocks.filter((x) => B.stocks[x.s] && B.stocks[x.s][w]).map((x) => { const b = B.stocks[x.s][w]; return { ...x, b, d5: +(b.b5 - b.s5).toFixed(1), top: b.buy[0] ? (100 * b.buy[0][1]) / b.v : 0, topS: b.sell[0] ? (-100 * b.sell[0][1]) / b.v : 0 }; });
+    let S = rows();
+    const V = {
+      col: ["Few buyers, many sellers", "5 biggest buyers took 15%+ more of the volume than the 5 biggest sellers gave", (x) => x.d5 >= 15, "d5", -1],
+      give: ["Few sellers, many buyers", "the opposite: possible selling out", (x) => x.d5 <= -15, "d5", 1],
+      one: ["One big buyer", "one broker's net buying is 25%+ of all volume", (x) => x.top >= 25, "top", -1],
+      oneS: ["One big seller", "one broker's net selling is 25%+ of all volume", (x) => x.topS >= 25, "topS", -1],
+      every: ["Every stock", "", () => true, "to50", -1],
+    };
+    const pass = SP.filters($("filters"), J.stocks, () => draw());
+    const p0 = (v) => v.toFixed(0) + "%";
+    const tb = SP.table($("table"), [...SP.stockCols,
+      { k: "d5", t: "Difference", tip: "Top 5 buyers minus top 5 sellers, in % of the volume", cell: (x) => SP.pctEl(x.d5, 0) }, { k: "b5", t: "Top 5 bought", tip: "Net shares of the 5 biggest buying brokers, % of the volume", get: (x) => x.b.b5, cell: (x) => p0(x.b.b5) }, { k: "s5", t: "Top 5 sold", tip: "Net shares of the 5 biggest selling brokers, % of the volume", get: (x) => x.b.s5, cell: (x) => p0(x.b.s5) },
+      { k: "top", t: "Biggest buyer", cell: (x) => (x.b.buy[0] ? "No. " + x.b.buy[0][0] + ", " + p0(x.top) : "–") }, { k: "topS", t: "Biggest seller", cell: (x) => (x.b.sell[0] ? "No. " + x.b.sell[0][0] + ", " + p0(x.topS) : "–") },
+      { k: "rs", t: "RS" }, { k: "to50", t: "Avg turnover", cell: (x) => SP.rs(x.to50) }, SP.secCol],
+      { sort: ["d5", -1], pick: show, none: () => $("detail").replaceChildren(el("p", { class: "empty" }, "Pick a stock to see its brokers.")) });
+    const short = (b) => (B.names[b] || "").replace(/\s*(Pvt\.?|Private|Public|Limited|Ltd\.?|Company|Co\.|\(P\)|P\.)(?=\s|$|\.)\.?/gi, "").replace(/\s+/g, " ").trim().slice(0, 24);
+    const side = (t, L, k) => el("div", {}, el("h4", { class: k }, t), el("table", {}, el("thead", {}, el("tr", {}, el("th", { class: "l" }, "Broker"), el("th", {}, "Net shares"), el("th", {}, "Avg price"))), el("tbody", {}, L.map((r) => el("tr", {}, el("td", { class: "l", title: B.names[r[0]] || "" }, r[0] + (B.names[r[0]] ? ", " + short(r[0]) : "")), el("td", {}, num(Math.abs(r[1]), 0)), el("td", {}, num(r[2] / r[1] > 0 ? r[2] / r[1] : null, 1)))))));
+    function show(x) {
+      cur = x.s;
+      SP.detail($("detail"), x, { mas: [[20, "#FF9800"], [50, "#4CAF50"], [200, "#9C27B0"]], bars: 120 },
+        el("div", { class: "sides" }, side("Biggest net buyers", x.b.buy, "up"), side("Biggest net sellers", x.b.sell, "down")), el("p", { class: "muted", style: "font-size:13px;margin:8px 0 0" }, num(x.b.v, 0) + " shares traded in " + (w === "1" ? "1 day" : w + " days") + ". Average price is net rupees divided by net shares."));
+    }
+    const at = SP.table($("all"), [{ k: "s", t: "Broker", get: (x) => +x.s, cell: (x) => el("span", { class: "sym" }, "No. " + x.s) }, { k: "nm", t: "Name", l: 1, get: (x) => B.names[x.s] || null }, { k: "b", t: "Bought", cell: (x) => "Rs " + SP.rs(x.b) }, { k: "l", t: "Sold", cell: (x) => "Rs " + SP.rs(x.l) }, { k: "n", t: "Net", cell: (x) => el("span", { class: SP.sign(x.n) }, (x.n < 0 ? "−" : "+") + "Rs " + SP.rs(Math.abs(x.n))) }, { k: "sh", t: "Share of all trading", cell: (x) => x.sh.toFixed(1) + "%" }], { sort: ["sh", -1] });
+    function draw() {
+      $("win").replaceChildren(...["1", "5", "20"].map((k) => el("button", { type: "button", class: "chip", disabled: n < +k, style: n < +k ? "opacity:.45;pointer-events:none" : null, "aria-pressed": String(k === w), onclick: () => { w = k; S = rows(); draw(); const x = tb.rows().find((q) => q.s === cur) || tb.rows()[0]; if (x) tb.pick(x); } }, k === "1" ? "Last day" : "Last " + k + " days")), n < 20 ? el("span", { class: "muted", style: "font-size:13px" }, "NEPSE gives only the latest day, so the longer views open as days are collected.") : "");
+      const A = S.filter(pass), [t, , f] = V[view];
+      $("tiles").replaceChildren(...Object.entries(V).map(([k, [a, note, g]]) => el("button", { type: "button", class: "tile", "aria-pressed": String(k === view), onclick: () => { view = k; tb.sort(V[k][3], V[k][4]); draw(); } }, el("div", { class: "value" }, String(A.filter(g).length)), el("div", { class: "label" }, a), el("div", { class: "note" }, note))));
+      const L = A.filter(f); $("result").textContent = L.length + (L.length === 1 ? " stock: " : " stocks: ") + t; $("copy").disabled = !L.length; tb.set(L);
+      const br = B.brokers[w], tot = Object.values(br).reduce((a, v) => a + v[0] + v[1], 0); at.set(Object.entries(br).map(([s, [b, l]]) => ({ s, b, l, n: b - l, sh: (100 * (b + l)) / tot })));
+    }
+    $("copy").addEventListener("click", () => SP.copy(tb.rows()));
+    draw();
+  });
+})();
+</script>
+</body>
+</html>

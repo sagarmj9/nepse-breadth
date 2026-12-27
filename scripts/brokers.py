@@ -17,6 +17,7 @@ DAYS_DIR = os.path.join(DATA, "brokers")
 KEEP = 60
 WINDOWS = (1, 5, 20)
 TOP = 5
+NAMES = {}      # broker number -> name, filled while reading the trades
 
 
 def write_json(path, obj):
@@ -45,6 +46,10 @@ def fetch():
     first = page(0)
     if not first or not first.get("content"):
         return {}, 0
+    day = first["content"][0]["businessDate"][:10]
+    if os.path.exists(os.path.join(DAYS_DIR, day + ".json")):
+        print(f"{day} is already saved.")
+        return {}, 0
     trades, pages = {}, first["totalPages"]
     print(f"{first.get('totalElements')} trades on {pages} pages; sample {first['content'][0]}", flush=True)
     for k in range(pages):
@@ -52,6 +57,8 @@ def fetch():
         if p is None:
             raise SystemExit(f"page {k} of {pages} failed, nothing saved")
         for t in p["content"]:
+            for side in ("buyer", "seller"):
+                NAMES[str(t[side + "MemberId"])] = (t.get(side + "BrokerName") or "").strip()
             trades[t["contractId"]] = (t["stockSymbol"], str(t["buyerMemberId"]), str(t["sellerMemberId"]),
                                        float(t["contractQuantity"]), float(t["contractAmount"]), t["businessDate"][:10])
     return trades, first.get("totalElements") or 0
@@ -69,7 +76,7 @@ def day_file(trades, universe):
             net[sym][b][0] += k * q
             net[sym][b][1] += k * amt
             brokers[b][0 if k > 0 else 1] += amt
-    return {"date": day, "q": {s: round(v) for s, v in total.items()},
+    return {"date": day, "names": {b: NAMES.get(b, "") for b in brokers}, "q": {s: round(v) for s, v in total.items()},
             "net": {s: {b: [round(x[0]), round(x[1])] for b, x in by.items() if round(x[0])} for s, by in net.items()},
             "brokers": {b: [round(x[0]), round(x[1])] for b, x in brokers.items()}}
 
@@ -82,7 +89,9 @@ def summary():
     for f in files[-max(WINDOWS):]:
         with open(os.path.join(DAYS_DIR, f), encoding="utf-8") as h:
             days.append(json.load(h))
-    out = {"date": days[-1]["date"], "days": [d["date"] for d in days], "stocks": {}, "brokers": {}}
+    out = {"date": days[-1]["date"], "days": [d["date"] for d in days], "names": {}, "stocks": {}, "brokers": {}}
+    for d in days:
+        out["names"].update({b: n for b, n in d.get("names", {}).items() if n})
     for w in WINDOWS:
         use = days[-w:]
         if len(use) < w:
@@ -119,7 +128,7 @@ def main():
         trades, expected = fetch()
         print(f"{len(trades)} of {expected} trades in {time.time() - t0:.0f}s")
         if not trades:
-            print("No floorsheet available now.")
+            print("Nothing new to save.")
             return
         if len(trades) < 0.98 * expected:
             raise SystemExit("Too many trades missing, nothing saved")
