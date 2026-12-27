@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Calculators · by Sagar</title>
+<link rel="stylesheet" href="styles/common.css">
+<style>
+.grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 330px), 1fr)); gap: 16px; margin-top: 16px; align-items: start; } .grid section.card { margin: 0; }
+.f { display: grid; grid-template-columns: 1fr 130px; gap: 7px 12px; align-items: center; font-size: 14px; margin: 10px 0; } .f input { width: 100%; }
+.lot { display: grid; grid-template-columns: 1fr 1fr 32px; gap: 7px; margin-bottom: 7px; } .lot input { width: 100%; } .lot .btn { padding: 6px 0; }
+.out { border-top: 1px solid var(--border); padding-top: 10px; font-size: 14px; } .out .big { font: 700 26px/1.2 var(--serif); color: var(--hl); font-variant-numeric: tabular-nums; } .out table { margin-top: 4px; } .out th, .out td { background: none; position: static; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <p class="sub" style="margin-top:16px">Position size is on the <a href="./#sizer" style="color:var(--blue)">Breadth page</a>. Buy and sell charges, tax and break-even are on the <a href="journal.html" style="color:var(--blue)">Journal page</a>.</p>
+  <div class="grid" id="grid"></div>
+</div>
+<script src="styles/common.js"></script>
+<script>
+(function () {
+  const { $, el, num, pct } = SP;
+  SP.header("Calculators", "tools.html"); $("updated").textContent = "Results change as you type.";
+  // fields: [key, label, starting value]; calc(values) -> nodes, or null while something is missing
+  function card(title, note, fields, calc, extra) {
+    const v = {}, inp = {}, out = el("div", { class: "out", "aria-live": "polite" });
+    const run = () => { for (const k in inp) v[k] = inp[k].value === "" ? NaN : +inp[k].value; out.replaceChildren(...[calc(v) || el("span", { class: "muted" }, "Fill in the numbers above.")].flat()); };
+    const f = el("div", { class: "f" }, fields.flatMap(([k, t, d]) => { inp[k] = el("input", { type: "number", step: "any", min: "0", value: d, oninput: run, "aria-label": t }); return [el("span", {}, t), inp[k]]; }));
+    $("grid").append(el("section", { class: "card" }, el("h2", {}, title), el("p", { class: "sub", style: "margin:0" }, note), extra ? extra(inp, run) : "", f, out)); run();
+  }
+  const big = (t) => el("div", { class: "big" }, t), line = (t) => el("div", {}, t), good = (...a) => a.every((x) => isFinite(x) && x > 0);
+  const tab = (rows) => el("table", {}, el("tbody", {}, rows.map((r) => el("tr", {}, r.map((c, i) => el("td", { class: i ? null : "l" }, c))))));
+
+  // average buy price
+  const lots = el("div"), avg = el("div", { class: "out", "aria-live": "polite" });
+  const sum = () => { let q = 0, c = 0; lots.querySelectorAll(".lot").forEach((l) => { const [a, b] = [...l.querySelectorAll("input")].map((i) => +i.value); if (a > 0 && b > 0) { q += a; c += a * b; } });
+    avg.replaceChildren(...(q ? [big("Rs " + num(c / q, 2)), line(num(q, 0) + " shares, Rs " + num(c, 0) + " in total, before charges")] : [el("span", { class: "muted" }, "Fill in shares and price.")])); };
+  const lot = (q, p) => { const l = el("div", { class: "lot" }, el("input", { type: "number", min: "0", value: q, placeholder: "Shares", "aria-label": "Shares", oninput: sum }), el("input", { type: "number", min: "0", step: "any", value: p, placeholder: "Price", "aria-label": "Price", oninput: sum }), el("button", { class: "btn", type: "button", "aria-label": "Remove this buy", onclick: () => { l.remove(); sum(); } }, "×")); lots.append(l); };
+  lot(100, 500); lot(100, 460); sum();
+  $("grid").append(el("section", { class: "card" }, el("h2", {}, "Average buy price"), el("p", { class: "sub" }, "One line for each buy: shares and price."), lots, el("div", { class: "actions", style: "margin:0 0 12px" }, el("button", { class: "btn", type: "button", onclick: () => { lot("", ""); lots.lastChild.querySelector("input").focus(); } }, "+ Add a buy")), avg));
+
+  card("Price after bonus and right", "What NEPSE sets the price to on book closure day.", [["p", "Price before", 600], ["b", "Bonus %", 10], ["r", "Right % (1:1 = 100)", 0], ["i", "Right issue price", 100]], ({ p, b, r, i }) => {
+    if (!good(p) || !(b >= 0) || !(r >= 0) || (r > 0 && !(i >= 0))) return null; const a = (p + (r / 100) * (r ? i : 0)) / (1 + b / 100 + r / 100);
+    return [big("Rs " + num(a, 2)), line("The price looks " + num((1 - a / p) * 100, 1) + "% lower, but you hold more shares."), line("100 shares become " + num(100 + b + r, 0) + ". Your stop must be lowered by the same percent.")]; });
+
+  card("Risk and reward", "Is the trade worth it?", [["e", "Buy price", 500], ["s", "Stop", 470], ["t", "Target", 590]], ({ e, s, t }) => {
+    if (!good(e, s, t)) return null; if (s >= e) return el("span", { class: "down" }, "The stop must be below the buy price."); if (t <= e) return el("span", { class: "down" }, "The target must be above the buy price.");
+    const R = (t - e) / (e - s); return [big(num(R, 1) + " R"), line("Risk " + num((1 - s / e) * 100, 1) + "%, reward " + num((t / e - 1) * 100, 1) + "%."), line("You need to win " + num(100 / (1 + R), 0) + "% of such trades to break even, before charges.")]; });
+
+  card("Recover a loss", "Why small stops matter.", [["l", "Loss %", 20]], ({ l }) => (good(l) && l < 100 ? [big("+" + num((1 / (1 - l / 100) - 1) * 100, 1) + "%"), line("is the gain you need to get back to where you started.")] : null));
+
+  let stocks = null; SP.load("styles.json").then((J) => { stocks = J.stocks; $("syms").append(...stocks.map((x) => el("option", { value: x.s }, x.n))); });
+  document.body.append(el("datalist", { id: "syms" }));
+  const pick = (fill, note) => (inp, run) => el("div", { class: "f", style: "margin-bottom:0" }, el("span", {}, note), el("input", { list: "syms", placeholder: "Symbol", "aria-label": "Fill from a stock", autocomplete: "off", oninput: (e) => { const x = stocks && stocks.find((q) => q.s === e.target.value.trim().toUpperCase()); if (x) { fill(x, inp); run(); } } }));
+  card("Pivot levels", "Support and resistance for the next day, from one day's high, low and close.", [["h", "High", 362], ["l", "Low", 350], ["c", "Close", 362]], ({ h, l, c }) => {
+    if (!good(h, l, c) || h < l) return null; const p = (h + l + c) / 3, d = h - l;
+    return tab([["Resistance 3", num(h + 2 * (p - l))], ["Resistance 2", num(p + d)], ["Resistance 1", num(2 * p - l)], [el("b", {}, "Pivot"), el("b", {}, num(p))], ["Support 1", num(2 * p - h)], ["Support 2", num(p - d)], ["Support 3", num(l - 2 * (h - p))]]); },
+    pick((x, i) => { i.h.value = x.ohl[1]; i.l.value = x.ohl[2]; i.c.value = x.c; }, "Fill from the last day of"));
+
+  card("Fibonacci levels", "Pullback levels after a rise from a low to a high.", [["l", "Low", 260], ["h", "High", 372]], ({ l, h }) => (good(l, h) && h > l ? tab([[0.236, 0.382, 0.5, 0.618, 0.786].map((f) => f)].flat().map((f) => [num(f * 100, 1) + "% pullback", num(h - (h - l) * f)]).concat([1.272, 1.618].map((f) => [num(f * 100, 1) + "% extension", num(l + (h - l) * f)]))) : null),
+    pick((x, i) => { i.h.value = (x.c / (1 + x.fh / 100)).toFixed(1); i.l.value = (x.c / (1 + x.fl / 100)).toFixed(1); }, "Fill with the 52-week range of"));
+
+  card("Yearly growth", "The steady yearly gain between two amounts.", [["a", "Start amount", 100000], ["b", "End amount", 180000], ["y", "Years", 3]], ({ a, b, y }) => (good(a, b, y) ? [big(pct((Math.pow(b / a, 1 / y) - 1) * 100)), line("a year. Total change " + pct((b / a - 1) * 100) + ".")] : null));
+})();
+</script>
+</body>
+</html>
