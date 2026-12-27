@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Minervini · by Sagar</title>
+<link rel="stylesheet" href="styles/common.css">
+</head>
+<body>
+<div class="wrap">
+  <section class="card">
+    <h2>Minervini style on NEPSE</h2>
+    <p class="sub">Price and volume rules from Mark Minervini's two books. This page uses no EPS or sales data. It is separate from your Manas scans. Tap a box to see its stocks.</p>
+    <div class="tiles" id="tiles"></div>
+    <div class="filters" id="filters"></div>
+  </section>
+  <div class="split">
+    <section class="card"><p class="result" id="result"></p><div class="table-wrap" id="table"></div><div class="actions"><button class="btn" id="copy" type="button">Copy symbols</button></div></section>
+    <section class="card detail" id="detail"></section>
+  </div>
+  <section class="card">
+    <h2>The rules used here</h2>
+    <ol class="rules" id="rules"></ol>
+    <p class="sub" style="margin-top:14px">The books leave some numbers to the eye. The site had to pick these: base up to 26 weeks, each pullback at most 0.75 times the one before, the last one 10% or less, volume below its 50-day average. Always check the chart yourself.</p>
+  </section>
+</div>
+<script src="vendor/lightweight-charts.standalone.production.js"></script>
+<script src="styles/common.js"></script>
+<script>
+(function () {
+  const { $, el, num, pct } = SP;
+  SP.header("Minervini", "minervini.html");
+  const T = ["Price above 150 and 200-day average", "150-day above 200-day average", "200-day average rising for a month", "50-day above 150 and 200-day", "Price above 50-day average", "30%+ above 52-week low", "Within 25% of 52-week high", "RS rating 70 or more"];
+  $("rules").append(...["Trend Template: a stock should pass all 8 checks before you look at its chart pattern. The 8 checks are listed beside each chart.",
+    "VCP: pullbacks inside the base get smaller, for example 20%, then 10%, then 5%, while volume dries up.",
+    "Flat base: at least 4 weeks sideways and no more than 15% deep.",
+    "Power play: the price doubled within 8 weeks, then rested 2 to 6 weeks without falling more than 25%.",
+    "Pivot: the high of the last small pullback. The buy point is when the price goes above it, with volume clearly above average.",
+    "Do not chase. More than 5% above the pivot is shown as Extended.",
+    "Stop: just under the low of the last pullback, and never more than 10% below your buy price.",
+    "The stop shown is from the chart. If the risk column is more than 10%, the setup is too loose."].map((t) => el("li", {}, t)));
+  SP.load("styles.json").then((J) => {
+    $("updated").textContent = "Market day: " + SP.date(J.date) + " · " + J.stocks.length + " stocks checked";
+    const S = J.stocks.map((x) => ({ ...x, n8: x.tt ? x.tt.reduce((a, b) => a + b, 0) : null, risk: x.mb && x.mb.stop ? (1 - x.mb.stop / Math.max(x.mb.pivot, x.mb.state === "zone" ? x.c : 0)) * 100 : null }));
+    const VIEWS = {
+      ready: ["Setups ready", "7 or 8 checks, near the pivot or in the buy zone", (x) => x.n8 >= 7 && x.mb && ["near", "zone"].includes(x.mb.state)],
+      all8: ["All 8 checks", "full Trend Template", (x) => x.n8 === 8],
+      seven: ["7 checks", "one check missing", (x) => x.n8 === 7],
+      base: ["Building a base", "7 or 8 checks, more than 5% under the pivot", (x) => x.n8 >= 7 && x.mb && x.mb.state === "base"],
+      out: ["Recent breakouts", "last 15 market days, any trend", (x) => x.mb && x.mb.date],
+      every: ["Every stock", "with its score", () => true],
+    };
+    let view = "ready";
+    const pass = SP.filters($("filters"), S, () => draw());
+    const cols = [...SP.stockCols,
+      { k: "n8", t: "Checks", tip: "Trend Template checks passed, out of 8", cell: (x) => (x.tt ? el("span", {}, el("span", { class: "dots", "aria-hidden": "true" }, x.tt.map((k) => el("i", { class: k ? "on" : "" }))), x.n8 + "/8") : el("span", { class: "muted", title: "Listed for less than about 11 months" }, "too new")) },
+      { k: "rs", t: "RS", tip: "RS rating 1 to 99, against all NEPSE stocks" },
+      { k: "type", t: "Base", l: 1, get: (x) => (x.mb ? x.mb.type : null) },
+      { k: "state", t: "Status", l: 1, get: (x) => (x.mb ? x.mb.state : null), cell: (x) => SP.stateTag(x.mb) },
+      { k: "pivot", t: "Pivot", get: (x) => (x.mb ? x.mb.pivot : null), cell: (x) => num(x.mb && x.mb.pivot) },
+      { k: "dist", t: "From pivot", get: (x) => (x.mb ? x.mb.dist : null), cell: (x) => pct(x.mb && x.mb.dist) },
+      { k: "risk", t: "Risk", tip: "From the pivot (or today's price if already above it) down to the stop", cell: (x) => (x.risk == null ? "–" : el("span", { class: x.risk > 10 ? "down" : "" }, x.risk.toFixed(1) + "%")) },
+      { k: "to50", t: "Avg turnover", cell: (x) => SP.rs(x.to50) }, SP.secCol];
+    const tb = SP.table($("table"), cols, { sort: ["rs", -1], pick: show, none: () => $("detail").replaceChildren(el("p", { class: "empty" }, "Pick a stock to see its chart and checks.")) });
+    function show(x) {
+      const b = x.mb;
+      SP.detail($("detail"), x, { mas: [[50, "#4CAF50"], [150, "#FF9800"], [200, "#9C27B0"]], lines: b ? [[b.pivot, "#1784C7", "Pivot"], [b.stop, "#F23645", "Stop"]] : [], bars: 170 },
+        b && el("p", {}, el("b", {}, b.type), " · " + b.note + (b.date ? " · broke out " + SP.date(b.date) + (b.vx ? " on " + b.vx + "× average volume" : "") : "")),
+        x.tt ? SP.checks(T.map((t, i) => [t, !!x.tt[i]])) : el("p", { class: "muted" }, "This stock is too new for the Trend Template. It needs about 11 months of prices."));
+    }
+    function draw() {
+      const L = S.filter(pass);
+      $("tiles").replaceChildren(...Object.entries(VIEWS).map(([k, [t, note, f]]) => el("button", { type: "button", class: "tile", "aria-pressed": String(k === view), onclick: () => { view = k; tb.sort(k === "every" ? "n8" : "rs", -1); draw(); } },
+        el("div", { class: "value" }, String(L.filter(f).length)), el("div", { class: "label" }, t), el("div", { class: "note" }, note))));
+      const rows = L.filter(VIEWS[view][2]);
+      $("result").textContent = rows.length + (rows.length === 1 ? " stock: " : " stocks: ") + VIEWS[view][0];
+      $("copy").disabled = !rows.length;
+      tb.set(rows);
+    }
+    $("copy").addEventListener("click", () => SP.copy(tb.rows()));
+    draw();
+  });
+})();
+</script>
+</body>
+</html>

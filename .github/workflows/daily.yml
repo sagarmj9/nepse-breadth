@@ -31,6 +31,10 @@ jobs:
       - name: Fetch prices and calculate breadth
         run: python scripts/update.py
 
+      - name: Calculate the Styles pages (Minervini, O'Neil, stages, sectors)
+        run: python scripts/styles.py
+        continue-on-error: true   # never block the daily breadth update
+
       - name: Save results
         run: |
           git config user.name "github-actions[bot]"
