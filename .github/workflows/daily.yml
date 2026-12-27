@@ -35,6 +35,10 @@ jobs:
         run: python scripts/styles.py
         continue-on-error: true   # never block the daily breadth update
 
+      - name: Screener fields (any moving average, crossings, new highs and lows)
+        run: python scripts/screen.py
+        continue-on-error: true
+
       - name: Add today's scan stocks to the running watchlists
         run: node scripts/watchlists.js
         continue-on-error: true

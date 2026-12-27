@@ -457,22 +457,31 @@ body *, body button, body input, body select { font-family: var(--tvf); }
 .dvs .tabs button[aria-pressed=true] { border-bottom-color: var(--text-primary) !important; color: var(--text-primary) !important; }
 .dvs .btn { border-radius: 6px !important; border-color: var(--border) !important; font-size: 14px !important; padding: 7px 16px !important; }
 .btn { border-radius: 6px; }
-@media (min-width: 901px) { .cw.wide { grid-template-columns: 1fr 440px 46px; } }
-.scr .wlh select { flex: 1 1 auto; }
-.scr-n { font-size: 12px; color: var(--text-muted); margin-right: auto; }
-.scr .wlh a.btn { text-decoration: none; font-size: 13px; }
-.scr-rules { padding: 6px 10px; border-bottom: 1px solid var(--border); display: flex; flex-direction: column; gap: 4px; font-size: 12px; }
-.scr-rules .r { display: flex; gap: 4px; align-items: center; }
-.scr-rules select, .scr-rules input { font: inherit; font-size: 12px; padding: 3px 4px; border: 1px solid var(--border); border-radius: 4px; background: var(--surface-1); color: var(--text-primary); min-width: 0; }
-.scr-rules .r select:first-child { flex: 1; } .scr-rules input { width: 64px; } .scr-rules .u { color: var(--text-muted); width: 30px; }
-.scr-rules .x { border: 0; background: none; color: var(--text-muted); cursor: pointer; font-size: 14px; } .scr-rules .x:hover { color: #f23645; }
-.scr-rules .acts { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 2px; } .scr-rules .acts input { flex: 1; width: auto; }
-.scr-cols, .scrr { display: grid; grid-template-columns: 14px 1fr 64px 56px 34px 44px 42px 18px; gap: 4px; padding: 4px 10px; font-size: 13px; font-variant-numeric: tabular-nums; align-items: center; }
-.scr-cols { font-size: 11px; color: var(--text-muted); border-bottom: 1px solid var(--border); } .scr-cols span { cursor: pointer; text-align: right; user-select: none; } .scr-cols span:nth-child(2) { text-align: left; } .scr-cols span.on { color: var(--text-primary); font-weight: 600; }
+@media (min-width: 901px) { .cw.wide { grid-template-columns: 1fr 460px 46px; } .cw.wide.xw { grid-template-columns: minmax(380px, 1fr) minmax(560px, 52vw) 46px; } }
+.scr-top { display: flex; align-items: center; gap: 6px; padding: 8px 10px 4px; }
+.scr-name { border: 0; background: none; color: var(--text-primary); font: inherit; font-size: 17px; font-weight: 700; cursor: pointer; padding: 2px 4px; border-radius: 4px; max-width: 60%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.scr-name:hover, .scr-ic:hover { background: var(--surface-2, rgba(128,128,128,.1)); }
+.scr-n { font-size: 12px; color: var(--text-muted); margin-right: auto; white-space: nowrap; }
+.scr-ic { border: 0; background: none; color: var(--text-primary); font-size: 15px; width: 28px; height: 28px; border-radius: 4px; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; text-decoration: none; }
+.scr-ic.on { color: #2962ff; }
+.scr-chips { padding: 4px 10px 8px; border-bottom: 1px solid var(--border); max-height: 34%; overflow: auto; }
+.scr-chips .sc-chip { font-size: 12px; } .scr-chips .sc-chip .sc-cl { padding: 5px 8px; max-width: 260px; } .scr-chips .sc-add { width: 26px; height: 26px; }
+.scr-tabs { display: flex; gap: 2px; padding: 4px 8px; border-bottom: 1px solid var(--border); overflow-x: auto; }
+.scr-tabs button { border: 0; background: none; color: var(--text-primary); font: inherit; font-size: 13px; padding: 5px 9px; border-radius: 4px; cursor: pointer; white-space: nowrap; }
+.scr-tabs button:hover { background: var(--surface-2, rgba(128,128,128,.1)); } .scr-tabs button.on { background: var(--surface-2, rgba(128,128,128,.12)); font-weight: 600; }
+.scr-tabs input { margin-left: auto; width: 90px; font: inherit; font-size: 12px; padding: 3px 6px; border: 1px solid var(--border); border-radius: 4px; background: var(--surface-1); color: var(--text-primary); }
+.scr-cols, .scrr { display: grid; gap: 4px; padding: 4px 10px; font-size: 13px; font-variant-numeric: tabular-nums; align-items: center; }
+.scr-cols { font-size: 11px; color: var(--text-muted); border-bottom: 1px solid var(--border); } .scr-cols span { cursor: pointer; text-align: right; user-select: none; white-space: nowrap; overflow: hidden; } .scr-cols span:nth-child(2) { text-align: left; } .scr-cols span.on { color: var(--text-primary); font-weight: 600; }
 #scr-list { overflow: auto; flex: 1; outline: none; } .scrr { cursor: pointer; } .scrr > span { text-align: right; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .scrr > span:nth-child(2) { text-align: left; font-weight: 600; }
 .scrr:hover { background: var(--surface-2, rgba(128,128,128,.08)); } .scrr.cur { background: rgba(41,98,255,.12); } .scrr .up { color: #089981; } .scrr .dn { color: #f23645; }
 .scrr .add { color: var(--text-muted); text-align: center !important; } .scrr .add:hover { color: #2962ff; } .scrr .add.in { color: #2962ff; }
 .scrr .fl { width: 10px; height: 10px; border-radius: 2px; } .scr-empty { padding: 16px 10px; color: var(--text-muted); font-size: 13px; }
+.scr-menu { position: fixed; z-index: 90; width: 260px; max-height: min(520px, 80vh); overflow: auto; background: var(--surface-1); color: var(--text-primary); border: 1px solid var(--border); border-radius: 8px; box-shadow: 0 6px 24px rgba(0,0,0,.18); padding: 6px; font-size: 13px; }
+.scr-menu .k { font-size: 11px; text-transform: uppercase; letter-spacing: .04em; color: var(--text-muted); padding: 8px 8px 4px; }
+.scr-menu button { display: block; width: 100%; text-align: left; border: 0; background: none; color: inherit; font: inherit; padding: 6px 8px; border-radius: 4px; cursor: pointer; }
+.scr-menu button:hover { background: var(--surface-2, rgba(128,128,128,.1)); } .scr-menu button.on { color: #2962ff; font-weight: 600; }
+.scr-menu .row { display: flex; gap: 4px; padding: 4px 4px 6px; } .scr-menu input { flex: 1; min-width: 0; font: inherit; font-size: 13px; padding: 4px 6px; border: 1px solid var(--border); border-radius: 4px; background: var(--surface-1); color: inherit; }
+.scr-menu .row button { width: auto; background: #2962ff; color: #fff; padding: 4px 10px; } .scr-menu hr { border: 0; border-top: 1px solid var(--border); margin: 4px 0; }
 /* watchlist with the stock details stacked below it, like TradingView */
 #wl-panel #wl-list { flex: 1 1 auto; min-height: 80px; overflow: auto; }
 #wl-panel .wldet { flex: none; border-top: 4px solid var(--bg); max-height: 46%; overflow: auto; }
@@ -630,14 +639,14 @@ input[type="checkbox"], input[type="radio"] { accent-color: var(--text-primary);
       <div id="sec-list" style="overflow:auto;flex:1"></div>
     </aside>
     <aside class="wl scr" id="scr-panel" aria-label="Stock screener" hidden>
-      <div class="wlh">
-        <select id="scr-sel" aria-label="Choose a screen"></select>
+      <div class="scr-top">
+        <button type="button" class="scr-name" id="scr-name" title="Screens: pick, save, rename, copy">Screen ▾</button>
         <span class="scr-n" id="scr-n"></span>
-        <button class="btn" id="scr-edit" type="button" title="Show or hide the rules of this screen">Rules</button>
-        <button class="btn" id="scr-wl" type="button" title="Save these stocks as a watchlist">To watchlist</button>
-        <a class="btn" href="screener.html" title="Open the full Screener page" target="_blank" rel="noopener">Full page ↗</a>
+        <button type="button" class="scr-ic" id="scr-wide" title="Wider table">⇔</button>
+        <a class="scr-ic" href="screener.html" title="Open the full Screener page" target="_blank" rel="noopener">↗</a>
       </div>
-      <div class="scr-rules" id="scr-rules" hidden></div>
+      <div class="scr-chips" id="scr-chips"></div>
+      <div class="scr-tabs" id="scr-tabs"></div>
       <div class="scr-cols" id="scr-cols"></div>
       <div id="scr-list" tabindex="0" aria-label="Screener results (use ↑ ↓ to move)"></div>
     </aside>
@@ -2316,7 +2325,7 @@ input[type="checkbox"], input[type="radio"] { accent-color: var(--text-primary);
   function showPanel() {
     sbBtns.forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.panel === panel)));
     $("wl-panel").hidden = panel !== "wl"; $("sec-panel").hidden = panel !== "sec"; $("det-panel").hidden = panel !== "det"; $("obj-panel").hidden = panel !== "obj"; if (panel === "obj") renderObj();
-    $("scr-panel").hidden = panel !== "scr"; document.querySelector(".cw").classList.toggle("wide", panel === "scr"); if (panel === "scr") window.__scrOpen && window.__scrOpen();
+    $("scr-panel").hidden = panel !== "scr"; document.querySelector(".cw").classList.toggle("wide", panel === "scr"); if (panel !== "scr") document.querySelector(".cw").classList.remove("xw"); if (panel === "scr") window.__scrOpen && window.__scrOpen();
     document.querySelector(".cw").classList.toggle("nopanel", !panel);
     if (panel === "sec" && STOCKS.length) renderSec();
   }
@@ -2331,73 +2340,86 @@ input[type="checkbox"], input[type="radio"] { accent-color: var(--text-primary);
   $("wl-ok").addEventListener("click", newList); $("wl-name").addEventListener("keydown", (e) => { if (e.key === "Enter") newList(); e.stopPropagation(); });
 
 
-  // ---------- Screener panel (like TradingView's screener beside the chart). Rules shared with screener.html via styles/screens.js
+  // ---------- Screener panel (like TradingView's screener beside the chart). Filters, data and saved screens shared with screener.html via styles/screens.js
   (function () {
-    const { F, READY, STYLE, MANAS } = SCR;
-    let ALLX = null, sel = LS("scrSel", "m:New 1-month high"), R = null, sort = LS("scrSort", { k: "rs", d: -1 }), rows = [];
-    const COLS = [["", null], ["Symbol", "s"], ["Last", "c"], ["Chg%", "chg"], ["RS", "rs"], ["ADR", "adr"], ["RVol", "vx"], ["", null]];
-    const load = () => ALLX ? Promise.resolve(ALLX) : fetch("data/styles.json", { cache: "no-cache" }).then((r) => r.json()).then((j) => {
-      ALLX = j.stocks.map((x) => Object.assign({}, STK[x.s] || {}, x)); $("scr-n").dataset.d = j.date; return ALLX; });
-    const rulesOf = (id) => { const [t, n] = [id.slice(0, 1), id.slice(2)]; if (t === "r") return READY[n]; if (t === "o") return STYLE[n]; if (t === "u") return SCR.read()[n]; return null; };
-    function fillSel() {
-      const S = $("scr-sel"), my = SCR.read(), og = (label, items) => `<optgroup label="${label}">${items.join("")}</optgroup>`, op = (v, t) => `<option value="${v.replace(/"/g, "&quot;")}">${t}</option>`;
-      S.innerHTML = og("Manas scans", MANAS.map(([n]) => op("m:" + n, n))) + og("Ready screens", Object.keys(READY).map((n) => op("r:" + n, n))) + og("Other styles", Object.keys(STYLE).map((n) => op("o:" + n, n)))
-        + (Object.keys(my).length ? og("My screens", Object.keys(my).map((n) => op("u:" + n, n))) : "") + op("c:", "Custom (my own rules)");
-      if (![...S.options].some((o) => o.value === sel)) sel = "m:New 1-month high"; S.value = sel;
+    let ROWS = null, DATE = "", S0 = LS("scr2", null) || { id: "m:New 1-month high", tab: "ov", sort: { k: "rs", d: -1 }, wide: false };
+    let R = S0.R || SCR.rulesOf(S0.id) || [], rows = [], q = "", ui = null;
+    const save = () => SS("scr2", Object.assign(S0, { R }));
+    const P = (v, d) => (v == null ? "–" : (v > 0 ? "+" : "") + v.toFixed(d == null ? 2 : d) + "%"), N = (v, d) => (v == null ? "–" : (+v).toFixed(d == null ? 2 : d));
+    const K = (v) => (v == null ? "–" : v >= 1e7 ? (v / 1e7).toFixed(2) + " Cr" : v >= 1e5 ? (v / 1e5).toFixed(1) + " L" : v >= 1e3 ? (v / 1e3).toFixed(1) + " K" : String(Math.round(v)));
+    const cls = (v) => (v > 0 ? "up" : v < 0 ? "dn" : "");
+    const mad = (n) => (x) => (x.ma ? x.ma[n] : null);
+    // column sets, like TradingView's table tabs: [title, sort value, cell, coloured?]
+    const TABS = {
+      ov: ["Overview", [["Price", (x) => x.c, (v) => N(v)], ["Chg%", (x) => x.chg, (v) => P(v), 1], ["Vol", (x) => (x.z ? x.z.v : x.vol), K], ["Rel vol", (x) => x.vx, (v) => N(v) + "×"], ["Turnover", (x) => x.to, K], ["RS", (x) => x.rs, (v) => (v == null ? "–" : v)], ["Sector", (x) => x.sec || "", (v) => v, 0, 1]]],
+      pf: ["Performance", [["1W", (x) => x.ret && x.ret["5"], P, 1], ["1M", (x) => x.ret && x.ret["20"], P, 1], ["3M", (x) => x.ret && x.ret["60"], P, 1], ["6M", (x) => x.ret && x.ret["125"], P, 1], ["YTD", (x) => x.z && x.z.pytd, P, 1], ["1Y", (x) => x.ret && x.ret["250"], P, 1]]],
+      tr: ["Trend", [["Price", (x) => x.c, (v) => N(v)], ["vs 20MA", mad("20"), P, 1], ["vs 50MA", mad("50"), P, 1], ["vs 200MA", mad("200"), P, 1], ["Stage", (x) => (x.st ? x.st.s : null), (v) => (v == null ? "–" : v)], ["RS", (x) => x.rs, (v) => (v == null ? "–" : v)], ["Minervini", (x) => (x.tt ? x.tt.reduce((a, b) => a + b, 0) : null), (v) => (v == null ? "–" : v + "/8")]]],
+      vo: ["Volatility", [["ADR", (x) => x.adr, (v) => N(v, 1) + "%"], ["ATR", (x) => x.z && x.z.atr, (v) => N(v, 1) + "%"], ["Range", (x) => x.z && x.z.rng, (v) => N(v, 1) + "%"], ["Gap", (x) => x.z && x.z.gap, P, 1], ["5D range", (x) => x.tight, (v) => N(v, 1) + "%"], ["From high", (x) => x.fh, P, 1]]],
+      vl: ["Volume", [["Vol", (x) => (x.z ? x.z.v : null), K], ["Avg 50D", (x) => x.z && x.z.va50, K], ["Rel vol", (x) => x.vx, (v) => N(v) + "×"], ["Turnover", (x) => x.to, K], ["Avg TO 50D", (x) => x.to50, K], ["U/D vol", (x) => x.ud, (v) => N(v) + "×"]]],
+    };
+    const cols = () => TABS[S0.tab][1].filter((c) => !c[4] || S0.wide);
+    const name = () => SCR.nameOf(S0.id) + (S0.id === "c:" || JSON.stringify(SCR.rulesOf(S0.id)) === JSON.stringify(R) ? "" : " *");
+    function tabs() {
+      const T = $("scr-tabs"); T.innerHTML = Object.entries(TABS).map(([k, [t]]) => `<button type="button" data-t="${k}" class="${k === S0.tab ? "on" : ""}">${t}</button>`).join("") + '<input type="search" id="scr-q" placeholder="Symbol" aria-label="Find a symbol">';
+      $("scr-q").value = q; $("scr-q").addEventListener("input", (e) => { q = e.target.value.trim().toUpperCase(); draw(); }); $("scr-q").addEventListener("keydown", (e) => e.stopPropagation());
     }
-    function pick(id) { sel = id; SS("scrSel", id); const r = rulesOf(id); R = r ? r.map((q) => [...q]) : id === "c:" ? (R || []) : null; renderRules(); draw(); }
-    function renderRules() {
-      const B = $("scr-rules");
-      if (!R) { B.innerHTML = `<div style="color:var(--text-muted)">This Manas scan uses the same test as the Scans page. Pick a ready or custom screen to change rules.</div>`; return; }
-      B.innerHTML = "";
-      R.forEach((r, i) => {
-        const d = F[r[0]]; if (!d) return; const row = B.appendChild(document.createElement("div")); row.className = "r";
-        const f = row.appendChild(document.createElement("select")); f.innerHTML = Object.entries(F).map(([k, q]) => `<option value="${k}">${q[0]}</option>`).join(""); f.value = r[0];
-        f.onchange = () => { const q = F[f.value]; R[i] = q[2] === null ? [f.value, "=", q[3][0][0]] : [f.value, q[4], q[3]]; custom(); renderRules(); draw(); };
-        if (d[2] === null) { const v = row.appendChild(document.createElement("select")); v.innerHTML = d[3].map(([a, b]) => `<option value="${a}">${b}</option>`).join(""); v.value = r[2]; v.onchange = () => { r[2] = v.value; custom(); draw(); }; }
-        else { const o = row.appendChild(document.createElement("select")); o.innerHTML = '<option value=">=">≥</option><option value="<=">≤</option>'; o.value = r[1]; o.onchange = () => { r[1] = o.value; custom(); draw(); };
-          const v = row.appendChild(document.createElement("input")); v.type = "number"; v.step = "any"; v.value = r[2]; v.oninput = () => { r[2] = v.value === "" ? "" : +v.value; custom(); draw(); }; v.addEventListener("keydown", (e) => e.stopPropagation());
-          const u = row.appendChild(document.createElement("span")); u.className = "u"; u.textContent = d[2]; }
-        const x = row.appendChild(document.createElement("button")); x.className = "x"; x.type = "button"; x.title = "Remove rule"; x.textContent = "×"; x.onclick = () => { R.splice(i, 1); custom(); renderRules(); draw(); };
-      });
-      const a = B.appendChild(document.createElement("div")); a.className = "acts";
-      a.innerHTML = '<button class="btn" type="button" data-a="add">+ Rule</button><input placeholder="Name to save this screen" maxlength="30"><button class="btn" type="button" data-a="save">Save</button>';
-      const nm = a.querySelector("input"); nm.addEventListener("keydown", (e) => { e.stopPropagation(); if (e.key === "Enter") a.querySelector('[data-a="save"]').click(); });
-      a.querySelector('[data-a="add"]').onclick = () => { const k = Object.keys(F).find((q) => !R.some((r) => r[0] === q) && F[q][2] !== null) || "rs"; R.push([k, F[k][4], F[k][3]]); custom(); renderRules(); draw(); };
-      a.querySelector('[data-a="save"]').onclick = () => { const n = nm.value.trim(); if (!n || !R.length) return; const o = SCR.read(); o[n] = R.map((q) => [...q]); SCR.write(o); sel = "u:" + n; SS("scrSel", sel); fillSel(); };
-    }
-    // changing a rule turns the screen into "Custom" (saved screens stay as they were until you press Save)
-    const custom = () => { if (sel !== "c:") { sel = "c:"; SS("scrSel", sel); $("scr-sel").value = "c:"; } SS("scrCustom", R); };
+    $("scr-tabs").addEventListener("click", (e) => { const b = e.target.closest("[data-t]"); if (!b) return; S0.tab = b.dataset.t; S0.sort = { k: 1, d: -1 }; save(); tabs(); draw(); });
     function draw() {
-      if (!ALLX) return;
-      const m = sel.startsWith("m:") && MANAS.find(([n]) => n === sel.slice(2));
-      rows = ALLX.filter((x) => { try { return m ? m[1](x) : SCR.ok(R || [], x); } catch (e) { return false; } });
-      const k = sort.k, d = sort.d; rows.sort((a, b) => k === "s" ? d * a.s.localeCompare(b.s) : d * ((a[k] ?? -1e9) - (b[k] ?? -1e9)));
-      $("scr-n").textContent = rows.length + (rows.length === 1 ? " stock" : " stocks") + ($("scr-n").dataset.d ? " · " + $("scr-n").dataset.d : "");
-      $("scr-cols").innerHTML = COLS.map(([t, c]) => `<span data-k="${c || ""}" class="${c && c === k ? "on" : ""}">${t}${c && c === k ? (d > 0 ? " ▲" : " ▼") : ""}</span>`).join("");
-      const L = $("scr-list"); L.innerHTML = rows.length ? "" : '<div class="scr-empty">No stock passes every rule. Remove a rule or make one easier.</div>';
-      const inList = wl.cur && wl.cur.startsWith("u:") ? wl.lists[wl.cur.slice(2)] || [] : [];
-      const fr = document.createDocumentFragment();
+      if (!ROWS) return;
+      $("scr-name").textContent = name() + " ▾";
+      const C = cols(), sk = S0.sort.k, sd = S0.sort.d, get = sk === 0 ? (x) => x.s : (C[sk - 1] || C[0])[1];
+      rows = ROWS.filter((x) => SCR.ok(R, x) && (!q || x.s.includes(q)));
+      rows.sort((a, b) => { const A = get(a), B = get(b); if (typeof A === "string" || typeof B === "string") return sd * String(A || "").localeCompare(String(B || "")); return sd * ((A ?? -1e15) - (B ?? -1e15)); });
+      $("scr-n").textContent = rows.length + (rows.length === 1 ? " stock" : " stocks") + (DATE ? " · " + DATE : "");
+      const gt = `14px 74px repeat(${C.length}, minmax(0, 1fr)) 16px`;
+      $("scr-cols").style.gridTemplateColumns = gt;
+      $("scr-cols").innerHTML = `<span></span><span data-k="0" class="${sk === 0 ? "on" : ""}">Symbol ${rows.length}${sk === 0 ? (sd > 0 ? " ▲" : " ▼") : ""}</span>` + C.map((c, i) => `<span data-k="${i + 1}" class="${sk === i + 1 ? "on" : ""}" title="${c[0]}">${c[0]}${sk === i + 1 ? (sd > 0 ? " ▲" : " ▼") : ""}</span>`).join("") + "<span></span>";
+      const L = $("scr-list"); L.innerHTML = rows.length ? "" : '<div class="scr-empty">No stock passes every filter. Remove a filter or make one easier.</div>';
+      const own = wl.cur && wl.cur.startsWith("u:"), inList = own ? wl.lists[wl.cur.slice(2)] || [] : [], fr = document.createDocumentFragment();
       rows.forEach((x) => {
-        const r = document.createElement("div"); r.className = "scrr" + (x.s === st.sym ? " cur" : ""); r.dataset.s = x.s; r.title = (x.n || "") + (x.sec ? " · " + x.sec : "");
-        const f = flags[x.s] ? `<span class="fl" style="background:${FLAGC[flags[x.s]]}"></span>` : "<span></span>", cc = x.chg > 0 ? "up" : x.chg < 0 ? "dn" : "";
-        r.innerHTML = `${f}<span>${x.s}</span><span>${x.c != null ? x.c.toFixed(2) : "–"}</span><span class="${cc}">${x.chg != null ? (x.chg > 0 ? "+" : "") + x.chg.toFixed(2) : "–"}</span><span>${x.rs ?? "–"}</span><span>${x.adr != null ? x.adr.toFixed(1) : "–"}</span><span>${x.vx != null ? x.vx.toFixed(1) + "×" : "–"}</span>`
-          + `<span class="add${inList.includes(x.s) ? " in" : ""}" title="${wl.cur && wl.cur.startsWith("u:") ? "Add to watchlist " + wl.cur.slice(2) : "Pick one of your own lists in the watchlist first"}">${inList.includes(x.s) ? "✓" : "+"}</span>`;
+        const r = document.createElement("div"); r.className = "scrr" + (x.s === st.sym ? " cur" : ""); r.dataset.s = x.s; r.title = (x.n || "") + (x.sec ? " · " + x.sec : ""); r.style.gridTemplateColumns = gt;
+        const f = flags[x.s] ? `<span class="fl" style="background:${FLAGC[flags[x.s]]}"></span>` : "<span></span>";
+        r.innerHTML = f + `<span>${x.s}</span>` + C.map((c) => { const v = c[1](x); return `<span class="${c[3] ? cls(v) : ""}">${String(c[2](v)).replace(/</g, "&lt;")}</span>`; }).join("")
+          + `<span class="add${inList.includes(x.s) ? " in" : ""}" title="${own ? "Add to watchlist " + wl.cur.slice(2) : "Pick one of your own lists in the watchlist first"}">${inList.includes(x.s) ? "✓" : "+"}</span>`;
         fr.appendChild(r);
       });
       L.appendChild(fr);
     }
+    $("scr-cols").addEventListener("click", (e) => { const c = e.target.closest("[data-k]"); if (!c) return; const k = +c.dataset.k; S0.sort = S0.sort.k === k ? { k, d: -S0.sort.d } : { k, d: k === 0 ? 1 : -1 }; save(); draw(); });
     $("scr-list").addEventListener("click", (e) => { const r = e.target.closest(".scrr"); if (!r) return;
       if (e.target.classList.contains("add")) { if (!wl.cur || !wl.cur.startsWith("u:")) return; const l = wl.lists[wl.cur.slice(2)]; if (!l.includes(r.dataset.s)) { l.push(r.dataset.s); saveWl(); renderWl(); } draw(); return; }
       setSym(r.dataset.s); });
     $("scr-list").addEventListener("contextmenu", (e) => { const r = e.target.closest(".scrr"); if (!r) return; e.preventDefault(); openFlags(r.dataset.s, r); });
-    $("scr-cols").addEventListener("click", (e) => { const c = e.target.closest("[data-k]"); if (!c || !c.dataset.k) return; const k = c.dataset.k; sort = sort.k === k ? { k, d: -sort.d } : { k, d: k === "s" ? 1 : -1 }; SS("scrSort", sort); draw(); });
-    $("scr-sel").addEventListener("change", (e) => pick(e.target.value));
-    $("scr-edit").addEventListener("click", () => { $("scr-rules").hidden = !$("scr-rules").hidden; SS("scrRules", !$("scr-rules").hidden); });
-    $("scr-wl").addEventListener("click", () => { if (!rows.length) return; const n = ("Screen: " + $("scr-sel").selectedOptions[0].textContent).slice(0, 30); wl.lists[n] = rows.map((x) => x.s); wl.cur = "u:" + n; saveWl(); renderWlSel(); renderWl(); draw(); $("scr-wl").textContent = "Saved ✓"; setTimeout(() => ($("scr-wl").textContent = "To watchlist"), 1500); });
+    // screen menu, like TradingView's: pick a screen, save, save as, rename, copy, delete, results to a watchlist
+    let menu = null; const closeMenu = () => { if (menu) { menu.remove(); menu = null; } };
+    document.addEventListener("mousedown", (e) => { if (menu && !menu.contains(e.target) && e.target.id !== "scr-name") closeMenu(); }, true);
+    function pickScreen(id) { S0.id = id; R = SCR.rulesOf(id) || []; save(); ui.render(); draw(); closeMenu(); }
+    function ask(label, val, done) { const row = document.createElement("div"); row.className = "row"; row.innerHTML = `<input maxlength="30" placeholder="${label}"><button type="button">OK</button>`; const i = row.querySelector("input"); i.value = val || "";
+      const go = () => { const n = i.value.trim(); if (n) done(n); }; row.querySelector("button").onclick = go; i.addEventListener("keydown", (e) => { e.stopPropagation(); if (e.key === "Enter") go(); if (e.key === "Escape") closeMenu(); }); menu.prepend(row); i.focus(); i.select(); }
+    $("scr-name").addEventListener("click", (e) => {
+      if (menu) return closeMenu(); menu = document.createElement("div"); menu.className = "scr-menu";
+      const my = S0.id.startsWith("u:"), nm = SCR.nameOf(S0.id), add = (t, on) => { const b = document.createElement("button"); b.type = "button"; b.textContent = t; b.onclick = on; menu.append(b); return b; };
+      add(my ? "Save screen" : "Save as my screen…", () => (my ? (() => { const o = SCR.read(); o[nm] = R; SCR.write(o); draw(); closeMenu(); })() : ask("Screen name", nm === "Custom screen" ? "" : nm, (n) => { const o = SCR.read(); o[n] = R; SCR.write(o); pickScreen("u:" + n); })));
+      if (my) { add("Save as copy…", () => ask("Name of the copy", nm + " copy", (n) => { const o = SCR.read(); o[n] = R; SCR.write(o); pickScreen("u:" + n); }));
+        add("Rename…", () => ask("New name", nm, (n) => { const o = SCR.read(), v = o[nm]; delete o[nm]; o[n] = v || R; SCR.write(o); pickScreen("u:" + n); }));
+        add("Delete this screen", () => { const o = SCR.read(); delete o[nm]; SCR.write(o); pickScreen("m:New 1-month high"); }); }
+      add("Clear all filters", () => { S0.id = "c:"; R = []; save(); ui.render(); draw(); closeMenu(); });
+      add("Put results in a watchlist", () => { if (!rows.length) return; const n = ("Screen: " + nm).slice(0, 30); wl.lists[n] = rows.map((x) => x.s); wl.cur = "u:" + n; saveWl(); renderWlSel(); renderWl(); draw(); closeMenu(); });
+      menu.append(document.createElement("hr"));
+      SCR.groups().forEach(([g, L]) => { if (!L.length) return; const k = document.createElement("div"); k.className = "k"; k.textContent = g; menu.append(k); L.forEach(([id, n]) => add(n, () => pickScreen(id)).classList.toggle("on", id === S0.id)); });
+      document.body.append(menu); const b = e.currentTarget.getBoundingClientRect(); menu.style.left = Math.max(6, Math.min(innerWidth - menu.offsetWidth - 6, b.left)) + "px"; menu.style.top = Math.min(b.bottom + 4, innerHeight - menu.offsetHeight - 6) + "px";
+    });
+    const markWide = () => { $("scr-wide").classList.toggle("on", !!S0.wide); document.querySelector(".cw").classList.toggle("xw", !!S0.wide && panel === "scr"); };
+    $("scr-wide").addEventListener("click", () => { S0.wide = !S0.wide; save(); markWide(); draw(); setTimeout(() => { try { placeFtb(); } catch (e) {} }, 60); });
     window.__scrSyms = () => rows.map((x) => x.s); window.__scrRedraw = () => { if (panel === "scr") draw(); };
     window.__scrMark = () => { if (panel === "scr") document.querySelectorAll(".scrr").forEach((r) => r.classList.toggle("cur", r.dataset.s === st.sym)); const c = document.querySelector(".scrr.cur"); if (c) c.scrollIntoView({ block: "nearest" }); };
-    window.__scrOpen = () => { $("scr-rules").hidden = !LS("scrRules", false); load().then(() => { fillSel(); if (sel === "c:") R = LS("scrCustom", []); pick(sel); }); };
+    window.__scrOpen = () => {
+      markWide();
+      if (ROWS) return draw();
+      SCR.load().then((d) => { ROWS = d.rows; DATE = d.date || "";
+        ui = SCR.ui($("scr-chips"), { get: () => R, set: (Q) => { R = Q; if (S0.id !== "c:" && !S0.id.startsWith("u:") && JSON.stringify(SCR.rulesOf(S0.id)) !== JSON.stringify(R)) {} save(); draw(); } });
+        tabs(); draw(); });
+    };
   })();
   // ---------- start
   markTf(); renderMaBoxes();
