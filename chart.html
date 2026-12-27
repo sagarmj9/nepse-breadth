@@ -457,6 +457,22 @@ body *, body button, body input, body select { font-family: var(--tvf); }
 .dvs .tabs button[aria-pressed=true] { border-bottom-color: var(--text-primary) !important; color: var(--text-primary) !important; }
 .dvs .btn { border-radius: 6px !important; border-color: var(--border) !important; font-size: 14px !important; padding: 7px 16px !important; }
 .btn { border-radius: 6px; }
+@media (min-width: 901px) { .cw.wide { grid-template-columns: 1fr 440px 46px; } }
+.scr .wlh select { flex: 1 1 auto; }
+.scr-n { font-size: 12px; color: var(--text-muted); margin-right: auto; }
+.scr .wlh a.btn { text-decoration: none; font-size: 13px; }
+.scr-rules { padding: 6px 10px; border-bottom: 1px solid var(--border); display: flex; flex-direction: column; gap: 4px; font-size: 12px; }
+.scr-rules .r { display: flex; gap: 4px; align-items: center; }
+.scr-rules select, .scr-rules input { font: inherit; font-size: 12px; padding: 3px 4px; border: 1px solid var(--border); border-radius: 4px; background: var(--surface-1); color: var(--text-primary); min-width: 0; }
+.scr-rules .r select:first-child { flex: 1; } .scr-rules input { width: 64px; } .scr-rules .u { color: var(--text-muted); width: 30px; }
+.scr-rules .x { border: 0; background: none; color: var(--text-muted); cursor: pointer; font-size: 14px; } .scr-rules .x:hover { color: #f23645; }
+.scr-rules .acts { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 2px; } .scr-rules .acts input { flex: 1; width: auto; }
+.scr-cols, .scrr { display: grid; grid-template-columns: 14px 1fr 64px 56px 34px 44px 42px 18px; gap: 4px; padding: 4px 10px; font-size: 13px; font-variant-numeric: tabular-nums; align-items: center; }
+.scr-cols { font-size: 11px; color: var(--text-muted); border-bottom: 1px solid var(--border); } .scr-cols span { cursor: pointer; text-align: right; user-select: none; } .scr-cols span:nth-child(2) { text-align: left; } .scr-cols span.on { color: var(--text-primary); font-weight: 600; }
+#scr-list { overflow: auto; flex: 1; outline: none; } .scrr { cursor: pointer; } .scrr > span { text-align: right; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .scrr > span:nth-child(2) { text-align: left; font-weight: 600; }
+.scrr:hover { background: var(--surface-2, rgba(128,128,128,.08)); } .scrr.cur { background: rgba(41,98,255,.12); } .scrr .up { color: #089981; } .scrr .dn { color: #f23645; }
+.scrr .add { color: var(--text-muted); text-align: center !important; } .scrr .add:hover { color: #2962ff; } .scrr .add.in { color: #2962ff; }
+.scrr .fl { width: 10px; height: 10px; border-radius: 2px; } .scr-empty { padding: 16px 10px; color: var(--text-muted); font-size: 13px; }
 /* watchlist with the stock details stacked below it, like TradingView */
 #wl-panel #wl-list { flex: 1 1 auto; min-height: 80px; overflow: auto; }
 #wl-panel .wldet { flex: none; border-top: 4px solid var(--bg); max-height: 46%; overflow: auto; }
@@ -613,11 +629,24 @@ input[type="checkbox"], input[type="radio"] { accent-color: var(--text-primary);
       <div class="wlh"><b style="font-size:13px">Indices</b><span class="n" style="font-size:12px;color:var(--text-muted)">NEPSE, then each sector (tap to see its stocks)</span></div>
       <div id="sec-list" style="overflow:auto;flex:1"></div>
     </aside>
+    <aside class="wl scr" id="scr-panel" aria-label="Stock screener" hidden>
+      <div class="wlh">
+        <select id="scr-sel" aria-label="Choose a screen"></select>
+        <span class="scr-n" id="scr-n"></span>
+        <button class="btn" id="scr-edit" type="button" title="Show or hide the rules of this screen">Rules</button>
+        <button class="btn" id="scr-wl" type="button" title="Save these stocks as a watchlist">To watchlist</button>
+        <a class="btn" href="screener.html" title="Open the full Screener page" target="_blank" rel="noopener">Full page ↗</a>
+      </div>
+      <div class="scr-rules" id="scr-rules" hidden></div>
+      <div class="scr-cols" id="scr-cols"></div>
+      <div id="scr-list" tabindex="0" aria-label="Screener results (use ↑ ↓ to move)"></div>
+    </aside>
     <nav class="sb" aria-label="Side panels">
       <button type="button" data-panel="wl" title="Watchlist">☰<small>List</small></button>
       <button type="button" data-panel="det" title="Stock details">ⓘ<small>Details</small></button>
       <button type="button" data-panel="sec" title="Indices: NEPSE and sector indices">▦<small>Indices</small></button>
       <button type="button" data-panel="obj" title="Drawings on this chart (object tree)">✎<small>Drawings</small></button>
+      <button type="button" data-panel="scr" title="Stock screener: filter stocks, click one to chart it">⧩<small>Screener</small></button>
     </nav>
     <section class="dvs" id="ind-set" hidden role="dialog" aria-label="Indicator settings"></section>
     <section class="dvs" id="draw-set" hidden role="dialog" aria-label="Drawing settings"></section>
@@ -638,6 +667,7 @@ input[type="checkbox"], input[type="radio"] { accent-color: var(--text-primary);
 </div>
 
 <script src="vendor/lightweight-charts.standalone.production.js"></script>
+<script src="styles/screens.js"></script>
 <script>
 (() => {
   "use strict";
@@ -1279,14 +1309,14 @@ input[type="checkbox"], input[type="radio"] { accent-color: var(--text-primary);
   // ---------- controls
   function setSym(s, keep) {
     s = String(s || "").trim().toUpperCase(); if (!s) return;
-    st.sym = s; SS("sym", s); $("sym").value = s; if (typeof paintSymFlag === "function") try { paintSymFlag(); } catch (e) {} if (window.__clearSel) window.__clearSel(); stopPlay(); cut = null; $("rpbar").classList.remove("on"); $("rp").setAttribute("aria-pressed", "false");
+    st.sym = s; SS("sym", s); $("sym").value = s; if (typeof paintSymFlag === "function") try { paintSymFlag(); } catch (e) {} if (window.__clearSel) window.__clearSel(); if (window.__scrMark) window.__scrMark(); stopPlay(); cut = null; $("rpbar").classList.remove("on"); $("rp").setAttribute("aria-pressed", "false");
     Promise.all([loadSym(s), loadAdj()]).then(([d]) => { ALL = adjusted(s, d); draw(false); setWatermark(); if (EMB && typeof tellState === "function") tellState(); });
     if (!EMB && typeof broadcastSym === "function") broadcastSym(s);
     if (Object.keys(STK).length) { renderWl(); if (panel === "sec") renderSec(); } if (typeof renderObj === "function" && panel === "obj") renderObj();
   }
   $("sym").addEventListener("change", () => setSym($("sym").value));
   $("sym").addEventListener("keydown", (e) => { if (e.key === "Enter") setSym($("sym").value); });
-  const step = (d) => { const L = (typeof wlSyms === "function" && wlSyms().length) ? wlSyms() : SYMS; const i = L.indexOf(st.sym); setSym(L[(i + d + L.length) % L.length]); };
+  const step = (d) => { const L = (panel === "scr" && window.__scrSyms && window.__scrSyms().length) ? window.__scrSyms() : (typeof wlSyms === "function" && wlSyms().length) ? wlSyms() : SYMS; const i = L.indexOf(st.sym); setSym(L[(i + d + L.length) % L.length]); };
   $("prev").onclick = () => step(-1); $("next").onclick = () => step(1);
   const tfBtns = [...document.querySelectorAll("#tf button")];
   const markTf = () => tfBtns.forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.tf === st.tf)));
@@ -1359,7 +1389,8 @@ input[type="checkbox"], input[type="radio"] { accent-color: var(--text-primary);
     list: IC('<path d="M9.5 9h12M9.5 14h12M9.5 19h12"/><circle cx="6.5" cy="9" r=".9"/><circle cx="6.5" cy="14" r=".9"/><circle cx="6.5" cy="19" r=".9"/>'),
     info: IC('<circle cx="14" cy="14" r="8.5"/><path d="M14 12.5v6"/><circle cx="14" cy="9.5" r=".5"/>'),
     idx: IC('<path d="M6.5 21.5v-7M11 21.5V8.5M15.5 21.5v-5M20 21.5V11M4.5 21.5h19"/>'),
-    tree: IC('<path d="M6.5 7h15M9.5 12h12M9.5 17h12M9.5 22h12M6.5 7v15"/>')
+    tree: IC('<path d="M6.5 7h15M9.5 12h12M9.5 17h12M9.5 22h12M6.5 7v15"/>'),
+    scr: IC('<path d="M5.5 7h17l-6.5 7.5v6l-4 2v-8z"/>')
   };
   const ico = (el, k) => { if (el && TVI[k]) { el.innerHTML = TVI[k]; } };
   // ---------- TradingView-style icon dropdowns (replace the text selects) + hover name pop-ups
@@ -1396,7 +1427,7 @@ input[type="checkbox"], input[type="radio"] { accent-color: var(--text-primary);
     for (const id in m) ico($(id), m[id]);
     $("ind-btn").innerHTML = TVI.ind + "<span>Indicators</span>";
     ico(document.querySelector('#ltb [data-tool="cursor"]'), "cursor"); ["box", "text", "measure"].forEach((t) => ico(document.querySelector('#ltb > [data-tool="' + t + '"]'), t));
-    const sbm = { wl: "list", det: "info", sec: "idx", obj: "tree" }; document.querySelectorAll(".sb [data-panel]").forEach((b) => { const sm = b.querySelector("small"); b.innerHTML = TVI[sbm[b.dataset.panel]] || b.innerHTML; if (sm) b.appendChild(sm); });
+    const sbm = { wl: "list", det: "info", sec: "idx", obj: "tree", scr: "scr" }; document.querySelectorAll(".sb [data-panel]").forEach((b) => { const sm = b.querySelector("small"); b.innerHTML = TVI[sbm[b.dataset.panel]] || b.innerHTML; if (sm) b.appendChild(sm); });
     // thin separators between groups, like TradingView's top bar
     ["next", "tf", "ind-btn", "adjseg", "cmp-btn"].forEach((id) => { let el = $(id); if (!el) return; while (el.parentElement && !el.parentElement.classList.contains("bar")) el = el.parentElement; const s = document.createElement("span"); s.className = "sep"; el.after(s); });
     { const t = document.querySelector(".bar #tpl-quick"); let el = t && t.nextElementSibling; while (el && !el.classList.contains("imenu") && !el.classList.contains("favbar")) el = el.nextElementSibling; if (el) { const f = el.nextElementSibling && el.nextElementSibling.classList.contains("favbar") ? el.nextElementSibling : el; const s = document.createElement("span"); s.className = "sep"; f.after(s); } }
@@ -1975,7 +2006,7 @@ input[type="checkbox"], input[type="radio"] { accent-color: var(--text-primary);
     if (wl.cur && wl.cur.startsWith("f:")) { const n = wl.cur.slice(2), x = P.appendChild(document.createElement("button")); x.type = "button"; x.className = "fitem"; x.textContent = "Clear the " + n + " list"; x.onclick = () => { Object.keys(flags).forEach((k) => { if (flags[k] === n) delete flags[k]; }); SS("flags", flags); P.classList.remove("on"); renderWlSel(); renderWl(); paintSymFlag(); }; }
     const r = el.getBoundingClientRect(); P.style.left = Math.max(4, Math.min(innerWidth - 170, r.left - 4)) + "px"; P.style.top = Math.min(innerHeight - 300, r.bottom + 6) + "px"; P.classList.add("on");
   }
-  function setFlag(n) { if (!flagFor) return; if (n) { flags[flagFor] = n; flagLast = n; SS("flagLast", n); } else delete flags[flagFor]; SS("flags", flags); $("flagpop").classList.remove("on"); renderWlSel(); renderWl(); paintSymFlag(); }
+  function setFlag(n) { if (!flagFor) return; if (n) { flags[flagFor] = n; flagLast = n; SS("flagLast", n); } else delete flags[flagFor]; SS("flags", flags); $("flagpop").classList.remove("on"); if (window.__scrRedraw) window.__scrRedraw(); renderWlSel(); renderWl(); paintSymFlag(); }
   function toggleFlag(sym) { flagFor = sym; setFlag(flags[sym] ? null : flagLast); }
   function paintSymFlag() { const b = $("symflag"); if (b) paintFlag(b, st.sym); }
   { const b = $("symflag"); b.addEventListener("click", (e) => { e.stopPropagation(); toggleFlag(st.sym); }); b.addEventListener("contextmenu", (e) => { e.preventDefault(); e.stopPropagation(); openFlags(st.sym, b); }); }
@@ -2285,6 +2316,7 @@ input[type="checkbox"], input[type="radio"] { accent-color: var(--text-primary);
   function showPanel() {
     sbBtns.forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.panel === panel)));
     $("wl-panel").hidden = panel !== "wl"; $("sec-panel").hidden = panel !== "sec"; $("det-panel").hidden = panel !== "det"; $("obj-panel").hidden = panel !== "obj"; if (panel === "obj") renderObj();
+    $("scr-panel").hidden = panel !== "scr"; document.querySelector(".cw").classList.toggle("wide", panel === "scr"); if (panel === "scr") window.__scrOpen && window.__scrOpen();
     document.querySelector(".cw").classList.toggle("nopanel", !panel);
     if (panel === "sec" && STOCKS.length) renderSec();
   }
@@ -2298,6 +2330,75 @@ input[type="checkbox"], input[type="radio"] { accent-color: var(--text-primary);
   const newList = () => { const n = $("wl-name").value.trim(); if (!n) return; if (!wl.lists[n]) wl.lists[n] = []; wl.cur = "u:" + n; saveWl(); $("wl-name").value = ""; $("wl-newbox").style.display = "none"; renderWlSel(); renderWl(); };
   $("wl-ok").addEventListener("click", newList); $("wl-name").addEventListener("keydown", (e) => { if (e.key === "Enter") newList(); e.stopPropagation(); });
 
+
+  // ---------- Screener panel (like TradingView's screener beside the chart). Rules shared with screener.html via styles/screens.js
+  (function () {
+    const { F, READY, STYLE, MANAS } = SCR;
+    let ALLX = null, sel = LS("scrSel", "m:New 1-month high"), R = null, sort = LS("scrSort", { k: "rs", d: -1 }), rows = [];
+    const COLS = [["", null], ["Symbol", "s"], ["Last", "c"], ["Chg%", "chg"], ["RS", "rs"], ["ADR", "adr"], ["RVol", "vx"], ["", null]];
+    const load = () => ALLX ? Promise.resolve(ALLX) : fetch("data/styles.json", { cache: "no-cache" }).then((r) => r.json()).then((j) => {
+      ALLX = j.stocks.map((x) => Object.assign({}, STK[x.s] || {}, x)); $("scr-n").dataset.d = j.date; return ALLX; });
+    const rulesOf = (id) => { const [t, n] = [id.slice(0, 1), id.slice(2)]; if (t === "r") return READY[n]; if (t === "o") return STYLE[n]; if (t === "u") return SCR.read()[n]; return null; };
+    function fillSel() {
+      const S = $("scr-sel"), my = SCR.read(), og = (label, items) => `<optgroup label="${label}">${items.join("")}</optgroup>`, op = (v, t) => `<option value="${v.replace(/"/g, "&quot;")}">${t}</option>`;
+      S.innerHTML = og("Manas scans", MANAS.map(([n]) => op("m:" + n, n))) + og("Ready screens", Object.keys(READY).map((n) => op("r:" + n, n))) + og("Other styles", Object.keys(STYLE).map((n) => op("o:" + n, n)))
+        + (Object.keys(my).length ? og("My screens", Object.keys(my).map((n) => op("u:" + n, n))) : "") + op("c:", "Custom (my own rules)");
+      if (![...S.options].some((o) => o.value === sel)) sel = "m:New 1-month high"; S.value = sel;
+    }
+    function pick(id) { sel = id; SS("scrSel", id); const r = rulesOf(id); R = r ? r.map((q) => [...q]) : id === "c:" ? (R || []) : null; renderRules(); draw(); }
+    function renderRules() {
+      const B = $("scr-rules");
+      if (!R) { B.innerHTML = `<div style="color:var(--text-muted)">This Manas scan uses the same test as the Scans page. Pick a ready or custom screen to change rules.</div>`; return; }
+      B.innerHTML = "";
+      R.forEach((r, i) => {
+        const d = F[r[0]]; if (!d) return; const row = B.appendChild(document.createElement("div")); row.className = "r";
+        const f = row.appendChild(document.createElement("select")); f.innerHTML = Object.entries(F).map(([k, q]) => `<option value="${k}">${q[0]}</option>`).join(""); f.value = r[0];
+        f.onchange = () => { const q = F[f.value]; R[i] = q[2] === null ? [f.value, "=", q[3][0][0]] : [f.value, q[4], q[3]]; custom(); renderRules(); draw(); };
+        if (d[2] === null) { const v = row.appendChild(document.createElement("select")); v.innerHTML = d[3].map(([a, b]) => `<option value="${a}">${b}</option>`).join(""); v.value = r[2]; v.onchange = () => { r[2] = v.value; custom(); draw(); }; }
+        else { const o = row.appendChild(document.createElement("select")); o.innerHTML = '<option value=">=">≥</option><option value="<=">≤</option>'; o.value = r[1]; o.onchange = () => { r[1] = o.value; custom(); draw(); };
+          const v = row.appendChild(document.createElement("input")); v.type = "number"; v.step = "any"; v.value = r[2]; v.oninput = () => { r[2] = v.value === "" ? "" : +v.value; custom(); draw(); }; v.addEventListener("keydown", (e) => e.stopPropagation());
+          const u = row.appendChild(document.createElement("span")); u.className = "u"; u.textContent = d[2]; }
+        const x = row.appendChild(document.createElement("button")); x.className = "x"; x.type = "button"; x.title = "Remove rule"; x.textContent = "×"; x.onclick = () => { R.splice(i, 1); custom(); renderRules(); draw(); };
+      });
+      const a = B.appendChild(document.createElement("div")); a.className = "acts";
+      a.innerHTML = '<button class="btn" type="button" data-a="add">+ Rule</button><input placeholder="Name to save this screen" maxlength="30"><button class="btn" type="button" data-a="save">Save</button>';
+      const nm = a.querySelector("input"); nm.addEventListener("keydown", (e) => { e.stopPropagation(); if (e.key === "Enter") a.querySelector('[data-a="save"]').click(); });
+      a.querySelector('[data-a="add"]').onclick = () => { const k = Object.keys(F).find((q) => !R.some((r) => r[0] === q) && F[q][2] !== null) || "rs"; R.push([k, F[k][4], F[k][3]]); custom(); renderRules(); draw(); };
+      a.querySelector('[data-a="save"]').onclick = () => { const n = nm.value.trim(); if (!n || !R.length) return; const o = SCR.read(); o[n] = R.map((q) => [...q]); SCR.write(o); sel = "u:" + n; SS("scrSel", sel); fillSel(); };
+    }
+    // changing a rule turns the screen into "Custom" (saved screens stay as they were until you press Save)
+    const custom = () => { if (sel !== "c:") { sel = "c:"; SS("scrSel", sel); $("scr-sel").value = "c:"; } SS("scrCustom", R); };
+    function draw() {
+      if (!ALLX) return;
+      const m = sel.startsWith("m:") && MANAS.find(([n]) => n === sel.slice(2));
+      rows = ALLX.filter((x) => { try { return m ? m[1](x) : SCR.ok(R || [], x); } catch (e) { return false; } });
+      const k = sort.k, d = sort.d; rows.sort((a, b) => k === "s" ? d * a.s.localeCompare(b.s) : d * ((a[k] ?? -1e9) - (b[k] ?? -1e9)));
+      $("scr-n").textContent = rows.length + (rows.length === 1 ? " stock" : " stocks") + ($("scr-n").dataset.d ? " · " + $("scr-n").dataset.d : "");
+      $("scr-cols").innerHTML = COLS.map(([t, c]) => `<span data-k="${c || ""}" class="${c && c === k ? "on" : ""}">${t}${c && c === k ? (d > 0 ? " ▲" : " ▼") : ""}</span>`).join("");
+      const L = $("scr-list"); L.innerHTML = rows.length ? "" : '<div class="scr-empty">No stock passes every rule. Remove a rule or make one easier.</div>';
+      const inList = wl.cur && wl.cur.startsWith("u:") ? wl.lists[wl.cur.slice(2)] || [] : [];
+      const fr = document.createDocumentFragment();
+      rows.forEach((x) => {
+        const r = document.createElement("div"); r.className = "scrr" + (x.s === st.sym ? " cur" : ""); r.dataset.s = x.s; r.title = (x.n || "") + (x.sec ? " · " + x.sec : "");
+        const f = flags[x.s] ? `<span class="fl" style="background:${FLAGC[flags[x.s]]}"></span>` : "<span></span>", cc = x.chg > 0 ? "up" : x.chg < 0 ? "dn" : "";
+        r.innerHTML = `${f}<span>${x.s}</span><span>${x.c != null ? x.c.toFixed(2) : "–"}</span><span class="${cc}">${x.chg != null ? (x.chg > 0 ? "+" : "") + x.chg.toFixed(2) : "–"}</span><span>${x.rs ?? "–"}</span><span>${x.adr != null ? x.adr.toFixed(1) : "–"}</span><span>${x.vx != null ? x.vx.toFixed(1) + "×" : "–"}</span>`
+          + `<span class="add${inList.includes(x.s) ? " in" : ""}" title="${wl.cur && wl.cur.startsWith("u:") ? "Add to watchlist " + wl.cur.slice(2) : "Pick one of your own lists in the watchlist first"}">${inList.includes(x.s) ? "✓" : "+"}</span>`;
+        fr.appendChild(r);
+      });
+      L.appendChild(fr);
+    }
+    $("scr-list").addEventListener("click", (e) => { const r = e.target.closest(".scrr"); if (!r) return;
+      if (e.target.classList.contains("add")) { if (!wl.cur || !wl.cur.startsWith("u:")) return; const l = wl.lists[wl.cur.slice(2)]; if (!l.includes(r.dataset.s)) { l.push(r.dataset.s); saveWl(); renderWl(); } draw(); return; }
+      setSym(r.dataset.s); });
+    $("scr-list").addEventListener("contextmenu", (e) => { const r = e.target.closest(".scrr"); if (!r) return; e.preventDefault(); openFlags(r.dataset.s, r); });
+    $("scr-cols").addEventListener("click", (e) => { const c = e.target.closest("[data-k]"); if (!c || !c.dataset.k) return; const k = c.dataset.k; sort = sort.k === k ? { k, d: -sort.d } : { k, d: k === "s" ? 1 : -1 }; SS("scrSort", sort); draw(); });
+    $("scr-sel").addEventListener("change", (e) => pick(e.target.value));
+    $("scr-edit").addEventListener("click", () => { $("scr-rules").hidden = !$("scr-rules").hidden; SS("scrRules", !$("scr-rules").hidden); });
+    $("scr-wl").addEventListener("click", () => { if (!rows.length) return; const n = ("Screen: " + $("scr-sel").selectedOptions[0].textContent).slice(0, 30); wl.lists[n] = rows.map((x) => x.s); wl.cur = "u:" + n; saveWl(); renderWlSel(); renderWl(); draw(); $("scr-wl").textContent = "Saved ✓"; setTimeout(() => ($("scr-wl").textContent = "To watchlist"), 1500); });
+    window.__scrSyms = () => rows.map((x) => x.s); window.__scrRedraw = () => { if (panel === "scr") draw(); };
+    window.__scrMark = () => { if (panel === "scr") document.querySelectorAll(".scrr").forEach((r) => r.classList.toggle("cur", r.dataset.s === st.sym)); const c = document.querySelector(".scrr.cur"); if (c) c.scrollIntoView({ block: "nearest" }); };
+    window.__scrOpen = () => { $("scr-rules").hidden = !LS("scrRules", false); load().then(() => { fillSel(); if (sel === "c:") R = LS("scrCustom", []); pick(sel); }); };
+  })();
   // ---------- start
   markTf(); renderMaBoxes();
   const q = new URLSearchParams(location.search).get("s"); if (q) st.sym = q.toUpperCase();

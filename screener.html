@@ -32,27 +32,12 @@ h3 { font-size: 14px; margin: 0 0 8px; }
 </div>
 <script src="vendor/lightweight-charts.standalone.production.js"></script>
 <script src="styles/common.js"></script>
+<script src="styles/screens.js"></script>
 <script>
 (function () {
   const { $, el, num, pct } = SP;
   SP.header("Screener", "screener.html");
-  // number fields: [name, value, unit, starting value, starting direction]; list fields: [name, value, null, choices]
-  const ret = (n) => (x) => x.ret[n], ma = (n) => (x) => x.ma[n];
-  const F = {
-    c: ["Price", (x) => x.c, "Rs", 200, ">="], chg: ["Change today", (x) => x.chg, "%", 3, ">="], r5: ["Change, 1 week", ret("5"), "%", 5, ">="], r20: ["Change, 1 month", ret("20"), "%", 10, ">="], r60: ["Change, 3 months", ret("60"), "%", 20, ">="], r125: ["Change, 6 months", ret("125"), "%", 30, ">="], r250: ["Change, 1 year", ret("250"), "%", 50, ">="],
-    rs: ["RS rating", (x) => x.rs, "", 80, ">="], sr: ["Sector rank (1 = strongest)", (x) => x.sr, "", 4, "<="], fh: ["From 52-week high", (x) => x.fh, "%", -15, ">="], fl: ["Above 52-week low", (x) => x.fl, "%", 30, ">="],
-    m10: ["From 10-day average", ma("10"), "%", 0, ">="], m20: ["From 20-day average", ma("20"), "%", 0, ">="], m50: ["From 50-day average", ma("50"), "%", 0, ">="], m150: ["From 150-day average", ma("150"), "%", 0, ">="], m200: ["From 200-day average", ma("200"), "%", 0, ">="],
-    adr: ["ADR (average daily range)", (x) => x.adr, "%", 3, ">="], tight: ["5-day closing range", (x) => x.tight, "%", 3, "<="], vx: ["Volume today vs average", (x) => x.vx, "×", 1.5, ">="], ud: ["Up/down volume, 50 days", (x) => x.ud, "×", 1.2, ">="], to: ["Turnover today", (x) => x.to / 1e5, "lakh", 100, ">="],
-    n8: ["Minervini checks", (x) => (x.tt ? x.tt.reduce((a, b) => a + b, 0) : null), "of 8", 7, ">="], stw: ["Weeks in this stage", (x) => (x.st ? x.st.wk : null), "", 6, "<="], mrs: ["Relative strength to NEPSE", (x) => (x.st ? x.st.rs : null), "%", 0, ">="], days: ["Trading days since listing", (x) => x.days, "", 125, "<="],
-    st: ["Stage", (x) => (x.st ? String(x.st.s) : ""), null, [["1", "1, bottoming"], ["2", "2, rising"], ["3", "3, topping"], ["4", "4, falling"]]],
-    mb: ["Minervini base", (x) => (x.mb ? x.mb.type : ""), null, ["VCP", "Flat base", "Power play"].map((t) => [t, t])], ob: ["O'Neil base", (x) => (x.ob ? x.ob.type : ""), null, ["Cup with handle", "Double bottom", "Flat base"].map((t) => [t, t])],
-    cdl: ["Candle today", (x) => x.cdl || "", null, ["Bullish engulfing", "Hammer", "Inverted hammer", "Full-body up", "Inside day", "Doji", "Bearish engulfing", "Shooting star", "Hanging man", "Full-body down"].map((t) => [t, t])],
-  };
-  const READY = {
-    "Strong and quiet": [["rs", ">=", 80], ["m50", ">=", 0], ["tight", "<=", 3], ["fh", ">=", -15]], "Pullback in an uptrend": [["st", "=", "2"], ["m20", "<=", 0], ["m50", ">=", 0]], "High volume push": [["chg", ">=", 3], ["vx", ">=", 2]],
-    "Fast movers": [["adr", ">=", 4], ["r20", ">=", 15]], "Leader in a strong sector": [["rs", ">=", 80], ["sr", "<=", 3], ["fh", ">=", -10]], "Young stocks": [["days", "<=", 250], ["m20", ">=", 0]], "New stage 2": [["st", "=", "2"], ["stw", "<=", 6]],
-  };
-  const KEY = "sp_screens", read = () => { try { return JSON.parse(localStorage.getItem(KEY)) || {}; } catch (e) { return {}; } }, write = (o) => { try { localStorage.setItem(KEY, JSON.stringify(o)); return true; } catch (e) { SP.toast("This browser did not allow saving"); return false; } };
+  const { F, READY, STYLE, read } = SCR, write = (o) => SCR.write(o) || (SP.toast("This browser did not allow saving"), false);
   let R = READY["Strong and quiet"].map((r) => [...r]);
   const same = (a) => JSON.stringify(a) === JSON.stringify(R);
   SP.load("styles.json").then((J) => {
@@ -64,7 +49,7 @@ h3 { font-size: 14px; margin: 0 0 8px; }
       const extra = [...new Set(R.map((r) => r[0]))].filter((k) => !["c", "chg", "rs"].includes(k)).map((k) => { const [t, get, u] = F[k]; return u === null ? { k, t, l: 1, get, cell: (x) => get(x) || "–" } : { k, t, get, cell: (x) => (u === "%" ? pct(get(x)) : num(get(x), ["sr", "n8", "stw", "days"].includes(k) ? 0 : 1) + (u === "×" && get(x) != null ? "×" : "")) }; });
       tb = SP.table(fresh, [...SP.stockCols, { k: "rs", t: "RS" }, ...extra, { k: "to50", t: "Avg turnover", cell: (x) => SP.rs(x.to50) }, SP.secCol], { sort: ["rs", -1], pick: show, empty: "No stock passes every rule. Remove a rule or make one easier.", none: () => $("detail").replaceChildren(el("p", { class: "empty" }, "Pick a stock to see its chart.")) });
     }
-    const ok = (x) => R.every(([k, op, v]) => { const [, get, u] = F[k], a = get(x); if (u === null) return a === v; if (a == null || v === "" || !isFinite(v)) return v === ""; return op === ">=" ? a >= v : a <= v; });
+    const ok = (x) => SCR.ok(R, x);
     function show(x) {
       SP.detail($("detail"), x, { mas: [[20, "#FF9800"], [50, "#4CAF50"], [200, "#9C27B0"]], bars: 150 },
         R.length ? SP.checks(R.map(([k]) => { const [t, get, u] = F[k], v = get(x); return [t, null, u === null ? v || "–" : u === "%" ? pct(v) : num(v, 1)]; })) : null);
@@ -83,7 +68,7 @@ h3 { font-size: 14px; margin: 0 0 8px; }
     }
     function chips() {
       const use = (r) => { R = r.map((q) => [...q]); all(); }, my = read();
-      $("ready").replaceChildren(...Object.entries(READY).map(([n, r]) => el("button", { type: "button", class: "chip", "aria-pressed": String(same(r)), onclick: () => use(r) }, n)));
+      $("ready").replaceChildren(...Object.entries({ ...READY, ...STYLE }).map(([n, r]) => el("button", { type: "button", class: "chip", "aria-pressed": String(same(r)), onclick: () => use(r) }, n)));
       $("mineBox").hidden = !Object.keys(my).length;
       $("mine").replaceChildren(...Object.entries(my).map(([n, r]) => { r = r.filter((q) => F[q[0]]); return el("span", { class: "grp" }, el("button", { type: "button", class: "chip", "aria-pressed": String(same(r)), onclick: () => use(r) }, n), el("button", { type: "button", class: "chip", "aria-label": "Delete screen " + n, title: "Delete", onclick: () => { const o = read(); delete o[n]; write(o); chips(); } }, "×")); }));
     }
