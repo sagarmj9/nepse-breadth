@@ -6,6 +6,7 @@
 <meta name="robots" content="noindex, nofollow">
 <title>Sectors · by Sagar</title>
 <link rel="stylesheet" href="styles/common.css">
+<link rel="stylesheet" href="styles/site.css">
 <style>
 .two { display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr); gap: 20px; align-items: start; }
 @media (max-width: 980px) { .two { grid-template-columns: minmax(0, 1fr); } }
@@ -29,6 +30,7 @@
 </style>
 </head>
 <body>
+<script src="styles/shell.js"></script>
 <div class="wrap">
   <section class="card">
     <h2>Rotation map</h2>
@@ -71,7 +73,7 @@
     ["Improving", "weak but gaining speed", "var(--blue)", (x, y) => x < 100 && y >= 100], ["Lagging", "weak and getting weaker", "var(--clay)", (x, y) => x < 100 && y < 100]];
   const quad = (p) => Q.find((q) => q[3](p[0], p[1]));
   // green / red strength for a % change; cap = change that gets the full colour
-  const tint = (v, cap, solid) => { if (v == null) return "transparent"; const a = Math.min(1, Math.abs(v) / cap); return solid ? (v >= 0 ? `hsl(168 ${20 + 45 * a}% ${36 - 9 * a}%)` : `hsl(12 ${20 + 45 * a}% ${42 - 4 * a}%)`) : `color-mix(in srgb, var(${v >= 0 ? "--teal" : "--clay"}) ${Math.round(8 + 50 * a)}%, transparent)`; };
+  const tint = (v, cap, solid) => { if (v == null) return "transparent"; const a = Math.min(1, Math.abs(v) / cap); return solid ? (v >= 0 ? `hsl(168 ${20 + 45 * a}% ${36 - 9 * a}%)` : `hsl(355 ${20 + 45 * a}% ${42 - 4 * a}%)`) : `color-mix(in srgb, var(${v >= 0 ? "--teal" : "--clay"}) ${Math.round(8 + 50 * a)}%, transparent)`; };
   Promise.all([SP.load("sectors.json"), SP.load("styles.json")]).then(([J, ST]) => {
     $("updated").textContent = "Market day: " + SP.date(J.date);
     const SEC = J.sectors, by = Object.fromEntries(ST.stocks.map((x) => [x.s, x]));

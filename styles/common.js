@@ -19,9 +19,7 @@ window.SP = (function () {
   const sign = (v) => (v > 0 ? "up" : v < 0 ? "down" : "");
   const pctEl = (v, n = 1) => el("span", { class: v == null ? "" : sign(+v.toFixed(n)) }, pct(v, n));
 
-  const PAGES = [["./", "Breadth"], ["scan.html", "Scanner"], ["journal.html", "Journal"], ["chart.html", "Chart"], null, /*PAGES*/
-    ["minervini.html", "Minervini"], ["oneil.html", "O'Neil"], ["stages.html", "Stages"], ["sectors.html", "Sectors"], ["today.html", "Day summary"], ["screener.html", "Screener"], ["brokers.html", "Brokers"], ["calendar.html", "Dividends"], ["tools.html", "Calculators"]];
-  function header(title, page) {
+  function header(title) {
     document.title = title + " · by Sagar";
     const themes = el("div", { class: "themes", role: "group", "aria-label": "Colour theme" });
     const mark = () => { const cur = root.getAttribute("data-theme") || (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
@@ -31,8 +29,7 @@ window.SP = (function () {
       mark(); if (chart.redraw) chart.redraw(); document.dispatchEvent(new Event("themechange"));
     } }, n)));
     mark();
-    const nav = el("nav", { class: "nav", "aria-label": "Pages" }, PAGES.map((p) => (p ? el("a", { href: p[0], "aria-current": p[0] === page ? "page" : null }, p[1]) : el("span", { class: "gap" }))));
-    document.querySelector(".wrap").prepend(el("header", {}, el("div", { class: "brand" }, el("h1", {}, title + " ", el("span", { class: "by" }, "· by Sagar")), el("p", { id: "updated" }, "Loading…"), nav), themes));
+    document.querySelector(".wrap").prepend(el("header", {}, el("div", { class: "brand" }, el("h1", {}, title), el("p", { id: "updated" }, "Loading…")), themes));
     document.querySelector(".wrap").append(el("footer", {}, "For education only, not investment advice. Prices are adjusted for bonus and right shares. Updated automatically after every trading day."));
     document.body.append(el("div", { class: "toast", id: "toast", role: "status" }));
   }

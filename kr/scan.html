@@ -85,14 +85,14 @@ footer { margin-top: 26px; font-size: 12px; color: var(--text-muted); text-align
 .toast { position: fixed; bottom: 18px; left: 50%; transform: translateX(-50%); background: var(--accent); color: var(--bg); padding: 8px 14px; border-radius: 8px; font-size: 13px; opacity: 0; transition: opacity .2s; pointer-events: none; }
 .toast.on { opacity: 1; }
 </style>
+<link rel="stylesheet" href="../styles/site.css">
 </head>
 <body>
+<script src="../styles/shell.js"></script>
 <div class="wrap">
   <header>
     <div class="brand">
-      <h1>KRX Scanner <span class="by">· by Sagar</span>
-        <span class="markets"><a href="../scan.html">Nepal</a><a href="scan.html" aria-current="page">KRX</a></span>
-        <span class="markets"><a href="./">← Breadth</a><a href="chart.html">Chart</a></span></h1>
+      <h1>KRX Scanner</h1>
       <p id="updated">Loading…</p>
     </div>
     <div class="themes" id="theme" role="group" aria-label="Colour theme"><button type="button" data-t="light">Light</button><button type="button" data-t="dark">Dark</button><button type="button" data-t="blue">Blue</button></div>
@@ -100,7 +100,8 @@ footer { margin-top: 26px; font-size: 12px; color: var(--text-muted); text-align
 
   <section class="card">
     <h2>Daily scans</h2>
-    <p class="sub">Tap a scan to list its stocks. The number on each box is how many stocks pass that scan today. To combine scans, switch on <b>Combine scans</b>, then tap more than one: <b>All</b> = stocks in every chosen scan, <b>Any</b> = stocks in at least one. Highs use the day's intraday high. The 1,000 most-traded KOSPI and KOSDAQ stocks; every scan keeps only stocks with a 50-day average volume of at least 100,000 shares. "Avg volume" = the stock's average volume over its previous 50 trading days. The 1, 3 and 6-month high scans only count stocks whose close is above both their 50-day and 200-day average. IPO = first traded within the last 125 market days (about 6 months). Pick a <b>Day</b> on the calendar (or tap Today / Yesterday) to see the scans as they were on that market day (last 60 market days; a weekend or holiday shows the market day before).</p>
+    <p class="sub">Tap a scan to list its stocks. The number on each box is how many stocks pass that scan today.</p>
+    <details class="more"><summary>How the scans work</summary><p>To combine scans, switch on <b>Combine scans</b>, then tap more than one: <b>All</b> = stocks in every chosen scan, <b>Any</b> = stocks in at least one. Highs use the day's intraday high. The 1,000 most-traded KOSPI and KOSDAQ stocks; every scan keeps only stocks with a 50-day average volume of at least 100,000 shares. "Avg volume" = the stock's average volume over its previous 50 trading days. The 1, 3 and 6-month high scans only count stocks whose close is above both their 50-day and 200-day average. IPO = first traded within the last 125 market days (about 6 months). Pick a <b>Day</b> on the calendar (or tap Today / Yesterday) to see the scans as they were on that market day (last 60 market days; a weekend or holiday shows the market day before).</p></details>
     <div class="scans" id="scans"></div>
     <div class="filters">
       <label>Day<input type="date" id="day"></label>

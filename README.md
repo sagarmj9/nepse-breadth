@@ -17,3 +17,5 @@ Note: before 2026 the counts include fewer stocks (about 150 in 2020, 240 in 202
 For education and personal research only. Not investment advice.
 
 Korea: `kr/` pages are made from the Nepal pages by `scripts/build_pages.py` (run it after editing `index.html`, `scan.html` or `chart.html`). `scripts/krx_chart.py` makes the Korea Chart page's files: `data/kr/chart/CODE.json` (older months, rewritten about once a month), `data/kr/recent.json`, `styles.json` and `screen.json` (daily).
+
+Look of the site: `styles/site.css` (colours, font, panels) and `styles/shell.js` (side menu, phone tab bar, theme) are shared by every page except `chart.html`, which keeps its own TradingView-style look. To add a page, link both files as the other pages do and add it to `MENU` in `styles/shell.js`. Font: Archivo (SIL Open Font License, `styles/fonts/`).
