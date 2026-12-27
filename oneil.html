@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>O'Neil · by Sagar</title>
+<link rel="stylesheet" href="styles/common.css">
+<style>
+.mkt { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.6fr); gap: 22px; }
+@media (max-width: 900px) { .mkt { grid-template-columns: minmax(0, 1fr); } }
+.word { font: 700 30px/1.15 var(--serif); margin: 6px 0 8px; }
+.plain { list-style: none; padding: 0; margin: 10px 0 0; font-size: 13.5px; } .plain li { padding: 5px 0; border-top: 1px solid var(--border); }
+#mline { height: 260px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <section class="card">
+    <h2>M: market direction</h2>
+    <div class="mkt"><div id="mkt"></div><div><div id="mline"></div><div id="mleg"></div></div></div>
+  </section>
+  <section class="card">
+    <h2>O'Neil leaders on NEPSE</h2>
+    <p class="sub">The price and volume letters of William O'Neil's CAN SLIM: N (new highs), S (demand in the volume), L (leader, not laggard) and M (market). C, A and I need company earnings and fund ownership, so they are left out. Tap a box to see its stocks.</p>
+    <div class="tiles" id="tiles"></div>
+    <div class="filters" id="filters"></div>
+  </section>
+  <div class="split">
+    <section class="card"><p class="result" id="result"></p><div class="table-wrap" id="table"></div><div class="actions"><button class="btn" id="copy" type="button">Copy symbols</button></div></section>
+    <section class="card detail" id="detail"></section>
+  </div>
+  <section class="card">
+    <h2>The rules used here</h2>
+    <ol class="rules" id="rules"></ol>
+    <p class="sub" style="margin-top:14px">The market signal and base finder are this site's own simple versions of O'Neil's rules, so they can differ from other sites. A follow-through day here needs NEPSE up 1.25% or more on higher volume, on day 4 or later of a rally.</p>
+  </section>
+</div>
+<script src="vendor/lightweight-charts.standalone.production.js"></script>
+<script src="styles/common.js"></script>
+<script>
+(function () {
+  const { $, el, num, pct } = SP;
+  SP.header("O'Neil", "oneil.html");
+  $("rules").append(...["Buy only when the market is in a confirmed uptrend. Three out of four stocks follow the market.",
+    "Buy leaders: RS rating 80 or more, in one of the strongest sectors, close to a 52-week high.",
+    "Cup with handle: at least 7 weeks, 12% to 35% deep, with a small handle in the upper half. The pivot is the high of the handle side.",
+    "Flat base: at least 5 weeks and no more than 15% deep. The pivot is the top of the base.",
+    "Double bottom: a W shape where the second low goes slightly under or close to the first. The pivot is the middle peak.",
+    "Buy zone: from the pivot to 5% above it. More than that is Extended, so wait.",
+    "Volume on the breakout day should be 40% to 50% above average or more.",
+    "Cut every loss at 7% to 8% below your buy price. Take most profits at 20% to 25%.",
+    "If a stock gains 20% within 3 weeks of the breakout, O'Neil holds it for at least 8 weeks.",
+    "Distribution day: NEPSE falls 0.2% or more on higher volume than the day before. Five or more in 25 days is a warning."].map((t) => el("li", {}, t)));
+  SP.load("styles.json").then((J) => {
+    $("updated").textContent = "Market day: " + SP.date(J.date) + " · " + J.stocks.length + " stocks checked";
+    const M = J.market, W = { uptrend: ["Confirmed uptrend", "up", "New buys are allowed by O'Neil's rule."], pressure: ["Uptrend under pressure", "warn", "Be careful with new buys. Big sellers are active."], correction: ["Correction", "down", "O'Neil's rule is no new buys until a follow-through day."] }[M.state];
+    const breadth = Math.round(100 * J.stocks.filter((x) => x.ma["50"] > 0).length / J.stocks.length);
+    $("mkt").append(el("div", { class: "word " + W[1] }, W[0]), el("p", { style: "margin:0" }, W[2]),
+      breadth < 40 && M.state !== "correction" ? el("p", { class: "warn", style: "margin:8px 0 0" }, "But only " + breadth + "% of stocks are above their 50-day average. The index is stronger than most stocks.") : "",
+      el("ul", { class: "plain" }, el("li", {}, el("b", {}, M.dist.length + " distribution day" + (M.dist.length === 1 ? "" : "s")), " in the last 25 market days", M.dist.length ? ": " + M.dist.map((d) => SP.date(d[0]).slice(0, -5)).join(", ") : ""),
+        M.rallyDay ? el("li", {}, "Rally attempt: day " + M.rallyDay) : null, [...M.log].reverse().slice(0, 4).map((e) => el("li", {}, el("b", {}, SP.date(e[0]) + ": " + e[1]), ". " + e[2]))));
+    const col = (css) => ({ 1: css("--teal"), 0.5: css("--amber"), 0: css("--clay") });
+    SP.lines($("mline"), (css) => [{ data: M.line.map(([d, v, s]) => ({ time: d, value: v, color: col(css)[s] })), title: "NEPSE" }]);
+    $("mleg").append(SP.legend([["var(--teal)", "Uptrend"], ["var(--amber)", "Under pressure"], ["var(--clay)", "Correction"]]));
+
+    const CH = [["Within 15% of its 52-week high (N)", (x) => x.fh != null && x.fh >= -15, (x) => pct(x.fh)], ["More volume on up days, 50 days (S)", (x) => x.ud >= 1.2, (x) => (x.ud == null ? "–" : x.ud + "×")],
+      ["RS rating 80 or more (L)", (x) => x.rs >= 80, (x) => x.rs ?? "–"], ["Sector in the top 4 of 12 (L)", (x) => x.sr <= 4, (x) => "No. " + x.sr], ["Above 50-day average", (x) => x.ma["50"] > 0, (x) => pct(x.ma["50"])], ["Above 200-day average", (x) => x.ma["200"] > 0, (x) => pct(x.ma["200"])]];
+    const S = J.stocks.map((x) => { const k = CH.map((c) => !!c[1](x)); return { ...x, k, n6: k.filter(Boolean).length }; });
+    const VIEWS = {
+      ready: ["Setups ready", "5 or 6 checks, near the pivot or in the buy zone", (x) => x.n6 >= 5 && x.ob && ["near", "zone"].includes(x.ob.state)],
+      lead: ["Leaders", "RS 80+, near a high, above 50-day", (x) => x.k[0] && x.k[2] && x.k[4]],
+      vol: ["Big volume up days", "up today on 1.5× volume, within 15% of high", (x) => x.chg > 0 && x.vx >= 1.5 && x.k[0]],
+      base: ["Building a base", "O'Neil base found, not at the pivot yet", (x) => x.ob && x.ob.state === "base"],
+      out: ["Recent breakouts", "last 15 market days", (x) => x.ob && x.ob.date],
+      every: ["Every stock", "with its score", () => true],
+    };
+    let view = "ready";
+    const pass = SP.filters($("filters"), S, () => draw());
+    const tb = SP.table($("table"), [...SP.stockCols,
+      { k: "n6", t: "Checks", tip: "The 6 checks beside the chart", cell: (x) => el("span", {}, el("span", { class: "dots", "aria-hidden": "true" }, x.k.map((k) => el("i", { class: k ? "on" : "" }))), x.n6 + "/6") },
+      { k: "rs", t: "RS", tip: "RS rating 1 to 99, against all NEPSE stocks" },
+      { k: "type", t: "Base", l: 1, get: (x) => (x.ob ? x.ob.type : null) },
+      { k: "state", t: "Status", l: 1, get: (x) => (x.ob ? x.ob.state : null), cell: (x) => SP.stateTag(x.ob) },
+      { k: "pivot", t: "Pivot", get: (x) => (x.ob ? x.ob.pivot : null), cell: (x) => num(x.ob && x.ob.pivot) },
+      { k: "dist", t: "From pivot", get: (x) => (x.ob ? x.ob.dist : null), cell: (x) => pct(x.ob && x.ob.dist) },
+      { k: "ud", t: "Up/down vol", tip: "Volume on up days divided by volume on down days, last 50 days", cell: (x) => (x.ud == null ? "–" : x.ud.toFixed(2)) },
+      { k: "vx", t: "Vol today", tip: "Today's volume against its 50-day average", cell: (x) => (x.vx == null ? "–" : x.vx.toFixed(1) + "×") },
+      { k: "to50", t: "Avg turnover", cell: (x) => SP.rs(x.to50) }, SP.secCol],
+      { sort: ["rs", -1], pick: show, none: () => $("detail").replaceChildren(el("p", { class: "empty" }, "Pick a stock to see its chart and checks.")) });
+    function show(x) {
+      const b = x.ob;
+      SP.detail($("detail"), x, { mas: [[50, "#4CAF50"], [200, "#9C27B0"]], lines: b ? [[b.pivot, "#1784C7", "Pivot"], [b.pivot * 1.05, "#089981", "Buy zone top"], [b.pivot * 0.92, "#F23645", "8% stop"]] : [], bars: 200 },
+        b && el("p", {}, el("b", {}, b.type), " · " + b.note + (b.date ? " · broke out " + SP.date(b.date) + (b.vx ? " on " + b.vx + "× average volume" : "") : "")),
+        SP.checks(CH.map((c, i) => [c[0], x.k[i], String(c[2](x))])));
+    }
+    function draw() {
+      const L = S.filter(pass);
+      $("tiles").replaceChildren(...Object.entries(VIEWS).map(([k, [t, note, f]]) => el("button", { type: "button", class: "tile", "aria-pressed": String(k === view), onclick: () => { view = k; tb.sort(k === "every" ? "n6" : "rs", -1); draw(); } },
+        el("div", { class: "value" }, String(L.filter(f).length)), el("div", { class: "label" }, t), el("div", { class: "note" }, note))));
+      const rows = L.filter(VIEWS[view][2]);
+      $("result").textContent = rows.length + (rows.length === 1 ? " stock: " : " stocks: ") + VIEWS[view][0];
+      $("copy").disabled = !rows.length;
+      tb.set(rows);
+    }
+    $("copy").addEventListener("click", () => SP.copy(tb.rows()));
+    draw();
+  });
+})();
+</script>
+</body>
+</html>

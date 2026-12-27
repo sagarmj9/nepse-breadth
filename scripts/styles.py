@@ -242,7 +242,7 @@ def market_direction(close, vol):
         else:
             m50 = sma(c[:i + 1], 50)
             if c[i] < ftd_low or (len(dist) >= 6 and m50 and c[i] < m50):
-                why = "fell below the rally low" if c[i] < ftd_low else f"{len(dist)} distribution days and below the 50-day average"
+                why = "fell below the rally low" if c[i] < ftd_low else f"had {len(dist)} distribution days and closed below the 50-day average"
                 state, low, day1 = "correction", c[i], None
                 log.append([ds[i], "Correction", "NEPSE " + why])
         timeline.append([ds[i], {"correction": 0, "uptrend": 1}[state] if len(dist) < 5 or state == "correction" else 0.5])
