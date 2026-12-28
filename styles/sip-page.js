@@ -143,17 +143,19 @@
       ["won", "3-year SIPs made money", "Of all 3-year SIPs you could have started, at least 60% ended in profit. Needs 12 or more starts.", (x) => x.win, (v) => v >= 0.6, (x) => x.roll[1] + " of " + x.roll[0]],
       ["vs", "Beat the same SIP in NEPSE", "Over the last 5 years, or 3 if the stock is younger.", (x) => x.vs, (v) => v > 0, (x) => pct(x.vs * 100) + " a year"],
       ["low", "Never deep in loss", "During that SIP, the money was never more than 30% below what was put in.", (x) => x.low, (v) => v >= -0.3, (x) => pct(x.low * 100)],
-      ["divs", "Pays dividends often", "Paid cash or bonus shares for at least 3 different years within the last 5 years.", (x) => x.divs, (v) => v >= 3, (x) => (x.divs === 1 ? "1 year" : x.divs + " years")],
-      ["eps", "Makes a profit", "Profit per share (EPS) in the newest report is above zero.", (x) => x.eps, (v) => v > 0, (x) => "EPS " + num(x.eps, 1)],
-      ["roe", "Good profit on its own money", "Yearly profit is at least 10% of the owners' money (ROE).", (x) => x.roe, (v) => v >= 10, (x) => num(x.roe, 1) + "%"],
+      ["divs", "Pays dividends often", "Paid cash or bonus shares for at least 3 different years within the last 5 years, as listed on ShareSansar. The list can miss some, so check the company if it matters to you.", (x) => x.divs, (v) => v >= 3, (x) => (x.divs ? years(x.divs) : "None found")],
+      ["eps", "Makes a profit, few bad loans", "Profit per share (EPS) in the newest report is above zero. For banks, finance and microfinance companies, bad loans must also be under 5%.", (x) => x.eps, (v, x) => v > 0 && !(LENDER.test(x.sec) && x.npl >= 5), (x) => "EPS " + num(x.eps, 1) + (LENDER.test(x.sec) && x.npl != null ? ", bad loans " + num(x.npl, 1) + "%" : "")],
+      ["roe", "Good profit on its own money", "Yearly profit is at least 10% of the owners' money (ROE).", (x) => x.roe, (v) => v >= 10, (x) => (isFinite(x.roe) ? num(x.roe, 1) + "%" : "Nothing left")],
       ["pe", "Not expensive for its sector", "Price divided by profit (P/E) is not above the middle of its sector.", (x) => (x.eps == null || x.mid == null ? null : x.pe == null ? Infinity : x.pe), (v, x) => v <= x.mid, (x) => (x.pe == null ? "No profit" : num(x.pe, 1) + ", middle " + num(x.mid, 1))],
       ["to", "Easy to buy and sell", "At least Rs 10 lakh is traded on an average day.", (x) => x.to50, (v) => v >= 1e6, (x) => "Rs " + SP.rs(x.to50)],
     ];
+    // a power plant earns most in the rainy months, so one quarter times four says little about its year
+    const rainy = (x, f) => /hydro/i.test(x.sec) && f.q && !f.q.endsWith("Q4");
     const rows = J.stocks.filter((x) => T.stocks[x.s]).map((x) => {
       const q = T.stocks[x.s], y = q[5] ? 5 : q[3] ? 3 : q[1] ? 1 : null, r = y && q[y], n = y && T.nepse[y], rep = (C.co[x.s] || []).map((z) => { const k = since(x.s, quarterEnd(z.q)); return { ...z, eps: z.eps == null ? null : z.eps * k, bv: z.bv == null ? null : z.bv * k, roe: z.eps == null || !(z.bv > 0) ? null : z.eps / z.bv * 100 }; }), f = rep[0] || {};
-      const divs = (E.ev[x.s] || []).filter((d) => d[1] === "D" && d[0] > paidFrom && (+d[2] || +d[3]));
+      const divs = (E.ev[x.s] || []).filter((d) => d[1] === "D" && (d[0] || d[4]) > paidFrom && (+d[2] || +d[3]));
       return { ...x, q, y, rep, roll: q.roll, win: q.roll && q.roll[0] >= 12 ? q.roll[1] / q.roll[0] : null, vs: y > 1 && r[3] != null ? r[3] - n[3] : null, low: y > 1 ? r[4] : null, x1: q[1] && q[1][3], x3: q[3] && q[3][3], x5: q[5] && q[5][3],
-        eps: f.eps, bv: f.bv, roe: f.roe, npl: f.npl, car: f.car, pe: f.eps > 0 ? x.c / f.eps : null, divs: q[3] ? Math.min(5, new Set(divs.map((d) => d[5])).size) : null };
+        eps: f.eps, bv: f.bv, roe: f.bv <= 0 ? -Infinity : rainy(x, f) ? null : f.roe, npl: f.npl, car: f.car, pe: f.eps > 0 ? x.c / f.eps : null, divs: q[3] ? Math.min(5, new Set(divs.map((d) => d[5])).size) : null };
     });
     const mids = {}; rows.forEach((x) => { if (x.pe != null) (mids[x.sec] = mids[x.sec] || []).push(x.pe); });
     rows.forEach((x) => {
@@ -162,7 +164,7 @@
       x.pass = x.ck.filter((c) => c[0]).length; x.known = x.ck.filter((c) => c[0] != null).length;
     });
     $("rules").append(el("ul", { class: "why" }, RULES.map((r, i) => el("li", {}, el("span", {}, String(i + 1)), el("span", {}, el("b", {}, r[1] + ". "), r[2])))),
-      el("p", {}, "SIP results use Rs 1,000 a month with dividends and broker fee. Company figures come from the newest quarterly report we found, scaled to a year and adjusted for bonus and right shares given later. A grey bar means the figure is missing, and it does not count as passed."));
+      el("p", {}, "SIP results use Rs 1,000 a month with dividends and broker fee. Company figures come from the newest quarterly report we found, scaled to a year and adjusted for bonus and right shares given later. Hydro power companies earn most in the rainy months, so their ROE is only checked on a full-year report. A grey bar means the figure is missing, and it does not count as passed."));
     const score = (x) => el("span", { class: "score", title: x.pass + " passed, " + (x.known - x.pass) + " failed, " + (8 - x.known) + " not known" }, x.ck.map((c) => el("i", { class: c[0] == null ? "" : c[0] ? "y" : "n" })), " " + x.pass);
     const name = (x) => el("span", { class: "sym", title: x.n }, x.s);
     const per = (k, t) => ({ k, t, tip: "Return per year (XIRR) of a monthly SIP over the last " + t.replace(" SIP", ""), cell: (x) => P(x[k]) });
@@ -179,14 +181,16 @@
       $("d-more").replaceChildren(
         ...(h.length ? [el("h3", { class: "sh" }, "Rs 1,000 every month"), el("div", { class: "table-wrap" }, grid(["Length", "Put in", "Worth now", "Per year", "Worst moment"], h.map((y) => [years(y), Rs(x.q[y][0]), Rs(x.q[y][1]), P(x.q[y][3]), P(x.q[y][4])])))] : []),
         ...(x.rep.length ? [el("h3", { class: "sh" }, "Company reports"), el("div", { class: "table-wrap" }, grid(["Quarter", "EPS a year", "Book value", "ROE", ...(lend ? ["Bad loans", "Capital"] : [])], x.rep.slice(0, 6).map((r) => [r.q, n2(r.eps), n2(r.bv), r.roe == null ? "–" : num(r.roe, 1) + "%", ...(lend ? [r.npl == null ? "–" : num(r.npl, 2) + "%", r.car == null ? "–" : num(r.car, 1) + "%"] : [])]))),
-          lend ? el("p", { class: "sub", style: "margin:6px 0 0" }, "Bad loans (NPL): lower is safer. Capital (CAR): the bank's safety cushion, higher is safer.") : null] : [el("p", { class: "sub", style: "margin-top:14px" }, "No quarterly report found for this company.")]).filter(Boolean),
+          lend ? el("p", { class: "sub", style: "margin:6px 0 0" }, "Bad loans (NPL): lower is safer. Capital (CAR): the bank's safety cushion, higher is safer.") : null,
+          rainy(x, x.rep[0]) ? el("p", { class: "sub", style: "margin:6px 0 0" }, "Hydro power earns most in the rainy months, so these yearly figures can look too high or too low.") : null,
+          x.rep.length < 3 ? el("p", { class: "sub", style: "margin:6px 0 0" }, "Each new quarter will be added here when it is published.") : null] : [el("p", { class: "sub", style: "margin-top:14px" }, "No quarterly report found for this company.")]).filter(Boolean),
         ...(divs.length ? [el("h3", { class: "sh" }, "Dividends"), el("div", { class: "table-wrap" }, grid(["For year", "Bonus shares", "Cash", "Book closed"], divs.map((d) => [d[5] || "–", +d[2] ? num(+d[2], 2) + "%" : "–", +d[3] ? num(+d[3], 2) + "%" : "–", date(d[0])])))] : []));
       SP.bars(x.s).then((b) => { if (cur !== x.s || !b.length) return; const f = (v) => num(v, 1);
         price.set([{ h: 230, lines: [{ name: "Price", color: VAL, data: b.map((z) => [z.time, z.close]), fmt: f, axis: f }] }]); });
     }
     const st = SP.table($("stab"), [{ k: "s", t: "Stock", l: 1, cell: name }, { k: "pass", t: "Checks", tip: "How many of the 8 checks it passed", get: (x) => x.pass + (x.win || 0) / 2 - (8 - x.known) / 100, cell: score }, per("x5", "5 years"), per("x3", "3 years"), per("x1", "1 year"),
       { k: "win", t: "3-year starts that won", tip: "Of all 3-year SIPs you could have begun, how many made money", cell: (x) => (x.roll ? x.roll[1] + " of " + x.roll[0] : "–") }, { k: "low", t: "Worst moment", tip: "Deepest loss against the money put in", cell: (x) => P(x.low) },
-      { k: "divs", t: "Dividend years", tip: "Years with a dividend, out of the last 5" }, { k: "roe", t: "ROE", tip: "Yearly profit as a share of the owners' money", cell: (x) => (x.roe == null ? "–" : num(x.roe, 1) + "%") }, { k: "pe", t: "P/E", tip: "Price divided by yearly profit per share", cell: (x) => (x.pe == null ? "–" : num(x.pe, 1)) }, SP.secCol],
+      { k: "divs", t: "Dividend years", tip: "Years with a dividend, out of the last 5" }, { k: "roe", t: "ROE", tip: "Yearly profit as a share of the owners' money", cell: (x) => (x.roe == null || !isFinite(x.roe) ? "–" : num(x.roe, 1) + "%") }, { k: "pe", t: "P/E", tip: "Price divided by yearly profit per share", cell: (x) => (x.pe == null ? "–" : num(x.pe, 1)) }, SP.secCol],
       { sort: ["pass", -1], pick, empty: "No stock fits. Ask for fewer checks or a lower turnover.", none: () => {} });
     const keep = SP.filters($("sf"), J.stocks, () => list());
     function list() {

@@ -25,6 +25,7 @@
 .chip i { display: inline-block; width: 10px; height: 10px; border-radius: 3px; margin-right: 6px; background: var(--border); }
 .plan { display: grid; grid-template-columns: minmax(260px, 340px) minmax(0, 1fr); gap: 20px 36px; align-items: start; }
 .f { display: grid; grid-template-columns: 1fr 130px; gap: 9px 12px; align-items: center; font-size: 14px; } .f input { width: 100%; }
+@media (max-width: 1080px) { #stab { max-height: 460px; } }
 @media (max-width: 800px) { .plan { grid-template-columns: minmax(0, 1fr); } .tabs .btn { flex: 1 1 40%; } }
 </style>
 </head>
