@@ -1,6 +1,6 @@
 """
-Builds the Korea pages (kr/index.html, kr/scan.html, kr/chart.html, kr/movers.html) from the Nepal pages.
-Run after every change to index.html, scan.html, chart.html or movers.html:   python scripts/build_pages.py
+Builds the Korea pages (kr/index.html, kr/scan.html, kr/chart.html) from the Nepal pages.
+Run after every change to index.html, scan.html or chart.html:   python scripts/build_pages.py
 """
 import os
 import re
@@ -151,26 +151,3 @@ out = re.sub(r"<title>[^<]*</title>", "<title>Korea Chart · by Sagar</title>", 
 with open(os.path.join(ROOT, "kr", "chart.html"), "w", encoding="utf-8") as f:
     f.write(out)
 print("kr/chart.html written")
-
-
-# ---- Korea top movers page (kr/movers.html) from movers.html
-page = open(os.path.join(ROOT, "movers.html"), encoding="utf-8").read()
-KR_MOVERS_MARKET = '''/*MARKET*/
-  const won = (v) => "₩" + (v >= 1e12 ? (v / 1e12).toFixed(2) + " T" : v >= 1e9 ? (v / 1e9).toFixed(1) + " B" : (v / 1e6).toFixed(1) + " M");
-  const M = {
-    data: "../data/kr/", index: "index.csv", locale: "en-US", px: 0, note: "The 1,000 most-traded KOSPI and KOSDAQ stocks.",
-    name: (x) => x.n || x.s, small: (x) => x.s + " · " + x.sec, copy: (x) => "KRX:" + x.s, money: won, whole: "KOSPI + KOSDAQ together (each stock below is close × volume)",
-  };
-  /*END MARKET*/'''
-out = re.sub(r"/\*MARKET\*/.*?/\*END MARKET\*/", lambda m: KR_MOVERS_MARKET, page, count=1, flags=re.S)
-assert out != page, "movers: market block not found"
-for a, b in [
-    ('href="styles/', 'href="../styles/'), ('src="styles/', 'src="../styles/'),
-    ("<title>Top movers · by Sagar</title>", "<title>Korea top movers · by Sagar</title>"),
-    ('SP.header("Top movers")', 'SP.header("Korea top movers"); document.querySelector("footer").textContent = "For education only, not investment advice. Prices are adjusted for splits and bonus issues. Updated automatically after every trading day."'),
-]:
-    assert a in out, "movers: not found " + a[:50]
-    out = out.replace(a, b)
-with open(os.path.join(ROOT, "kr", "movers.html"), "w", encoding="utf-8") as f:
-    f.write(out)
-print("kr/movers.html written")
