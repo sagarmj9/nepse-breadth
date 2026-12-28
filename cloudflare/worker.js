@@ -3,7 +3,7 @@ import { DurableObject } from "cloudflare:workers";
 import { loginPage } from "./login.js";
 
 // Exactly what the open Breadth page loads. Everything not matched here is locked, so a new page or file starts locked.
-const PUBLIC = /^\/(index\.html|sync\.js|styles\/(site\.css|shell\.js|fonts\/[\w.-]+)|data\/(breadth\.csv|stocks\.json|scans\/(index|\d{4}-\d\d-\d\d)\.json))?$/;
+const PUBLIC = /^\/(index\.html|sync\.js|vendor\/lightweight-charts\.standalone\.production\.js|styles\/(site\.css|shell\.js|breadth-charts\.js|fonts\/[\w.-]+)|data\/(breadth\.csv|breadth_chart\.json|stocks\.json|scans\/(index|\d{4}-\d\d-\d\d)\.json))?$/;
 
 const DAYS = 180;              // how long a device stays logged in
 const MIN_PASSWORD = 12;
