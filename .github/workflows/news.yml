@@ -4,8 +4,6 @@ on:
   schedule:
     - cron: '37 0-15 * * *'   # every hour from 6:22 to 21:22 Nepal time (GitHub often starts late)
   workflow_dispatch:
-  push:
-    branches: [claude/project-thread-ha8dvn]
 
 permissions:
   contents: write
