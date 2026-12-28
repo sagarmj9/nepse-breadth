@@ -107,15 +107,14 @@
   const VAL = "--blue", PUT = "--text-muted", IDX = "--amber";
 
   const job = Promise.all([SP.load("sip.json"), SP.load("styles.json"), SP.load("events.json"),
-    fetch("data/funds.json", { cache: "no-cache" }).then((r) => (r.ok ? r.json() : { funds: {} })).catch(() => ({ funds: {} })),
-    fetch("data/chart/_NEPSE.json").then((r) => r.json()), fetch("data/nepse_index.csv", { cache: "no-cache" }).then((r) => r.text())]);
+    fetch("data/funds.json", { cache: "no-cache" }).then((r) => (r.ok ? r.json() : { funds: {} })).catch(() => ({ funds: {} }))])
+    .catch((e) => { $("updated").textContent = "Could not load the data. Check your internet and reload the page."; throw e; });
 
-  job.then(([T, J, E, F, idx, csv]) => {
+  job.then(([T, J, E, F]) => {
     $("updated").textContent = "Prices: " + date(T.asof) + (F.asof ? " · fund prices checked " + date(F.asof) : "");
     const by = Object.fromEntries(J.stocks.map((x) => [x.s, x]));
     const flat = (l, div) => ({ t: l.map((x) => x[0]), p: l.map((x) => x[1]), f: l.map(() => 1), div: div || [] });
-    const im = new Map(idx); csv.trim().split("\n").slice(1).forEach((l) => { const c = l.split(","); if (+c[1] > 0) im.set(c[0], +c[1]); });
-    const NEPSE = flat([...im].sort((a, b) => (a[0] < b[0] ? -1 : 1)));
+    const NEPSE = flat(T.index);
     $("names").append(el("option", { value: "NEPSE" }, "NEPSE index"), ...Object.entries(F.funds).map(([s, f]) => el("option", { value: s }, f.n + " (fund)")), ...J.stocks.map((x) => el("option", { value: x.s }, x.n)));
 
     const store = {};
