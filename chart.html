@@ -516,6 +516,19 @@ body *, body button, body input, body select { font-family: var(--tvf); }
 .scr-menu .row { display: flex; gap: 4px; padding: 4px 4px 6px; } .scr-menu input { flex: 1; min-width: 0; font: inherit; font-size: 13px; padding: 4px 6px; border: 1px solid var(--border); border-radius: 4px; background: var(--surface-1); color: inherit; }
 .scr-menu .row button { width: auto; background: #2962ff; color: #fff; padding: 4px 10px; } .scr-menu hr { border: 0; border-top: 1px solid var(--border); margin: 4px 0; }
 /* watchlist with the stock details stacked below it, like TradingView */
+/* Movers panel: narrow gainers | losers columns, turnover below */
+.mvseg { display: flex; flex: 1; gap: 2px; } .mvseg button { flex: 1; border: 0; background: none; color: var(--text-secondary); font: inherit; font-size: 13px; padding: 5px 2px; border-radius: 4px; cursor: pointer; white-space: nowrap; }
+.mvseg button:hover { background: var(--hov); color: var(--text-primary); } .mvseg button[aria-pressed="true"] { background: rgba(41, 98, 255, .16); color: var(--text-primary); font-weight: 600; }
+#mov-list { overflow: auto; flex: 1; font-variant-numeric: tabular-nums; }
+.mvpair { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); } .mvpair > div + div { border-left: 1px solid var(--border); }
+.mvh { display: flex; justify-content: space-between; gap: 6px; font-size: 12px; font-weight: 700; padding: 7px 8px 5px; border-bottom: 2px solid currentColor; }
+.mvh.up { color: #089981; } .mvh.dn { color: #f23645; } .mvh.to { color: var(--tvblue); margin-top: 6px; } .mvh span { font-weight: 500; color: var(--text-muted); }
+.mvr { position: relative; display: flex; align-items: center; gap: 6px; width: 100%; border: 0; border-bottom: 1px solid color-mix(in srgb, var(--border) 50%, transparent); background: none; color: var(--text-primary); font: inherit; font-size: 13px; line-height: 17px; padding: 4px 8px; text-align: left; cursor: pointer; }
+.mvr i { position: absolute; right: 0; top: 1px; bottom: 1px; background: currentColor; opacity: .16; pointer-events: none; }
+.mvr b { flex: 1; min-width: 0; font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; position: relative; } .mvr span { position: relative; }
+.mvr .up, .mvr i.up { color: #089981; } .mvr .dn, .mvr i.dn { color: #f23645; } .mvr .v { width: 76px; text-align: right; }
+.mvr:hover { background: var(--hov); } .mvr.on { box-shadow: inset 3px 0 0 var(--tvblue); background: rgba(41, 98, 255, .12); } .mvr:focus-visible { outline: 2px solid var(--tvblue); outline-offset: -2px; }
+.mvmore { display: block; width: 100%; border: 0; background: none; color: var(--tvblue); font: inherit; font-size: 13px; padding: 8px; cursor: pointer; } .mvmore:hover { background: var(--hov); }
 #wl-panel #wl-list { flex: 1 1 auto; min-height: 80px; overflow: auto; }
 #wl-panel .wldet { flex: none; border-top: 4px solid var(--bg); max-height: 46%; overflow: auto; }
 #wl-panel .wldet:empty { display: none; }
@@ -676,6 +689,10 @@ input[type="checkbox"], input[type="radio"] { accent-color: var(--text-primary);
       <div class="wlh"><b style="font-size:13px">Indices</b><span class="n" style="font-size:12px;color:var(--text-muted)">NEPSE, then each sector (tap to see its stocks)</span></div>
       <div id="sec-list" style="overflow:auto;flex:1"></div>
     </aside>
+    <aside class="wl" id="mov-panel" aria-label="Top gainers, losers and turnover" hidden>
+      <div class="wlh"><div class="mvseg" id="mov-seg" role="group" aria-label="Gainers and losers over"><button type="button" data-p="1" title="1 trading day">Day</button><button type="button" data-p="5" title="5 trading days">Week</button><button type="button" data-p="20" title="20 trading days">Month</button><button type="button" data-p="60" title="60 trading days">3 months</button></div></div>
+      <div id="mov-list"></div>
+    </aside>
     <aside class="wl scr" id="scr-panel" aria-label="Stock screener" hidden>
       <div class="scr-top">
         <button type="button" class="scr-name" id="scr-name" title="Screens: pick, save, rename, copy">Screen ▾</button>
@@ -692,6 +709,7 @@ input[type="checkbox"], input[type="radio"] { accent-color: var(--text-primary);
       <button type="button" data-panel="wl" title="Watchlist">☰<small>List</small></button>
       <button type="button" data-panel="det" title="Stock details">ⓘ<small>Details</small></button>
       <button type="button" data-panel="sec" title="Indices: NEPSE and sector indices">▦<small>Indices</small></button>
+      <button type="button" data-panel="mov" title="Top gainers, losers and turnover">⇅<small>Movers</small></button>
       <button type="button" data-panel="obj" title="Drawings on this chart (object tree)">✎<small>Drawings</small></button>
       <button type="button" data-panel="scr" title="Stock screener: filter stocks, click one to chart it">⧩<small>Screener</small></button>
     </nav>
@@ -1515,11 +1533,11 @@ input[type="checkbox"], input[type="radio"] { accent-color: var(--text-primary);
     st.sym = s; SS("sym", s); $("sym").value = lab(s); if (typeof paintSymFlag === "function") try { paintSymFlag(); } catch (e) {} if (window.__clearSel) window.__clearSel(); if (window.__scrMark) window.__scrMark(); stopPlay(); cut = null; $("rpbar").classList.remove("on"); $("rp").setAttribute("aria-pressed", "false");
     Promise.all([loadSym(s), loadAdj(), loadIntra(s)]).then(([d]) => { if (s !== st.sym) return; ALL = adjusted(s, d); draw(false); setWatermark(); if (EMB && typeof tellState === "function") tellState(); });
     if (!EMB && typeof broadcastSym === "function") broadcastSym(s);
-    if (Object.keys(STK).length) { renderWl(); if (panel === "sec") renderSec(); } if (typeof renderObj === "function" && panel === "obj") renderObj();
+    if (Object.keys(STK).length) { renderWl(); if (panel === "sec") renderSec(); if (panel === "mov") renderMov(); } if (typeof renderObj === "function" && panel === "obj") renderObj();
   }
   $("sym").addEventListener("change", () => setSym($("sym").value));
   $("sym").addEventListener("keydown", (e) => { if (e.key === "Enter") setSym($("sym").value); });
-  const step = (d) => { const L = (panel === "scr" && window.__scrSyms && window.__scrSyms().length) ? window.__scrSyms() : (typeof wlSyms === "function" && wlSyms().length) ? wlSyms() : SYMS; const i = L.indexOf(st.sym); setSym(L[(i + d + L.length) % L.length]); };
+  const step = (d) => { const L = (panel === "scr" && window.__scrSyms && window.__scrSyms().length) ? window.__scrSyms() : panel === "mov" && movCur.includes(st.sym) ? movCur : (typeof wlSyms === "function" && wlSyms().length) ? wlSyms() : SYMS; const i = L.indexOf(st.sym); setSym(L[(i + d + L.length) % L.length]); };
   $("prev").onclick = () => step(-1); $("next").onclick = () => step(1);
   const tfBtns = [...document.querySelectorAll("#tf button")];
   const markTf = () => tfBtns.forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.tf === st.tf)));
@@ -1623,6 +1641,7 @@ input[type="checkbox"], input[type="radio"] { accent-color: var(--text-primary);
     list: IC('<path d="M9.5 9h12M9.5 14h12M9.5 19h12"/><circle cx="6.5" cy="9" r=".9"/><circle cx="6.5" cy="14" r=".9"/><circle cx="6.5" cy="19" r=".9"/>'),
     info: IC('<circle cx="14" cy="14" r="8.5"/><path d="M14 12.5v6"/><circle cx="14" cy="9.5" r=".5"/>'),
     idx: IC('<path d="M6.5 21.5v-7M11 21.5V8.5M15.5 21.5v-5M20 21.5V11M4.5 21.5h19"/>'),
+    mov: IC('<path d="M9.5 22V7M5.5 11l4-4 4 4M18.5 6v15M14.5 17l4 4 4-4"/>'),
     tree: IC('<path d="M6.5 7h15M9.5 12h12M9.5 17h12M9.5 22h12M6.5 7v15"/>'),
     scr: IC('<path d="M5.5 7h17l-6.5 7.5v6l-4 2v-8z"/>')
   };
@@ -1661,7 +1680,7 @@ input[type="checkbox"], input[type="radio"] { accent-color: var(--text-primary);
     for (const id in m) ico($(id), m[id]);
     $("ind-btn").innerHTML = TVI.ind + "<span>Indicators</span>";
     ico(document.querySelector('#ltb [data-tool="cursor"]'), "cursor"); ["box", "text", "measure"].forEach((t) => ico(document.querySelector('#ltb > [data-tool="' + t + '"]'), t));
-    const sbm = { wl: "list", det: "info", sec: "idx", obj: "tree", scr: "scr" }; document.querySelectorAll(".sb [data-panel]").forEach((b) => { const sm = b.querySelector("small"); b.innerHTML = TVI[sbm[b.dataset.panel]] || b.innerHTML; if (sm) b.appendChild(sm); });
+    const sbm = { wl: "list", det: "info", sec: "idx", mov: "mov", obj: "tree", scr: "scr" }; document.querySelectorAll(".sb [data-panel]").forEach((b) => { const sm = b.querySelector("small"); b.innerHTML = TVI[sbm[b.dataset.panel]] || b.innerHTML; if (sm) b.appendChild(sm); });
     // thin separators between groups, like TradingView's top bar
     ["next", "tf", "ind-btn", "adjseg", "cmp-btn"].forEach((id) => { let el = $(id); if (!el) return; while (el.parentElement && !el.parentElement.classList.contains("bar")) el = el.parentElement; const s = document.createElement("span"); s.className = "sep"; el.after(s); });
     { const t = document.querySelector(".bar #tpl-quick"); let el = t && t.nextElementSibling; while (el && !el.classList.contains("imenu") && !el.classList.contains("favbar")) el = el.nextElementSibling; if (el) { const f = el.nextElementSibling && el.nextElementSibling.classList.contains("favbar") ? el.nextElementSibling : el; const s = document.createElement("span"); s.className = "sep"; f.after(s); } }
@@ -2462,6 +2481,33 @@ input[type="checkbox"], input[type="radio"] { accent-color: var(--text-primary);
     });
   }
 
+  // ---------- movers panel: top gainers and losers (day / week / month / 3 months), today's turnover below
+  var movCur = [], movTo = null, movMore = false; // the list you clicked last (‹ › steps through it), traded value per stock, 10 or 30 rows
+  let movP = LS("movp", "1");
+  function openMov() { // the traded value is in styles.json; if that file is a day behind, close x volume is used
+    renderMov(); if (movTo) return;
+    movTo = {}; fetch(MK.data + "styles.json", { cache: "no-cache" }).then((r) => r.json()).then((j) => { if (j.date === DATA_DAY) j.stocks.forEach((x) => (movTo[x.s] = x.to)); renderMov(); }).catch(() => { movTo = null; });
+  }
+  function renderMov() {
+    const L = $("mov-list"), top = L.scrollTop, n = movMore ? 30 : 10, mk = (t, c, p, x) => { const e = p.appendChild(document.createElement(t)); if (c) e.className = c; if (x != null) e.textContent = x; return e; };
+    document.querySelectorAll("#mov-seg button").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.p === movP)));
+    const chg = (x) => (movP === "1" ? x.chg : x.ret ? x.ret[movP] : null), to = (x) => (x.vol ? (movTo && movTo[x.s]) || x.c * x.vol : 0), P = (v) => (v > 0 ? "+" : "") + v.toFixed(2) + "%";
+    const list = (host, rows, size, val) => { const max = rows.length ? Math.abs(size(rows[0])) : 1, syms = rows.map((x) => x.s);
+      rows.forEach((x) => { const ch = val ? x.chg : chg(x), c = ch > 0 ? "up" : ch < 0 ? "dn" : "", r = mk("button", "mvr" + (x.s === st.sym ? " on" : ""), host); r.type = "button"; r.title = (x.n || x.s) + (MK.load ? " · " + x.s : "") + (x.sec ? " · " + x.sec : "");
+        mk("i", c, r).style.width = (100 * Math.abs(size(x))) / max + "%"; mk("b", "", r, lab(x.s)); mk("span", c, r, ch == null ? "–" : P(ch)); if (val) mk("span", "v", r, val(x));
+        r.onclick = () => { movCur = syms; pick(x.s); }; r.oncontextmenu = (e) => { e.preventDefault(); openFlags(x.s, r); }; });
+      if (!rows.length) mk("div", "scr-empty", host, "None"); };
+    L.textContent = ""; const G = mk("div", "mvpair", L), has = STOCKS.filter((x) => chg(x) != null);
+    const g = mk("div", "", G), l = mk("div", "", G);
+    mk("div", "mvh up", g, "Gainers"); list(g, has.filter((x) => chg(x) > 0).sort((a, b) => chg(b) - chg(a)).slice(0, n), chg);
+    mk("div", "mvh dn", l, "Losers"); list(l, has.filter((x) => chg(x) < 0).sort((a, b) => chg(a) - chg(b)).slice(0, n), chg);
+    mk("span", "", mk("div", "mvh to", L, "Turnover"), DATA_DAY ? "day · " + DATA_DAY : "day");
+    list(L, STOCKS.filter((x) => to(x) > 0).sort((a, b) => to(b) - to(a)).slice(0, n), to, (x) => MK.big(to(x)));
+    const m = mk("button", "mvmore", L, movMore ? "Show 10" : "Show 30"); m.type = "button"; m.onclick = () => { movMore = !movMore; renderMov(); };
+    L.scrollTop = top;
+  }
+  $("mov-seg").addEventListener("click", (e) => { const b = e.target.closest("[data-p]"); if (!b) return; movP = b.dataset.p; SS("movp", movP); renderMov(); });
+
   // ---------- A / L buttons sit at the bottom right of the price pane, over the price scale
   function placeScaleBtns() {
     const B = $("scbtns"); if (!B) return; let rw = 60; try { rw = chart.priceScale("right").width(); } catch (e) {}
@@ -2673,10 +2719,11 @@ input[type="checkbox"], input[type="radio"] { accent-color: var(--text-primary);
   const sbBtns = [...document.querySelectorAll(".sb [data-panel]")];
   function showPanel() {
     sbBtns.forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.panel === panel)));
-    $("wl-panel").hidden = panel !== "wl"; $("sec-panel").hidden = panel !== "sec"; $("det-panel").hidden = panel !== "det"; $("obj-panel").hidden = panel !== "obj"; if (panel === "obj") renderObj();
+    $("wl-panel").hidden = panel !== "wl"; $("sec-panel").hidden = panel !== "sec"; $("mov-panel").hidden = panel !== "mov"; $("det-panel").hidden = panel !== "det"; $("obj-panel").hidden = panel !== "obj"; if (panel === "obj") renderObj();
     $("scr-panel").hidden = panel !== "scr"; document.querySelector(".cw").classList.toggle("wide", panel === "scr"); if (panel !== "scr") document.querySelector(".cw").classList.remove("xw"); if (panel === "scr") window.__scrOpen && window.__scrOpen();
     document.querySelector(".cw").classList.toggle("nopanel", !panel);
     if (panel === "sec" && STOCKS.length) renderSec();
+    if (panel === "mov" && STOCKS.length) openMov();
   }
   sbBtns.forEach((b) => (b.onclick = () => { panel = panel === b.dataset.panel ? "" : b.dataset.panel; if (!PHONE) SS("panel", panel); showPanel(); setTimeout(placeFtb, 50); }));
   document.querySelectorAll(".wlcols [data-sort]").forEach((h) => h.addEventListener("click", () => { const so = LS("wlsort", null) || {}, k = h.dataset.sort; // like TradingView: click = sort, again = reverse, third time = list order
