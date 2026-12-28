@@ -521,9 +521,10 @@ body *, body button, body input, body select { font-family: var(--tvf); }
 .mvpair { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); } .mvpair > div + div { border-left: 1px solid var(--border); }
 .mvh { display: flex; justify-content: space-between; gap: 6px; font-size: 12px; font-weight: 700; padding: 7px 8px 5px; border-bottom: 2px solid currentColor; }
 .mvh.up { color: #089981; } .mvh.dn { color: #f23645; } .mvh.to { color: var(--tvblue); margin-top: 6px; } .mvh span { font-weight: 500; color: var(--text-muted); }
-.mvr { position: relative; display: flex; align-items: center; gap: 6px; width: 100%; border: 0; border-bottom: 1px solid color-mix(in srgb, var(--border) 50%, transparent); background: none; color: var(--text-primary); font: inherit; font-size: 13px; line-height: 17px; padding: 4px 8px; text-align: left; cursor: pointer; }
+.mvr { position: relative; display: flex; align-items: center; gap: 6px; width: 100%; border: 0; border-bottom: 1px solid color-mix(in srgb, var(--border) 50%, transparent); background: none; color: var(--text-primary); font: inherit; font-size: 13px; line-height: 16px; padding: 3px 8px; text-align: left; cursor: pointer; }
 .mvr i { position: absolute; right: 0; top: 1px; bottom: 1px; background: currentColor; opacity: .16; pointer-events: none; }
 .mvr b { flex: 1; min-width: 0; font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; position: relative; } .mvr span { position: relative; }
+.mvr small { display: block; font-size: 11px; line-height: 13px; font-weight: 400; color: var(--text-muted); overflow: hidden; text-overflow: ellipsis; }
 .mvr .up, .mvr i.up { color: #089981; } .mvr .dn, .mvr i.dn { color: #f23645; } .mvr .v { width: 76px; text-align: right; }
 .mvr:hover { background: var(--hov); } .mvr.on { box-shadow: inset 3px 0 0 var(--tvblue); background: rgba(41, 98, 255, .12); } .mvr:focus-visible { outline: 2px solid var(--tvblue); outline-offset: -2px; }
 .mvmore { display: block; width: 100%; border: 0; background: none; color: var(--tvblue); font: inherit; font-size: 13px; padding: 8px; cursor: pointer; } .mvmore:hover { background: var(--hov); }
@@ -2483,9 +2484,10 @@ input[type="checkbox"], input[type="radio"] { accent-color: var(--text-primary);
     const L = $("mov-list"), top = L.scrollTop, n = movMore ? 30 : 10, mk = (t, c, p, x) => { const e = p.appendChild(document.createElement(t)); if (c) e.className = c; if (x != null) e.textContent = x; return e; };
     document.querySelectorAll("#mov-seg button").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.p === movP)));
     const chg = (x) => (movP === "1" ? x.chg : x.ret ? x.ret[movP] : null), to = (x) => (x.vol ? (movTo && movTo[x.s]) || x.c * x.vol : 0), P = (v) => (v > 0 ? "+" : "") + v.toFixed(2) + "%";
+    const vol = (v) => (v >= 1e6 ? (v / 1e6).toFixed(2) + "M" : v >= 1e3 ? (v / 1e3).toFixed(1) + "K" : String(v)); // K / M in both markets
     const list = (host, rows, size, val) => { const max = rows.length ? Math.abs(size(rows[0])) : 1, syms = rows.map((x) => x.s);
       rows.forEach((x) => { const ch = val ? x.chg : chg(x), c = ch > 0 ? "up" : ch < 0 ? "dn" : "", r = mk("button", "mvr" + (x.s === st.sym ? " on" : ""), host); r.type = "button"; r.title = (x.n || x.s) + (MK.load ? " · " + x.s : "") + (x.sec ? " · " + x.sec : "");
-        mk("i", c, r).style.width = (100 * Math.abs(size(x))) / max + "%"; mk("b", "", r, lab(x.s)); mk("span", c, r, ch == null ? "–" : P(ch)); if (val) mk("span", "v", r, val(x));
+        mk("i", c, r).style.width = (100 * Math.abs(size(x))) / max + "%"; { const b = mk("b", "", r, lab(x.s)); mk("small", "", b, x.vol ? "V " + vol(x.vol) : "No trade").title = "Shares traded on the day"; } mk("span", c, r, ch == null ? "–" : P(ch)); if (val) mk("span", "v", r, val(x));
         r.onclick = () => { movCur = syms; pick(x.s); }; r.oncontextmenu = (e) => { e.preventDefault(); openFlags(x.s, r); }; });
       if (!rows.length) mk("div", "scr-empty", host, "None"); };
     L.textContent = ""; const G = mk("div", "mvpair", L), has = STOCKS.filter((x) => chg(x) != null);
