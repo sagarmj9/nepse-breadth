@@ -294,7 +294,7 @@ html.emb body { padding: 0 !important; margin: 0 !important; max-width: none !im
 html.emb .wrap { padding: 0 !important; max-width: none !important; } html.emb body { background: var(--surface-1); overflow: hidden; }
 html.emb header, html.emb .wl, html.emb .sb, html.emb .note, html.emb #theme, html.emb .themes, html.emb #layout, html.emb #rp, html.emb #snap, html.emb #fs, html.emb #refresh, html.emb #cmp-btn, html.emb #cfg-btn, html.emb #tpl-quick, html.emb .rule, html.emb hr { display: none !important; }
 html.emb .cw { grid-template-columns: 1fr !important; margin: 0 !important; gap: 0; }
-html.emb .bar, html.emb .ltb, html.emb .rangebar, html.emb .selbar { display: none !important; }
+html.emb .bar, html.emb .ltb, html.emb .rangebar { display: none !important; }
 html.emb .chartbox { padding-left: 0 !important; border: 0 !important; border-radius: 0 !important; }
 html.emb #chart { height: 100vh !important; }
 /* layout mode: one drawing bar for all charts, down the left of the grid, like TradingView */
@@ -321,7 +321,7 @@ html.emb #chart { height: 100vh !important; }
 .lic button:hover { background: color-mix(in srgb, #1784C7 18%, transparent); color: var(--text-primary); }
 /* selected drawing: small bar with colours and delete, like TradingView */
 .selbar { position: absolute; z-index: 8; display: none; gap: 4px; align-items: center; padding: 5px 6px; border: 1px solid var(--border); border-radius: 9px; background: var(--surface-1); box-shadow: 0 6px 18px rgba(0,0,0,.16); }
-.selbar.on { display: flex; }
+.selbar.on { display: flex; } .selbar { flex-wrap: wrap; max-width: calc(100% - 16px); box-sizing: border-box; }
 .selbar .sw { width: 18px; height: 18px; border-radius: 4px; border: 1px solid var(--border); cursor: pointer; padding: 0; }
 .selbar .sw.cur { outline: 2px solid var(--text-primary); outline-offset: 1px; }
 .selbar button.b { border: 0; background: none; cursor: pointer; font-size: 13px; padding: 2px 6px; border-radius: 6px; color: var(--text-primary); }
@@ -1961,7 +1961,8 @@ input[type="checkbox"], input[type="radio"] { accent-color: var(--text-primary);
     x = Math.max(48, Math.min(x, box.clientWidth - B.offsetWidth - 70)); y = Math.max(4, Math.min(y, box.clientHeight - 40)); B.style.left = x + "px"; B.style.top = y + "px";
   }
   const leftW = () => { try { return chart.options().leftPriceScale.visible ? chart.priceScale("left").width() : 0; } catch (e) { return 0; } };
-  const select = (s, at) => { sel = s; selAt = at || null; $("del").disabled = !sel; draw(true); drawLayer.update(); showSelBar(); if (window.__objR) window.__objR(); };
+  const select = (s, at) => { sel = s; selAt = at || null; $("del").disabled = !sel; draw(true); drawLayer.update(); showSelBar(); if (window.__objR) window.__objR(); if (EMB && typeof tellState === "function") tellState(); };
+  window.__hasSel = () => !!sel;
   const redoStack = [];
   // ---------- TradingView-style tool groups: the button shows the last tool used; the small arrow opens the full list with favourites
   const TOOLS = { trend: ["╱", "Trend line", "Alt+T"], ray: ["↗", "Ray", "Alt+Shift+T"], xline: ["⟷", "Extended line", ""], hline: ["―", "Horizontal line", "Alt+H"], hray: ["⟶", "Horizontal ray", "Alt+J"], vline: ["│", "Vertical line", "Alt+V"],
@@ -1986,10 +1987,15 @@ input[type="checkbox"], input[type="radio"] { accent-color: var(--text-primary);
   // long-press a group button also opens its list (touch / TradingView habit)
   document.querySelectorAll("#ltb [data-g]").forEach((b) => { let tm = 0; b.addEventListener("pointerdown", () => { tm = setTimeout(() => { tm = -1; openFly(b.dataset.g, b.parentElement.querySelector(".lga")); }, 450); }); b.addEventListener("pointerup", (e) => { if (tm === -1) { e.preventDefault(); } clearTimeout(tm); }); b.addEventListener("pointerleave", () => clearTimeout(tm)); });
   // favourites: a small floating bar you can drag, like TradingView's favourites toolbar
+  // keep the favourites bar inside the chart: a place saved on a wide chart can be off a narrow layout chart
+  function fitDFav() { const F = $("dfav"); if (!F.classList.contains("on")) return; const P = F.offsetParent || F.parentElement; if (!P) return;
+    const W = P.clientWidth, H = P.clientHeight, w = F.offsetWidth, h = F.offsetHeight; if (!W || !H) return;
+    F.style.left = Math.max(0, Math.min(F.offsetLeft, W - w - 8)) + "px"; F.style.top = Math.max(0, Math.min(F.offsetTop, H - h - 30)) + "px"; }
+  addEventListener("resize", () => fitDFav()); if (window.ResizeObserver) new ResizeObserver(() => fitDFav()).observe($("chart"));
   function renderDFav() { const F = $("dfav"); F.textContent = ""; if (!dFav.length) { F.classList.remove("on"); return; }
     const g = F.appendChild(document.createElement("span")); g.className = "grip"; g.textContent = "⋮⋮"; g.title = "Drag to move";
     dFav.forEach((t) => { const T = TOOLS[t]; if (!T) return; const b = F.appendChild(document.createElement("button")); b.type = "button"; b.dataset.ftool = t; if (TVI[t]) b.innerHTML = TVI[t]; else b.textContent = T[0]; b.title = T[1] + (T[2] ? " (" + T[2] + ")" : ""); b.onclick = () => setTool(t); });
-    const pos = LS("dfavPos", null) || { x: 60, y: Math.max(60, ((chart.panes()[0] && chart.panes()[0].getHeight ? chart.panes()[0].getHeight() : 400) - 44)) };; F.style.left = pos.x + "px"; F.style.top = pos.y + "px"; F.classList.add("on"); markTools();
+    const pos = LS("dfavPos", null) || { x: 60, y: Math.max(60, ((chart.panes()[0] && chart.panes()[0].getHeight ? chart.panes()[0].getHeight() : 400) - 44)) };; F.classList.add("on"); F.style.left = pos.x + "px"; F.style.top = pos.y + "px"; fitDFav(); markTools();
     g.onpointerdown = (e) => { e.preventDefault(); const sx = e.clientX - F.offsetLeft, sy = e.clientY - F.offsetTop; const mv = (ev) => { F.style.left = Math.max(0, ev.clientX - sx) + "px"; F.style.top = Math.max(0, ev.clientY - sy) + "px"; }; const up = () => { removeEventListener("pointermove", mv); removeEventListener("pointerup", up); SS("dfavPos", { x: F.offsetLeft, y: F.offsetTop }); }; addEventListener("pointermove", mv); addEventListener("pointerup", up); }; }
   renderDFav();
   { const b = $("staydraw"); const mk = () => b.setAttribute("aria-pressed", String(!!st.stay)); mk(); b.onclick = () => { st.stay = !st.stay; SS("stayDraw", st.stay); mk(); }; }
@@ -2054,7 +2060,7 @@ input[type="checkbox"], input[type="radio"] { accent-color: var(--text-primary);
   document.addEventListener("keydown", (e) => { if (!(e.ctrlKey || e.metaKey) || /INPUT|SELECT|TEXTAREA/.test(e.target.tagName)) return; const k = e.key.toLowerCase();
     if (k === "c" && sel && sel.k === "d" && drawsOf()[sel.i]) { clipD = JSON.parse(JSON.stringify(drawsOf()[sel.i])); e.preventDefault(); }
     else if (k === "v" && clipD) { cloneD(clipD, 0); e.preventDefault(); } });
-  window.__clearSel = () => { sel = null; selAt = null; $("selbar").classList.remove("on"); $("del").disabled = true; };
+  window.__clearSel = () => { sel = null; selAt = null; $("selbar").classList.remove("on"); $("del").disabled = true; if (EMB && typeof tellState === "function") tellState(); };
   function deleteSel() {
     if (!sel) return;
     if (sel.k === "d") redoStack.push({ k: "d", v: drawsOf().splice(sel.i, 1)[0], s: st.sym }); else redoStack.push({ k: "h", v: (st.lines[st.sym] || []).splice(sel.i, 1)[0], s: st.sym });
@@ -2634,6 +2640,7 @@ input[type="checkbox"], input[type="radio"] { accent-color: var(--text-primary);
     if (!mgrid) return; cbox.classList.toggle("cell-on", active === 0); mgrid.querySelectorAll(".ifr").forEach((d) => d.classList.toggle("cell-on", +d.dataset.k === active));
     const S = active === 0 ? { sym: st.sym, tf: st.tf, ctype: st.ctype } : fstate[active];
     if (window.__showBoxes) window.__showBoxes();
+    $("del").disabled = active === 0 ? !(window.__hasSel && window.__hasSel()) : !(S && S.hasSel);
     if (S) { $("sym").value = lab(S.sym); tfBtns.forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.tf === S.tf))); if (S.ctype) $("ctype").value = S.ctype; }
   }
   const syncs = Object.assign({ sym: LS("sync", false), tf: false, xh: true, time: false, range: false, draw: true }, LS("syncs", {}));
@@ -2710,7 +2717,7 @@ input[type="checkbox"], input[type="radio"] { accent-color: var(--text-primary);
       tellState();
     });
     // tell the main page what this chart shows
-    var tellState = () => parent.postMessage({ t: "chart-state", k: EMB, sym: st.sym, tf: st.tf, ctype: st.ctype, ma: st.ma, ml: maList(),
+    var tellState = () => parent.postMessage({ t: "chart-state", k: EMB, hasSel: !!(window.__hasSel && window.__hasSel()), sym: st.sym, tf: st.tf, ctype: st.ctype, ma: st.ma, ml: maList(),
       boxes: [...document.querySelectorAll("#ind-pop input[type=checkbox]")].map((i) => [boxSel(i), i.checked]).filter((x) => x[0] && !x[0].startsWith("[data-ma")) }, location.origin);
     window.addEventListener("storage", (e) => { if (e.key === MK.store + "cfg") location.reload(); });
   }
