@@ -6,7 +6,7 @@ Source: ShareSansar company pages (public). Writes data/events.json:
 book_close is "" when the company has announced the event but not yet set the date.
 
 The same visit reads the latest quarterly report for the SIP page. Writes data/fundamentals.json:
-  {"asof": "YYYY-MM-DD", "co": {"SYM": [{"q": "2083/2084 Q1", "eps", "bv", "roe", "npl", "car"}, ... newest first]}}
+  {"asof": "YYYY-MM-DD", "co": {"SYM": [{"q": "2083/2084 Q1", "eps", "bv", "npl", "car"}, ... newest first]}}
 eps is annualized by ShareSansar. One more quarter is added each time a new report comes; 8 are kept.
 """
 import json
@@ -43,8 +43,7 @@ def strip(s):
 
 KEEP = 8  # quarters
 # label in the report -> our name; the wording differs from sector to sector
-RATIOS = [("eps", r"(basic )?earnings? per share"), ("bv", r"net ?worth( per share| \(value per share\))"), ("roe", r"return on equity"),
-          ("npl", r"non-performing loan"), ("car", r"capital fund to rwa")]
+RATIOS = [("eps", r"(annuali[sz]ed )?(basic )?earnings? per share"), ("bv", r"net ?worth( per share| \(value per share\))"), ("npl", r"non-performing loan"), ("car", r"capital fund to rwa")]
 
 
 def visit(sess, sym):
@@ -90,6 +89,15 @@ def quarter(ask, html, sym):
         for k, rx in RATIOS:
             if k not in out and re.match(rx, r[0], re.I):
                 out[k] = amount(r[1])
+    # some reports call a one-quarter EPS "annualized": work it out from the profit so far and the share capital
+    find = lambda rx: next((amount(r[1]) for r in rows if len(r) > 1 and re.match(rx, r[0], re.I) and amount(r[1])), None)
+    profit, capital = find(r"(profit for the period$|net profit(/ ?\(loss\))?( for the (year|period))?$)"), find(r"(equity )?share capital$|paid ?up capital$")
+    if "eps" in out and profit and capital:
+        so_far = profit / (capital / 100)
+        year = so_far * 4 / int(when.group(1))
+        near = lambda a, b: abs(a - b) <= abs(b) * 0.1
+        if near(out["eps"], so_far) and not near(out["eps"], year):
+            out["eps"] = round(year, 2)
     return out if len(out) > 1 else None
 
 
