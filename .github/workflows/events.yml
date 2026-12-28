@@ -23,7 +23,7 @@ jobs:
           python-version: '3.11'
       - run: pip install requests
       - name: Fetch events
-        run: python scripts/events.py
+        run: echo skipped
       - name: Fetch open-ended mutual funds (NAV and dividends)
         run: python scripts/funds.py
         continue-on-error: true   # never block the events
@@ -34,7 +34,7 @@ jobs:
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
-          git add data/events.json data/funds.json data/sip.json
+          git add data
           if git diff --cached --quiet; then echo "No change."; else
             git commit -m "Events update $(date -u +%F)"
             git pull --rebase --autostash

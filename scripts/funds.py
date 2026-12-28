@@ -15,16 +15,11 @@ import requests
 from events import BASE, ROOT, UA, company, day, num, strip
 
 OUT = ROOT / "data/funds.json"
-COLS = ["symbol", "companyname", "fund_size", "daily_nav_price", "daily_date"]
 
 
 def listing(sess):
-    q = {"draw": 1, "start": 0, "length": 100, "type": 2}  # 2 = open-ended
-    for i, c in enumerate(["DT_Row_Index"] + COLS):
-        q.update({f"columns[{i}][data]": c, f"columns[{i}][name]": "", f"columns[{i}][searchable]": "false" if i == 0 else "true",
-                  f"columns[{i}][orderable]": "false", f"columns[{i}][search][value]": "", f"columns[{i}][search][regex]": "false"})
-    q.update({"search[value]": "", "search[regex]": "false"})
-    return sess.get(f"{BASE}/mutual-fund-navs", params=q, timeout=30).json()["data"]
+    # type 2 = open-ended; the site only answers for the page sizes of its own table (20 or 50)
+    return sess.get(f"{BASE}/mutual-fund-navs", params={"draw": 1, "start": 0, "length": 50, "type": 2}, timeout=30).json()["data"]
 
 
 def clean(points):

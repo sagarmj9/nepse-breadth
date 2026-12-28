@@ -55,7 +55,7 @@
       // cash dividends go into the next buy. Shares held the day before book closure count.
       while (j < div.length && div[j][0] <= day) { const c = i > a ? units * S.f[i - 1] * div[j][1] : 0; wait += c; got += c; j++; }
       let turn = false;
-      while (due <= day) {
+      while (due <= day && (i < z || i === a)) { // a payment on the very last day would only dilute the result
         const amt = o.amount * Math.pow(1 + (o.step || 0) / 100, Math.floor(k * o.every / 12));
         flows.push([day, -amt]); put += amt; wait += amt; count++; k++; due = addMonths(start, k * o.every); turn = true;
       }
