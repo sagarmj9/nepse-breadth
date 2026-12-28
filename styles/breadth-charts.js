@@ -70,6 +70,7 @@
     Object.keys(RANGES).forEach((k) => button(r, k, k === st.range, () => { st.range = k; save(); controls(); zoom(); }));
     button(r, "−", null, () => step(1.4), "Zoom out");
     button(r, "+", null, () => step(1 / 1.4), "Zoom in");
+    button(r, "↺ Reset", null, () => draw(), "Back to the normal view of the chosen range: zoom, position and price scale");
     button(r, full ? "Close full screen" : "Full screen", full, () => setFull(!full));
   }
   function zoom() {
