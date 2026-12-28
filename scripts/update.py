@@ -29,6 +29,8 @@ HISTORY_TURNOVER = os.path.join(DATA, "history_turnover.csv")
 STOCKS_FILE = os.path.join(DATA, "stocks.json")               # per-stock snapshot for the website lists
 SCANS_DIR = os.path.join(DATA, "scans")                         # one snapshot per day for the scanner's date picker (None = off)
 ADJ_FILE = os.path.join(DATA, "adj.json")                      # bonus/right factors for the Chart page (None = off)
+CHART_FILE = os.path.join(DATA, "breadth_chart.json")         # daily series for the "Breadth charts" section (None = off)
+INDEX_HISTORY = os.path.join(DATA, "chart", "_NEPSE.json")    # older index closes (2019-2025), [[date, close], ...]
 SNAP_DAYS = 60                                                  # how many recent market days keep a snapshot
 OUTPUT_START = "2020-01-01"
 
@@ -192,8 +194,10 @@ def fetch(nepse):
             "date": r["businessDate"], "close": r.get("closingIndex"),
             "change": r.get("absChange"), "pct_change": r.get("percentageChange"),
             "turnover": r.get("turnoverValue"), "volume": r.get("turnoverVolume"),
+            "open": r.get("openIndex"), "high": r.get("highIndex"), "low": r.get("lowIndex"),
         }
-    write_csv(INDEX, INDEX_FIELDS, sorted(old_idx.values(), key=lambda r: r["date"]))
+    print("DEBUG", idx_items[0], idx_items[-1])
+    write_csv(INDEX, INDEX_FIELDS + ["open", "high", "low"], sorted(old_idx.values(), key=lambda r: r["date"]))
 
 
 # ------------------------------------------------------------------------ compute
@@ -230,6 +234,7 @@ def compute():
     first_day = {}
     last_close = {}
     out = []
+    chart_rows = []               # one row per market day for CHART_FILE, see write_chart()
     adjustments = 0
     adj_events = defaultdict(list)  # symbol -> [[date, factor]] bonus/right adjustments, for adjusted charts
     last_highs = {w: set() for w in WINDOWS}
@@ -267,6 +272,8 @@ def compute():
             closes[s].append(c)
 
         up = dn = 0
+        adv = dec = 0             # stocks that closed higher / lower than the day before
+        adv_vol = dec_vol = 0.0   # shares traded in them
         nh = {w: 0 for w in WINDOWS}
         nl = {w: 0 for w in WINDOWS}
         for s, r in today.items():
@@ -275,6 +282,12 @@ def compute():
                 ch = (c / p - 1) * 100
                 up += ch >= 4.5
                 dn += ch <= -4.5
+                if c > p:
+                    adv += 1
+                    adv_vol += num(r["volume"]) or 0
+                elif c < p:
+                    dec += 1
+                    dec_vol += num(r["volume"]) or 0
             # New 1M / 3M / 6M / 52W highs and lows: today's intraday high (low) above (below)
             # every high (low) of the previous 20 / 60 / 120 / 250 market days, bonus-adjusted.
             # The stock must have been listed for the whole period.
@@ -307,6 +320,7 @@ def compute():
             hist.append(e_new)
 
         u5 = d5 = u20 = d20 = a20 = b20 = a50 = b50 = counted = 0
+        a200 = n200 = up_q = dn_q = 0
         for s, cl in closes.items():
             c = cl[-1]
             counted += 1
@@ -330,6 +344,13 @@ def compute():
                 above = c > m * (1 + 1e-9)
                 a50 += above
                 b50 += not above
+            if len(cl) >= 200:
+                n200 += 1
+                a200 += c > sum(cl[-200:]) / 200 * (1 + 1e-9)
+            if len(cl) > QUARTER_DAYS:
+                x = (c / cl[-1 - QUARTER_DAYS] - 1) * 100
+                up_q += x > 20
+                dn_q += x < -20
 
         if SCANS_DIR and i >= snap_from and i < len(dates) - 1:
             snap = build_stocks(dates, by_date, universe, closes, hilo, first_day, traded_days,
@@ -343,6 +364,13 @@ def compute():
 
         if i + 1 < WARMUP_DAYS or d < OUTPUT_START:
             continue
+        chart_rows.append({
+            "d": d, "net52": nh[250] - nl[250], "adv": adv, "dec": dec, "advVol": adv_vol, "decVol": dec_vol,
+            "p20": a20 / (a20 + b20) * 100 if a20 + b20 else None,
+            "p50": a50 / (a50 + b50) * 100 if a50 + b50 else None,
+            "p200": a200 / n200 * 100 if n200 else None,
+            "upQ": up_q if i >= QUARTER_DAYS else None, "dnQ": dn_q if i >= QUARTER_DAYS else None,
+        })
         ix = index.get(d, {})
         turnover = num(ix.get("turnover")) or old_turnover.get(d)
         out.append([
@@ -378,6 +406,64 @@ def compute():
     # factors for the Chart page's adjusted prices: prices before each date are multiplied by its factor
     if ADJ_FILE:
         write_json(ADJ_FILE, {k: v for k, v in sorted(adj_events.items())})
+    if CHART_FILE:
+        write_chart(chart_rows, index, old_turnover)
+
+
+QUARTER_DAYS = 60   # "a quarter" for the momentum dispersion chart, in market days
+
+
+def write_chart(rows, index, old_turnover):
+    """Daily series for the website's "Breadth charts" section: the index (open, high, low where NEPSE gives
+    them, close, turnover) and one list per breadth indicator, oldest day first."""
+    closes = {}
+    if os.path.exists(INDEX_HISTORY):
+        with open(INDEX_HISTORY, encoding="utf-8") as f:
+            closes = {d: c for d, c in json.load(f)}
+    closes.update({d: num(r["close"]) for d, r in index.items() if num(r["close"])})
+    rnd = lambda v, n=2: None if v is None else round(v, n)
+
+    # MACD (12/26) of the index with 200-day Bollinger bands (2 standard deviations)
+    macd, e12, e26 = {}, None, None
+    recent = deque(maxlen=200)
+    for k, d in enumerate(sorted(closes)):
+        c = closes[d]
+        e12 = c if e12 is None else e12 + (c - e12) * 2 / 13
+        e26 = c if e26 is None else e26 + (c - e26) * 2 / 27
+        if k < 35:                  # the averages need some days to settle
+            continue
+        recent.append(e12 - e26)
+        band = (None, None, None)
+        if len(recent) == 200:
+            m = sum(recent) / 200
+            sd = (sum((v - m) ** 2 for v in recent) / 200) ** 0.5
+            band = (m, m + 2 * sd, m - 2 * sd)
+        macd[d] = (e12 - e26, *band)
+
+    out = defaultdict(list)
+    ad_line = ad_vol = 0
+    for r in rows:
+        d, adv, dec = r["d"], r["adv"], r["dec"]
+        ix = index.get(d, {})
+        ad_line += adv - dec
+        ad_vol += r["advVol"] - r["decVol"]
+        ratio = adv / dec if dec else None
+        vol_ratio = r["advVol"] / r["decVol"] if r["decVol"] else None
+        turnover = num(ix.get("turnover")) or old_turnover.get(d)
+        o, h, l = (num(ix.get(k)) for k in ("open", "high", "low"))
+        ohl = (o, h, l) if o and h and l else (None, None, None)
+        band = macd.get(d, (None,) * 4)
+        for key, v in {
+            "date": d, "open": ohl[0], "high": ohl[1], "low": ohl[2], "close": closes.get(d),
+            "turnover": rnd(turnover / TURNOVER_UNIT if turnover else None, 3),
+            "net52": r["net52"], "adRatio": rnd(ratio), "adLine": ad_line, "adVol": rnd(ad_vol / 1e6),
+            "arms": rnd(ratio / vol_ratio if ratio and vol_ratio else None),
+            "p20": rnd(r["p20"]), "p50": rnd(r["p50"]), "p200": rnd(r["p200"]), "upQ": r["upQ"], "dnQ": r["dnQ"],
+            "macd": rnd(band[0]), "macdMid": rnd(band[1]), "macdUp": rnd(band[2]), "macdLow": rnd(band[3]),
+        }.items():
+            out[key].append(v)
+    write_json(CHART_FILE, out)
+    print(f"breadth charts: {len(rows)} days")
 
 
 RETURN_DAYS = (5, 10, 20, 30, 60, 90, 125, 180, 250)
