@@ -47,29 +47,30 @@
   // panels always follow the order of the buttons
   const shown = () => Object.keys(IND).filter((k) => st.on.includes(k));
 
-  let D = null, chart = null, tops = [];
+  let D = null, chart = null, full = false, tops = [];
   const host = $("bc-chart");
   const PRICE_H = () => (host.clientWidth < 600 ? 250 : 330), PANEL_H = 150, AXIS_H = 28;
 
-  function button(box, label, pressed, click) {
+  function button(box, label, pressed, click, hint) {
     const b = document.createElement("button");
-    b.className = "btn"; b.type = "button"; b.textContent = label; b.setAttribute("aria-pressed", String(pressed));
+    b.className = "btn"; b.type = "button"; b.textContent = label;
+    if (pressed != null) b.setAttribute("aria-pressed", String(pressed));
+    if (hint) { b.title = hint; if (label.length < 2) b.setAttribute("aria-label", hint); }
     b.addEventListener("click", click); box.appendChild(b);
   }
   function controls() {
-    const a = $("bc-ind"), r = $("bc-range"), t = $("bc-text");
-    a.textContent = r.textContent = t.textContent = "";
+    const a = $("bc-ind"), r = $("bc-range");
+    a.textContent = r.textContent = "";
     Object.keys(IND).forEach((k) => button(a, IND[k].name, st.on.includes(k), () => {
       const off = st.on.includes(k);
       if (off && st.on.length === 1) return;          // always keep one panel
       st.on = off ? st.on.filter((x) => x !== k) : st.on.concat(k);
       save(); controls(); draw(true);
-    }));
+    }, IND[k].text));
     Object.keys(RANGES).forEach((k) => button(r, k, k === st.range, () => { st.range = k; save(); controls(); zoom(); }));
-    shown().forEach((k) => {
-      const li = document.createElement("li"), b = document.createElement("b");
-      b.textContent = IND[k].name + ": "; li.append(b, IND[k].text); t.appendChild(li);
-    });
+    button(r, "−", null, () => step(1.4), "Zoom out");
+    button(r, "+", null, () => step(1 / 1.4), "Zoom in");
+    button(r, full ? "Close full screen" : "Full screen", full, () => setFull(!full));
   }
   function zoom() {
     if (!chart) return;
@@ -77,12 +78,26 @@
     chart.timeScale().setVisibleLogicalRange({ from: Math.max(0, n - RANGES[st.range]) - 0.5, to: n + 1.5 });
   }
 
+  function step(f) {   // zoom buttons: more or fewer days, the newest day on screen stays where it is
+    const v = chart && chart.timeScale().getVisibleLogicalRange();
+    if (v) chart.timeScale().setVisibleLogicalRange({ from: v.to - Math.max(10, (v.to - v.from) * f), to: v.to });
+  }
+  function setFull(on) {
+    full = on;
+    sec.classList.toggle("bc-full", on); document.documentElement.classList.toggle("bc-noscroll", on);
+    controls(); draw(true);
+    if (!on) sec.scrollIntoView();
+  }
+  document.addEventListener("keydown", (ev) => { if (ev.key === "Escape" && full) setFull(false); });
+
   function draw(keepZoom) {
     if (!D) return;
     const LW = LightweightCharts, keys = shown();
     const old = keepZoom && chart ? chart.timeScale().getVisibleLogicalRange() : null;
     if (chart) chart.remove();
-    host.style.height = PRICE_H() + keys.length * (PANEL_H + 1) + AXIS_H + "px";
+    const natural = PRICE_H() + keys.length * (PANEL_H + 1) + AXIS_H;
+    // full screen: everything on one screen, unless the panels would get too small to read
+    host.style.height = (full ? Math.max(innerHeight - host.getBoundingClientRect().top - sec.scrollTop - 14, 230 + keys.length * 100) : natural) + "px";
     const up = css("--teal"), dn = css("--clay"), blue = css("--series-1"), muted = css("--text-muted"), grid = css("--grid");
     chart = LW.createChart(host, {
       autoSize: true,
@@ -92,7 +107,7 @@
       rightPriceScale: { borderVisible: false, minimumWidth: 64 }, timeScale: { borderVisible: false, minBarSpacing: 0.1 },
       crosshair: { mode: 0, vertLine: { color: muted, labelBackgroundColor: "#126DA6" }, horzLine: { color: muted, labelBackgroundColor: "#126DA6" } },
       localization: { timeFormatter: day },
-      handleScroll: { mouseWheel: false, vertTouchDrag: false }, handleScale: { mouseWheel: false },   // the wheel scrolls the page
+      handleScroll: { vertTouchDrag: false },   // wheel and pinch zoom, drag moves; a finger moving up or down still scrolls the page
     });
     // ratios are drawn as powers of two, so 2.00 and 0.50 are equally far from 1.00
     const points = (k, log) => D.date.map((t, i) => { const v = D[k][i]; return v == null || (log && v <= 0) ? { time: t } : { time: t, value: log ? Math.log2(v) : v }; });
@@ -137,17 +152,17 @@
     });
     chart.panes().forEach((p, i) => p.setStretchFactor(i ? PANEL_H : PRICE_H()));
 
-    // name and value at the top left of each panel
-    host.querySelectorAll(".bc-lab").forEach((x) => x.remove());
-    tops = ["nepse"].concat(keys).map((k) => { const e = document.createElement("div"); e.className = "bc-lab"; e.dataset.k = k; host.appendChild(e); return e; });
-    chart.subscribeCrosshairMove((p) => labels(p && p.time && p.logical >= 0 && p.logical <= last ? Math.round(p.logical) : last));
+    // name and values sit inside each panel, at its top left, and follow the cursor
+    tops = ["nepse"].concat(keys).map((k) => { const e = document.createElement("div"); e.className = "bc-lab"; e.dataset.k = k; return e; });
+    chart.subscribeCrosshairMove((p) => { const i = p && p.point ? Math.round(p.logical) : last; labels(i >= 0 && i <= last ? i : last); });
     if (old) chart.timeScale().setVisibleLogicalRange(old); else zoom();
-    labels(last); requestAnimationFrame(() => requestAnimationFrame(place));   // the panels get their heights on the next frame
+    labels(last); attach(chart);
   }
-  function place() {
-    if (!chart) return;
-    let y = 0;
-    chart.panes().forEach((p, i) => { if (tops[i]) tops[i].style.top = y + 6 + "px"; y += p.getHeight() + 1; });
+  function attach(c) {   // the library builds the panels a moment later, so try again until each one is there
+    if (c !== chart) return;
+    const rows = c.panes().map((p) => p.getHTMLElement());
+    if (rows.length < tops.length || rows.some((x) => !x)) return void requestAnimationFrame(() => attach(c));
+    tops.forEach((e, i) => { const cell = rows[i].cells[1]; cell.style.position = "relative"; cell.appendChild(e); });
   }
   function labels(i) {
     tops.forEach((e) => {
@@ -182,7 +197,7 @@
     const data = fetch("data/breadth_chart.json", { cache: "no-cache" }).then((r) => { if (!r.ok) throw new Error("HTTP " + r.status); return r.json(); });
     Promise.all([data, lib]).then(([j]) => {
       D = j; host.textContent = ""; draw();
-      new ResizeObserver(() => requestAnimationFrame(place)).observe(host);
+      let w = innerWidth; window.addEventListener("resize", () => { if (full || innerWidth !== w) { w = innerWidth; draw(true); } });
       new MutationObserver(() => draw(true)).observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] });
     }).catch((e) => { host.textContent = "Could not load the charts (" + e.message + "). Try refreshing."; });
   }

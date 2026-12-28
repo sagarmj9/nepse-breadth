@@ -202,10 +202,14 @@ section.card.headline { padding: 0; margin-top: 0; overflow: hidden; }
 /* ---- breadth page: "Breadth charts" (styles/breadth-charts.js) ---- */
 .bc-chart { position: relative; min-height: 780px; color: var(--text-muted); font-size: 13px; }
 .bc-chart .tv-lightweight-charts { overflow: visible !important; } /* the library does not count the lines between panels, so the dates row would be cut */
-.bc-lab { position: absolute; left: 4px; right: 70px; z-index: 3; pointer-events: none; display: flex; flex-wrap: wrap; gap: 0 10px; font-size: 12.5px; line-height: 1.45; color: var(--text-secondary); font-variant-numeric: tabular-nums; }
+.bc-lab { position: absolute; left: 4px; right: 4px; top: 5px; z-index: 3; pointer-events: none; display: flex; flex-wrap: wrap; gap: 0 10px; font-size: 12.5px; line-height: 1.45; color: var(--text-secondary); font-variant-numeric: tabular-nums; }
 .bc-lab b { color: var(--text-primary); font-weight: 650; }
 .bc-lab span { white-space: pre; }
-#bc-text { margin-top: 26px; }
+.bc-chart { margin-bottom: 12px; }
+section.card.bc-full { position: fixed; inset: 0; z-index: 100; margin: 0; border: 0; border-radius: 0; padding: 12px 16px; overflow: auto; }
+.bc-full h2, .bc-full .sub, .bc-full .hidebtn { display: none; }
+.bc-full .controls { margin-bottom: 8px; } .bc-full .bc-chart { min-height: 0; margin: 0; }
+.bc-noscroll, .bc-noscroll body { overflow: hidden; }
 
 /* ---- small fixes ---- */
 .tile .v { white-space: nowrap; font-size: 21px; }
