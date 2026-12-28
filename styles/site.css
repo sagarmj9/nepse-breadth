@@ -201,10 +201,11 @@ section.card.headline { padding: 0; margin-top: 0; overflow: hidden; }
 
 /* ---- breadth page: "Breadth charts" (styles/breadth-charts.js) ---- */
 .bc-chart { position: relative; min-height: 780px; color: var(--text-muted); font-size: 13px; }
+.bc-chart .tv-lightweight-charts { overflow: visible !important; } /* the library does not count the lines between panels, so the dates row would be cut */
 .bc-lab { position: absolute; left: 4px; right: 70px; z-index: 3; pointer-events: none; display: flex; flex-wrap: wrap; gap: 0 10px; font-size: 12.5px; line-height: 1.45; color: var(--text-secondary); font-variant-numeric: tabular-nums; }
 .bc-lab b { color: var(--text-primary); font-weight: 650; }
 .bc-lab span { white-space: pre; }
-#bc-text { margin-top: 14px; }
+#bc-text { margin-top: 26px; }
 
 /* ---- small fixes ---- */
 .tile .v { white-space: nowrap; font-size: 21px; }

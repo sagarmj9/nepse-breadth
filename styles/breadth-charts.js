@@ -8,7 +8,7 @@
   const css = (v) => getComputedStyle(document.documentElement).getPropertyValue(v).trim();
   const alpha = (hex, a) => { const n = parseInt(hex.slice(1), 16); return "rgba(" + (n >> 16) + "," + ((n >> 8) & 255) + "," + (n & 255) + "," + a + ")"; };
   const day = (d) => d.slice(8, 10) + "/" + d.slice(5, 7) + "/" + d.slice(0, 4);
-  const plain = (n) => (v) => v.toLocaleString("en-IN", { minimumFractionDigits: n, maximumFractionDigits: n });
+  const plain = (n) => (v) => v.toLocaleString("en-IN", { minimumFractionDigits: n, maximumFractionDigits: n }).replace("-", "−");
   const plus = (v) => (v > 0 ? "+" : v < 0 ? "−" : "") + Math.abs(v).toLocaleString("en-IN");
   const pct = (v) => v.toFixed(1) + "%";
 
@@ -82,7 +82,7 @@
     const LW = LightweightCharts, keys = shown();
     const old = keepZoom && chart ? chart.timeScale().getVisibleLogicalRange() : null;
     if (chart) chart.remove();
-    host.style.height = PRICE_H() + keys.length * PANEL_H + AXIS_H + "px";
+    host.style.height = PRICE_H() + keys.length * (PANEL_H + 1) + AXIS_H + "px";
     const up = css("--teal"), dn = css("--clay"), blue = css("--series-1"), muted = css("--text-muted"), grid = css("--grid");
     chart = LW.createChart(host, {
       autoSize: true,
@@ -94,7 +94,8 @@
       localization: { timeFormatter: day },
       handleScroll: { mouseWheel: false, vertTouchDrag: false }, handleScale: { mouseWheel: false },   // the wheel scrolls the page
     });
-    const points = (k, ok) => D.date.map((t, i) => (D[k][i] == null || (ok && !ok(D[k][i])) ? { time: t } : { time: t, value: D[k][i] }));
+    // ratios are drawn as powers of two, so 2.00 and 0.50 are equally far from 1.00
+    const points = (k, log) => D.date.map((t, i) => { const v = D[k][i]; return v == null || (log && v <= 0) ? { time: t } : { time: t, value: log ? Math.log2(v) : v }; });
     const quiet = { priceLineVisible: false, lastValueVisible: false };
 
     // NEPSE: turnover bars at the bottom, a line for the older closes, candles where NEPSE gives open, high and low
@@ -112,12 +113,13 @@
         : D.open[i] == null ? { time: t, open: D.close[i], high: D.close[i], low: D.close[i], close: D.close[i] }
           : { time: t, open: D.open[i], high: D.high[i], low: D.low[i], close: D.close[i] })));
     }
-    chart.priceScale("right", 0).applyOptions({ scaleMargins: { top: 0.14, bottom: 0.22 } });
+    chart.priceScale("right", 0).applyOptions({ scaleMargins: { top: host.clientWidth < 600 ? 0.2 : 0.14, bottom: 0.22 } });
 
     keys.forEach((k, n) => {
-      const d = IND[k], pane = n + 1;
+      const d = IND[k], pane = n + 1, base = d.log ? Math.log2(d.base) : d.base;
+      const axis = d.log ? (v) => d.fmt(2 ** v) : d.range ? (v) => (v < d.range[0] || v > d.range[1] ? "" : d.fmt(v)) : d.fmt;
       d.lines.forEach(([key, colour], j) => {
-        const opt = { priceLineVisible: false, lineWidth: 2, priceFormat: { type: "custom", minMove: 0.01, formatter: d.fmt } };
+        const opt = { priceLineVisible: false, lineWidth: 2, priceFormat: { type: "custom", minMove: 0.01, formatter: axis } };
         if (d.range) opt.autoscaleInfoProvider = () => ({ priceRange: { minValue: d.range[0], maxValue: d.range[1] } });
         let s;
         if (d.kind === "area") {
@@ -125,13 +127,13 @@
           s = chart.addSeries(LW.AreaSeries, { ...opt, lineColor: c, topColor: alpha(c, 0.32), bottomColor: alpha(c, 0.04) }, pane);
         } else if (d.kind === "base") {
           const hi = d.flip ? dn : up, lo = d.flip ? up : dn;
-          s = chart.addSeries(LW.BaselineSeries, { ...opt, baseValue: { type: "price", price: d.base }, topLineColor: hi, topFillColor1: alpha(hi, 0.3), topFillColor2: alpha(hi, 0.04),
+          s = chart.addSeries(LW.BaselineSeries, { ...opt, baseValue: { type: "price", price: base }, topLineColor: hi, topFillColor1: alpha(hi, 0.3), topFillColor2: alpha(hi, 0.04),
             bottomLineColor: lo, bottomFillColor1: alpha(lo, 0.04), bottomFillColor2: alpha(lo, 0.3) }, pane);
         } else s = chart.addSeries(LW.LineSeries, { ...opt, color: css(colour), lineWidth: j && k === "bands" ? 1 : 2 }, pane);
-        s.setData(points(key, d.log ? (v) => v > 0 : null));   // a log scale has no zero
-        if (!j) (d.marks || (d.kind === "base" ? [d.base] : [])).forEach((price) => s.createPriceLine({ price, color: muted, lineWidth: 1, lineStyle: 2, axisLabelVisible: false }));
+        s.setData(points(key, d.log));
+        if (!j) (d.marks || (d.kind === "base" ? [base] : [])).forEach((price) => s.createPriceLine({ price, color: muted, lineWidth: 1, lineStyle: 2, axisLabelVisible: false }));
       });
-      chart.priceScale("right", pane).applyOptions({ mode: d.log ? 1 : 0, scaleMargins: { top: 0.2, bottom: 0.08 } });
+      chart.priceScale("right", pane).applyOptions({ scaleMargins: { top: 0.2, bottom: 0.08 } });
     });
     chart.panes().forEach((p, i) => p.setStretchFactor(i ? PANEL_H : PRICE_H()));
 
@@ -140,7 +142,7 @@
     tops = ["nepse"].concat(keys).map((k) => { const e = document.createElement("div"); e.className = "bc-lab"; e.dataset.k = k; host.appendChild(e); return e; });
     chart.subscribeCrosshairMove((p) => labels(p && p.time && p.logical >= 0 && p.logical <= last ? Math.round(p.logical) : last));
     if (old) chart.timeScale().setVisibleLogicalRange(old); else zoom();
-    labels(last); place();
+    labels(last); requestAnimationFrame(() => requestAnimationFrame(place));   // the panels get their heights on the next frame
   }
   function place() {
     if (!chart) return;
@@ -156,7 +158,7 @@
         bit("NEPSE", null, "b"); bit(day(D.date[i]));
         if (c == null) return;
         const colour = p == null || c >= p ? "--teal" : "--clay", f = plain(2);
-        if (D.open[i] != null) bit("O " + f(D.open[i]) + "  H " + f(D.high[i]) + "  L " + f(D.low[i]), null);
+        if (D.open[i] != null && host.clientWidth >= 600) bit("O " + f(D.open[i]) + "  H " + f(D.high[i]) + "  L " + f(D.low[i]), null);
         bit("C " + f(c), colour);
         if (p) bit((c >= p ? "+" : "−") + f(Math.abs(c - p)) + " (" + (c >= p ? "+" : "−") + Math.abs((c / p - 1) * 100).toFixed(2) + "%)", colour);
         if (D.turnover[i] != null) bit("Turnover " + D.turnover[i].toFixed(2) + " arba");
