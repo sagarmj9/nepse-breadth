@@ -42,6 +42,9 @@ REPLACE = [
 
 out = re.sub(r"/\*MARKET\*/.*?/\*END MARKET\*/", lambda m: KR_MARKET, src, count=1, flags=re.S)
 assert out != src, "market block not found"
+# the "Breadth charts" section has Nepal data only
+out, n = re.subn(r"[ ]*<!--BCHARTS-->.*?<!--/BCHARTS-->\n+", "", out, flags=re.S)
+assert n == 3, "breadth charts blocks: %d" % n
 for a, b in REPLACE:
     assert a in out, "not found: " + a[:60]
     out = out.replace(a, b)

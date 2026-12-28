@@ -196,7 +196,6 @@ def fetch(nepse):
             "turnover": r.get("turnoverValue"), "volume": r.get("turnoverVolume"),
             "open": r.get("openIndex"), "high": r.get("highIndex"), "low": r.get("lowIndex"),
         }
-    print("DEBUG", idx_items[0], idx_items[-1])
     write_csv(INDEX, INDEX_FIELDS + ["open", "high", "low"], sorted(old_idx.values(), key=lambda r: r["date"]))
 
 
@@ -456,8 +455,8 @@ def write_chart(rows, index, old_turnover):
         for key, v in {
             "date": d, "open": ohl[0], "high": ohl[1], "low": ohl[2], "close": closes.get(d),
             "turnover": rnd(turnover / TURNOVER_UNIT if turnover else None, 3),
-            "net52": r["net52"], "adRatio": rnd(ratio), "adLine": ad_line, "adVol": rnd(ad_vol / 1e6),
-            "arms": rnd(ratio / vol_ratio if ratio and vol_ratio else None),
+            "net52": r["net52"], "adRatio": rnd(ratio, 3), "adLine": ad_line, "adVol": rnd(ad_vol / 1e6),
+            "arms": rnd(ratio / vol_ratio if ratio and vol_ratio else None, 3),
             "p20": rnd(r["p20"]), "p50": rnd(r["p50"]), "p200": rnd(r["p200"]), "upQ": r["upQ"], "dnQ": r["dnQ"],
             "macd": rnd(band[0]), "macdMid": rnd(band[1]), "macdUp": rnd(band[2]), "macdLow": rnd(band[3]),
         }.items():
