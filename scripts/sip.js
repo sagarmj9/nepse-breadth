@@ -38,7 +38,8 @@ function results(S, fee, asof) {
 }
 
 const uni = lines("universe.csv").map((p) => p[0]), nepse = index(), asof = nepse.t[nepse.t.length - 1];
-const out = { asof, roll: ROLL, nepse: results(nepse, null, asof), stocks: {}, funds: {} };
+// The index line goes along because GitHub Pages does not serve chart/_NEPSE.json (files that begin with _).
+const out = { asof, roll: ROLL, index: nepse.t.map((d, i) => [d, nepse.p[i]]), nepse: results(nepse, null, asof), stocks: {}, funds: {} };
 uni.forEach((s) => { const r = results(stock(s), SIP.pctFee, asof); if (r) out.stocks[s] = r; });
 Object.entries(json("funds.json", { funds: {} }).funds).forEach(([s, f]) => {
   if (!f.nav.length) return;
