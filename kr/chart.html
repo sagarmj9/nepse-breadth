@@ -226,6 +226,8 @@ header { display: flex; align-items: center; justify-content: space-between; gap
 #chart { height: calc(max(320px, var(--fitH, 72vh)) + var(--xh, 0px)); }
 #chart.rsc { margin-right: 56px; }
 .idxr { font-weight: 700; border-bottom: 1px solid var(--border); }
+.wlr.krl { grid-template-columns: 14px minmax(0, 1fr) auto 64px; gap: 8px; } .krl > span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } .krl > span:nth-child(n+3) { text-align: right; }
+.idxsub select { font: inherit; text-transform: none; letter-spacing: 0; font-size: 13px; color: var(--text-primary); background: var(--surface-1); border: 1px solid var(--border); border-radius: 6px; padding: 5px 8px; width: 100%; }
 .idxsub { font-size: 11px; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; color: var(--text-muted); padding: 8px 10px 4px; }
 #rtags .rax { position: absolute; z-index: 3; border-left: 1px solid var(--border); pointer-events: none; }
 #rtags .rax i { position: absolute; left: 0; font-style: normal; font-size: 11px; color: var(--text-muted); padding-left: 6px; transform: translateY(-50%); font-variant-numeric: tabular-nums; white-space: nowrap; }
@@ -671,7 +673,7 @@ input[type="checkbox"], input[type="radio"] { accent-color: var(--text-primary);
       <div id="obj-list" style="overflow:auto;flex:1"></div>
     </aside>
     <aside class="wl" id="sec-panel" aria-label="Sectors" hidden>
-      <div class="wlh"><b style="font-size:13px">Indices</b><span class="n" style="font-size:12px;color:var(--text-muted)">KOSPI, KOSDAQ, then each sector</span></div>
+      <div class="wlh"><b style="font-size:13px">Indices</b><span class="n" style="font-size:12px;color:var(--text-muted)">KRX indices, then sectors (tap to see the stocks)</span></div>
       <div id="sec-list" style="overflow:auto;flex:1"></div>
     </aside>
     <aside class="wl scr" id="scr-panel" aria-label="Stock screener" hidden>
@@ -719,7 +721,9 @@ input[type="checkbox"], input[type="radio"] { accent-color: var(--text-primary);
   // everything that differs between the NEPSE chart and the Korea chart (kr/chart.html is made from this page by scripts/build_pages.py)
   /*MARKET*/
   const MK = {
-    ex: "KRX", data: "../data/kr/", idx: ["KOSPI", "KOSDAQ"], first: "005930",
+    ex: "KRX", data: "../data/kr/", idx: ["KOSPI", "KOSDAQ"],
+    sectors: () => fetch("../data/kr/indices.json", { cache: "no-cache" }).then((r) => { if (!r.ok) throw new Error("indices.json " + r.status); return r.json(); }),
+    first: "005930",
     // own watchlists, flags, drawings, compare and screens; indicators and colours start as a copy of the NEPSE chart's
     store: "krchart_", seed: "chart_", own: ["sym", "wl", "flags", "draw", "lines", "cmp", "scr2", "wlsort", "secopen"],
     label: (x) => x.n || x.s, hide: ["c-trades", "c-ev", "adjseg", "ps-adj"],
@@ -2423,7 +2427,39 @@ input[type="checkbox"], input[type="radio"] { accent-color: var(--text-primary);
 
   // ---------- sectors panel: every sector with its stocks, strongest RS first
   const secOpen = new Set(LS("secopen", []));
+  // Korea: KRX's own indices, then its sectors with their stocks (MK.sectors, same file as the Indices page)
+  let secData = null;
+  function renderKrx() {
+    const L = $("sec-list"), at = L.scrollTop, J = secData, add = (box, cls, cells, onclick) => {
+      const r = box.appendChild(document.createElement("div")); r.className = cls;
+      cells.forEach(([t, c]) => { const sp = r.appendChild(document.createElement("span")); sp.textContent = t; if (c) sp.className = c; }); if (onclick) r.addEventListener("click", onclick); return r; };
+    const chg = (v) => (v == null ? ["–"] : [(v >= 0 ? "+" : "") + v.toFixed(2) + "%", v > 0 ? "up" : v < 0 ? "down" : ""]);
+    const day = (x) => { const n = x.c.length, a = x.c[n - 1], b = x.c[n - 2]; return a && b ? (a / b - 1) * 100 : null; };
+    L.textContent = "";
+    J.groups[0].items.forEach((x) => {
+      const cmp = MK.idx.includes(x.en), a = x.c[x.c.length - 1];
+      add(L, "wlr krl idxr", [[""], [x.en.replace(" caps", "")], [a == null ? "–" : a.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 })], chg(day(x))], () => (cmp ? addCmp(x.en) : window.open("indices.html?i=" + x.id, "_blank", "noopener")))
+        .title = cmp ? x.en + ": click to show it on the chart for comparison" : x.en + ": click to see its chart on the Indices page";
+    });
+    const groups = J.groups.slice(1), cur = groups.find((g) => g.id === LS("secgroup", "krx")) || groups[0];
+    const bar = L.appendChild(document.createElement("div")); bar.className = "idxsub"; const sel = bar.appendChild(document.createElement("select")); sel.setAttribute("aria-label", "Sector list");
+    groups.forEach((g) => sel.add(new Option(g.name, g.id, false, g === cur))); sel.onchange = () => { SS("secgroup", sel.value); renderSec(); };
+    cur.items.map((x) => [x, day(x)]).sort((a, b) => (b[1] == null ? -1e9 : b[1]) - (a[1] == null ? -1e9 : a[1])).forEach(([x, d]) => {
+      const key = "k" + x.id, open = secOpen.has(key), list = x.m.map((s) => [s, ...J.stocks[s]]), g = L.appendChild(document.createElement("div")); g.className = "secg";
+      const [t, c] = chg(d);
+      add(g, "sech", [[open ? "▾" : "▸"], [x.en], [list.filter((o) => o[3] > 0).length + "↑ " + list.filter((o) => o[3] < 0).length + "↓", "n"], [t, c]], () => { open ? secOpen.delete(key) : secOpen.add(key); SS("secopen", [...secOpen]); renderSec(); }).title = x.ko + " · " + list.length + " stocks";
+      if (!open) return;
+      list.sort((a, b) => (b[3] == null ? -1e9 : b[3]) - (a[3] == null ? -1e9 : a[3])).forEach(([s, n, px, dc]) => {
+        const own = !!STK[s], r = add(g, "wlr krl" + (s === st.sym ? " on" : ""), [[""], [n + (own ? "" : " ↗")], [px == null ? "–" : px.toLocaleString("en-US")], chg(dc)], () => (own ? pick(s) : window.open(MK.tv(s), "_blank", "noopener")));
+        r.title = n + " · " + s + (own ? "" : " · opens on TradingView (not in our 1,000 stocks)");
+        if (flags[s]) { const fb = r.firstChild; fb.className = "flag set"; fb.innerHTML = FLAG_SVG; fb.style.color = FLAGC[flags[s]]; }
+      });
+    });
+    L.scrollTop = at;
+  }
   function renderSec() {
+    if (secData) return renderKrx();
+    if (MK.sectors && secData === null && !$("sec-panel").hidden) { secData = false; MK.sectors().then((J) => { secData = J; renderSec(); }).catch(() => {}); } // no file: keep the list below
     const L = $("sec-list"); L.textContent = ""; const by = {};
     if (IDX && IDX.size) { // the index (Korea: both) on top, like TradingView's index list
       MK.idx.forEach((ixn) => { const IDX = IDXS[ixn]; if (!IDX || !IDX.size) return;

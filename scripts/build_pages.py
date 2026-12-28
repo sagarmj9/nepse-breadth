@@ -83,7 +83,9 @@ print("kr/scan.html written")
 page = open(os.path.join(ROOT, "chart.html"), encoding="utf-8").read()
 KR_CHART_MARKET = '''/*MARKET*/
   const MK = {
-    ex: "KRX", data: "../data/kr/", idx: ["KOSPI", "KOSDAQ"], first: "005930",
+    ex: "KRX", data: "../data/kr/", idx: ["KOSPI", "KOSDAQ"],
+    sectors: () => fetch("../data/kr/indices.json", { cache: "no-cache" }).then((r) => { if (!r.ok) throw new Error("indices.json " + r.status); return r.json(); }),
+    first: "005930",
     // own watchlists, flags, drawings, compare and screens; indicators and colours start as a copy of the NEPSE chart's
     store: "krchart_", seed: "chart_", own: ["sym", "wl", "flags", "draw", "lines", "cmp", "scr2", "wlsort", "secopen"],
     label: (x) => x.n || x.s, hide: ["c-trades", "c-ev", "adjseg", "ps-adj"],
@@ -134,7 +136,7 @@ for a, b in [
     ('<button class="btn" data-idx="NEPSE" type="button">+ NEPSE index</button>',
      '<button class="btn" data-idx="KOSPI" type="button">+ KOSPI</button><button class="btn" data-idx="KOSDAQ" type="button">+ KOSDAQ</button>'),
     ('title="Indices: NEPSE and sector indices"', 'title="Indices: KOSPI, KOSDAQ and sectors"'),
-    ("NEPSE, then each sector (tap to see its stocks)", "KOSPI, KOSDAQ, then each sector"),
+    ("NEPSE, then each sector (tap to see its stocks)", "KRX indices, then sectors (tap to see the stocks)"),
     ('        <a class="scr-ic" href="screener.html" title="Open the full Screener page" target="_blank" rel="noopener">↗</a>\n', ""),
     ('<a href="scan.html">Scanner</a><a href="journal.html">Journal</a>', '<a href="scan.html">Scanner</a>'),
     ('<a href="chart.html" aria-current="page">NEPSE</a><a href="kr/chart.html">KRX</a>', '<a href="../chart.html">NEPSE</a><a href="chart.html" aria-current="page">KRX</a>'),

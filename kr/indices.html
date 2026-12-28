@@ -103,6 +103,10 @@ tr.tools td { text-align: left; position: static; } tr.tools .btn { margin-right
       ...SPANS.map(([k, , cap]) => ({ k, t: k, cell: (x) => heat(x[k], cap) }))],
       { sort: ["order", 1], pick: show }).set(major);
 
+    // indices.html?i=1028 opens that index (used by the Chart page)
+    const want = J.groups.flatMap((g) => g.items).find((x) => x.id === new URLSearchParams(location.search).get("i"));
+    if (want) { const row = document.querySelector(`#major tr[data-s="${want.id}"]`); if (row) row.click(); else show(want); }
+
     // ---- sectors, each opens to the stocks inside it (same columns, so the numbers line up)
     const groups = J.groups.filter((g) => g.id !== "major"), FIRST = 20;
     let cur = groups[0], sort = ["D", -1];
