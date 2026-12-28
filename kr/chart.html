@@ -226,6 +226,9 @@ header { display: flex; align-items: center; justify-content: space-between; gap
 #chart { height: calc(max(320px, var(--fitH, 72vh)) + var(--xh, 0px)); }
 #chart.rsc { margin-right: 56px; }
 .idxr { font-weight: 700; border-bottom: 1px solid var(--border); }
+.wlr.krl { grid-template-columns: 14px minmax(0, 1fr) auto 64px; gap: 8px; } .krl > span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } .krl > span:nth-child(n+3) { text-align: right; }
+.ixopen { font-weight: 700; }
+.idxsub select { font: inherit; text-transform: none; letter-spacing: 0; font-size: 13px; color: var(--text-primary); background: var(--surface-1); border: 1px solid var(--border); border-radius: 6px; padding: 5px 8px; width: 100%; }
 .idxsub { font-size: 11px; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; color: var(--text-muted); padding: 8px 10px 4px; }
 #rtags .rax { position: absolute; z-index: 3; border-left: 1px solid var(--border); pointer-events: none; }
 #rtags .rax i { position: absolute; left: 0; font-style: normal; font-size: 11px; color: var(--text-muted); padding-left: 6px; transform: translateY(-50%); font-variant-numeric: tabular-nums; white-space: nowrap; }
@@ -514,6 +517,20 @@ body *, body button, body input, body select { font-family: var(--tvf); }
 .scr-menu .row { display: flex; gap: 4px; padding: 4px 4px 6px; } .scr-menu input { flex: 1; min-width: 0; font: inherit; font-size: 13px; padding: 4px 6px; border: 1px solid var(--border); border-radius: 4px; background: var(--surface-1); color: inherit; }
 .scr-menu .row button { width: auto; background: #2962ff; color: #fff; padding: 4px 10px; } .scr-menu hr { border: 0; border-top: 1px solid var(--border); margin: 4px 0; }
 /* watchlist with the stock details stacked below it, like TradingView */
+/* Movers panel: narrow gainers | losers columns, turnover below */
+.mvseg { display: flex; flex: 1; gap: 2px; } .mvseg button { flex: 1; border: 0; background: none; color: var(--text-secondary); font: inherit; font-size: 13px; padding: 5px 2px; border-radius: 4px; cursor: pointer; white-space: nowrap; }
+.mvseg button:hover { background: var(--hov); color: var(--text-primary); } .mvseg button[aria-pressed="true"] { background: rgba(41, 98, 255, .16); color: var(--text-primary); font-weight: 600; }
+#mov-list { overflow: auto; flex: 1; font-variant-numeric: tabular-nums; }
+.mvpair { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); } .mvpair > div + div { border-left: 1px solid var(--border); }
+.mvh { display: flex; justify-content: space-between; gap: 6px; font-size: 12px; font-weight: 700; padding: 7px 8px 5px; border-bottom: 2px solid currentColor; }
+.mvh.up { color: #089981; } .mvh.dn { color: #f23645; } .mvh.to { color: var(--tvblue); margin-top: 6px; } .mvh span { font-weight: 500; color: var(--text-muted); }
+.mvr { position: relative; display: flex; align-items: center; gap: 6px; width: 100%; border: 0; border-bottom: 1px solid color-mix(in srgb, var(--border) 50%, transparent); background: none; color: var(--text-primary); font: inherit; font-size: 13px; line-height: 16px; padding: 3px 8px; text-align: left; cursor: pointer; }
+.mvr i { position: absolute; right: 0; top: 1px; bottom: 1px; background: currentColor; opacity: .16; pointer-events: none; }
+.mvr b { flex: 1; min-width: 0; font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; position: relative; } .mvr span { position: relative; }
+.mvr small { display: block; font-size: 11px; line-height: 13px; font-weight: 400; color: var(--text-muted); overflow: hidden; text-overflow: ellipsis; }
+.mvr .up, .mvr i.up { color: #089981; } .mvr .dn, .mvr i.dn { color: #f23645; } .mvr .v { width: 76px; text-align: right; }
+.mvr:hover { background: var(--hov); } .mvr.on { box-shadow: inset 3px 0 0 var(--tvblue); background: rgba(41, 98, 255, .12); } .mvr:focus-visible { outline: 2px solid var(--tvblue); outline-offset: -2px; }
+.mvmore { display: block; width: 100%; border: 0; background: none; color: var(--tvblue); font: inherit; font-size: 13px; padding: 8px; cursor: pointer; } .mvmore:hover { background: var(--hov); }
 #wl-panel #wl-list { flex: 1 1 auto; min-height: 80px; overflow: auto; }
 #wl-panel .wldet { flex: none; border-top: 4px solid var(--bg); max-height: 46%; overflow: auto; }
 #wl-panel .wldet:empty { display: none; }
@@ -671,8 +688,12 @@ input[type="checkbox"], input[type="radio"] { accent-color: var(--text-primary);
       <div id="obj-list" style="overflow:auto;flex:1"></div>
     </aside>
     <aside class="wl" id="sec-panel" aria-label="Sectors" hidden>
-      <div class="wlh"><b style="font-size:13px">Indices</b><span class="n" style="font-size:12px;color:var(--text-muted)">KOSPI, KOSDAQ, then each sector</span></div>
+      <div class="wlh"><b style="font-size:13px">Indices</b><span class="n" style="font-size:12px;color:var(--text-muted)">KRX indices, then sectors (tap to see the stocks)</span></div>
       <div id="sec-list" style="overflow:auto;flex:1"></div>
+    </aside>
+    <aside class="wl" id="mov-panel" aria-label="Top gainers, losers and turnover" hidden>
+      <div class="wlh"><div class="mvseg" id="mov-seg" role="group" aria-label="Gainers and losers over"><button type="button" data-p="1" title="1 trading day">Day</button><button type="button" data-p="5" title="5 trading days">Week</button><button type="button" data-p="20" title="20 trading days">Month</button><button type="button" data-p="60" title="60 trading days">3 months</button></div></div>
+      <div id="mov-list"></div>
     </aside>
     <aside class="wl scr" id="scr-panel" aria-label="Stock screener" hidden>
       <div class="scr-top">
@@ -689,6 +710,7 @@ input[type="checkbox"], input[type="radio"] { accent-color: var(--text-primary);
       <button type="button" data-panel="wl" title="Watchlist">☰<small>List</small></button>
       <button type="button" data-panel="det" title="Stock details">ⓘ<small>Details</small></button>
       <button type="button" data-panel="sec" title="Indices: KOSPI, KOSDAQ and sectors">▦<small>Indices</small></button>
+      <button type="button" data-panel="mov" title="Top gainers, losers and turnover">⇅<small>Movers</small></button>
       <button type="button" data-panel="obj" title="Drawings on this chart (object tree)">✎<small>Drawings</small></button>
       <button type="button" data-panel="scr" title="Stock screener: filter stocks, click one to chart it">⧩<small>Screener</small></button>
     </nav>
@@ -719,26 +741,32 @@ input[type="checkbox"], input[type="radio"] { accent-color: var(--text-primary);
   // everything that differs between the NEPSE chart and the Korea chart (kr/chart.html is made from this page by scripts/build_pages.py)
   /*MARKET*/
   const MK = {
-    ex: "KRX", data: "../data/kr/", idx: ["KOSPI", "KOSDAQ"], first: "005930",
+    ex: "KRX", data: "../data/kr/", idx: ["KOSPI", "KOSDAQ"],
+    sectors: () => fetch("../data/kr/indices.json", { cache: "no-cache" }).then((r) => { if (!r.ok) throw new Error("indices.json " + r.status); return r.json(); }),
+    first: "005930",
     // own watchlists, flags, drawings, compare and screens; indicators and colours start as a copy of the NEPSE chart's
     store: "krchart_", seed: "chart_", own: ["sym", "wl", "flags", "draw", "lines", "cmp", "scr2", "wlsort", "secopen"],
     label: (x) => x.n || x.s, hide: ["c-trades", "c-ev", "adjseg", "ps-adj"],
     adj: false, events: false, journal: false, running: false,          // no Korean data for these; prices are always split-adjusted
     liq: (x) => x.vavg != null && x.vavg >= 100000,                     // same rule as the Korea scanner
     tv: (s) => "https://www.tradingview.com/chart/?symbol=KRX%3A" + encodeURIComponent(s),
-    px: (v) => Math.round(v).toLocaleString("en-US"),
+    px: (v) => (MK.dec && v % 1 ? v.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 }) : Math.round(v).toLocaleString("en-US")),   // won have no decimals, index points do
+    dec: false, setDec: (on) => { MK.dec = on; },
     big: (v) => (v >= 1e12 ? (v / 1e12).toFixed(2) + " T" : v >= 1e9 ? (v / 1e9).toFixed(1) + " B" : v >= 1e6 ? (v / 1e6).toFixed(1) + " M" : v >= 1e3 ? (v / 1e3).toFixed(1) + " K" : String(Math.round(v))),
     tov: (v) => "₩" + MK.big(v), tovMin: 1e9, tovTxt: "₩1 billion", cur: "₩",
     tovUnits: [["auto", "Auto"], ["m", "Million"], ["b", "Billion"], ["t", "Trillion"]],
     // files made by scripts/krx_chart.py: one per stock (older months) + recent.json (newest bars of every stock)
     load: (() => {
-      let rec = null;
+      let rec = null, ixr = null;
+      const ixRecent = () => (ixr = ixr || fetch("../data/kr/index_recent.json", { cache: "no-cache" }).then((r) => { if (!r.ok) throw new Error("index_recent.json " + r.status); return r.json(); }));
       const recent = () => (rec = rec || fetch("../data/kr/recent.json", { cache: "no-cache" }).then((r) => { if (!r.ok) throw new Error("recent.json " + r.status); return r.json(); }));
       const bars = (p, days) => { if (!p) return []; const skip = new Set(p.x), out = []; let d = p.s;
         p.c.forEach((c, i) => { while (skip.has(d)) d++; out.push({ time: days[d++], open: p.o[i], high: p.h[i], low: p.l[i], close: c, volume: p.v[i] }); }); return out; };
       return {
-        reset: () => { rec = null; },
-        stock: (s) => recent().then((R) => fetch("../data/kr/chart/" + encodeURIComponent(s) + ".json?v=" + R.date).then((r) => (r.ok ? r.json() : null)).catch(() => null)
+        reset: () => { rec = ixr = null; },
+        // KRX's indices (scripts/krx_index.py): symbols like I1028, files in the same format as the stocks
+        indices: () => ixRecent().then((R) => R.items.map(([s, n, ko]) => { const b = bars(R.stocks[s], R.days), z = b[b.length - 1], y = b[b.length - 2]; return { s, n, ko, sec: "Index", idx: true, c: z ? z.close : null, vol: z ? z.volume : null, chg: z && y ? (z.close / y.close - 1) * 100 : null }; })),
+        stock: (s) => (/^I\d{4}$/.test(s) ? ixRecent() : recent()).then((R) => fetch("../data/kr/chart/" + encodeURIComponent(s) + ".json?v=" + R.date).then((r) => (r.ok ? r.json() : null)).catch(() => null)
           .then((h) => bars(h, R.days).filter((b) => b.time < R.from).concat(bars(R.stocks[s], R.days)))),
         index: () => fetch("../data/kr/indices.csv", { cache: "no-cache" }).then((r) => r.text()).then((txt) => {
           const a = new Map(), b = new Map(); txt.trim().split("\n").slice(1).forEach((l) => { const p = l.trim().split(","); if (+p[1]) a.set(p[0], +p[1]); if (+p[2]) b.set(p[0], +p[2]); });
@@ -815,10 +843,13 @@ input[type="checkbox"], input[type="radio"] { accent-color: var(--text-primary);
   MK.hide.forEach((id) => { const e = $(id); if (e) (e.closest("label") || e).style.setProperty("display", "none", "important"); });
   // a stock's name in lists and labels (NEPSE: the symbol; Korea: the company name), and the stock for a typed symbol or name
   const lab = (s) => (STK[s] ? MK.label(STK[s]) : s);
+  let IXS = []; // Korea: KRX's indices, opened in the chart like a stock (STK[s].idx)
   const findSym = (q) => {
     q = String(q || "").trim().toUpperCase(); if (!q || SYMS.includes(q)) return q || null;
+    const ix = IXS.find((x) => x.s === q || x.n.toUpperCase() === q || x.ko === q); if (ix) return ix.s;
     const nm = SYMS.map((s) => [s, lab(s).toUpperCase()]);
     const hit = nm.find((x) => x[1] === q) || nm.find((x) => x[1].startsWith(q)) || nm.find((x) => x[1].includes(q)) || nm.find((x) => x[0].startsWith(q));
+    if (!hit && IXS.length) { const i = IXS.find((x) => x.n.toUpperCase().startsWith(q)) || IXS.find((x) => x.n.toUpperCase().includes(q)); if (i) return i.s; }
     return hit && MK.load ? hit[0] : null;
   };
   let ALL = [], SYMS = [], P26 = null, IDX = null, IDXS = {}, bars = [], cut = null, timer = null, placing = false, lineObjs = [];
@@ -1190,7 +1221,7 @@ input[type="checkbox"], input[type="radio"] { accent-color: var(--text-primary);
     const dl = el("dl");
     [["Open", f2(b.open)], ["Vol", fmtV(b.volume)], ["High", f2(b.high)], ["Avg 50", fmtV(a50)], ["Low", f2(b.low)], ["ADR", adr == null ? "–" : adr.toFixed(2) + "%"], ["RS", x.rs == null ? "–" : Math.round(x.rs)], ["From H", Math.round((b.close / hi - 1) * 100) + "%"]]
       .forEach(([k, v]) => { el("dt", "", k, dl); el("dd", "", v, dl); });
-    if (MK.tv) { const a = el("a", "tvl", "Open on TradingView ↗"); a.href = MK.tv(st.sym); a.target = "_blank"; a.rel = "noopener"; }
+    if (MK.tv && !x.idx) { const a = el("a", "tvl", "Open on TradingView ↗"); a.href = MK.tv(st.sym); a.target = "_blank"; a.rel = "noopener"; }
     const D2 = $("det2"); if (D2) D2.innerHTML = D.innerHTML; // like TradingView: details under the watchlist
   }
 
@@ -1524,7 +1555,7 @@ input[type="checkbox"], input[type="radio"] { accent-color: var(--text-primary);
     add(VL, "Deep Volume").className = "vt";
     { const vc = (window.__volCol && window.__volCol[i]) || "var(--text-primary)"; const vv = add(VL, fmtV(b.volume)); vv.style.color = vc; const av = add(VL, fmtV(aV)); av.style.color = "#795548"; av.title = "Average volume (" + S.avgLen + ")"; }
     const TG = document.createElement("span"); TG.className = "vtags"; const tag = (txt, good, tip) => { const t = TG.appendChild(document.createElement("span")); t.className = "vtag " + (good ? "g" : "r"); t.textContent = txt; t.title = tip; };
-    if (S.tov && !intra() && i >= S.tovLen - 1) { let t = 0; for (let k = i - S.tovLen + 1; k <= i; k++) t += bars[k].close * bars[k].volume; t /= S.tovLen; const U2 = { cr: [1e7, " Cr"], l: [1e5, " L"], m: [1e6, " M"], b: [1e9, " B"], t: [1e12, " T"] }[S.tovUnit], tv = U2 ? (MK.cur || "") + (t / U2[0]).toLocaleString("en-US", { maximumFractionDigits: t / U2[0] >= 100 ? 0 : 2 }) + U2[1] : MK.tov(t);
+    if (S.tov && !intra() && !(STK[st.sym] && STK[st.sym].idx) && i >= S.tovLen - 1) { let t = 0; for (let k = i - S.tovLen + 1; k <= i; k++) t += bars[k].close * bars[k].volume; t /= S.tovLen; const U2 = { cr: [1e7, " Cr"], l: [1e5, " L"], m: [1e6, " M"], b: [1e9, " B"], t: [1e12, " T"] }[S.tovUnit], tv = U2 ? (MK.cur || "") + (t / U2[0]).toLocaleString("en-US", { maximumFractionDigits: t / U2[0] >= 100 ? 0 : 2 }) + U2[1] : MK.tov(t);
       tag("AvgTVol: " + tv, t >= MK.tovMin, "Average turnover (" + S.tovLen + " days). Green = " + MK.tovTxt + " or more"); }
     if (aR) { const r = b.volume / aR; tag("RVol: " + (S.rvolFmt === "x" ? r.toFixed(2) + "x" : Math.round(r * 100) + " %"), r >= 1, "Volume vs " + S.rvolLen + (intra() ? "-candle" : "-day") + " average. Green = above average"); }
     if (i >= U) { let u = 0, d = 0; for (let k = i - U + 1; k <= i; k++) { if (bars[k].close > bars[k - 1].close) u += bars[k].volume; else if (bars[k].close < bars[k - 1].close) d += bars[k].volume; } if (d) tag("U/D Vol: " + (u / d).toFixed(2), u / d >= 1, "Up-day volume ÷ down-day volume (" + U + " days). Green = 1 or more"); }
@@ -1535,14 +1566,14 @@ input[type="checkbox"], input[type="radio"] { accent-color: var(--text-primary);
   // ---------- controls
   function setSym(s, keep) {
     s = SYMS.length ? findSym(s) || (MK.load ? null : String(s || "").trim().toUpperCase()) : s; if (!s) { $("sym").value = lab(st.sym); return; }
-    st.sym = s; SS("sym", s); $("sym").value = lab(s); if (typeof paintSymFlag === "function") try { paintSymFlag(); } catch (e) {} if (window.__clearSel) window.__clearSel(); if (window.__scrMark) window.__scrMark(); stopPlay(); cut = null; $("rpbar").classList.remove("on"); $("rp").setAttribute("aria-pressed", "false");
+    st.sym = s; SS("sym", s); $("sym").value = lab(s); if (MK.setDec) MK.setDec(!!(STK[s] && STK[s].idx)); if (typeof paintSymFlag === "function") try { paintSymFlag(); } catch (e) {} if (window.__clearSel) window.__clearSel(); if (window.__scrMark) window.__scrMark(); stopPlay(); cut = null; $("rpbar").classList.remove("on"); $("rp").setAttribute("aria-pressed", "false");
     Promise.all([loadSym(s), loadAdj(), loadIntra(s)]).then(([d]) => { if (s !== st.sym) return; ALL = adjusted(s, d); draw(false); setWatermark(); if (EMB && typeof tellState === "function") tellState(); });
     if (!EMB && typeof broadcastSym === "function") broadcastSym(s);
-    if (Object.keys(STK).length) { renderWl(); if (panel === "sec") renderSec(); } if (typeof renderObj === "function" && panel === "obj") renderObj();
+    if (Object.keys(STK).length) { renderWl(); if (panel === "sec") renderSec(); if (panel === "mov") renderMov(); } if (typeof renderObj === "function" && panel === "obj") renderObj();
   }
   $("sym").addEventListener("change", () => setSym($("sym").value));
   $("sym").addEventListener("keydown", (e) => { if (e.key === "Enter") setSym($("sym").value); });
-  const step = (d) => { const L = (panel === "scr" && window.__scrSyms && window.__scrSyms().length) ? window.__scrSyms() : (typeof wlSyms === "function" && wlSyms().length) ? wlSyms() : SYMS; const i = L.indexOf(st.sym); setSym(L[(i + d + L.length) % L.length]); };
+  const step = (d) => { const L = (panel === "scr" && window.__scrSyms && window.__scrSyms().length) ? window.__scrSyms() : panel === "mov" && movCur.includes(st.sym) ? movCur : (typeof wlSyms === "function" && wlSyms().length) ? wlSyms() : SYMS; const i = L.indexOf(st.sym); setSym(L[(i + d + L.length) % L.length]); };
   $("prev").onclick = () => step(-1); $("next").onclick = () => step(1);
   const tfBtns = [...document.querySelectorAll("#tf button")];
   const markTf = () => tfBtns.forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.tf === st.tf)));
@@ -1646,6 +1677,7 @@ input[type="checkbox"], input[type="radio"] { accent-color: var(--text-primary);
     list: IC('<path d="M9.5 9h12M9.5 14h12M9.5 19h12"/><circle cx="6.5" cy="9" r=".9"/><circle cx="6.5" cy="14" r=".9"/><circle cx="6.5" cy="19" r=".9"/>'),
     info: IC('<circle cx="14" cy="14" r="8.5"/><path d="M14 12.5v6"/><circle cx="14" cy="9.5" r=".5"/>'),
     idx: IC('<path d="M6.5 21.5v-7M11 21.5V8.5M15.5 21.5v-5M20 21.5V11M4.5 21.5h19"/>'),
+    mov: IC('<path d="M9.5 22V7M5.5 11l4-4 4 4M18.5 6v15M14.5 17l4 4 4-4"/>'),
     tree: IC('<path d="M6.5 7h15M9.5 12h12M9.5 17h12M9.5 22h12M6.5 7v15"/>'),
     scr: IC('<path d="M5.5 7h17l-6.5 7.5v6l-4 2v-8z"/>')
   };
@@ -1684,7 +1716,7 @@ input[type="checkbox"], input[type="radio"] { accent-color: var(--text-primary);
     for (const id in m) ico($(id), m[id]);
     $("ind-btn").innerHTML = TVI.ind + "<span>Indicators</span>";
     ico(document.querySelector('#ltb [data-tool="cursor"]'), "cursor"); ["box", "text", "measure"].forEach((t) => ico(document.querySelector('#ltb > [data-tool="' + t + '"]'), t));
-    const sbm = { wl: "list", det: "info", sec: "idx", obj: "tree", scr: "scr" }; document.querySelectorAll(".sb [data-panel]").forEach((b) => { const sm = b.querySelector("small"); b.innerHTML = TVI[sbm[b.dataset.panel]] || b.innerHTML; if (sm) b.appendChild(sm); });
+    const sbm = { wl: "list", det: "info", sec: "idx", mov: "mov", obj: "tree", scr: "scr" }; document.querySelectorAll(".sb [data-panel]").forEach((b) => { const sm = b.querySelector("small"); b.innerHTML = TVI[sbm[b.dataset.panel]] || b.innerHTML; if (sm) b.appendChild(sm); });
     // thin separators between groups, like TradingView's top bar
     ["next", "tf", "ind-btn", "adjseg", "cmp-btn"].forEach((id) => { let el = $(id); if (!el) return; while (el.parentElement && !el.parentElement.classList.contains("bar")) el = el.parentElement; const s = document.createElement("span"); s.className = "sep"; el.after(s); });
     { const t = document.querySelector(".bar #tpl-quick"); let el = t && t.nextElementSibling; while (el && !el.classList.contains("imenu") && !el.classList.contains("favbar")) el = el.nextElementSibling; if (el) { const f = el.nextElementSibling && el.nextElementSibling.classList.contains("favbar") ? el.nextElementSibling : el; const s = document.createElement("span"); s.className = "sep"; f.after(s); } }
@@ -2423,7 +2455,40 @@ input[type="checkbox"], input[type="radio"] { accent-color: var(--text-primary);
 
   // ---------- sectors panel: every sector with its stocks, strongest RS first
   const secOpen = new Set(LS("secopen", []));
+  // Korea: KRX's own indices, then its sectors with their stocks (MK.sectors, same file as the Indices page)
+  let secData = null;
+  function renderKrx() {
+    const L = $("sec-list"), at = L.scrollTop, J = secData, add = (box, cls, cells, onclick) => {
+      const r = box.appendChild(document.createElement("div")); r.className = cls;
+      cells.forEach(([t, c]) => { const sp = r.appendChild(document.createElement("span")); sp.textContent = t; if (c) sp.className = c; }); if (onclick) r.addEventListener("click", onclick); return r; };
+    const chg = (v) => (v == null ? ["–"] : [(v >= 0 ? "+" : "") + v.toFixed(2) + "%", v > 0 ? "up" : v < 0 ? "down" : ""]);
+    const day = (x) => { const n = x.c.length, a = x.c[n - 1], b = x.c[n - 2]; return a && b ? (a / b - 1) * 100 : null; };
+    const openIx = (s) => (STK[s] ? pick(s) : null);
+    L.textContent = "";
+    J.groups[0].items.forEach((x) => {
+      const a = x.c[x.c.length - 1], s = "I" + x.id;
+      add(L, "wlr krl idxr" + (s === st.sym ? " on" : ""), [[""], [x.en.replace(" caps", "")], [a == null ? "–" : a.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 })], chg(day(x))], () => openIx(s)).title = x.en + " · " + x.ko + ": click to open its chart";
+    });
+    const groups = J.groups.slice(1), cur = groups.find((g) => g.id === LS("secgroup", "krx")) || groups[0];
+    const bar = L.appendChild(document.createElement("div")); bar.className = "idxsub"; const sel = bar.appendChild(document.createElement("select")); sel.setAttribute("aria-label", "Sector list");
+    groups.forEach((g) => sel.add(new Option(g.name, g.id, false, g === cur))); sel.onchange = () => { SS("secgroup", sel.value); renderSec(); };
+    cur.items.map((x) => [x, day(x)]).sort((a, b) => (b[1] == null ? -1e9 : b[1]) - (a[1] == null ? -1e9 : a[1])).forEach(([x, d]) => {
+      const key = "k" + x.id, open = secOpen.has(key), list = x.m.map((s) => [s, ...J.stocks[s]]), g = L.appendChild(document.createElement("div")); g.className = "secg";
+      const [t, c] = chg(d);
+      add(g, "sech", [[open ? "▾" : "▸"], [x.en], [list.filter((o) => o[3] > 0).length + "↑ " + list.filter((o) => o[3] < 0).length + "↓", "n"], [t, c]], () => { open ? secOpen.delete(key) : secOpen.add(key); SS("secopen", [...secOpen]); renderSec(); }).title = x.ko + " · " + list.length + " stocks";
+      if (!open) return;
+      add(g, "wlr krl ixopen" + ("I" + x.id === st.sym ? " on" : ""), [[""], [x.en + " index"], [(x.c[x.c.length - 1] || 0).toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 })], [t, c]], () => openIx("I" + x.id)).title = "Open this index in the chart";
+      list.sort((a, b) => (b[3] == null ? -1e9 : b[3]) - (a[3] == null ? -1e9 : a[3])).forEach(([s, n, px, dc]) => {
+        const own = !!STK[s], r = add(g, "wlr krl" + (s === st.sym ? " on" : ""), [[""], [n + (own ? "" : " ↗")], [px == null ? "–" : px.toLocaleString("en-US")], chg(dc)], () => (own ? pick(s) : window.open(MK.tv(s), "_blank", "noopener")));
+        r.title = n + " · " + s + (own ? "" : " · opens on TradingView (not in our 1,000 stocks)");
+        if (flags[s]) { const fb = r.firstChild; fb.className = "flag set"; fb.innerHTML = FLAG_SVG; fb.style.color = FLAGC[flags[s]]; }
+      });
+    });
+    L.scrollTop = at;
+  }
   function renderSec() {
+    if (secData) return renderKrx();
+    if (MK.sectors && secData === null && !$("sec-panel").hidden) { secData = false; MK.sectors().then((J) => { secData = J; renderSec(); }).catch(() => {}); } // no file: keep the list below
     const L = $("sec-list"); L.textContent = ""; const by = {};
     if (IDX && IDX.size) { // the index (Korea: both) on top, like TradingView's index list
       MK.idx.forEach((ixn) => { const IDX = IDXS[ixn]; if (!IDX || !IDX.size) return;
@@ -2452,6 +2517,34 @@ input[type="checkbox"], input[type="radio"] { accent-color: var(--text-primary);
       });
     });
   }
+
+  // ---------- movers panel: top gainers and losers (day / week / month / 3 months), today's turnover below
+  var movCur = [], movTo = null, movMore = false; // the list you clicked last (‹ › steps through it), traded value per stock, 10 or 30 rows
+  let movP = LS("movp", "1");
+  function openMov() { // the traded value is in styles.json; if that file is a day behind, close x volume is used
+    renderMov(); if (movTo) return;
+    movTo = {}; fetch(MK.data + "styles.json", { cache: "no-cache" }).then((r) => r.json()).then((j) => { if (j.date === DATA_DAY) j.stocks.forEach((x) => (movTo[x.s] = x.to)); renderMov(); }).catch(() => { movTo = null; });
+  }
+  function renderMov() {
+    const L = $("mov-list"), top = L.scrollTop, n = movMore ? 30 : 10, mk = (t, c, p, x) => { const e = p.appendChild(document.createElement(t)); if (c) e.className = c; if (x != null) e.textContent = x; return e; };
+    document.querySelectorAll("#mov-seg button").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.p === movP)));
+    const chg = (x) => (movP === "1" ? x.chg : x.ret ? x.ret[movP] : null), to = (x) => (x.vol ? (movTo && movTo[x.s]) || x.c * x.vol : 0), P = (v) => (v > 0 ? "+" : "") + v.toFixed(2) + "%";
+    const vol = (v) => (v >= 1e6 ? (v / 1e6).toFixed(2) + "M" : v >= 1e3 ? (v / 1e3).toFixed(1) + "K" : String(v)); // K / M in both markets
+    const list = (host, rows, size, val) => { const max = rows.length ? Math.abs(size(rows[0])) : 1, syms = rows.map((x) => x.s);
+      rows.forEach((x) => { const ch = val ? x.chg : chg(x), c = ch > 0 ? "up" : ch < 0 ? "dn" : "", r = mk("button", "mvr" + (x.s === st.sym ? " on" : ""), host); r.type = "button"; r.title = (x.n || x.s) + (MK.load ? " · " + x.s : "") + (x.sec ? " · " + x.sec : "");
+        mk("i", c, r).style.width = (100 * Math.abs(size(x))) / max + "%"; { const b = mk("b", "", r, lab(x.s)); mk("small", "", b, x.vol ? "V " + vol(x.vol) : "No trade").title = "Shares traded on the day"; } mk("span", c, r, ch == null ? "–" : P(ch)); if (val) mk("span", "v", r, val(x));
+        r.onclick = () => { movCur = syms; pick(x.s); }; r.oncontextmenu = (e) => { e.preventDefault(); openFlags(x.s, r); }; });
+      if (!rows.length) mk("div", "scr-empty", host, "None"); };
+    L.textContent = ""; const G = mk("div", "mvpair", L), has = STOCKS.filter((x) => chg(x) != null);
+    const g = mk("div", "", G), l = mk("div", "", G);
+    mk("div", "mvh up", g, "Gainers"); list(g, has.filter((x) => chg(x) > 0).sort((a, b) => chg(b) - chg(a)).slice(0, n), chg);
+    mk("div", "mvh dn", l, "Losers"); list(l, has.filter((x) => chg(x) < 0).sort((a, b) => chg(a) - chg(b)).slice(0, n), chg);
+    mk("span", "", mk("div", "mvh to", L, "Turnover"), DATA_DAY ? "day · " + DATA_DAY : "day");
+    list(L, STOCKS.filter((x) => to(x) > 0).sort((a, b) => to(b) - to(a)).slice(0, n), to, (x) => MK.big(to(x)));
+    const m = mk("button", "mvmore", L, movMore ? "Show 10" : "Show 30"); m.type = "button"; m.onclick = () => { movMore = !movMore; renderMov(); };
+    L.scrollTop = top;
+  }
+  $("mov-seg").addEventListener("click", (e) => { const b = e.target.closest("[data-p]"); if (!b) return; movP = b.dataset.p; SS("movp", movP); renderMov(); });
 
   // ---------- A / L buttons sit at the bottom right of the price pane, over the price scale
   function placeScaleBtns() {
@@ -2664,10 +2757,11 @@ input[type="checkbox"], input[type="radio"] { accent-color: var(--text-primary);
   const sbBtns = [...document.querySelectorAll(".sb [data-panel]")];
   function showPanel() {
     sbBtns.forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.panel === panel)));
-    $("wl-panel").hidden = panel !== "wl"; $("sec-panel").hidden = panel !== "sec"; $("det-panel").hidden = panel !== "det"; $("obj-panel").hidden = panel !== "obj"; if (panel === "obj") renderObj();
+    $("wl-panel").hidden = panel !== "wl"; $("sec-panel").hidden = panel !== "sec"; $("mov-panel").hidden = panel !== "mov"; $("det-panel").hidden = panel !== "det"; $("obj-panel").hidden = panel !== "obj"; if (panel === "obj") renderObj();
     $("scr-panel").hidden = panel !== "scr"; document.querySelector(".cw").classList.toggle("wide", panel === "scr"); if (panel !== "scr") document.querySelector(".cw").classList.remove("xw"); if (panel === "scr") window.__scrOpen && window.__scrOpen();
     document.querySelector(".cw").classList.toggle("nopanel", !panel);
     if (panel === "sec" && STOCKS.length) renderSec();
+    if (panel === "mov" && STOCKS.length) openMov();
   }
   sbBtns.forEach((b) => (b.onclick = () => { panel = panel === b.dataset.panel ? "" : b.dataset.panel; if (!PHONE) SS("panel", panel); showPanel(); setTimeout(placeFtb, 50); }));
   document.querySelectorAll(".wlcols [data-sort]").forEach((h) => h.addEventListener("click", () => { const so = LS("wlsort", null) || {}, k = h.dataset.sort; // like TradingView: click = sort, again = reverse, third time = list order
@@ -2805,14 +2899,16 @@ input[type="checkbox"], input[type="radio"] { accent-color: var(--text-primary);
   // ---------- start
   markTf(); renderMaBoxes();
   const q = new URLSearchParams(location.search).get("s"); if (q) st.sym = q.toUpperCase();
-  Promise.all([fetch(MK.data + "stocks.json", { cache: "no-cache" }).then((r) => r.json()), loadP26(), loadIdx(), !MK.running ? null : fetch("data/watchlists.json", { cache: "no-cache" }).then((r) => (r.ok ? r.json() : null)).catch(() => null)]).then(([j, , , W]) => {
+  Promise.all([fetch(MK.data + "stocks.json", { cache: "no-cache" }).then((r) => r.json()), loadP26(), loadIdx(), !MK.running ? null : fetch("data/watchlists.json", { cache: "no-cache" }).then((r) => (r.ok ? r.json() : null)).catch(() => null), MK.load && MK.load.indices ? MK.load.indices().catch(() => []) : []]).then(([j, , , W, ix]) => {
+    IXS = ix; ix.forEach((x) => (STK[x.s] = x));
     if (W && W.lists) { SCAN_LISTS = W.lists; SCAN_DATE = W.date || ""; SCAN_FROM = W.from || ""; }
     // Korea: most traded first
     SYMS = MK.load ? j.stocks.slice().sort((a, b) => b.c * (b.vavg || 0) - a.c * (a.vavg || 0)).map((s) => s.s) : j.stocks.map((s) => s.s).sort(); STOCKS = j.stocks; j.stocks.forEach((x) => (STK[x.s] = x));
     renderWlSel();
     const dl = $("syms"); j.stocks.forEach((s) => { const o = dl.appendChild(document.createElement("option")); o.value = MK.label(s); o.textContent = MK.label(s) === s.s ? s.n || "" : s.s; });
+    IXS.forEach((x) => { const o = dl.appendChild(document.createElement("option")); o.value = x.n; o.textContent = x.ko; });
     $("upd").textContent = "Daily candles · latest close " + j.date; DATA_DAY = j.date; if (!wl.addedV || Object.values(wl.lists).some((l) => l.some((x) => !x.startsWith("§") && !(wl.added || {})[x]))) saveWl(); loadAdj().then(() => renderWl());
-    setSym(SYMS.includes(st.sym) ? st.sym : SYMS[0]); buildLayout();
+    setSym(SYMS.includes(st.sym) || IXS.some((x) => x.s === st.sym) ? st.sym : SYMS[0]); buildLayout();
     renderWl(); showPanel();
   }).catch((e) => { $("upd").textContent = "Could not load data: " + e.message; });
 
