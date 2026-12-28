@@ -18,6 +18,8 @@ jobs:
     timeout-minutes: 10
     steps:
       - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.ref_name }}   # the newest files, also when this run had to wait
       - uses: actions/setup-python@v5
         with:
           python-version: '3.11'
@@ -32,6 +34,6 @@ jobs:
           git add data/news.json
           if git diff --cached --quiet; then echo "No change."; else
             git commit -m "News update $(date -u +'%F %H:%M')"
-            git pull --rebase --autostash
+            git pull --rebase --autostash -X theirs   # if both changed news.json, this newer one wins
             git push
           fi
