@@ -403,7 +403,7 @@ def main(pages=True):
                "ret": x["ret"], "fh": x["fromHigh"], "fl": pct(c, min(lo[-250:])), "days": x["days"], "last": ds[-1],
                "ohl": [round(v, 1) for v in b[-1][:3]], "v": round(vol[-1]) if ds[-1] == days[-1] else 0,
                "to": round(to[-1]) if ds[-1] == days[-1] else 0, "to50": round(mean(to[-50:])),
-               "vx": x["vx"], "hi": x["hi"], "lo": x["lo"],
+               "vx": x.get("vx"), "hi": x["hi"], "lo": x["lo"],
                "ma": {str(n): pct(c, sma(cl, n)) for n in (10, 20, 50, 150, 200)}}
         up = sum(vol[i] for i in range(max(1, len(cl) - 50), len(cl)) if cl[i] > cl[i - 1])
         dn = sum(vol[i] for i in range(max(1, len(cl) - 50), len(cl)) if cl[i] < cl[i - 1])
