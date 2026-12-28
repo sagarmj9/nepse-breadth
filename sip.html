@@ -1,0 +1,249 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>SIP · by Sagar</title>
+<link rel="stylesheet" href="styles/common.css">
+<link rel="stylesheet" href="styles/site.css">
+<style>
+.filters input[type="number"] { width: 118px; } #what { width: 190px; }
+.res { font: 400 19px/1.5 var(--title); margin: 18px 0 16px; max-width: 70ch; } .res b { font-weight: 700; white-space: nowrap; }
+.sh { font: 700 15.5px/1.3 var(--face); margin: 26px 0 3px; } .sh + .sub { margin-bottom: 8px; }
+.chart.short { height: 190px; }
+#cmp { max-height: none; }
+.plan { display: grid; grid-template-columns: minmax(260px, 340px) minmax(0, 1fr); gap: 20px 36px; align-items: start; }
+.f { display: grid; grid-template-columns: 1fr 130px; gap: 9px 12px; align-items: center; font-size: 14px; } .f input { width: 100%; }
+@media (max-width: 800px) { .plan { grid-template-columns: minmax(0, 1fr); } .chart { height: 270px; } }
+</style>
+</head>
+<body>
+<script src="styles/shell.js"></script>
+<div class="wrap">
+  <section class="card">
+    <h2>What is SIP?</h2>
+    <p class="sub">SIP means putting in the same amount of money every month, on a fixed day, without guessing if the price is high or low. When the price is low your money buys more, when it is high it buys less. You can do it in a mutual fund made for it, or by buying a stock yourself each month. It is slow, long-term saving and not a trading style, and it can still lose money.</p>
+    <details class="more"><summary>Fund or stock?</summary>
+      <p><b>Mutual fund SIP:</b> a manager spreads your money over many stocks. You buy units at the fund's own price, called NAV. The bank can take the money every month by itself. Selling in the first two years often costs an exit fee, so check the fund's rules.</p>
+      <p><b>Stock SIP:</b> you place the buy order yourself every month. One company can fall and never come back, so the result depends fully on the stock you pick.</p></details>
+  </section>
+
+  <section class="card" id="test">
+    <h2>Test a SIP on real prices</h2>
+    <p class="sub">What would have happened if you had started in the past?</p>
+    <div class="filters">
+      <label>Stock, fund or NEPSE<input id="what" list="names" autocomplete="off" value="NABIL"></label>
+      <label>Amount each time (Rs)<input id="amount" type="number" min="100" step="500" value="5000"></label>
+      <label>How often<select id="every"><option value="1">Every month</option><option value="3">Every 3 months</option></select></label>
+      <label>Period<select id="period"><option value="1">Last 1 year</option><option value="3">Last 3 years</option><option value="5" selected>Last 5 years</option><option value="all">All data</option><option value="own">Choose dates</option></select></label>
+      <label hidden>From<input id="from" type="date"></label>
+      <label hidden>To<input id="to" type="date"></label>
+      <label>Raise the amount each year<select id="step"><option value="0">No</option><option value="5">by 5%</option><option value="10">by 10%</option><option value="15">by 15%</option><option value="20">by 20%</option></select></label>
+      <label title="On other months the money waits. It is all used at the next dip.">When to buy<select id="dip"><option value="0">Every time</option><option value="5">Only after a 5% fall in a month</option><option value="10">Only after a 10% fall in a month</option><option value="15">Only after a 15% fall in a month</option></select></label>
+    </div>
+    <datalist id="names"></datalist>
+    <p class="result" id="msg" role="status" hidden></p>
+    <div id="out">
+      <p class="res" id="say" aria-live="polite"></p>
+      <div class="tiles" id="tiles"></div>
+      <div class="chart" id="line"></div>
+      <div class="legend" id="leg"></div>
+      <h3 class="sh">Compared with other ways</h3>
+      <p class="sub">The same money over the same dates.</p>
+      <div class="table-wrap" id="cmp"></div>
+      <h3 class="sh">Was it only a lucky start?</h3>
+      <p class="sub" id="roll-say"></p>
+      <div class="filters" style="margin-top:0"><label>Length of each SIP<select id="roll"><option value="1">1 year</option><option value="3" selected>3 years</option><option value="5">5 years</option></select></label></div>
+      <div class="chart short" id="bars"></div>
+      <details class="more" style="margin-top:14px"><summary>How this is calculated</summary><p id="how"></p></details>
+    </div>
+  </section>
+
+  <section class="card" id="funds">
+    <h2>Mutual funds made for SIP</h2>
+    <p class="sub">All open-ended funds in Nepal. Dividends are counted after 5% tax and put back in. Click a fund to test it above.</p>
+    <div class="table-wrap" id="ftab"></div>
+    <p class="sub" id="fnote" style="margin:10px 0 0"></p>
+  </section>
+
+  <section class="card" id="stocks">
+    <h2>SIP in every stock</h2>
+    <p class="sub">Rs 1,000 every month in each stock. These are past results, not a list to buy: the best stock of the last 5 years was not known 5 years ago. Click a stock to test it above.</p>
+    <div class="filters" id="sf"><label>Period<select id="sp"><option value="1">Last 1 year</option><option value="3">Last 3 years</option><option value="5" selected>Last 5 years</option></select></label></div>
+    <p class="result" id="ssay"></p>
+    <div class="table-wrap" id="stab"></div>
+  </section>
+
+  <section class="card" id="plan">
+    <h2>Plan ahead</h2>
+    <p class="sub">How much could a monthly SIP grow to? The yearly return is your own guess. Nobody can promise it.</p>
+    <div class="plan">
+      <div><div class="f">
+        <label for="pa">Each month (Rs)</label><input id="pa" type="number" min="0" step="500" value="5000">
+        <label for="pr">Yearly return you expect (%)</label><input id="pr" type="number" step="1" value="10">
+        <label for="py">Years</label><input id="py" type="number" min="1" max="50" step="1" value="10">
+        <label for="ps">Raise the amount each year (%)</label><input id="ps" type="number" min="0" step="1" value="0">
+        <label for="pi">Prices rise each year (%)</label><input id="pi" type="number" min="0" step="1" value="5">
+        <label for="pg">I want to reach (Rs)</label><input id="pg" type="number" min="0" step="100000" value="1000000">
+      </div></div>
+      <div aria-live="polite"><div class="tiles" id="pt"></div><p class="res" id="pp" style="margin-bottom:0"></p></div>
+    </div>
+    <div class="chart" id="pc"></div>
+    <div class="legend" id="pleg"></div>
+  </section>
+</div>
+<script src="vendor/lightweight-charts.standalone.production.js"></script>
+<script src="styles/common.js"></script>
+<script src="styles/sip.js"></script>
+<script>
+(function () {
+  const { $, el, num, pct, date } = SP;
+  SP.header("SIP", "sip.html", "For education only, not investment advice. Past results do not tell what comes next. Selling costs and capital gains tax are not taken off. Fund NAV and dividends: ShareSansar.");
+  const p1 = (x, n) => (x == null ? null : x * 100), P = (x) => SP.pctEl(p1(x)), Rs = (v) => (v == null ? "–" : "Rs " + num(v, 0));
+  const tone = (v) => (v == null ? "" : v > 0 ? "up" : v < 0 ? "down" : "");
+  const tile = (label, value, note, cls) => el("div", { class: "tile" }, el("div", { class: "label" }, label), el("div", { class: "value " + (cls || "") }, value), note ? el("div", { class: "note" }, note) : null);
+  const span = (y) => { const m = Math.round(y * 12), a = Math.floor(m / 12), b = m % 12; return [a ? a + (a === 1 ? " year" : " years") : "", b ? b + (b === 1 ? " month" : " months") : ""].filter(Boolean).join(" ") || "less than a month"; };
+  const VAL = "--blue", PUT = "--text-muted", IDX = "--amber";
+
+  const job = Promise.all([SP.load("sip.json"), SP.load("styles.json"), SP.load("events.json"),
+    fetch("data/funds.json", { cache: "no-cache" }).then((r) => (r.ok ? r.json() : { funds: {} })).catch(() => ({ funds: {} }))])
+    .catch((e) => { $("updated").textContent = "Could not load the data. Check your internet and reload the page."; throw e; });
+
+  job.then(([T, J, E, F]) => {
+    $("updated").textContent = "Prices: " + date(T.asof) + (F.asof ? " · fund prices checked " + date(F.asof) : "");
+    const by = Object.fromEntries(J.stocks.map((x) => [x.s, x]));
+    const flat = (l, div) => ({ t: l.map((x) => x[0]), p: l.map((x) => x[1]), f: l.map(() => 1), div: div || [] });
+    const NEPSE = flat(T.index);
+    $("names").append(el("option", { value: "NEPSE" }, "NEPSE index"), ...Object.entries(F.funds).map(([s, f]) => el("option", { value: s }, f.n + " (fund)")), ...J.stocks.map((x) => el("option", { value: x.s }, x.n)));
+
+    const store = {};
+    function series(s) {
+      if (s === "NEPSE") return Promise.resolve({ S: NEPSE, n: "the NEPSE index", kind: "index" });
+      if (F.funds[s]) return Promise.resolve({ S: flat(F.funds[s].nav, SIP.dividends(F.funds[s].div, 10)), n: F.funds[s].n, kind: "fund" });
+      if (!by[s]) return Promise.resolve(null);
+      return (store[s] = store[s] || SP.bars(s).then((b) => ({ S: { t: b.map((x) => x.time), p: b.map((x) => x.close), f: b.map((x) => x.f), div: SIP.dividends(E.ev[s], 100) }, n: by[s].n, kind: "stock" })));
+    }
+
+    /* ---- test ---- */
+    let R = null, N = null, rollData = [], drawLine = null, drawBars = null, ask = 0;
+    const money = { priceFormat: { type: "custom", minMove: 1, formatter: (v) => num(v, 0) } }, perc = { priceFormat: { type: "custom", minMove: 0.1, formatter: (v) => v.toFixed(0) + "%" } };
+    const fail = (t) => { $("msg").hidden = false; $("msg").textContent = t; $("out").hidden = true; };
+    function test() {
+      const s = $("what").value.trim().toUpperCase(), mine = ++ask, own = $("period").value === "own", amount = +$("amount").value;
+      $("from").parentNode.hidden = $("to").parentNode.hidden = !own;
+      if (!s) return fail("Type a stock or fund symbol.");
+      if (!(amount > 0)) return fail("Type an amount above zero.");
+      series(s).then((D) => {
+        if (mine !== ask) return;
+        if (!D || !D.S.t.length) return fail("No prices found for \"" + s + "\". Pick a name from the list.");
+        const S = D.S, end = S.t[S.t.length - 1], per = $("period").value;
+        let from = per === "all" ? S.t[0] : own ? $("from").value || S.t[0] : SIP.addMonths(end, -12 * per), to = own && $("to").value ? $("to").value : end;
+        if (own && !$("from").value) { $("from").value = SIP.addMonths(end, -36); from = $("from").value; }
+        if (own && !$("to").value) { $("to").value = end; to = end; }
+        const o = { amount, every: +$("every").value, from, to, step: +$("step").value, dip: +$("dip").value, whole: D.kind === "stock", fee: D.kind === "stock" ? SIP.buyFee : null };
+        R = SIP.run(S, { ...o, track: true });
+        if (!R || R.to <= R.from) return fail("There are no prices between these dates. " + s + " has prices from " + date(S.t[0]) + ".");
+        const late = R.from > SIP.addMonths(from, 1);
+        $("msg").hidden = true; $("out").hidden = false;
+        const same = { ...o, from: R.from, to: R.to, dip: 0 };
+        N = D.kind === "index" ? null : SIP.run(NEPSE, { ...same, whole: false, fee: null, track: true });
+        if (N && N.from > SIP.addMonths(R.from, 1)) N = null; // the index data begins later
+        const every = o.every === 1 ? "every month" : "every 3 months";
+        $("say").replaceChildren(el("b", {}, Rs(amount)), " " + every + " in " + (D.kind === "index" ? "the NEPSE index" : s) + " for " + span(R.years) + ": you put in ", el("b", {}, Rs(R.put)), " and it is now worth ", el("b", { class: tone(R.gain) }, Rs(R.value)), "."
+          + (late && !own && per !== "all" ? " Our prices for it begin on " + date(R.from) + ", so the test starts there." : ""));
+        const unit = D.kind === "fund" ? "unit" : "share";
+        $("tiles").replaceChildren(
+          tile("Profit or loss", (R.value >= R.put ? "+" : "−") + num(Math.abs(R.value - R.put), 0), pct(R.gain * 100) + " of the money put in", tone(R.gain)),
+          tile("Return per year", R.xirr == null ? "–" : pct(R.xirr * 100), R.xirr == null ? "Needs at least 1 year" : "XIRR, the standard SIP measure", tone(R.xirr)),
+          tile("Worst moment", R.low < 0 ? pct(R.low * 100) : "0%", R.low < 0 ? "below the money put in, " + date(R.lowDay) : "Never below the money put in", tone(R.low)),
+          ...(D.kind === "index" ? [] : [tile("Average buy price", num(R.avg, D.kind === "fund" ? 2 : 1), "Price now " + num(R.last, D.kind === "fund" ? 2 : 1)),
+            tile(D.kind === "fund" ? "Units" : "Shares", num(R.units, 0), num(R.buys, 0) + " buys" + (R.wait >= 1 ? ", " + Rs(R.wait) + " waiting" : ""))]),
+          ...(R.got >= 1 ? [tile("Cash dividends", num(R.got, 0), "after tax, put back in")] : []));
+        if (!R.buys) $("say").append(o.dip ? " It never fell that much, so nothing was bought." : " That is not enough for one " + unit + ", so nothing was bought. Try a larger amount.");
+
+        const step = (l, k) => l.map((x) => ({ time: x[0], value: x[k] }));
+        if (drawLine) drawLine(); else drawLine = SP.lines($("line"), (css) => [
+          ...(N ? [{ data: step(N.line, 1), color: css(IDX), lineWidth: 1.5, lastValueVisible: false, crosshairMarkerVisible: false, ...money }] : []),
+          { data: step(R.line, 2), color: css(PUT), lineWidth: 1.5, lineStyle: 2, crosshairMarkerVisible: false, ...money },
+          { data: step(R.line, 1), color: css(VAL), lineWidth: 2.5, ...money }]);
+        $("leg").replaceChildren(...SP.legend([["var(" + VAL + ")", "Worth"], ["var(" + PUT + ")", "Money put in"], ...(N ? [["var(" + IDX + ")", "Same SIP in the NEPSE index"]] : [])]).childNodes);
+
+        // comparisons
+        const row = (n, r, tip) => (r ? { s: n, tip, put: r.put, v: r.value, gain: r.gain, x: r.xirr, low: r.low } : null);
+        const once = SIP.run(S, { ...same, amount: R.put, every: 12000, step: 0 });
+        const rows = [row("This SIP", R), o.dip ? row("Buying every time, no waiting", SIP.run(S, same)) : null, o.step ? row("Same amount every year", SIP.run(S, { ...o, from: R.from, to: R.to, step: 0 })) : null, row("Same SIP in NEPSE index", N), row("All the money on day one", once)].filter(Boolean);
+        $("cmp").replaceChildren(el("table", {}, el("thead", {}, el("tr", {}, ["Way", "Put in", "Worth now", "Profit", "Per year"].map((t, i) => el("th", { class: i ? null : "l" }, t)))),
+          el("tbody", {}, rows.map((r, i) => el("tr", {}, el("td", { class: "l" }, i ? r.s : el("b", {}, r.s)), el("td", {}, Rs(r.put)), el("td", {}, Rs(r.v)), el("td", {}, P(r.gain)), el("td", {}, P(r.x)))))));
+
+        $("how").textContent = "Each buy uses the closing price of the first market day on or after your SIP day, counted from the start date. " + (D.kind === "stock"
+          ? "You can only buy whole shares, so left-over money waits for the next buy. Broker commission (at least Rs 10) and the SEBON fee are taken off: " + Rs(R.fees) + " here. Bonus shares are counted, and right shares are treated as if their value was put back in. Cash dividends are counted after 5% tax. "
+          : D.kind === "fund" ? "You get part units at the NAV. Cash dividends (percent of the Rs 10 unit) are counted after 5% tax and buy more units. Fund entry and exit fees are not taken off. " : "The index has no dividends in it and you cannot buy it directly, so use it only to compare. ")
+          + (N ? "The NEPSE line has no dividends or fees in it. " : "") + "Return per year is XIRR: it takes the date of every payment into account, because money put in last month had no time to grow.";
+        rollOf = () => ({ S, o: { ...o, to: null } }); roll();
+      }).catch(() => { if (mine === ask) fail("The prices could not load. Check your internet and try again."); });
+    }
+    let rollOf = null;
+    function roll() {
+      const { S, o } = rollOf(), y = +$("roll").value, L = (rollData = SIP.rolling(S, o, y)), len = y === 1 ? "1-year" : y + "-year";
+      $("bars").hidden = L.length < 2;
+      if (L.length < 2) { $("roll-say").textContent = "There are not enough years of prices for " + len + " SIPs. Try a shorter length."; return; }
+      const x = L.map((r) => r.xirr), won = x.filter((v) => v > 0).length;
+      $("roll-say").textContent = "One bar for each start month, showing the return per year after " + (y === 1 ? "1 year" : y + " years") + ". " + won + " of " + L.length + " starts made money. The middle result was " + pct(SIP.middle(x) * 100) + " a year, the worst " + pct(Math.min(...x) * 100) + " and the best " + pct(Math.max(...x) * 100) + ".";
+      if (drawBars) drawBars(); else drawBars = SP.lines($("bars"), (css) => [{ type: "HistogramSeries", lastValueVisible: false, ...perc, data: rollData.map((r) => ({ time: r.from, value: r.xirr * 100, color: css(r.xirr >= 0 ? "--teal" : "--clay") })) }]);
+    }
+    $("roll").addEventListener("change", () => rollOf && roll());
+    let wait; const soon = () => { clearTimeout(wait); wait = setTimeout(test, 250); };
+    ["what", "amount", "every", "period", "from", "to", "step", "dip"].forEach((id) => $(id).addEventListener(["what", "amount"].includes(id) ? "input" : "change", soon));
+    $("what").addEventListener("focus", (e) => e.target.select());
+    const open = (s, period) => { $("what").value = s; if (period) $("period").value = period; test(); $("test").scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" }); };
+
+    /* ---- tables ---- */
+    const go = (x) => el("button", { type: "button", class: "sym", title: (x.n || "") + " · test this SIP", style: "border:0;background:none;padding:0;font:inherit;font-weight:650;color:var(--link);cursor:pointer", onclick: () => open(x.s, x.per) }, x.s);
+    const fs = Object.entries(T.funds).map(([s, f]) => ({ s, ...f, per: f[5] ? "5" : f[3] ? "3" : f[1] ? "1" : "all" }));
+    const sip = (y) => ({ k: "sip" + y, t: y + "-year SIP", tip: "Return per year (XIRR) of a monthly SIP over the last " + y + (y === 1 ? " year" : " years"), get: (x) => (x[y] ? x[y][3] : null), cell: (x) => (x[y] ? P(x[y][3]) : "–") });
+    if (fs.length) {
+      SP.table($("ftab"), [{ k: "s", t: "Fund", l: 1, cell: go }, { k: "nav", t: "NAV", tip: "Price of one unit", get: (x) => x.nav[1], cell: (x) => num(x.nav[1], 2) },
+        sip(1), sip(3), sip(5), { k: "y1", t: "1 year, one-time", tip: "All money put in one year ago", get: (x) => (x.y1 ? x.y1[0] : null), cell: (x) => (x.y1 ? P(x.y1[0]) : "–") },
+        { k: "low", t: "Worst moment", tip: "Deepest loss against the money put in, during the longest SIP shown", get: (x) => (x[x.per] ? x[x.per][4] : null), cell: (x) => (x[x.per] ? P(x[x.per][4]) : "–") },
+        { k: "size", t: "Size", cell: (x) => "Rs " + SP.rs(x.size) }, { k: "from", t: "Prices from", get: (x) => x.from, cell: (x) => date(x.from) }, { k: "n", t: "Name", l: 1 }], { sort: ["sip3", -1] }).set(fs);
+      const n = T.nepse; $("fnote").textContent = "For comparison, the same SIP in the NEPSE index (no dividends): " + [1, 3, 5].filter((y) => n[y]).map((y) => pct(n[y][3] * 100) + " a year over " + y + (y === 1 ? " year" : " years")).join(", ") + ". A dash means our prices for that fund do not go back far enough.";
+    } else $("ftab").append(el("p", { class: "empty" }, "The fund prices are not here yet. They are collected once a day."));
+
+    const st = SP.table($("stab"), [{ k: "s", t: "Stock", l: 1, cell: go }, { k: "v", t: "Worth now" }, { k: "gain", t: "Profit", cell: (x) => P(x.gain) }, { k: "x", t: "Per year", tip: "XIRR: counts the date of every payment", cell: (x) => P(x.x) },
+      { k: "vs", t: "Against NEPSE", tip: "Return per year minus the same SIP in the NEPSE index", cell: (x) => P(x.vs) }, { k: "low", t: "Worst moment", tip: "Deepest loss against the money put in", cell: (x) => P(x.low) },
+      { k: "win", t: "3-year starts that won", tip: "Of all 3-year SIPs you could have begun, how many made money", cell: (x) => (x.roll ? x.roll[1] + " of " + x.roll[0] : "–") }, SP.secCol].map((c) => (c.k === "v" ? { ...c, cell: (x) => Rs(x.v) } : c)), { sort: ["x", -1], empty: "No stock fits. Try a lower turnover filter." });
+    const keep = SP.filters($("sf"), J.stocks, () => list());
+    function list() {
+      const y = $("sp").value, n = T.nepse[y], ok = J.stocks.filter(keep), rows = ok.filter((x) => T.stocks[x.s] && T.stocks[x.s][y]).map((x) => { const q = T.stocks[x.s], r = q[y];
+        return { s: x.s, n: x.n, sec: x.sec, per: y, put: r[0], v: r[1], gain: r[2], x: r[3], low: r[4], vs: r[3] == null || !n ? null : r[3] - n[3], roll: q.roll, win: q.roll ? q.roll[1] / q.roll[0] : null }; });
+      const won = rows.filter((x) => x.gain > 0).length, beat = rows.filter((x) => x.vs > 0).length, young = ok.length - rows.length;
+      $("ssay").textContent = rows.length ? won + " of " + rows.length + " stocks made money on " + Rs(rows[0].put) + " put in. " + beat + " beat the same SIP in NEPSE (" + pct(n[3] * 100) + " a year)." + (young ? " " + young + (young === 1 ? " stock is" : " stocks are") + " too new for this period." : "") : "";
+      st.set(rows);
+    }
+    $("sp").addEventListener("change", list); list();
+
+    const want = new URLSearchParams(location.search).get("s"); if (want) $("what").value = want.toUpperCase();
+    test();
+  });
+
+  /* ---- plan ahead (needs no data) ---- */
+  let plan = null, drawPlan = null;
+  function calc() {
+    const [a, r, y, s, inf, goal] = ["pa", "pr", "py", "ps", "pi", "pg"].map((id) => parseFloat($(id).value) || 0), ok = a > 0 && y >= 1 && y <= 50 && r > -100 && r <= 100 && s >= 0 && s <= 100 && inf >= 0;
+    $("pc").hidden = $("pleg").hidden = !ok;
+    if (!ok) { $("pt").replaceChildren(); $("pp").textContent = "Fill in an amount, 1 to 50 years and a return up to 100%."; return; }
+    const yrs = Math.floor(y); plan = SIP.plan(a, r, yrs, s);
+    const real = plan.value / Math.pow(1 + inf / 100, yrs), need = goal > 0 ? goal / SIP.plan(1, r, yrs, s).value : 0;
+    $("pt").replaceChildren(tile("After " + yrs + (yrs === 1 ? " year" : " years"), "Rs " + SP.rs(plan.value), Rs(plan.value)), tile("Money put in", "Rs " + SP.rs(plan.put), "over " + yrs * 12 + " months"), tile("Profit", "Rs " + SP.rs(Math.abs(plan.value - plan.put)), plan.value >= plan.put ? "from growth" : "lost", tone(plan.value - plan.put)), tile("In today's money", "Rs " + SP.rs(real), "after prices rise " + inf + "% a year"));
+    $("pp").replaceChildren(...(goal > 0 ? ["To reach " + "Rs " + SP.rs(goal) + " in " + yrs + (yrs === 1 ? " year" : " years") + " you need about ", el("b", {}, Rs(Math.ceil(need / 10) * 10)), " a month" + (s ? " in the first year" : "") + "."] : []));
+    const y0 = new Date().getFullYear(), data = (k) => [{ time: y0 + "-01-01", value: 0 }, ...plan.rows.map((x) => ({ time: y0 + x.y + "-01-01", value: x[k] }))];
+    if (drawPlan) { drawPlan.data = data; drawPlan.draw(); }
+    else { drawPlan = { data }; drawPlan.draw = SP.lines($("pc"), (css) => [{ data: drawPlan.data("put"), color: css(PUT), lineStyle: 2, lineWidth: 1.5, priceFormat: { type: "custom", minMove: 1, formatter: (v) => SP.rs(v) } }, { data: drawPlan.data("v"), color: css(VAL), lineWidth: 2.5, priceFormat: { type: "custom", minMove: 1, formatter: (v) => SP.rs(v) } }]); }
+    $("pleg").replaceChildren(...SP.legend([["var(" + VAL + ")", "Worth"], ["var(" + PUT + ")", "Money put in"]]).childNodes);
+  }
+  ["pa", "pr", "py", "ps", "pi", "pg"].forEach((id) => $(id).addEventListener("input", calc)); calc();
+})();
+</script>
+</body>
+</html>

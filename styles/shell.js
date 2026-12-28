@@ -13,13 +13,13 @@
     scan: "M11 18a7 7 0 1 0 0-14 7 7 0 0 0 0 14zM16.2 16.2 21 21", screener: "M4 5h16l-6.2 7.5V19l-3.6-2v-4.500z", chart: "M7 4v3M7 15v4M4.500 7h5v8h-5zM17 5v4M17 16v3M14.500 9h5v7h-5z",
     journal: "M6 3h13v18H6a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2zM8.500 3v18M12 8h4M12 12h4", minervini: "M3 17l6-6 4 4 8-9M15 6h6v6", oneil: "M4 6c0 9 3 12 7 12s6-3 6-10M17 8h3v5", stages: "M3 19h5v-5h5V9h5V4h3",
     brokers: "M8.500 11a3.500 3.500 0 1 0 0-7 3.500 3.500 0 0 0 0 7zM2.500 20c0-4 2.500-6 6-6s6 2 6 6M16 4.500a3.500 3.500 0 0 1 0 6M18 14.500c2.300.8 3.500 2.700 3.500 5.500",
-    money: "M3 6h18v12H3zM12 14.500a2.500 2.500 0 1 0 0-5 2.500 2.500 0 0 0 0 5zM6 9v0M18 15v0", calc: "M5 3h14v18H5zM8.500 7h7M8.500 12h0M12 12h0M15.500 12h0M8.500 16.500h0M12 16.500h0M15.500 16.500h0", more: "M4 7h16M4 12h16M4 17h16", fold: "M14 6l-6 6 6 6",
+    money: "M3 6h18v12H3zM12 14.500a2.500 2.500 0 1 0 0-5 2.500 2.500 0 0 0 0 5zM6 9v0M18 15v0", calc: "M5 3h14v18H5zM8.500 7h7M8.500 12h0M12 12h0M15.500 12h0M8.500 16.500h0M12 16.500h0M15.500 16.500h0", sip: "M4 20v-3M9.3 20v-6M14.7 20v-9M20 20V8M4 11l6-4 4 2 6-6M16 3h4v4", more: "M4 7h16M4 12h16M4 17h16", fold: "M14 6l-6 6 6 6",
   };
   const MENU = kr
     ? [["", ["./", "Breadth", "breadth"], ["indices.html", "Indices", "sectors"], ["scan.html", "Scanner", "scan"], ["chart.html", "Chart", "chart"]]]
     : [["Market", ["./", "Breadth", "breadth"], ["today.html", "Day summary", "day"], ["sectors.html", "Sectors", "sectors"], ["brokers.html", "Brokers", "brokers"]],
       ["Find stocks", ["scan.html", "Scanner", "scan"], ["screener.html", "Screener", "screener"], ["minervini.html", "Minervini", "minervini"], ["oneil.html", "O'Neil", "oneil"], ["stages.html", "Stages", "stages"]],
-      ["My trading", ["chart.html", "Chart", "chart"], ["journal.html", "Journal", "journal"], ["calendar.html", "Dividends", "money"], ["tools.html", "Calculators", "calc"]]];
+      ["My trading", ["chart.html", "Chart", "chart"], ["journal.html", "Journal", "journal"], ["sip.html", "SIP", "sip"], ["calendar.html", "Dividends", "money"], ["tools.html", "Calculators", "calc"]]];
   const file = location.pathname.split("/").pop();
   const page = !file || file === "index.html" ? "./" : file;
 

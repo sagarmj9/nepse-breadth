@@ -100,7 +100,7 @@ window.SP = (function () {
       const ev = P.adj[s] || [];
       return [...m.values()].filter((x) => x[4] > 0).sort((a, b) => (a[0] < b[0] ? -1 : 1)).map((x) => {
         const f = ev.reduce((k, e) => (x[0] < e[0] ? k * e[1] : k), 1), c = x[4], o = x[1] || c;
-        return { time: x[0], open: o * f, high: Math.max(x[2], o, c) * f, low: Math.min(x[3] || c, o, c) * f, close: c * f, volume: x[5] / f };
+        return { time: x[0], open: o * f, high: Math.max(x[2], o, c) * f, low: Math.min(x[3] || c, o, c) * f, close: c * f, volume: x[5] / f, f };
       });
     }));
   }
@@ -142,12 +142,13 @@ window.SP = (function () {
     function draw() {
       if (ch) ch.remove();
       ch = L.createChart(host, { autoSize: true, layout: { background: { color: css("--surface-1") }, textColor: css("--text-secondary"), fontSize: 11, attributionLogo: true },
-        grid: { vertLines: { visible: false }, horzLines: { color: css("--surface-2") } }, rightPriceScale: { borderColor: css("--border") }, timeScale: { borderColor: css("--border") },
+        grid: { vertLines: { visible: false }, horzLines: { color: css("--surface-2") } }, rightPriceScale: { borderColor: css("--border") }, timeScale: { borderColor: css("--border"), minBarSpacing: 0.05 }, // years of days must fit on a phone
         handleScroll: { mouseWheel: false }, handleScale: { mouseWheel: false }, ...(o || {}) });
       series(css).forEach(({ type, data, ...rest }) => ch.addSeries(L[type || "LineSeries"], { lineWidth: 2, priceLineVisible: false, ...rest }).setData(data));
       ch.timeScale().fitContent();
     }
     draw(); document.addEventListener("themechange", draw);
+    return draw; // call it again after the data changed
   }
   const legend = (items) => el("div", { class: "legend" }, items.map(([c, t]) => el("span", {}, el("i", { style: "background:" + c }), t)));
   /* Right-hand panel: name, price, chart, then anything the page adds */
