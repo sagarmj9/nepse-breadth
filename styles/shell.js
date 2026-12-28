@@ -10,14 +10,15 @@
 
   const ICON = {
     breadth: "M4 20V10M9.3 20V4M14.7 20v-8M20 20V7", day: "M4 6h16v14H4zM4 10h16M8 3v4M16 3v4", sectors: "M12 3v9h9A9 9 0 1 1 12 3zM16 3.9A9 9 0 0 1 20.1 8H16z",
+    movers: "M7 20V5M3.5 8.5 7 5l3.5 3.5M17 4v15M13.5 15.5 17 19l3.5-3.5",
     scan: "M11 18a7 7 0 1 0 0-14 7 7 0 0 0 0 14zM16.2 16.2 21 21", screener: "M4 5h16l-6.2 7.5V19l-3.6-2v-4.500z", chart: "M7 4v3M7 15v4M4.500 7h5v8h-5zM17 5v4M17 16v3M14.500 9h5v7h-5z",
     journal: "M6 3h13v18H6a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2zM8.500 3v18M12 8h4M12 12h4", minervini: "M3 17l6-6 4 4 8-9M15 6h6v6", oneil: "M4 6c0 9 3 12 7 12s6-3 6-10M17 8h3v5", stages: "M3 19h5v-5h5V9h5V4h3",
     brokers: "M8.500 11a3.500 3.500 0 1 0 0-7 3.500 3.500 0 0 0 0 7zM2.500 20c0-4 2.500-6 6-6s6 2 6 6M16 4.500a3.500 3.500 0 0 1 0 6M18 14.500c2.300.8 3.500 2.700 3.500 5.500",
     money: "M3 6h18v12H3zM12 14.500a2.500 2.500 0 1 0 0-5 2.500 2.500 0 0 0 0 5zM6 9v0M18 15v0", calc: "M5 3h14v18H5zM8.500 7h7M8.500 12h0M12 12h0M15.500 12h0M8.500 16.500h0M12 16.500h0M15.500 16.500h0", more: "M4 7h16M4 12h16M4 17h16", fold: "M14 6l-6 6 6 6",
   };
   const MENU = kr
-    ? [["", ["./", "Breadth", "breadth"], ["scan.html", "Scanner", "scan"], ["indices.html", "Indices", "sectors"], ["chart.html", "Chart", "chart"]]]
-    : [["Market", ["./", "Breadth", "breadth"], ["today.html", "Day summary", "day"], ["sectors.html", "Sectors", "sectors"], ["brokers.html", "Brokers", "brokers"]],
+    ? [["", ["./", "Breadth", "breadth"], ["movers.html", "Top movers", "movers"], ["indices.html", "Indices", "sectors"], ["scan.html", "Scanner", "scan"], ["chart.html", "Chart", "chart"]]]
+    : [["Market", ["./", "Breadth", "breadth"], ["today.html", "Day summary", "day"], ["movers.html", "Top movers", "movers"], ["sectors.html", "Sectors", "sectors"], ["brokers.html", "Brokers", "brokers"]],
       ["Find stocks", ["scan.html", "Scanner", "scan"], ["screener.html", "Screener", "screener"], ["minervini.html", "Minervini", "minervini"], ["oneil.html", "O'Neil", "oneil"], ["stages.html", "Stages", "stages"]],
       ["My trading", ["chart.html", "Chart", "chart"], ["journal.html", "Journal", "journal"], ["calendar.html", "Dividends", "money"], ["tools.html", "Calculators", "calc"]]];
   const file = location.pathname.split("/").pop();
@@ -37,7 +38,7 @@
 
   // Nepal / Korea: go to the same page in the other market when it has one
   const pair = { "sectors.html": "indices.html", "indices.html": "sectors.html" };
-  const same = ["./", "scan.html"].includes(page) ? page.replace("./", "") : pair[page] || "";
+  const same = ["./", "scan.html", "movers.html"].includes(page) ? page.replace("./", "") : pair[page] || "";
   const mkt = make("div", "side-mkt"); mkt.setAttribute("role", "group"); mkt.setAttribute("aria-label", "Market");
   [["Nepal", kr ? "../" + same : page, !kr], ["KRX", kr ? page : "kr/" + same, kr]].forEach(([n, h, cur]) => { const a = make("a", "", n); a.href = h; if (cur) a.setAttribute("aria-current", "true"); mkt.append(a); });
   side.append(mkt);
@@ -56,7 +57,7 @@
 
   // phones: tab bar at the bottom, "More" opens the full menu
   const veil = make("div", "side-veil"), tabs = make("nav", "tabs-m"); tabs.setAttribute("aria-label", "Main pages");
-  const main = kr ? MENU[0].slice(1) : [MENU[0][1], MENU[1][1], MENU[2][1], MENU[2][2]];
+  const main = kr ? MENU[0].slice(1, 5) : [MENU[0][1], MENU[1][1], MENU[2][1], MENU[2][2]];
   main.forEach((l) => tabs.append(link(l)));
   const more = make("button", "", svg("more") + "<span>More</span>"); more.type = "button"; more.setAttribute("aria-controls", "side"); more.setAttribute("aria-expanded", "false");
   tabs.style.gridTemplateColumns = "repeat(" + (main.length + 1) + ", 1fr)"; tabs.append(more);
