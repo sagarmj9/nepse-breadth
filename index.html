@@ -479,7 +479,7 @@ footer { margin-top: 26px; font-size: 12px; color: var(--text-muted); text-align
   <!--BCHARTS-->
   <section class="card" id="bcharts">
     <h2>Breadth charts</h2>
-    <p class="sub">The NEPSE index on top, breadth below it on the same dates. Tap a name to add or remove its panel. Mouse wheel or pinch to zoom, drag to move, double-click the prices to reset them.</p>
+    <p class="sub">The NEPSE index on top, breadth below it on the same dates. Tap a name to add or remove its panel. Mouse wheel or pinch to zoom, drag to move; Reset brings back the normal view.</p>
     <div class="controls" id="bc-ind" role="group" aria-label="Breadth panels"></div>
     <div class="controls" id="bc-range" role="group" aria-label="Time range"></div>
     <div class="bc-chart" id="bc-chart">Loading the charts…</div>
@@ -1600,6 +1600,10 @@ footer { margin-top: 26px; font-size: 12px; color: var(--text-muted); text-align
   })();
 })();
 </script>
-<!--BCHARTS--><script src="styles/breadth-charts.js"></script><!--/BCHARTS-->
+<!--BCHARTS--><script>
+  // always the newest script: a browser may keep an old copy for 10 minutes, which does not fit a page that has just changed
+  document.head.appendChild(Object.assign(document.createElement("script"), { src: "styles/breadth-charts.js?t=" + Date.now(),
+    onerror: () => { document.getElementById("bc-chart").textContent = "Could not load the charts. Try refreshing."; } }));
+</script><!--/BCHARTS-->
 </body>
 </html>
