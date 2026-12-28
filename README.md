@@ -7,6 +7,7 @@ A robot that updates NEPSE market breadth every trading day, using data from nep
 - **`data/nepse_index.csv`**: NEPSE index close, change and turnover.
 - **`data/history_prices.csv`**: older daily prices (2019–2025) for normal company shares, imported once from the public dataset [Aabishkar2/nepse-data](https://github.com/Aabishkar2/nepse-data) with `scripts/import_history.py` (NEPSE's own site only keeps about one year).
 - **`data/stocks.json`**: per-stock snapshot for the latest day (returns, new highs, RS rating) used by the website lists.
+- **`data/breadth_chart.json`**: daily series for the "Breadth charts" section of the Breadth page (drawn by `styles/breadth-charts.js`), written by `scripts/update.py`.
 - **`data/universe.csv`**: the stocks counted (normal company shares only; no promoter shares, mutual funds or debentures).
 
 It runs automatically at 15:45 and 17:45 Nepal time (GitHub Actions → *Daily NEPSE breadth update*).
