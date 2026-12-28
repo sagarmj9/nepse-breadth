@@ -57,7 +57,7 @@
 
   // phones: tab bar at the bottom, "More" opens the full menu
   const veil = make("div", "side-veil"), tabs = make("nav", "tabs-m"); tabs.setAttribute("aria-label", "Main pages");
-  const main = kr ? MENU[0].slice(1, 5) : [MENU[0][1], MENU[1][1], MENU[2][1], MENU[2][2]];
+  const main = kr ? MENU[0].slice(1).filter((l) => l[0] !== "indices.html").slice(0, 4) : [MENU[0][1], MENU[1][1], MENU[2][1], MENU[2][2]];
   main.forEach((l) => tabs.append(link(l)));
   const more = make("button", "", svg("more") + "<span>More</span>"); more.type = "button"; more.setAttribute("aria-controls", "side"); more.setAttribute("aria-expanded", "false");
   tabs.style.gridTemplateColumns = "repeat(" + (main.length + 1) + ", 1fr)"; tabs.append(more);

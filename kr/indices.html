@@ -14,6 +14,7 @@
 .legend { display: flex; gap: 14px; flex-wrap: wrap; font-size: 12.5px; color: var(--text-secondary); } .legend i { display: inline-block; width: 14px; height: 3px; border-radius: 2px; margin-right: 6px; vertical-align: middle; }
 #major .table-wrap, #major.table-wrap { max-height: none; }
 #sectors.table-wrap { max-height: none; }
+.facts { list-style: none; margin: 14px 0 0; padding: 0; } .facts li { display: flex; justify-content: space-between; border-top: 1px solid var(--border); padding: 8px 2px; font-size: 14px; }
 .chips { display: flex; flex-wrap: wrap; gap: 6px; margin: 0 0 12px; }
 td small { color: var(--text-muted); font-size: 12px; font-weight: 400; }
 td .heat { display: block; margin: -7px -9px; padding: 7px 9px; }
@@ -78,12 +79,14 @@ tr.tools td { text-align: left; position: static; } tr.tools .btn { margin-right
 
     // ---- chart of one index
     let shown = null, ch = null;
+    const yes = (x, a) => (a == null ? "–" : el("span", { class: x.now >= a ? "up" : "down" }, x.now >= a ? "✓ Above" : "✗ Below"));
     function draw() {
       const x = shown, css = getComputedStyle(document.documentElement), g = (n) => css.getPropertyValue(n).trim();
       if (ch) ch.remove();
       const box = el("div", { class: "chart" });
       $("detail").replaceChildren(el("div", { class: "d-head" }, el("div", {}, el("h3", {}, x.en), el("span", { class: "muted" }, x.ko)), el("div", { class: "px" }, num(x.now, 2) + " ", pctEl(x.D, 2))), box,
-        SP.legend([[g("--blue"), "Index"], ["#089981", "50-day average"], ["#9c27b0", "200-day average"]]));
+        SP.legend([[g("--blue"), "Index"], ["#089981", "50-day average"], ["#9c27b0", "200-day average"]]),
+        el("ul", { class: "facts" }, [["Below its 1-year high", x.high == null ? "–" : x.high === 0 ? "At the high" : pct(x.high)], ["50-day average", yes(x, x.a50)], ["200-day average", yes(x, x.a200)]].map(([t, v]) => el("li", {}, t, el("b", {}, v)))));
       ch = L.createChart(box, { autoSize: true, layout: { background: { color: g("--surface-1") }, textColor: g("--text-secondary"), fontSize: 11, attributionLogo: true }, grid: { vertLines: { visible: false }, horzLines: { color: g("--surface-2") } },
         rightPriceScale: { borderColor: g("--border") }, timeScale: { borderColor: g("--border") }, crosshair: { mode: 0 }, handleScroll: { mouseWheel: false }, handleScale: { mouseWheel: false } });
       const line = (color, width, f, more) => ch.addSeries(L.LineSeries, { color, lineWidth: width, priceLineVisible: false, lastValueVisible: false, crosshairMarkerVisible: false, ...more })
@@ -95,12 +98,9 @@ tr.tools td { text-align: left; position: static; } tr.tools .btn { margin-right
     document.addEventListener("themechange", () => shown && draw());
 
     // ---- major indices
-    const yes = (x, a) => (a == null ? "–" : el("span", { class: x.now >= a ? "up" : "down" }, x.now >= a ? "✓ Above" : "✗ Below"));
     const major = J.groups.find((g) => g.id === "major").items; major.forEach((x, i) => { x.order = i; });
     SP.table($("major"), [{ k: "order", t: "Index", l: 1, cell: (x) => el("span", { class: "sym" }, x.en) }, { k: "now", t: "Level", cell: (x) => num(x.now, 2) }, { k: "D", t: "Day", cell: (x) => pctEl(x.D, 2) },
-      ...SPANS.map(([k, , cap]) => ({ k, t: k, cell: (x) => heat(x[k], cap) })),
-      { k: "high", t: "From 1-year high", cell: (x) => pct(x.high) },
-      { k: "a50", t: "50-day", tip: "Above or below its 50-day average", get: (x) => (x.a50 ? x.now / x.a50 : null), cell: (x) => yes(x, x.a50) }, { k: "a200", t: "200-day", tip: "Above or below its 200-day average", get: (x) => (x.a200 ? x.now / x.a200 : null), cell: (x) => yes(x, x.a200) }],
+      ...SPANS.map(([k, , cap]) => ({ k, t: k, cell: (x) => heat(x[k], cap) }))],
       { sort: ["order", 1], pick: show }).set(major);
 
     // ---- sectors, each opens to the stocks inside it (same columns, so the numbers line up)
