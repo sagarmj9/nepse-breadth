@@ -4,12 +4,17 @@ Source: ShareSansar company pages (public). Writes data/events.json:
   {"asof": "YYYY-MM-DD", "ev": {"SYM": [[book_close, "D", bonus_pct, cash_pct, announced, fiscal_year],
                                        [book_close, "R", ratio, issue_price, opens, closes, announced], ...]}}
 book_close is "" when the company has announced the event but not yet set the date.
+
+The same visit reads the latest quarterly report for the SIP page. Writes data/fundamentals.json:
+  {"asof": "YYYY-MM-DD", "co": {"SYM": [{"q": "2083/2084 Q1", "eps", "bv", "roe", "npl", "car"}, ... newest first]}}
+eps is annualized by ShareSansar. One more quarter is added each time a new report comes; 8 are kept.
 """
 import json
 import re
 import sys
 import time
 from datetime import date
+from html import unescape
 from pathlib import Path
 
 import requests
@@ -36,14 +41,63 @@ def strip(s):
     return re.sub(r"<[^>]+>", "", "" if s is None else str(s)).strip()
 
 
-def company(sess, sym):
+KEEP = 8  # quarters
+# label in the report -> our name; the wording differs from sector to sector
+RATIOS = [("eps", r"(basic )?earnings? per share"), ("bv", r"net ?worth( per share| \(value per share\))"), ("roe", r"return on equity"),
+          ("npl", r"non-performing loan"), ("car", r"capital fund to rwa")]
+
+
+def visit(sess, sym):
+    """Open a company page; returns a function that asks the site for one of the company's tables, and the page."""
     html = sess.get(f"{BASE}/company/{sym.lower()}", timeout=30).text
     cid = re.search(r'id="companyid"[^>]*>\s*(\d+)', html)
     tok = re.search(r'name="_token"\s+content="([^"]+)"', html)
     if not cid or not tok:
         raise RuntimeError("company id not found")
     hdr = {"X-CSRF-Token": tok.group(1), "X-Requested-With": "XMLHttpRequest", "Referer": f"{BASE}/company/{sym.lower()}"}
-    post = lambda path, n: sess.post(BASE + path, headers=hdr, data={"draw": 1, "start": 0, "length": n, "company": cid.group(1)}, timeout=30).json().get("data") or []
+
+    def ask(path, **data):
+        r = sess.post(BASE + path, headers=hdr, data={"company": cid.group(1), **data}, timeout=30)
+        r.raise_for_status()
+        return r
+    return ask, html
+
+
+def cells(html):
+    """[[cell text, ...] per table row]"""
+    return [[unescape(strip(c)).strip() for c in re.findall(r"<t[dh][^>]*>(.*?)</t[dh]>", row, re.S)] for row in re.findall(r"<tr[^>]*>(.*?)</tr>", html, re.S)]
+
+
+def amount(s):
+    """'1,234.50' or '(12.5)' -> number, None when it is not one"""
+    m = re.fullmatch(r"\(?-?[\d,]*\.?\d+\)?%?", s.strip())
+    if not m:
+        return None
+    v = float(re.sub(r"[^\d.]", "", s))
+    return -v if "-" in s or "(" in s else v
+
+
+def quarter(ask, html, sym):
+    sec = re.search(r'id="sector"[^>]*>([^<]*)<', html)
+    rows = cells(ask("/company-quarterly-report", symbol=sym, sector=unescape(sec.group(1)).strip() if sec else "").text)
+    when = next((m for r in rows for c in r for m in [re.search(r"(\d)\w\w Quarter (\d{4}/\d{4})", c)] if m), None)
+    if not when:
+        return None
+    out = {"q": f"{when.group(2)} Q{when.group(1)}"}
+    for r in rows:
+        if len(r) < 2 or amount(r[1]) is None:
+            continue
+        for k, rx in RATIOS:
+            if k not in out and re.match(rx, r[0], re.I):
+                out[k] = amount(r[1])
+    return out if len(out) > 1 else None
+
+
+def company(sess, sym, seen=None):
+    ask, html = visit(sess, sym)
+    if seen is not None:
+        seen(ask, html)
+    post = lambda path, n: ask(path, draw=1, start=0, length=n).json().get("data") or []
     out = []
     for r in post("/company-dividend", 40):
         bc, ann, b, c = day(strip(r.get("bookclose_date"))), day(strip(r.get("announcement_date"))), num(strip(r.get("bonus_share"))), num(strip(r.get("cash_dividend")))
@@ -71,9 +125,18 @@ def main():
     sess = requests.Session()
     sess.headers["User-Agent"] = UA
     ev, fails = {}, []
+    fpath = ROOT / "data/fundamentals.json"
+    co = json.loads(fpath.read_text())["co"] if fpath.exists() else {}
     for i, s in enumerate(syms):
+        def report(ask, html, s=s):  # a missing report must not cost us the events
+            try:
+                q = quarter(ask, html, s)
+                if q:
+                    co[s] = sorted([q] + [x for x in co.get(s, []) if x["q"] != q["q"]], key=lambda x: x["q"], reverse=True)[:KEEP]
+            except Exception as e:
+                print(f"{s} report: {e}", file=sys.stderr)
         try:
-            got = company(sess, s)
+            got = company(sess, s, report)
             if got:
                 ev[s] = got
         except Exception as e:  # keep the last good data for this stock
@@ -86,6 +149,8 @@ def main():
         print(f"Too many failures ({len(fails)}), keeping the old file.", file=sys.stderr)
         return 1
     path.write_text(json.dumps({"asof": date.today().isoformat(), "ev": ev}, separators=(",", ":")))
+    fpath.write_text(json.dumps({"asof": date.today().isoformat(), "co": co}, separators=(",", ":")))
+    print("fundamentals.json:", len(co), "companies,", {k: sum(1 for x in co.values() if k in x[0]) for k, _ in RATIOS})
     up = sum(1 for L in ev.values() for e in L if not e[0] or e[0] > date.today().isoformat())
     print(f"events.json: {len(ev)} stocks, {up} upcoming, {len(fails)} failed")
     return 0
