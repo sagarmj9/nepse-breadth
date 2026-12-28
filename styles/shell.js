@@ -16,7 +16,7 @@
     money: "M3 6h18v12H3zM12 14.500a2.500 2.500 0 1 0 0-5 2.500 2.500 0 0 0 0 5zM6 9v0M18 15v0", calc: "M5 3h14v18H5zM8.500 7h7M8.500 12h0M12 12h0M15.500 12h0M8.500 16.500h0M12 16.500h0M15.500 16.500h0", more: "M4 7h16M4 12h16M4 17h16", fold: "M14 6l-6 6 6 6",
   };
   const MENU = kr
-    ? [["", ["./", "Breadth", "breadth"], ["scan.html", "Scanner", "scan"], ["chart.html", "Chart", "chart"]]]
+    ? [["", ["./", "Breadth", "breadth"], ["indices.html", "Indices", "sectors"], ["scan.html", "Scanner", "scan"], ["chart.html", "Chart", "chart"]]]
     : [["Market", ["./", "Breadth", "breadth"], ["today.html", "Day summary", "day"], ["sectors.html", "Sectors", "sectors"], ["brokers.html", "Brokers", "brokers"]],
       ["Find stocks", ["scan.html", "Scanner", "scan"], ["screener.html", "Screener", "screener"], ["minervini.html", "Minervini", "minervini"], ["oneil.html", "O'Neil", "oneil"], ["stages.html", "Stages", "stages"]],
       ["My trading", ["chart.html", "Chart", "chart"], ["journal.html", "Journal", "journal"], ["calendar.html", "Dividends", "money"], ["tools.html", "Calculators", "calc"]]];
@@ -36,7 +36,8 @@
   side.append(home);
 
   // Nepal / Korea: go to the same page in the other market when it has one
-  const same = ["./", "scan.html"].includes(page) ? page.replace("./", "") : "";
+  const pair = { "sectors.html": "indices.html", "indices.html": "sectors.html" };
+  const same = ["./", "scan.html"].includes(page) ? page.replace("./", "") : pair[page] || "";
   const mkt = make("div", "side-mkt"); mkt.setAttribute("role", "group"); mkt.setAttribute("aria-label", "Market");
   [["Nepal", kr ? "../" + same : page, !kr], ["KRX", kr ? page : "kr/" + same, kr]].forEach(([n, h, cur]) => { const a = make("a", "", n); a.href = h; if (cur) a.setAttribute("aria-current", "true"); mkt.append(a); });
   side.append(mkt);

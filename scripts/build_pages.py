@@ -83,26 +83,32 @@ print("kr/scan.html written")
 page = open(os.path.join(ROOT, "chart.html"), encoding="utf-8").read()
 KR_CHART_MARKET = '''/*MARKET*/
   const MK = {
-    ex: "KRX", data: "../data/kr/", idx: ["KOSPI", "KOSDAQ"], first: "005930",
+    ex: "KRX", data: "../data/kr/", idx: ["KOSPI", "KOSDAQ"],
+    sectors: () => fetch("../data/kr/indices.json", { cache: "no-cache" }).then((r) => { if (!r.ok) throw new Error("indices.json " + r.status); return r.json(); }),
+    first: "005930",
     // own watchlists, flags, drawings, compare and screens; indicators and colours start as a copy of the NEPSE chart's
     store: "krchart_", seed: "chart_", own: ["sym", "wl", "flags", "draw", "lines", "cmp", "scr2", "wlsort", "secopen"],
     label: (x) => x.n || x.s, hide: ["c-trades", "c-ev", "adjseg", "ps-adj"],
     adj: false, events: false, journal: false, running: false,          // no Korean data for these; prices are always split-adjusted
     liq: (x) => x.vavg != null && x.vavg >= 100000,                     // same rule as the Korea scanner
     tv: (s) => "https://www.tradingview.com/chart/?symbol=KRX%3A" + encodeURIComponent(s),
-    px: (v) => Math.round(v).toLocaleString("en-US"),
+    px: (v) => (MK.dec && v % 1 ? v.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 }) : Math.round(v).toLocaleString("en-US")),   // won have no decimals, index points do
+    dec: false, setDec: (on) => { MK.dec = on; },
     big: (v) => (v >= 1e12 ? (v / 1e12).toFixed(2) + " T" : v >= 1e9 ? (v / 1e9).toFixed(1) + " B" : v >= 1e6 ? (v / 1e6).toFixed(1) + " M" : v >= 1e3 ? (v / 1e3).toFixed(1) + " K" : String(Math.round(v))),
     tov: (v) => "₩" + MK.big(v), tovMin: 1e9, tovTxt: "₩1 billion", cur: "₩",
     tovUnits: [["auto", "Auto"], ["m", "Million"], ["b", "Billion"], ["t", "Trillion"]],
     // files made by scripts/krx_chart.py: one per stock (older months) + recent.json (newest bars of every stock)
     load: (() => {
-      let rec = null;
+      let rec = null, ixr = null;
+      const ixRecent = () => (ixr = ixr || fetch("../data/kr/index_recent.json", { cache: "no-cache" }).then((r) => { if (!r.ok) throw new Error("index_recent.json " + r.status); return r.json(); }));
       const recent = () => (rec = rec || fetch("../data/kr/recent.json", { cache: "no-cache" }).then((r) => { if (!r.ok) throw new Error("recent.json " + r.status); return r.json(); }));
       const bars = (p, days) => { if (!p) return []; const skip = new Set(p.x), out = []; let d = p.s;
         p.c.forEach((c, i) => { while (skip.has(d)) d++; out.push({ time: days[d++], open: p.o[i], high: p.h[i], low: p.l[i], close: c, volume: p.v[i] }); }); return out; };
       return {
-        reset: () => { rec = null; },
-        stock: (s) => recent().then((R) => fetch("../data/kr/chart/" + encodeURIComponent(s) + ".json?v=" + R.date).then((r) => (r.ok ? r.json() : null)).catch(() => null)
+        reset: () => { rec = ixr = null; },
+        // KRX's indices (scripts/krx_index.py): symbols like I1028, files in the same format as the stocks
+        indices: () => ixRecent().then((R) => R.items.map(([s, n, ko]) => { const b = bars(R.stocks[s], R.days), z = b[b.length - 1], y = b[b.length - 2]; return { s, n, ko, sec: "Index", idx: true, c: z ? z.close : null, vol: z ? z.volume : null, chg: z && y ? (z.close / y.close - 1) * 100 : null }; })),
+        stock: (s) => (/^I\\d{4}$/.test(s) ? ixRecent() : recent()).then((R) => fetch("../data/kr/chart/" + encodeURIComponent(s) + ".json?v=" + R.date).then((r) => (r.ok ? r.json() : null)).catch(() => null)
           .then((h) => bars(h, R.days).filter((b) => b.time < R.from).concat(bars(R.stocks[s], R.days)))),
         index: () => fetch("../data/kr/indices.csv", { cache: "no-cache" }).then((r) => r.text()).then((txt) => {
           const a = new Map(), b = new Map(); txt.trim().split("\\n").slice(1).forEach((l) => { const p = l.trim().split(","); if (+p[1]) a.set(p[0], +p[1]); if (+p[2]) b.set(p[0], +p[2]); });
@@ -134,7 +140,7 @@ for a, b in [
     ('<button class="btn" data-idx="NEPSE" type="button">+ NEPSE index</button>',
      '<button class="btn" data-idx="KOSPI" type="button">+ KOSPI</button><button class="btn" data-idx="KOSDAQ" type="button">+ KOSDAQ</button>'),
     ('title="Indices: NEPSE and sector indices"', 'title="Indices: KOSPI, KOSDAQ and sectors"'),
-    ("NEPSE, then each sector (tap to see its stocks)", "KOSPI, KOSDAQ, then each sector"),
+    ("NEPSE, then each sector (tap to see its stocks)", "KRX indices, then sectors (tap to see the stocks)"),
     ('        <a class="scr-ic" href="screener.html" title="Open the full Screener page" target="_blank" rel="noopener">↗</a>\n', ""),
     ('<a href="scan.html">Scanner</a><a href="journal.html">Journal</a>', '<a href="scan.html">Scanner</a>'),
     ('<a href="chart.html" aria-current="page">NEPSE</a><a href="kr/chart.html">KRX</a>', '<a href="../chart.html">NEPSE</a><a href="chart.html" aria-current="page">KRX</a>'),

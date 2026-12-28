@@ -99,6 +99,8 @@ def main():
         if k < len(ds):
             recent[s] = pack(ds[k:], bars[k:], pos)
     for name in set(os.listdir(CHART)) - keep:          # stocks that left the 1,000 most traded
+        if name.startswith("I"):                        # indices, made by krx_index.py
+            continue
         os.remove(os.path.join(CHART, name))
     save(os.path.join(KR, "recent.json"), {"date": days[-1], "from": cut, "days": days, "stocks": recent})
     print(f"chart files: {len(keep)} stocks before {cut} ({changed} changed), recent.json: {len(recent)} stocks up to {days[-1]}")
