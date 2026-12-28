@@ -26,8 +26,15 @@ NAV = re.compile(r"net assets? value|\bNAV\b", re.I)
 AGM_COLS = ["DT_Row_Index", "symbol", "companyname", "agm", "venue_time", "bookclose_date", "meeting_date", "agenda"]
 
 
+# the exchange's company list and the headlines spell the same names differently
+SPELL = [("hyropower", "hydropower"), ("hydro power", "hydropower"), ("bittya", "bittiya"), ("lagubitta", "laghubitta"), ("bikash", "bikas"), ("shangri la", "shangrila"), (" and ", " ")]
+
+
 def norm(s):
-    return " ".join(re.sub(r"[^a-z0-9]+", " ", s.lower().replace("hyropower", "hydropower").replace("bittya", "bittiya")).split())
+    s = " ".join(re.sub(r"[^a-z0-9]+", " ", re.sub(r"['’]", "", s.lower())).split())
+    for a, b in SPELL:
+        s = s.replace(a, b)
+    return s
 
 
 def names(stocks):
@@ -35,7 +42,7 @@ def names(stocks):
     out = {}
     for x in stocks:
         full = re.sub(r"( (company|co|limited|ltd))+$", "", norm(x["n"]))
-        short = re.sub(r" (bittiya sanstha|development|jal ?vidhyut|hydropower|hydro power)$", "", re.sub(r"( bittiya sanstha)$", "", full))
+        short = re.sub(r" (bittiya sanstha|development|jal ?vidhyut|hydropower)$", "", re.sub(r"( bittiya sanstha)$", "", full))
         for k in (full, short, re.sub(r" laghubitta$", " microfinance", short)):
             if len(k.split()) > 1:
                 out.setdefault(k, set()).add(x["s"])
@@ -53,7 +60,7 @@ def symbols(title, known, syms):
     return list(dict.fromkeys(found))[:8]
 
 
-def feed(sess, path, kind, old, since, tag):
+def feed(sess, path, kind, old, since):
     """New headlines on top of the ones we have; reads older pages only until it meets a page it already knows."""
     have, got, url = {r[2] for r in old}, [], BASE + path
     for _ in range(PAGES):
@@ -65,7 +72,7 @@ def feed(sess, path, kind, old, since, tag):
             d = re.search(r'text-org">\s*\w+, (\w+ \d{1,2}, \d{4})', block)
             if a and d:
                 title = " ".join(unescape(strip(a.group(2))).split())
-                rows.append([datetime.strptime(d.group(1), "%B %d, %Y").date().isoformat(), title, unescape(a.group(1)), tag(title)])
+                rows.append([datetime.strptime(d.group(1), "%B %d, %Y").date().isoformat(), title, unescape(a.group(1)), []])
         if not rows:
             raise RuntimeError(f"{path}: no headlines found, the page may have changed")
         got += [x for x in rows if x[2] not in have]
@@ -150,7 +157,7 @@ def main():
     fails = 0
     for k, (path, kind) in FEEDS.items():       # one part failing keeps its last good data
         try:
-            out[k] = feed(sess, path, kind, out[k], since, lambda t: symbols(t, known, syms))
+            out[k] = [[d, t, u, symbols(t, known, syms)] for d, t, u, _ in feed(sess, path, kind, out[k], since)]
         except Exception as e:
             fails += 1
             print(f"{k}: {type(e).__name__}: {e}", file=sys.stderr)
