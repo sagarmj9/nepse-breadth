@@ -140,7 +140,7 @@
     const paidFrom = SIP.addMonths(T.asof, -60);
     const LENDER = /bank|finance|microfinance/i;
     const RULES = [
-      ["won", "3-year SIPs made money", "Of all 3-year SIPs you could have started, at least 60% ended in profit.", (x) => x.win, (v) => v >= 0.6, (x) => x.roll[1] + " of " + x.roll[0]],
+      ["won", "3-year SIPs made money", "Of all 3-year SIPs you could have started, at least 60% ended in profit. Needs 12 or more starts.", (x) => x.win, (v) => v >= 0.6, (x) => x.roll[1] + " of " + x.roll[0]],
       ["vs", "Beat the same SIP in NEPSE", "Over the last 5 years, or 3 if the stock is younger.", (x) => x.vs, (v) => v > 0, (x) => pct(x.vs * 100) + " a year"],
       ["low", "Never deep in loss", "During that SIP, the money was never more than 30% below what was put in.", (x) => x.low, (v) => v >= -0.3, (x) => pct(x.low * 100)],
       ["divs", "Pays dividends often", "Paid cash or bonus shares for at least 3 different years within the last 5 years.", (x) => x.divs, (v) => v >= 3, (x) => (x.divs === 1 ? "1 year" : x.divs + " years")],
@@ -152,8 +152,8 @@
     const rows = J.stocks.filter((x) => T.stocks[x.s]).map((x) => {
       const q = T.stocks[x.s], y = q[5] ? 5 : q[3] ? 3 : q[1] ? 1 : null, r = y && q[y], n = y && T.nepse[y], rep = (C.co[x.s] || []).map((z) => { const k = since(x.s, quarterEnd(z.q)); return { ...z, eps: z.eps == null ? null : z.eps * k, bv: z.bv == null ? null : z.bv * k, roe: z.eps == null || !(z.bv > 0) ? null : z.eps / z.bv * 100 }; }), f = rep[0] || {};
       const divs = (E.ev[x.s] || []).filter((d) => d[1] === "D" && d[0] > paidFrom && (+d[2] || +d[3]));
-      return { ...x, q, y, rep, roll: q.roll, win: q.roll ? q.roll[1] / q.roll[0] : null, vs: y > 1 && r[3] != null ? r[3] - n[3] : null, low: y > 1 ? r[4] : null, x1: q[1] && q[1][3], x3: q[3] && q[3][3], x5: q[5] && q[5][3],
-        eps: f.eps, bv: f.bv, roe: f.roe, npl: f.npl, car: f.car, pe: f.eps > 0 ? x.c / f.eps : null, divs: q[3] ? new Set(divs.map((d) => d[5])).size : null };
+      return { ...x, q, y, rep, roll: q.roll, win: q.roll && q.roll[0] >= 12 ? q.roll[1] / q.roll[0] : null, vs: y > 1 && r[3] != null ? r[3] - n[3] : null, low: y > 1 ? r[4] : null, x1: q[1] && q[1][3], x3: q[3] && q[3][3], x5: q[5] && q[5][3],
+        eps: f.eps, bv: f.bv, roe: f.roe, npl: f.npl, car: f.car, pe: f.eps > 0 ? x.c / f.eps : null, divs: q[3] ? Math.min(5, new Set(divs.map((d) => d[5])).size) : null };
     });
     const mids = {}; rows.forEach((x) => { if (x.pe != null) (mids[x.sec] = mids[x.sec] || []).push(x.pe); });
     rows.forEach((x) => {

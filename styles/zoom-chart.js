@@ -51,7 +51,7 @@
       const muted = css("--text-muted"), grid = css("--grid");
       chart = L.createChart(area, { autoSize: true,
         layout: { attributionLogo: false, background: { type: "solid", color: css("--surface-1") }, textColor: css("--text-secondary"), fontFamily: getComputedStyle(document.body).fontFamily, fontSize: 12, panes: { separatorColor: css("--border"), enableResize: false } },
-        grid: { vertLines: { color: grid }, horzLines: { color: grid } }, rightPriceScale: { borderVisible: false, minimumWidth: 64 }, timeScale: { borderVisible: false, minBarSpacing: 0.02 },
+        grid: { vertLines: { color: grid }, horzLines: { color: grid } }, rightPriceScale: { borderVisible: false, minimumWidth: 64 }, timeScale: { borderVisible: false, minBarSpacing: 0.02, fixLeftEdge: true, fixRightEdge: true },
         crosshair: { mode: 0, vertLine: { color: muted, labelBackgroundColor: "#126DA6" }, horzLine: { color: muted, labelBackgroundColor: "#126DA6" } },
         localization: { timeFormatter: opt.day || day }, handleScroll: { vertTouchDrag: false } });
       panes.forEach((p, i) => {
