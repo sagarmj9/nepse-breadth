@@ -1600,6 +1600,10 @@ footer { margin-top: 26px; font-size: 12px; color: var(--text-muted); text-align
   })();
 })();
 </script>
-<!--BCHARTS--><script src="styles/breadth-charts.js"></script><!--/BCHARTS-->
+<!--BCHARTS--><script>
+  // always the newest script: a browser may keep an old copy for 10 minutes, which does not fit a page that has just changed
+  document.head.appendChild(Object.assign(document.createElement("script"), { src: "styles/breadth-charts.js?t=" + Date.now(),
+    onerror: () => { document.getElementById("bc-chart").textContent = "Could not load the charts. Try refreshing."; } }));
+</script><!--/BCHARTS-->
 </body>
 </html>
