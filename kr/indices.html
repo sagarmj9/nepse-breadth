@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<!-- Written by hand (not made by build_pages.py). Data: scripts/krx_index.py -> data/kr/indices.json -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Korea Indices · by Sagar</title>
+<link rel="stylesheet" href="../styles/common.css">
+<link rel="stylesheet" href="../styles/site.css">
+<style>
+.chart { height: 330px; margin: 10px 0 6px; }
+.d-head { display: flex; justify-content: space-between; gap: 10px; align-items: baseline; flex-wrap: wrap; } .d-head h3 { margin: 0; } .d-head .px { font-weight: 700; font-size: 18px; }
+.legend { display: flex; gap: 14px; flex-wrap: wrap; font-size: 12.5px; color: var(--text-secondary); } .legend i { display: inline-block; width: 14px; height: 3px; border-radius: 2px; margin-right: 6px; vertical-align: middle; }
+#major .table-wrap, #major.table-wrap { max-height: none; }
+#sectors.table-wrap { max-height: none; }
+.chips { display: flex; flex-wrap: wrap; gap: 6px; margin: 0 0 12px; }
+td small { color: var(--text-muted); font-size: 12px; font-weight: 400; }
+td .heat { display: block; margin: -7px -9px; padding: 7px 9px; }
+tr.sec-row { cursor: pointer; } tr.sec-row:hover td:first-child, tr.sec-row[aria-expanded="true"] td { background: var(--surface-2); }
+tr.sec-row td:first-child b::before { content: "▸"; display: inline-block; width: 16px; color: var(--text-muted); } tr.sec-row[aria-expanded="true"] td:first-child b::before { content: "▾"; }
+tr.sec-row td:first-child small { display: block; margin-left: 16px; }
+tr.stock td:first-child { padding-left: 25px; } tr.stock a { color: var(--link); text-decoration: none; font-weight: 600; } tr.stock a:hover { text-decoration: underline; }
+tr.stock td:first-child .nm { display: inline-block; max-width: 190px; overflow: hidden; text-overflow: ellipsis; vertical-align: bottom; }
+tr.tools td { text-align: left; position: static; } tr.tools .btn { margin-right: 6px; }
+@media (max-width: 700px) { tr.stock td:first-child .nm { max-width: 110px; } tr.stock td:first-child small { display: none; } tr.sec-row td:first-child { max-width: 170px; overflow: hidden; text-overflow: ellipsis; } .chart { height: 260px; } }
+</style>
+</head>
+<body>
+<script src="../styles/shell.js"></script>
+<div class="wrap">
+  <section class="card">
+    <h2>Major indices</h2>
+    <p class="sub">Tap an index to see its chart.</p>
+    <div class="split"><div class="table-wrap" id="major"></div><div class="detail" id="detail"></div></div>
+  </section>
+  <section class="card" id="sector-card">
+    <h2>Sectors</h2>
+    <p class="sub">Tap a sector to open the stocks inside it. Tap a column title to sort the sectors and their stocks.</p>
+    <div class="chips" id="group" role="group" aria-label="Sector list"></div>
+    <p class="sub" id="about"></p>
+    <div class="table-wrap" id="sectors"></div>
+  </section>
+</div>
+<script src="../vendor/lightweight-charts.standalone.production.js"></script>
+<script src="../styles/common.js"></script>
+<script>
+(function () {
+  const { $, el, pct, pctEl } = SP;
+  SP.header("Korea Indices", "indices.html", "For education only, not investment advice. Index levels, prices and the stocks inside each sector come from KRX, the Korean exchange. Updated automatically after every Korean trading day.");
+  const num = (v, n = 0) => (v == null ? "–" : v.toLocaleString("en-US", { minimumFractionDigits: n, maximumFractionDigits: n }));
+  const won = (v) => (v == null ? "–" : v >= 1e12 ? "₩" + num(v / 1e12, 1) + " T" : v >= 1e9 ? "₩" + num(v / 1e9, 1) + " B" : "₩" + num(v / 1e6, 0) + " M");
+  const SPANS = [["1W", 5, 6], ["1M", 20, 12], ["3M", 60, 25], ["6M", 125, 35], ["1Y", 250, 50]];   // name, market days, change with the full colour
+  const heat = (v, cap) => (v == null ? "–" : el("span", { class: "heat", style: `background:color-mix(in srgb, var(${v >= 0 ? "--teal" : "--clay"}) ${Math.round(8 + 50 * Math.min(1, Math.abs(v) / cap))}%, transparent)` }, pct(v)));
+  const ABOUT = {
+    krx: "KRX's own sector indices, built from the bigger KOSPI and KOSDAQ companies.",
+    theme: "KRX's theme indices. A stock can be in more than one theme.",
+    kospi: "Every company on KOSPI, by KRX sector.",
+    kosdaq: "Every company on KOSDAQ, by KRX sector.",
+  };
+
+  fetch("../data/kr/indices.json", { cache: "no-cache" }).then((r) => { if (!r.ok) throw new Error(r.status); return r.json(); }).then((J) => {
+    $("updated").textContent = "Market day: " + SP.date(J.date);
+    const L = window.LightweightCharts, last = J.days.length - 1;
+    const avg = (c, n, i) => { const w = c.slice(i - n + 1, i + 1); return i < n - 1 || w.some((v) => v == null) ? null : w.reduce((a, b) => a + b, 0) / n; };
+    const change = (c, n) => (c[last] != null && c[last - n] ? (c[last] / c[last - n] - 1) * 100 : null);
+    J.groups.forEach((g) => g.items.forEach((x) => {
+      x.s = x.id; x.now = x.c[last]; x.D = change(x.c, 1); SPANS.forEach(([k, n]) => { x[k] = change(x.c, n); });
+      const year = x.c.slice(-250), top = Math.max(...year.filter((v) => v != null));
+      x.high = x.now != null && year.length === 250 && year.every((v) => v != null) ? (x.now / top - 1) * 100 : null;
+      x.a50 = avg(x.c, 50, last); x.a200 = avg(x.c, 200, last);
+      if (x.m) {
+        x.stocks = x.m.map((s) => { const [n, now, D, to, cap, own, ret] = J.stocks[s]; const o = { s, n, now, D, to, cap, own }; SPANS.forEach(([k], i) => { o[k] = ret ? ret[i] : null; }); return o; });
+        x.up = x.stocks.filter((o) => o.D > 0).length; x.dn = x.stocks.filter((o) => o.D < 0).length;
+        x.to = x.stocks.reduce((a, o) => a + (o.to || 0), 0); x.cap = x.stocks.reduce((a, o) => a + (o.cap || 0), 0);
+      }
+    }));
+
+    // ---- chart of one index
+    let shown = null, ch = null;
+    function draw() {
+      const x = shown, css = getComputedStyle(document.documentElement), g = (n) => css.getPropertyValue(n).trim();
+      if (ch) ch.remove();
+      const box = el("div", { class: "chart" });
+      $("detail").replaceChildren(el("div", { class: "d-head" }, el("div", {}, el("h3", {}, x.en), el("span", { class: "muted" }, x.ko)), el("div", { class: "px" }, num(x.now, 2) + " ", pctEl(x.D, 2))), box,
+        SP.legend([[g("--blue"), "Index"], ["#089981", "50-day average"], ["#9c27b0", "200-day average"]]));
+      ch = L.createChart(box, { autoSize: true, layout: { background: { color: g("--surface-1") }, textColor: g("--text-secondary"), fontSize: 11, attributionLogo: true }, grid: { vertLines: { visible: false }, horzLines: { color: g("--surface-2") } },
+        rightPriceScale: { borderColor: g("--border") }, timeScale: { borderColor: g("--border") }, crosshair: { mode: 0 }, handleScroll: { mouseWheel: false }, handleScale: { mouseWheel: false } });
+      const line = (color, width, f, more) => ch.addSeries(L.LineSeries, { color, lineWidth: width, priceLineVisible: false, lastValueVisible: false, crosshairMarkerVisible: false, ...more })
+        .setData(J.days.map((time, i) => ({ time, value: f(i) })).filter((p) => p.value != null));
+      line("#9c27b0", 1, (i) => avg(x.c, 200, i)); line("#089981", 1, (i) => avg(x.c, 50, i)); line(g("--blue"), 2, (i) => x.c[i], { lastValueVisible: true, crosshairMarkerVisible: true });
+      ch.timeScale().setVisibleLogicalRange({ from: Math.max(0, J.days.filter((_, i) => x.c[i] != null).length - 250), to: J.days.length + 3 });
+    }
+    const show = (x) => { shown = x; draw(); };
+    document.addEventListener("themechange", () => shown && draw());
+
+    // ---- major indices
+    const yes = (x, a) => (a == null ? "–" : el("span", { class: x.now >= a ? "up" : "down" }, x.now >= a ? "✓ Above" : "✗ Below"));
+    const major = J.groups.find((g) => g.id === "major").items; major.forEach((x, i) => { x.order = i; });
+    SP.table($("major"), [{ k: "order", t: "Index", l: 1, cell: (x) => el("span", { class: "sym" }, x.en) }, { k: "now", t: "Level", cell: (x) => num(x.now, 2) }, { k: "D", t: "Day", cell: (x) => pctEl(x.D, 2) },
+      ...SPANS.map(([k, , cap]) => ({ k, t: k, cell: (x) => heat(x[k], cap) })),
+      { k: "high", t: "From 1-year high", cell: (x) => pct(x.high) },
+      { k: "a50", t: "50-day", tip: "Above or below its 50-day average", get: (x) => (x.a50 ? x.now / x.a50 : null), cell: (x) => yes(x, x.a50) }, { k: "a200", t: "200-day", tip: "Above or below its 200-day average", get: (x) => (x.a200 ? x.now / x.a200 : null), cell: (x) => yes(x, x.a200) }],
+      { sort: ["order", 1], pick: show }).set(major);
+
+    // ---- sectors, each opens to the stocks inside it (same columns, so the numbers line up)
+    const groups = J.groups.filter((g) => g.id !== "major"), FIRST = 20;
+    let cur = groups[0], sort = ["D", -1];
+    const open = new Set(), all = new Set();
+    try { cur = groups.find((g) => g.id === localStorage.getItem("krsec")) || cur; } catch (e) {}
+    const COLS = [["name", "Sector", 1], ["now", "Index / price"], ["D", "Day"], ...SPANS.map(([k]) => [k, k]), ["ud", "Up / down today"], ["to", "Turnover today"], ["cap", "Market cap"]];
+    const val = (x, k) => (k === "name" ? x.en || x.n : k === "ud" ? (x.stocks ? x.up / (x.stocks.length || 1) : x.D) : x[k]);
+    const sorted = (list) => [...list].sort((a, b) => { const p = val(a, sort[0]), q = val(b, sort[0]); if (p == null) return q == null ? 0 : 1; if (q == null) return -1; return (typeof p === "string" ? p.localeCompare(q, "ko") : p - q) * sort[1]; });
+    const td = (...kids) => el("td", {}, ...kids);
+    const spans = (x) => SPANS.map(([k, , cap]) => td(heat(x[k], cap)));
+    function stockRow(o) {
+      const link = o.own ? { href: "chart.html?s=" + o.s, title: o.n + ": open the chart" } : { href: "https://www.tradingview.com/chart/?symbol=KRX:" + o.s, target: "_blank", rel: "noopener", title: o.n + ": open on TradingView" };
+      return el("tr", { class: "stock" }, el("td", { class: "l" }, el("a", { class: "nm", ...link }, o.n + (o.own ? "" : " ↗")), " ", el("small", {}, o.s)), td("₩" + num(o.now)), td(pctEl(o.D, 2)), ...spans(o), td(""), td(won(o.to)), td(won(o.cap)));
+    }
+    function sectors() {
+      $("group").replaceChildren(...groups.map((g) => el("button", { type: "button", class: "chip", "aria-pressed": String(g === cur), onclick: () => { cur = g; try { localStorage.setItem("krsec", g.id); } catch (e) {} sectors(); } }, g.name)));
+      $("about").textContent = ABOUT[cur.id];
+      const head = el("tr", {}, COLS.map(([k, t, l]) => { const on = sort[0] === k, go = () => { sort = [k, on ? -sort[1] : l ? 1 : -1]; sectors(); $("sectors").querySelector(`th[data-k="${k}"]`).focus(); };
+        return el("th", { class: (l ? "l " : "") + "sortable", "data-k": k, tabindex: 0, "aria-sort": on ? (sort[1] < 0 ? "descending" : "ascending") : null, onclick: go, onkeydown: (e) => { if (e.key === "Enter") go(); } }, t); }));
+      const rows = sorted(cur.items).flatMap((x) => {
+        const isOpen = open.has(x.id), flip = () => { isOpen ? open.delete(x.id) : open.add(x.id); sectors(); const r = $("sectors").querySelector(`tr[data-id="${x.id}"]`); if (r) r.focus({ preventScroll: true }); };
+        const row = el("tr", { class: "sec-row", "data-id": x.id, tabindex: 0, "aria-expanded": String(isOpen), onclick: flip, onkeydown: (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); flip(); } } },
+          el("td", { class: "l" }, el("b", {}, x.en), el("small", {}, x.ko + " · " + x.stocks.length + (x.stocks.length === 1 ? " stock" : " stocks"))), td(num(x.now, 2)), td(pctEl(x.D, 2)), ...spans(x),
+          td(el("span", { class: "up" }, String(x.up)), " / ", el("span", { class: "down" }, String(x.dn))), td(won(x.to)), td(won(x.cap)));
+        if (!isOpen) return [row];
+        const list = sorted(x.stocks), part = all.has(x.id) ? list : list.slice(0, FIRST);
+        const tools = el("tr", { class: "tools" }, el("td", { colspan: COLS.length },
+          list.length > FIRST ? el("button", { type: "button", class: "btn", onclick: () => { all.has(x.id) ? all.delete(x.id) : all.add(x.id); sectors(); } }, all.has(x.id) ? "Show first " + FIRST : "Show all " + list.length + " stocks") : null,
+          el("button", { type: "button", class: "btn", onclick: () => { show(x); $("detail").scrollIntoView({ behavior: "smooth", block: "center" }); } }, "Index chart")));
+        return [row, ...part.map(stockRow), tools];
+      });
+      const box = $("sectors"), at = box.scrollLeft;
+      box.replaceChildren(el("table", {}, el("thead", {}, head), el("tbody", {}, rows))); box.scrollLeft = at;
+    }
+    sectors();
+  }).catch((e) => { $("updated").textContent = "Could not load the data. Check your internet and reload the page."; throw e; });
+})();
+</script>
+</body>
+</html>

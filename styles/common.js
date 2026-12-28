@@ -19,7 +19,7 @@ window.SP = (function () {
   const sign = (v) => (v > 0 ? "up" : v < 0 ? "down" : "");
   const pctEl = (v, n = 1) => el("span", { class: v == null ? "" : sign(+v.toFixed(n)) }, pct(v, n));
 
-  function header(title) {
+  function header(title, file, foot) {
     document.title = title + " · by Sagar";
     const themes = el("div", { class: "themes", role: "group", "aria-label": "Colour theme" });
     const mark = () => { const cur = root.getAttribute("data-theme") || (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
@@ -30,7 +30,7 @@ window.SP = (function () {
     } }, n)));
     mark();
     document.querySelector(".wrap").prepend(el("header", {}, el("div", { class: "brand" }, el("h1", {}, title), el("p", { id: "updated" }, "Loading…")), themes));
-    document.querySelector(".wrap").append(el("footer", {}, "For education only, not investment advice. Prices are adjusted for bonus and right shares. Updated automatically after every trading day."));
+    document.querySelector(".wrap").append(el("footer", {}, foot || "For education only, not investment advice. Prices are adjusted for bonus and right shares. Updated automatically after every trading day."));
     document.body.append(el("div", { class: "toast", id: "toast", role: "status" }));
   }
   function toast(t) { const x = $("toast"); x.textContent = t; x.classList.add("on"); clearTimeout(toast.t); toast.t = setTimeout(() => x.classList.remove("on"), 1800); }
