@@ -7,7 +7,7 @@ const fs = require("fs"), path = require("path"), SIP = require("../styles/sip.j
 const DATA = path.join(__dirname, "../data");
 const json = (f, none) => { try { return JSON.parse(fs.readFileSync(path.join(DATA, f), "utf8")); } catch (e) { if (none !== undefined && e.code === "ENOENT") return none; throw e; } };
 const lines = (f) => fs.readFileSync(path.join(DATA, f), "utf8").trim().split("\n").slice(1).map((l) => l.split(","));
-const YEARS = [1, 3, 5], ROLL = 3;
+const YEARS = [1, 3, 5], ROLL = 3; // a period is left out when the stock was not listed for all of it
 
 const adj = json("adj.json"), ev = json("events.json").ev;
 const recent = {};
@@ -28,11 +28,10 @@ function index() {
 
 const r4 = (x) => (x == null ? null : Math.round(x * 1e4) / 1e4);
 function results(S, fee, asof) {
-  if (S.t.length < 2) return null;
+  if (!S.t.length) return null;
   const o = { amount: 1000, every: 1, fee }, out = { from: S.t[0] };
   YEARS.forEach((y) => { const from = SIP.addMonths(asof, -12 * y);
-    if (S.t[0] > SIP.addMonths(from, 1)) return; // not listed for the whole period
-    const r = SIP.run(S, { ...o, from }); if (r) out[y] = [r.put, Math.round(r.value), r4(r.gain), r4(r.xirr), r4(r.low)]; });
+    const r = SIP.run(S, { ...o, from }); if (r && r.from <= SIP.addMonths(from, 1)) out[y] = [r.put, Math.round(r.value), r4(r.gain), r4(r.xirr), r4(r.low)]; });
   const roll = SIP.rolling(S, o, ROLL).map((x) => x.xirr);
   if (roll.length >= 6) out.roll = [roll.length, roll.filter((x) => x > 0).length, r4(Math.min(...roll)), r4(SIP.middle(roll)), r4(Math.max(...roll))];
   return out;
@@ -42,7 +41,8 @@ const uni = lines("universe.csv").map((p) => p[0]), nepse = index(), asof = neps
 const out = { asof, roll: ROLL, nepse: results(nepse, null, asof), stocks: {}, funds: {} };
 uni.forEach((s) => { const r = results(stock(s), SIP.pctFee, asof); if (r) out.stocks[s] = r; });
 Object.entries(json("funds.json", { funds: {} }).funds).forEach(([s, f]) => {
-  const S = flat(f.nav, SIP.dividends(f.div, 10)), r = results(S, null, asof); if (!r) return;
+  if (!f.nav.length) return;
+  const S = flat(f.nav, SIP.dividends(f.div, 10)), r = results(S, null, asof);
   // all-time and one-year change of a one-time investment, dividends put back in
   const once = (from) => { const x = SIP.run(S, { amount: 1000, every: 1200, from }); return x && [r4(x.gain), r4(x.xirr)]; };
   out.funds[s] = { ...r, n: f.n, size: f.size, nav: f.nav[f.nav.length - 1], all: once(S.t[0]), y1: r[1] ? once(SIP.addMonths(asof, -12)) : null };

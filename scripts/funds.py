@@ -23,12 +23,27 @@ def listing(sess):
 
 
 def clean(points):
-    """One value a day, without typing mistakes (a single value far from both of its neighbours)."""
+    """One value a day. Drops one-day typing mistakes, and everything before a hole of more than 60 days."""
     by = {day(p.get("date")): num(p.get("value")) for p in points}
     s = sorted((d, v) for d, v in by.items() if d and v > 0)
-    far = lambda a, b: abs(a / b - 1) > 0.25
-    return [[d, v] for i, (d, v) in enumerate(s)
-            if not (0 < i < len(s) - 1 and far(v, s[i - 1][1]) and far(v, s[i + 1][1]))]
+    off = lambda a, b: abs(a / b - 1)
+    s = [x for i, x in enumerate(s) if not (0 < i < len(s) - 1 and off(x[1], s[i - 1][1]) > 0.05
+                                            and off(x[1], s[i + 1][1]) > 0.05 and off(s[i - 1][1], s[i + 1][1]) < 0.03)]
+    start = max([i + 1 for i in range(len(s) - 1) if (date.fromisoformat(s[i + 1][0]) - date.fromisoformat(s[i][0])).days > 60], default=0)
+    return [list(x) for x in s[start:]]
+
+
+def dated(div, nav):
+    """A dividend listed without its book closure: use the day the NAV fell by about that much, in the year after its fiscal year."""
+    out = []
+    for e in div:
+        if not e[0] and e[3] and e[5][:4].isdigit():
+            y, want = int(e[5][:4]) - 56, e[3] / 10  # 2080/2081 ends in July 2024; percent of the Rs 10 unit
+            falls = [(abs((a[1] - b[1]) / want - 1), b[0]) for a, b in zip(nav, nav[1:]) if f"{y}-07-10" <= b[0] < f"{y + 1}-07-10"]
+            if falls and min(falls)[0] < 0.3:
+                e = [min(falls)[1]] + e[1:]
+        out.append(e)
+    return sorted(out, key=lambda e: e[0] or "9")
 
 
 def main():
@@ -42,17 +57,24 @@ def main():
     funds = {}
     for r in rows:
         s = strip(r["symbol"])
+        had = old.get(s, {"nav": [], "div": []})
         try:
-            pts = sess.get(f"{BASE}/mutual-fund-navs-chart", params={"id": r["companyid"], "criteria": "DAILY"}, timeout=60).json()
-            nav = clean(pts)
-            if len(nav) < len(old.get(s, {}).get("nav", [])) * 0.9:
-                raise RuntimeError(f"only {len(nav)} NAVs, fewer than saved")
-            time.sleep(0.5)
-            funds[s] = {"n": strip(r["companyname"]), "size": num(r["fund_size"]), "nav": nav, "div": [e for e in company(sess, s) if e[1] == "D"]}
-        except Exception as e:  # keep the last good data for this fund
-            print(f"{s}: {e}", file=sys.stderr)
-            if s in old:
-                funds[s] = old[s]
+            nav = clean(sess.get(f"{BASE}/mutual-fund-navs-chart", params={"id": r["companyid"], "criteria": "DAILY"}, timeout=60).json())
+            if len(nav) < len(had["nav"]) * 0.9:
+                raise ValueError(f"only {len(nav)} NAVs, fewer than saved")
+        except Exception as e:  # the site has no history for some funds: then it grows by one NAV a day here
+            print(f"{s}: no NAV history: {e}", file=sys.stderr)
+            nav = had["nav"]
+        d, v = day(r.get("daily_date")), num(r.get("daily_nav_price"))
+        if v > 0 and d > (nav[-1][0] if nav else ""):
+            nav.append([d, v])
+        time.sleep(0.5)
+        try:
+            div = [e for e in company(sess, s) if e[1] == "D"]
+        except Exception as e:
+            print(f"{s}: no dividends: {e}", file=sys.stderr)
+            div = had["div"]
+        funds[s] = {"n": strip(r["companyname"]), "size": num(r["fund_size"]), "nav": nav, "div": dated(div, nav)}
         time.sleep(0.5)
     for s in old:  # a fund missing from today's list is not lost
         funds.setdefault(s, old[s])

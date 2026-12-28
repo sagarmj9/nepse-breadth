@@ -80,7 +80,7 @@
     const out = [], end = S.t[S.t.length - 1];
     for (let d = S.t[0]; ; d = addMonths(d, 1)) {
       const to = addMonths(d, years * 12); if (to > end) break;
-      const r = run(S, { ...o, from: d, to, track: false }); if (r && r.xirr != null) out.push({ from: d, to, xirr: r.xirr, gain: r.gain });
+      const r = run(S, { ...o, from: d, to, track: false }); if (r && r.xirr != null && r.from <= addMonths(d, 1)) out.push({ from: d, to, xirr: r.xirr, gain: r.gain });
     }
     return out;
   }

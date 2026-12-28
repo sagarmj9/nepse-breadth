@@ -142,17 +142,17 @@
         let from = per === "all" ? S.t[0] : own ? $("from").value || S.t[0] : SIP.addMonths(end, -12 * per), to = own && $("to").value ? $("to").value : end;
         if (own && !$("from").value) { $("from").value = SIP.addMonths(end, -36); from = $("from").value; }
         if (own && !$("to").value) { $("to").value = end; to = end; }
-        const late = S.t[0] > SIP.addMonths(from, 1);
         const o = { amount, every: +$("every").value, from, to, step: +$("step").value, dip: +$("dip").value, whole: D.kind === "stock", fee: D.kind === "stock" ? SIP.buyFee : null };
         R = SIP.run(S, { ...o, track: true });
         if (!R || R.to <= R.from) return fail("There are no prices between these dates. " + s + " has prices from " + date(S.t[0]) + ".");
+        const late = R.from > SIP.addMonths(from, 1);
         $("msg").hidden = true; $("out").hidden = false;
         const same = { ...o, from: R.from, to: R.to, dip: 0 };
         N = D.kind === "index" ? null : SIP.run(NEPSE, { ...same, whole: false, fee: null, track: true });
         if (N && N.from > SIP.addMonths(R.from, 1)) N = null; // the index data begins later
         const every = o.every === 1 ? "every month" : "every 3 months";
         $("say").replaceChildren(el("b", {}, Rs(amount)), " " + every + " in " + (D.kind === "index" ? "the NEPSE index" : s) + " for " + span(R.years) + ": you put in ", el("b", {}, Rs(R.put)), " and it is now worth ", el("b", { class: tone(R.gain) }, Rs(R.value)), "."
-          + (late && !own && per !== "all" ? " Our prices for it begin on " + date(S.t[0]) + ", so the test starts there." : ""));
+          + (late && !own && per !== "all" ? " Our prices for it begin on " + date(R.from) + ", so the test starts there." : ""));
         const unit = D.kind === "fund" ? "unit" : "share";
         $("tiles").replaceChildren(
           tile("Profit or loss", (R.value >= R.put ? "+" : "−") + num(Math.abs(R.value - R.put), 0), pct(R.gain * 100) + " of the money put in", tone(R.gain)),
