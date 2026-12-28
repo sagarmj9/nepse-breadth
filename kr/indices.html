@@ -58,6 +58,10 @@ tr.tools td { text-align: left; position: static; } tr.tools .btn { margin-right
     theme: "KRX's theme indices. A stock can be in more than one theme.",
     kospi: "Every company on KOSPI, by KRX sector.",
     kosdaq: "Every company on KOSDAQ, by KRX sector.",
+    k200: "The 200 KOSPI 200 companies, by sector.",
+    kq150: "The 150 KOSDAQ 150 companies, by sector.",
+    k300: "The KRX 300 companies (KOSPI and KOSDAQ together), by sector.",
+    size: "Other KRX groups by size and company type.",
   };
 
   fetch("../data/kr/indices.json", { cache: "no-cache" }).then((r) => { if (!r.ok) throw new Error(r.status); return r.json(); }).then((J) => {
@@ -86,7 +90,8 @@ tr.tools td { text-align: left; position: static; } tr.tools .btn { margin-right
       const box = el("div", { class: "chart" });
       $("detail").replaceChildren(el("div", { class: "d-head" }, el("div", {}, el("h3", {}, x.en), el("span", { class: "muted" }, x.ko)), el("div", { class: "px" }, num(x.now, 2) + " ", pctEl(x.D, 2))), box,
         SP.legend([[g("--blue"), "Index"], ["#089981", "50-day average"], ["#9c27b0", "200-day average"]]),
-        el("ul", { class: "facts" }, [["Below its 1-year high", x.high == null ? "–" : x.high === 0 ? "At the high" : pct(x.high)], ["50-day average", yes(x, x.a50)], ["200-day average", yes(x, x.a200)]].map(([t, v]) => el("li", {}, t, el("b", {}, v)))));
+        el("ul", { class: "facts" }, [["From its 1-year high", x.high == null ? "–" : x.high === 0 ? "At the high" : pct(x.high)], ["50-day average", yes(x, x.a50)], ["200-day average", yes(x, x.a200)]].map(([t, v]) => el("li", {}, t, el("b", {}, v)))),
+        el("p", { style: "margin:14px 0 0" }, el("a", { class: "btn", style: "text-decoration:none;display:inline-block", href: "chart.html?s=I" + x.id }, "Open full chart")));
       ch = L.createChart(box, { autoSize: true, layout: { background: { color: g("--surface-1") }, textColor: g("--text-secondary"), fontSize: 11, attributionLogo: true }, grid: { vertLines: { visible: false }, horzLines: { color: g("--surface-2") } },
         rightPriceScale: { borderColor: g("--border") }, timeScale: { borderColor: g("--border") }, crosshair: { mode: 0 }, handleScroll: { mouseWheel: false }, handleScale: { mouseWheel: false } });
       const line = (color, width, f, more) => ch.addSeries(L.LineSeries, { color, lineWidth: width, priceLineVisible: false, lastValueVisible: false, crosshairMarkerVisible: false, ...more })
@@ -102,10 +107,6 @@ tr.tools td { text-align: left; position: static; } tr.tools .btn { margin-right
     SP.table($("major"), [{ k: "order", t: "Index", l: 1, cell: (x) => el("span", { class: "sym" }, x.en) }, { k: "now", t: "Level", cell: (x) => num(x.now, 2) }, { k: "D", t: "Day", cell: (x) => pctEl(x.D, 2) },
       ...SPANS.map(([k, , cap]) => ({ k, t: k, cell: (x) => heat(x[k], cap) }))],
       { sort: ["order", 1], pick: show }).set(major);
-
-    // indices.html?i=1028 opens that index (used by the Chart page)
-    const want = J.groups.flatMap((g) => g.items).find((x) => x.id === new URLSearchParams(location.search).get("i"));
-    if (want) { const row = document.querySelector(`#major tr[data-s="${want.id}"]`); if (row) row.click(); else show(want); }
 
     // ---- sectors, each opens to the stocks inside it (same columns, so the numbers line up)
     const groups = J.groups.filter((g) => g.id !== "major"), FIRST = 20;
@@ -135,7 +136,7 @@ tr.tools td { text-align: left; position: static; } tr.tools .btn { margin-right
         const list = sorted(x.stocks), part = all.has(x.id) ? list : list.slice(0, FIRST);
         const tools = el("tr", { class: "tools" }, el("td", { colspan: COLS.length },
           list.length > FIRST ? el("button", { type: "button", class: "btn", onclick: () => { all.has(x.id) ? all.delete(x.id) : all.add(x.id); sectors(); } }, all.has(x.id) ? "Show first " + FIRST : "Show all " + list.length + " stocks") : null,
-          el("button", { type: "button", class: "btn", onclick: () => { show(x); $("detail").scrollIntoView({ behavior: "smooth", block: "center" }); } }, "Index chart")));
+          el("a", { class: "btn", style: "text-decoration:none", href: "chart.html?s=I" + x.id }, "Open the index chart")));
         return [row, ...part.map(stockRow), tools];
       });
       const box = $("sectors"), at = box.scrollLeft;
