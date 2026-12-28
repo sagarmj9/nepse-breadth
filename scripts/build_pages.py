@@ -91,8 +91,8 @@ KR_CHART_MARKET = '''/*MARKET*/
     first: "005930",
     // own watchlists, flags, drawings, compare and screens; indicators and colours start as a copy of the NEPSE chart's
     store: "krchart_", seed: "chart_", own: ["sym", "wl", "flags", "draw", "lines", "cmp", "scr2", "wlsort", "secopen"],
-    label: (x) => x.n || x.s, hide: ["c-trades", "c-ev", "adjseg", "ps-adj"],
-    adj: false, events: false, journal: false, running: false,          // no Korean data for these; prices are always split-adjusted
+    label: (x) => x.n || x.s, hide: ["c-trades", "c-ev", "adjseg", "ps-adj", "sb-news"],
+    adj: false, events: false, journal: false, running: false, news: false,          // no Korean data for these; prices are always split-adjusted
     liq: (x) => x.vavg != null && x.vavg >= 100000,                     // same rule as the Korea scanner
     tv: (s) => "https://www.tradingview.com/chart/?symbol=KRX%3A" + encodeURIComponent(s),
     px: (v) => (MK.dec && v % 1 ? v.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 }) : Math.round(v).toLocaleString("en-US")),   // won have no decimals, index points do
