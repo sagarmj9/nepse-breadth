@@ -27,11 +27,11 @@ AGM_COLS = ["DT_Row_Index", "symbol", "companyname", "agm", "venue_time", "bookc
 
 
 # the exchange's company list and the headlines spell the same names differently
-SPELL = [("hyropower", "hydropower"), ("hydro power", "hydropower"), ("bittya", "bittiya"), ("lagubitta", "laghubitta"), ("bikash", "bikas"), ("shangri la", "shangrila"), (" and ", " ")]
+SPELL = [("hyropower", "hydropower"), ("hydro power", "hydropower"), ("bittya", "bittiya"), ("lagubitta", "laghubitta"), ("bikash", "bikas"), ("peoples", "people"), ("shangri la", "shangrila"), (" and ", " ")]
 
 
 def norm(s):
-    s = " ".join(re.sub(r"[^a-z0-9]+", " ", re.sub(r"['’]", "", s.lower())).split())
+    s = " ".join(re.sub(r"[^a-z0-9]+", " ", re.sub(r"['’](s\b)?", "", s.lower())).split())
     for a, b in SPELL:
         s = s.replace(a, b)
     return s
