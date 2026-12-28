@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Top movers · by Sagar</title>
+<link rel="stylesheet" href="styles/common.css">
+<link rel="stylesheet" href="styles/site.css">
+<style>
+.mv-bar { display: flex; align-items: center; gap: 10px 18px; flex-wrap: wrap; margin-top: 4px; }
+.seg { display: inline-flex; gap: 3px; background: var(--surface-2); border: 1px solid var(--border); border-radius: 10px; padding: 3px; }
+.seg button { border: 0; background: none; color: var(--text-secondary); font: 600 14px/1 var(--face); padding: 9px 15px; border-radius: 7px; cursor: pointer; }
+.seg button:hover { color: var(--text-primary); }
+.seg button[aria-pressed="true"] { background: #126DA6; color: #fff; }
+.pair { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+.mv-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 10px; }
+.mv-head h2 { margin: 0; }
+.mv td, .mv th { padding: 8px 10px; } .mv th { white-space: normal; }
+.mv .table-wrap { max-height: none; }
+.mv .rk { width: 34px; color: var(--text-muted); text-align: left; }
+.mv .st { white-space: normal; min-width: 104px; }
+.mv .st small { display: block; color: var(--text-muted); font-size: 12px; font-weight: 400; line-height: 1.3; word-break: keep-all; }
+.mv td.chg { font-weight: 700; font-size: 14px; }
+.total { font: 700 30px/1.15 var(--title); margin: 2px 0; font-variant-numeric: lining-nums; }
+@media (max-width: 1240px) { .pair { grid-template-columns: minmax(0, 1fr); gap: 0; } }
+@media (max-width: 560px) { .seg { display: grid; grid-template-columns: repeat(4, 1fr); width: 100%; } .seg button { padding: 10px 2px; } .mv td, .mv th { padding: 8px 5px; } .mv .st { min-width: 84px; } .mv .rk { width: 24px; } .mv .wide { display: none; } }
+</style>
+</head>
+<body>
+<script src="styles/shell.js"></script>
+<div class="wrap">
+  <section class="card">
+    <div class="mv-bar">
+      <div class="seg" id="period" role="group" aria-label="Gainers and losers over"></div>
+      <label class="muted">Show <select id="count"><option>10</option><option>20</option><option>50</option></select> stocks</label>
+    </div>
+    <p class="sub" id="span" style="margin:10px 0 0" aria-live="polite"></p>
+  </section>
+  <div class="pair mv">
+    <section class="card"><div class="mv-head"><h2>Top gainers</h2><button class="btn" id="copy-gain" type="button">Copy symbols</button></div><div class="table-wrap" id="gain"></div></section>
+    <section class="card"><div class="mv-head"><h2>Top losers</h2><button class="btn" id="copy-lose" type="button">Copy symbols</button></div><div class="table-wrap" id="lose"></div></section>
+  </div>
+  <section class="card mv">
+    <div class="mv-head"><h2>Turnover today</h2><button class="btn" id="copy-to" type="button">Copy symbols</button></div>
+    <p class="total" id="total"></p>
+    <p class="sub" id="total-note"></p>
+    <div class="table-wrap" id="to"></div>
+  </section>
+</div>
+<script src="styles/common.js"></script>
+<script>
+(function () {
+  /*MARKET*/
+  const M = {
+    data: "data/", index: "nepse_index.csv", locale: "en-IN", px: 1, note: "Company shares only.",
+    name: (x) => x.s, small: (x) => x.sec, copy: (x) => x.s, money: (v) => "Rs " + SP.rs(v), whole: "Whole market",
+  };
+  /*END MARKET*/
+  const { $, el, pct, pctEl, date } = SP;
+  const n0 = (v, d = 0) => v.toLocaleString(M.locale, { minimumFractionDigits: d, maximumFractionDigits: d });
+  // market days, the same steps as the rest of the site (5 / 20 / 60)
+  const PERIODS = { day: ["Day", 1, "1 trading day"], week: ["Week", 5, "5 trading days"], month: ["Month", 20, "20 trading days"], m3: ["3 months", 60, "60 trading days"] };
+  const change = (x) => (period === "day" ? x.chg : x.ret[PERIODS[period][1]]);
+  const read = (k, ok, d) => { try { const v = localStorage.getItem(k); return ok(v) ? v : d; } catch (e) { return d; } };
+  const save = (k, v) => { try { localStorage.setItem(k, v); } catch (e) {} };
+  let period = read("mv_period", (v) => v in PERIODS, "day");
+  const count = $("count"), shown = {};
+  count.value = read("mv_count", (v) => ["10", "20", "50"].includes(v), "10");
+  SP.header("Top movers");
+
+  function list(id, rows, cols) {
+    shown[id] = rows;
+    $("copy-" + id).disabled = !rows.length;
+    if (!rows.length) { $(id).replaceChildren(el("p", { class: "empty" }, "No stocks here for this period.")); return; }
+    const all = [
+      ["#", (x, i) => i + 1, "rk"],
+      ["Stock", (x) => [el("a", { href: "chart.html?s=" + encodeURIComponent(x.s), title: x.n }, M.name(x)), el("small", {}, M.small(x))], "l st"],
+      ["Price", (x) => n0(x.c, M.px)], ...cols];
+    $(id).replaceChildren(el("table", {}, el("thead", {}, el("tr", {}, all.map(([t, , c]) => el("th", { class: c }, t)))),
+      el("tbody", {}, rows.map((x, i) => el("tr", {}, all.map(([, f, c]) => el("td", { class: c }, f(x, i))))))));
+  }
+  const load = (f) => fetch(M.data + f, { cache: "no-cache" }).then((r) => { if (!r.ok) throw new Error(f + " " + r.status); return r; });
+
+  Promise.all([load("styles.json").then((r) => r.json()), load(M.index).then((r) => r.text())]).then(([J, csv]) => {
+    const head = csv.slice(0, csv.indexOf("\n")).trim().split(","), at = head.indexOf("turnover");
+    const market = csv.trim().split("\n").slice(1).map((l) => l.trim().split(",")).filter((p) => p[0] <= J.date).map((p) => [p[0], +p[at] || null]);
+    const S = J.stocks, k = market.length - 1;
+    $("updated").textContent = "Market day: " + date(J.date);
+
+    function draw() {
+      const top = +count.value, [name, back, words] = PERIODS[period];
+      [...$("period").children].forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.p === period)));
+      const from = k >= back && market[k][0] === J.date ? market[k - back][0] : null;
+      $("span").textContent = "Price change over " + words + (from ? ": from the close of " + date(from) + " to the close of " + date(J.date) : "") + ". " + M.note + " Tap a stock to open its chart.";
+      const has = S.filter((x) => change(x) != null), by = (d) => (a, b) => (change(a) - change(b)) * d;
+      const cols = [[name === "Day" ? "Day change" : name + " change", (x) => pctEl(change(x), 2), "chg"], ["Turnover today", (x) => (x.to ? M.money(x.to) : "–"), "wide"]];
+      list("gain", has.filter((x) => change(x) > 0).sort(by(-1)).slice(0, top), cols);
+      list("lose", has.filter((x) => change(x) < 0).sort(by(1)).slice(0, top), cols);
+
+      const total = k >= 0 && market[k][0] === J.date ? market[k][1] : null, prev = k > 0 ? market[k - 1][1] : null;
+      $("total").textContent = total ? M.money(total) : "–";
+      $("total-note").textContent = (total ? M.whole + (prev ? ", " + pct((total / prev - 1) * 100, 0) + " against the market day before" : "") + ". " : "") + "Below: the stocks with the most money traded today.";
+      list("to", S.filter((x) => x.to > 0).sort((a, b) => b.to - a.to).slice(0, top), [
+        ["Day change", (x) => pctEl(x.chg, 2), "chg"], ["Turnover", (x) => M.money(x.to)],
+        ["Share of market", (x) => (total ? ((100 * x.to) / total).toFixed(1) + "%" : "–"), "wide"],
+        ["Volume", (x) => n0(x.v), "wide"], ["Vol vs avg", (x) => (x.vx == null ? "–" : x.vx.toFixed(1) + "×"), "wide"]]);
+    }
+    Object.entries(PERIODS).forEach(([p, [t]]) => $("period").append(el("button", { type: "button", "data-p": p, onclick: () => { period = p; save("mv_period", p); draw(); } }, t)));
+    count.addEventListener("change", () => { save("mv_count", count.value); draw(); });
+    Object.keys({ gain: 1, lose: 1, to: 1 }).forEach((id) => $("copy-" + id).addEventListener("click", () => SP.copy(shown[id].map((x) => ({ s: M.copy(x) })))));
+    draw();
+  }).catch((e) => { $("updated").textContent = "Could not load the data. Check your internet and reload the page."; throw e; });
+})();
+</script>
+</body>
+</html>
