@@ -23,7 +23,7 @@ jobs:
           python-version: '3.11'
       - run: pip install requests
       - name: Fetch events
-        run: echo skipped
+        run: python scripts/events.py
       - name: Fetch open-ended mutual funds (NAV and dividends)
         run: python scripts/funds.py
         continue-on-error: true   # never block the events

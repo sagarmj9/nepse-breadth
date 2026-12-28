@@ -142,7 +142,7 @@ window.SP = (function () {
     function draw() {
       if (ch) ch.remove();
       ch = L.createChart(host, { autoSize: true, layout: { background: { color: css("--surface-1") }, textColor: css("--text-secondary"), fontSize: 11, attributionLogo: true },
-        grid: { vertLines: { visible: false }, horzLines: { color: css("--surface-2") } }, rightPriceScale: { borderColor: css("--border") }, timeScale: { borderColor: css("--border") },
+        grid: { vertLines: { visible: false }, horzLines: { color: css("--surface-2") } }, rightPriceScale: { borderColor: css("--border") }, timeScale: { borderColor: css("--border"), minBarSpacing: 0.05 }, // years of days must fit on a phone
         handleScroll: { mouseWheel: false }, handleScale: { mouseWheel: false }, ...(o || {}) });
       series(css).forEach(({ type, data, ...rest }) => ch.addSeries(L[type || "LineSeries"], { lineWidth: 2, priceLineVisible: false, ...rest }).setData(data));
       ch.timeScale().fitContent();
