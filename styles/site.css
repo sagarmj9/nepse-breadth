@@ -226,3 +226,8 @@ td a:hover { color: var(--link); text-decoration: underline; }
 }
 @media (prefers-reduced-motion: reduce) { .side, .crowd a { transition: none; animation: none; } }
 @media print { .side, .tabs-m, nav.jump, .jfab { display: none !important; } body { padding: 0 !important; } }
+
+/* ---- styles/zoom-chart.js (SIP page) ---- */
+.zc-bar { display: flex; flex-wrap: wrap; gap: 6px; margin: 10px 0 8px; }
+.zc-full { position: fixed; inset: 0; z-index: 100; background: var(--surface-1); padding: 12px 16px; overflow: auto; }
+.zc-full .zc-area { margin: 0; }

@@ -41,17 +41,18 @@
   }
 
   /* o: {amount, every: months, from, to, step: % more each year, dip: buy only after this % fall in a month,
-         whole: whole shares only, fee: value -> rupees, cash: count cash dividends, track: keep the daily line} */
+         whole: whole shares only, fee: value -> rupees, cash: count cash dividends, take: sell this % of it once a year,
+         track: keep the daily line [day, worth, put in, taken out, fall from the top %, average cost]} */
   function run(S, o) {
     const n = S.t.length, a = at(S.t, o.from), z = o.to ? at(S.t, o.to + "~") - 1 : n - 1;
     if (a >= n || z < a) return null;
     const start = S.t[a] > addMonths(o.from, 1) ? S.t[a] : o.from; // listed later: begin on its first day
     const fee = o.fee || (() => 0), div = o.cash === false ? [] : S.div || [];
-    let units = 0, wait = 0, put = 0, count = 0, buys = 0, spent = 0, got = 0, fees = 0, low = 0, lowDay = "", k = 0, due = addMonths(start, 0), v = 0;
+    let units = 0, wait = 0, put = 0, count = 0, buys = 0, spent = 0, got = 0, fees = 0, low = 0, lowDay = "", taken = 0, years1 = 1, held = 1, top = 1, fall = 0, fallDay = "", k = 0, due = addMonths(start, 0), v = 0;
     let j = div.findIndex((x) => x[0] > S.t[a]); if (j < 0) j = div.length;
     const flows = [], line = [], buysAt = [];
     for (let i = a; i <= z; i++) {
-      const day = S.t[i], p = S.p[i], f = S.f ? S.f[i] : 1;
+      const day = S.t[i], p = S.p[i], f = S.f ? S.f[i] : 1, before = v, put0 = put;
       // cash dividends go into the next buy. Shares held the day before book closure count.
       while (j < div.length && div[j][0] <= day) { const c = i > a ? units * S.f[i - 1] * div[j][1] : 0; wait += c; got += c; j++; }
       let turn = false;
@@ -67,12 +68,21 @@
         if (q > 0) { const c = o.whole ? cost(q) : wait; fees += c - q * real; spent += c; wait -= c; units += q / f; buys++; if (o.track) buysAt.push([day, real, q]); }
       }
       v = units * p + wait;
-      if (count >= 3 && v / put - 1 < low) { low = v / put - 1; lowDay = day; }
-      if (o.track) line.push([day, v, put]);
+      // growth without the new money, to measure the fall from the top
+      if (before > 0) held *= Math.max(0, v - (put - put0)) / before;
+      if (held > top) top = held; if (held / top - 1 < fall) { fall = held / top - 1; fallDay = day; }
+      if (o.take && i < z && day >= addMonths(start, 12 * years1)) { // money taken out once a year
+        const real = p / f; let q = units * f * o.take / 100; if (o.whole) q = Math.floor(q);
+        const c = q > 0 ? q * real - fee(q * real) : 0;
+        if (c > 0) { spent *= 1 - q / f / units; units -= q / f; taken += c; fees += q * real - c; flows.push([day, c]); v = units * p + wait; }
+        while (addMonths(start, 12 * years1) <= day) years1++;
+      }
+      if (count >= 3 && (v + taken) / put - 1 < low) { low = (v + taken) / put - 1; lowDay = day; }
+      if (o.track) line.push([day, v, put, taken, held / top - 1, units > 0 ? spent / units : null]);
     }
     const end = S.t[z], years = (Date.parse(end) - Date.parse(S.t[a])) / 864e5 / 365;
     const x = years >= 0.98 ? xirr(flows.concat([[end, v]])) : null; // a yearly figure needs about a year
-    return { from: S.t[a], to: end, years, count, buys, put, value: v, gain: v / put - 1, xirr: x, low, lowDay, units: units * (S.f ? S.f[z] : 1), wait, got, fees, avg: units ? spent / units : null, last: S.p[z], line, buysAt, flows };
+    return { from: S.t[a], to: end, years, count, buys, put, value: v, gain: (v + taken) / put - 1, xirr: x, low, lowDay, taken, fall, fallDay, units: units * (S.f ? S.f[z] : 1), wait, got, fees, avg: units ? spent / units : null, last: S.p[z], line, buysAt, flows };
   }
 
   /* The same SIP begun in every month there is data for: [{from, xirr, gain}] */
@@ -84,6 +94,20 @@
     }
     return out;
   }
+  /* One amount put in on the first day, dividends put back in: [[date, value starting at 1]] */
+  function total(S) {
+    const out = [], div = S.div || []; let v = 1, j = 0;
+    while (j < div.length && div[j][0] <= S.t[0]) j++;
+    for (let i = 0; i < S.t.length; i++) {
+      if (i) { let c = 0; while (j < div.length && div[j][0] <= S.t[i]) c += div[j++][1] * (S.f ? S.f[i - 1] : 1); v *= (S.p[i] + c) / S.p[i - 1]; }
+      out.push([S.t[i], v]);
+    }
+    return out;
+  }
+  /* last value of each month, by year: {2026: [12 values or null]} of fn(line row) */
+  function months(line, fn) {
+    const out = {}; line.forEach((x) => { const y = x[0].slice(0, 4); (out[y] = out[y] || Array(12).fill(null))[+x[0].slice(5, 7) - 1] = fn(x); }); return out;
+  }
   const middle = (l) => { if (!l.length) return null; const s = [...l].sort((a, b) => a - b), m = s.length >> 1; return s.length % 2 ? s[m] : (s[m - 1] + s[m]) / 2; };
 
   /* Planning ahead: yearly return r (%), step-up (%), monthly payments made at the start of each month */
@@ -93,5 +117,5 @@
     return { put, value: v, rows };
   }
 
-  return { buyFee, pctFee, dividends, addMonths, at, xirr, run, rolling, middle, plan };
+  return { buyFee, pctFee, dividends, addMonths, at, xirr, run, rolling, total, months, middle, plan };
 });
