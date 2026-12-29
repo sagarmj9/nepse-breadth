@@ -144,12 +144,16 @@ header { display: flex; align-items: center; justify-content: space-between; gap
 .wlsec { display: flex; align-items: center; gap: 6px; padding: 5px 8px; font-size: 11.5px; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; color: var(--text-secondary); background: color-mix(in srgb, var(--text-primary) 5%, transparent); border-bottom: 1px solid var(--border); cursor: pointer; }
 .wlsec span { flex: 1; } .wlsec small { font-weight: 400; color: var(--text-muted); } .wlsec .wlfold { border: 0; background: none; cursor: pointer; color: inherit; padding: 0 2px; } .wlsec .x { border: 0; background: none; cursor: pointer; color: var(--text-muted); opacity: 0; } .wlsec:hover .x { opacity: 1; }
 .wlsecin { font: inherit; text-transform: none; flex: 1; padding: 1px 4px; border: 1px solid #1784C7; border-radius: 4px; background: var(--surface-1); color: var(--text-primary); }
+.scr-menu button svg { width: 13px; height: 13px; vertical-align: -2px; margin-right: 8px; } .scr-menu .dots { display: flex; gap: 6px; padding: 4px 8px 6px; }
+.scr-menu .dots button { width: 22px; height: 22px; padding: 0; border-radius: 50%; display: grid; place-items: center; } .scr-menu .dots i { width: 15px; height: 15px; border-radius: 50%; background: var(--c); } .scr-menu .dots .on i { box-shadow: 0 0 0 2px var(--surface-1), 0 0 0 4px var(--c); }
+.scr-menu button kbd { float: right; font: inherit; font-size: 11.5px; color: var(--text-muted); }
+.wl .wlr.sel, .wl .wlr.sel:hover { background: rgba(41, 98, 255, .22) !important; }
 .wlr.dragging { opacity: .4; } .dropto { box-shadow: inset 0 2px 0 #1784C7; }
 .wlcols [data-sort] { cursor: pointer; user-select: none; } .wlcols [data-sort]:hover { color: #1784C7; }
 .wlcols { color: var(--text-muted); font-size: 11.5px; border-bottom: 1px solid var(--border); }
 .wlcols span:nth-child(n+3), .wlr span:nth-child(3), .wlr span:nth-child(4), .wlr span.since { text-align: right; }
 #wl-list { overflow: auto; flex: 1; }
-.wlr { cursor: pointer; border-bottom: 1px solid color-mix(in srgb, var(--border) 50%, transparent); }
+.wlr { cursor: pointer; user-select: none; border-bottom: 1px solid color-mix(in srgb, var(--border) 50%, transparent); }
 .wlr:hover { background: color-mix(in srgb, #1784C7 14%, transparent); }
 .wlr.on { background: color-mix(in srgb, #1784C7 24%, transparent); font-weight: 600; }
 .wlr .up { color: #089981; } .wlr .down { color: #f23645; }
@@ -1568,7 +1572,7 @@ input[type="checkbox"], input[type="radio"] { accent-color: var(--text-primary);
   function showKeys() {
     let D = $("keys"); if (!D) { D = document.body.appendChild(document.createElement("div")); D.id = "keys"; D.className = "dvs"; D.hidden = true;
       const K = [["Type a letter", "Search a stock"], ["↑ / ↓", "Previous / next stock in the list"], ["← / →", "Step in bar replay"], ["Alt+R", "Reset chart (zoom + fit price)"], ["Alt+A", "Auto price scale on/off"], ["Alt+L", "Log scale on/off"], ["Alt+G", "Go to date"], ["Alt+I", "Indicators"], ["Alt+W", "Add stock to watchlist"],
-        ["Alt+T", "Trend line"], ["Alt+H", "Horizontal line"], ["Alt+Shift+T", "Ray"], ["Alt+J", "Horizontal ray"], ["Alt+V", "Vertical line"], ["Alt+Shift+R", "Rectangle"], ["Alt+F", "Fib retracement"], ["Alt+E", "Fib extension"], ["Alt+X", "Text"], ["Alt+M", "Measure"], ["Delete", "Delete selected drawing"], ["Alt+Enter", "2 / 4 charts: maximize / restore the active chart (1 chart: flag the stock)"], ["Alt+Shift+Enter", "Flag the stock"], ["Ctrl+Z / Ctrl+Y", "Undo / redo drawing"], ["Esc", "Cancel tool / close"], ["?", "This list"]];
+        ["Ctrl+A", "Select the whole watchlist (mouse over the list), then right-click to flag"], ["Ctrl / Shift + click", "Select several watchlist stocks"], ["Alt+T", "Trend line"], ["Alt+H", "Horizontal line"], ["Alt+Shift+T", "Ray"], ["Alt+J", "Horizontal ray"], ["Alt+V", "Vertical line"], ["Alt+Shift+R", "Rectangle"], ["Alt+F", "Fib retracement"], ["Alt+E", "Fib extension"], ["Alt+X", "Text"], ["Alt+M", "Measure"], ["Delete", "Delete selected drawing"], ["Alt+Enter", "2 / 4 charts: maximize / restore the active chart (1 chart, or stocks selected in the watchlist: flag them)"], ["Alt+Shift+Enter", "Flag the stock"], ["Ctrl+Z / Ctrl+Y", "Undo / redo drawing"], ["Esc", "Cancel tool / close"], ["?", "This list"]];
       D.innerHTML = '<div class="dvh"><b>Keyboard shortcuts</b></div><table class="ktab">' + K.map(([a, b]) => "<tr><td><kbd>" + a + "</kbd></td><td>" + b + "</td></tr>").join("") + '</table><div style="padding:8px 14px;text-align:right"><button class="btn" type="button" id="keys-x">Close</button></div>';
       $("keys-x").onclick = () => (D.hidden = true); document.addEventListener("keydown", (e) => { if (e.key === "Escape") D.hidden = true; }); }
     D.hidden = false;
@@ -1685,7 +1689,7 @@ input[type="checkbox"], input[type="radio"] { accent-color: var(--text-primary);
   }
   $("sym").addEventListener("change", () => setSym($("sym").value));
   $("sym").addEventListener("keydown", (e) => { if (e.key === "Enter") setSym($("sym").value); });
-  const step = (d) => { const L = (panel === "scr" && window.__scrSyms && window.__scrSyms().length) ? window.__scrSyms() : panel === "mov" && movCur.includes(st.sym) ? movCur : (typeof wlSyms === "function" && wlSyms().length) ? wlSyms() : SYMS; const i = L.indexOf(st.sym); setSym(L[(i + d + L.length) % L.length]); };
+  const step = (d) => { const L = (panel === "scr" && window.__scrSyms && window.__scrSyms().length) ? window.__scrSyms() : panel === "mov" && movCur.includes(st.sym) ? movCur : wlOrd.length ? wlOrd : SYMS; const i = L.indexOf(st.sym); setSym(L[(i + d + L.length) % L.length]); };
   $("prev").onclick = () => step(-1); $("next").onclick = () => step(1);
   const tfBtns = [...document.querySelectorAll("#tf button")];
   const markTf = () => tfBtns.forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.tf === st.tf)));
@@ -2474,7 +2478,7 @@ input[type="checkbox"], input[type="radio"] { accent-color: var(--text-primary);
   const FLAG_SVG = '<svg viewBox="0 0 12 12" aria-hidden="true"><path d="M2 1v10" stroke="currentColor" stroke-width="1.4" fill="none"/><path d="M2.7 1.5h7.3l-1.8 2.6 1.8 2.6H2.7z" fill="currentColor"/></svg>';
   const FLAG_SVG0 = '<svg viewBox="0 0 12 12" aria-hidden="true"><path d="M2 1v10" stroke="currentColor" stroke-width="1.4" fill="none"/><path d="M2.7 1.5h7.3l-1.8 2.6 1.8 2.6H2.7z" fill="none" stroke="currentColor" stroke-width="1.1"/></svg>';
   let flagFor = null, flagLast = LS("flagLast", "red");
-  const paintFlag = (b, sym) => { const f = flags[sym]; b.innerHTML = f ? FLAG_SVG : FLAG_SVG0; b.classList.toggle("set", !!f); b.style.color = f ? FLAGC[f] : ""; b.title = f ? f[0].toUpperCase() + f.slice(1) + " flag: click to remove, right-click for colours" : "Flag (Alt+Enter): click = " + flagLast + ", right-click to pick a colour"; };
+  const paintFlag = (b, sym) => { const f = flags[sym]; b.innerHTML = f ? FLAG_SVG : FLAG_SVG0; b.classList.toggle("set", !!f); b.style.color = f ? FLAGC[f] : ""; b.title = f ? f[0].toUpperCase() + f.slice(1) + " flag: click to remove, right-click for colours" : "Flag (Alt+Enter): click = " + flagLast + ", right-click to pick a colour. Many stocks: Ctrl+A or Ctrl + click, then right-click"; };
   const nice = (n) => n[0].toUpperCase() + n.slice(1);
   function openFlags(sym, el) {
     const P = $("flagpop"); P.textContent = ""; flagFor = sym;
@@ -2484,10 +2488,37 @@ input[type="checkbox"], input[type="radio"] { accent-color: var(--text-primary);
     const r = el.getBoundingClientRect(); P.style.left = Math.max(4, Math.min(innerWidth - 170, r.left - 4)) + "px"; P.style.top = Math.min(innerHeight - 300, r.bottom + 6) + "px"; P.classList.add("on");
   }
   function setFlag(n) { if (!flagFor) return; if (n) { flags[flagFor] = n; flagLast = n; SS("flagLast", n); } else delete flags[flagFor]; SS("flags", flags); $("flagpop").classList.remove("on"); if (window.__scrRedraw) window.__scrRedraw(); renderWlSel(); renderWl(); paintSymFlag(); }
+  function flagsDone() { renderWlSel(); renderWl(); paintSymFlag(); if (window.__scrRedraw) window.__scrRedraw(); }
+  // several stocks at once, TradingView's rules: Ctrl / Shift + click or Ctrl+A selects, right-click = menu, a stock holds one colour (the new one replaces the old), flagged stocks stay visible in every list
+  let wlOrd = [], wlLastPick = null, wlSelKey = "", wlSeen = "";
+  const wlPicked = new Set(), stocksN = (k) => k + (k === 1 ? " stock" : " stocks");
+  function flagMany(list, n) {
+    if (list.length > 1) wlSnap(n ? "Flagged " + stocksN(list.length) + " " + n : "Unflagged " + stocksN(list.length), true);
+    list.forEach((x) => { if (n) flags[x] = n; else delete flags[x]; }); if (n) { flagLast = n; SS("flagLast", n); } SS("flags", flags); flagsDone();
+  }
+  const flagTog = (list) => flagMany(list, list.every((x) => flags[x]) ? null : flagLast);
+  function rowMenu(list, anchor, e) {
+    const one = list.length === 1, sy = list[0], nm = one ? lab(sy) : "all selected", own = wl.cur.startsWith("u:"), M = [["Flag/Unflag " + nm, () => flagTog(list), "Alt+Enter"]], all = Object.keys(flags).length;
+    if (all) M.push(["Unflag all symbols (" + all + ", every list)", () => { wlSnap("Unflagged " + stocksN(all), true); Object.keys(flags).forEach((k) => delete flags[k]); SS("flags", flags); flagsDone(); }, "danger"]);
+    M.push(null, ["Add " + nm + " to watchlist…", () => wlMenu(anchor, [["Add " + (one ? nm : stocksN(list.length)) + " to"], ...Object.keys(wl.lists).map((n) => [n, () => { const l = wl.lists[n], add = list.filter((x) => !l.includes(x)); wlSnap(add.length ? "Added " + stocksN(add.length) + " to " + n : "Already in " + n); l.push(...add); saveWl(); renderWlSel(); renderWl(); }])])]);
+    if (one && sy !== st.sym) M.push(["Add " + nm + " to compare", () => addCmp(sy)]);
+    if (own) M.push(null, ["Add section above", () => wlNewSec(sy)]);
+    wlMenu(anchor, M);
+    const d = document.createElement("div"); d.className = "dots"; FLAGS.forEach(([n, c]) => { const b = d.appendChild(document.createElement("button")); b.type = "button"; b.title = nice(n); b.style.setProperty("--c", c); b.innerHTML = "<i></i>"; if (list.every((x) => flags[x] === n)) b.className = "on"; b.onclick = () => { wlClose(); flagMany(list, n); }; });
+    wlM.firstChild.after(d);
+    if (e) { wlM.style.left = Math.max(6, Math.min(innerWidth - wlM.offsetWidth - 6, e.clientX)) + "px"; } wlM.style.top = Math.max(6, Math.min(e ? e.clientY + 2 : parseFloat(wlM.style.top), innerHeight - wlM.offsetHeight - 6)) + "px";
+  }
+  let wlFocus = false; document.addEventListener("pointerdown", (e) => { wlFocus = !!e.target.closest("#wl-list"); }, true);
+  document.addEventListener("keydown", (e) => {
+    if (/^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName)) return;
+    if ((e.ctrlKey || e.metaKey) && !e.altKey && !e.shiftKey && e.key.toLowerCase() === "a" && $("wl-list").offsetParent && (wlFocus || $("wl-list").matches(":hover"))) { e.preventDefault(); wlOrd.forEach((x) => wlPicked.add(x)); renderWl(); }
+    else if (e.key === "Escape" && wlPicked.size) { wlPicked.clear(); renderWl(); }
+  });
   function toggleFlag(sym) { flagFor = sym; setFlag(flags[sym] ? null : flagLast); }
   function paintSymFlag() { const b = $("symflag"); if (b) paintFlag(b, st.sym); }
   { const b = $("symflag"); b.addEventListener("click", (e) => { e.stopPropagation(); toggleFlag(st.sym); }); b.addEventListener("contextmenu", (e) => { e.preventDefault(); e.stopPropagation(); openFlags(st.sym, b); }); }
   document.addEventListener("keydown", (e) => { if (!e.altKey || e.ctrlKey || e.key !== "Enter") return; e.preventDefault(); e.stopImmediatePropagation();
+    if (wlPicked.size) { flagTog([...wlPicked]); return; } // stocks selected in the watchlist
     if (!e.shiftKey && EMB) { parent.postMessage({ t: "chart-max", k: +EMB }, location.origin); return; } // a chart inside a layout: maximize / restore it
     if (!e.shiftKey && window.__maxToggle && window.__maxToggle()) return;
     toggleFlag(st.sym); }, true);
@@ -2538,12 +2569,14 @@ input[type="checkbox"], input[type="radio"] { accent-color: var(--text-primary);
     sel.value = wl.cur;
   }
   function renderWl() {
-    const L = $("wl-list"); L.textContent = "";
-    const own = wl.cur.startsWith("u:"); $("wl-add").disabled = !own;
+    const L = $("wl-list"), top0 = wlSelKey === wl.cur ? L.scrollTop : 0; L.textContent = "";
+    const own = wl.cur.startsWith("u:"); ["wl-add", "wl-sec"].forEach((id) => ($(id).style.display = own ? "" : "none")); // scan and colour lists fill themselves
+    if (wlSelKey !== wl.cur) { wlSelKey = wl.cur; wlPicked.clear(); }
     let syms = wlSyms(); const so = LS("wlsort", null);
     if (so && so.k) { const v = (sy) => so.k === "s" ? lab(sy) : so.k === "since" ? ((sinceOf(sy) || {}).p ?? -1e9) : (STK[sy] || {})[so.k] ?? -1e9; syms = [...syms].sort((a, b) => { const A = v(a), B = v(b); return (A < B ? -1 : A > B ? 1 : 0) * so.d; }); }
     document.querySelectorAll(".wlcols [data-sort]").forEach((h) => { h.textContent = h.textContent.replace(/ [▲▼]$/, "") + (so && so.k === h.dataset.sort ? (so.d > 0 ? " ▲" : " ▼") : ""); });
-    if (!syms.length) { L.appendChild(document.createElement("div")).className = "wlnote"; L.lastChild.textContent = own ? "Empty list. Open a stock and press + Add." : "No stocks in this list today."; const hn = (wl.hide && wl.hide[wl.cur] || []).length; if (hn) { const b = L.appendChild(document.createElement("button")); b.type = "button"; b.className = "wlshow"; b.textContent = "Show " + hn + " hidden"; b.onclick = () => { delete wl.hide[wl.cur]; saveWl(); renderWl(); }; } return; }
+    wlOrd = syms; [...wlPicked].forEach((x) => { if (!syms.includes(x)) wlPicked.delete(x); });
+    if (!syms.length && !(own && (wl.lists[wl.cur.slice(2)] || []).some((x) => x.startsWith("§")))) { L.appendChild(document.createElement("div")).className = "wlnote"; L.lastChild.textContent = own ? "Empty list. Open a stock and press + Add." : "No stocks in this list today."; const hn = (wl.hide && wl.hide[wl.cur] || []).length; if (hn) { const b = L.appendChild(document.createElement("button")); b.type = "button"; b.className = "wlshow"; b.textContent = "Show " + hn + " hidden"; b.onclick = () => { delete wl.hide[wl.cur]; saveWl(); renderWl(); }; } return; }
     // your own lists can have section titles (like TradingView): fold, rename, delete; drag stocks to reorder or move between sections
     const raw = own ? (wl.lists[wl.cur.slice(2)] || []) : null, sorted = !!(so && so.k);
     const items = own && !sorted ? raw.filter((x) => x.startsWith("§") || STK[x]) : syms; let folded = false;
@@ -2565,10 +2598,8 @@ input[type="checkbox"], input[type="radio"] { accent-color: var(--text-primary);
         const done = (ok) => { const v = inp.value.trim(); if (ok && v && !raw.includes("§" + v)) { raw[raw.indexOf(sec)] = "§" + v; if (wl.fold[fk]) { wl.fold[wl.cur + "|§" + v] = true; delete wl.fold[fk]; } saveWl(); } renderWl(); };
         inp.onkeydown = (ev) => { ev.stopPropagation(); if (ev.key === "Enter") done(true); if (ev.key === "Escape") done(false); }; inp.onblur = () => done(true); inp.onclick = (ev) => ev.stopPropagation(); };
       dropOn(r, sec); return r; };
-    window.__wlNewSec = () => { if (!own) return; let n = 1; while (raw.includes("§Section " + n)) n++; raw.push("§Section " + n); saveWl(); renderWl(); const last = [...L.querySelectorAll(".wlsec span")].pop(); if (last) last.dispatchEvent(new MouseEvent("dblclick")); };
-    $("wl-sec").disabled = !own;
     items.forEach((sy) => { if (sy.startsWith("§")) { secRow(sy); return; } if (folded) return;
-      const x = STK[sy], r = L.appendChild(document.createElement("div")); r.className = "wlr" + (sy === st.sym ? " on" : ""); r.title = MK.load ? x.n + " · " + sy + " · " + x.sec : x.n || sy;
+      const x = STK[sy], r = L.appendChild(document.createElement("div")); r.className = "wlr" + (sy === st.sym ? " on" : "") + (wlPicked.has(sy) ? " sel" : ""); r.title = MK.load ? x.n + " · " + sy + " · " + x.sec : x.n || sy;
       const fb = r.appendChild(document.createElement("button")); fb.type = "button"; fb.className = "flag"; paintFlag(fb, sy);
       if (flags[sy]) { r.classList.add("flagged"); r.style.setProperty("--fc", FLAGC[flags[sy]]); }
       fb.addEventListener("click", (e) => { e.stopPropagation(); toggleFlag(sy); });
@@ -2583,15 +2614,27 @@ input[type="checkbox"], input[type="radio"] { accent-color: var(--text-primary);
       const fl = wl.cur.startsWith("f:");
       { const b = d.appendChild(document.createElement("button")); b.className = "x"; b.type = "button"; b.textContent = "×"; b.title = own ? "Remove from this list (or press Delete)" : fl ? "Remove the colour flag" : "Hide from this list";
         b.addEventListener("click", (e) => { e.stopPropagation(); if (own) { const l = wl.lists[wl.cur.slice(2)]; l.splice(l.indexOf(sy), 1); } else if (fl) { delete flags[sy]; SS("flags", flags); } else { wl.hide = wl.hide || {}; (wl.hide[wl.cur] = wl.hide[wl.cur] || []).push(sy); } saveWl(); renderWlSel(); renderWl(); }); }
-      r.addEventListener("click", () => pick(sy));
+      r.addEventListener("contextmenu", (e) => { e.preventDefault(); if (!wlPicked.has(sy)) { wlPicked.clear(); L.querySelectorAll(".sel").forEach((x) => x.classList.remove("sel")); } rowMenu(wlPicked.size ? [...wlPicked] : [sy], r, e); });
+      r.addEventListener("click", (e) => { // Ctrl + click = add to the selection, Shift + click = everything in between
+        if (e.ctrlKey || e.metaKey) { if (!wlPicked.delete(sy)) wlPicked.add(sy); wlLastPick = sy; renderWl(); return; }
+        if (e.shiftKey) { const V = items.filter((x) => !x.startsWith("§")), b = V.indexOf(sy); let a = V.indexOf(wlPicked.size ? wlLastPick : st.sym); if (a < 0) a = b; V.slice(Math.min(a, b), Math.max(a, b) + 1).forEach((x) => wlPicked.add(x)); renderWl(); return; }
+        if (wlPicked.size) { wlPicked.clear(); renderWl(); } wlLastPick = sy; pick(sy); });
       if (own && !sorted) { r.draggable = true; r.addEventListener("dragstart", (e) => { e.dataTransfer.setData("text/wl", sy); r.classList.add("dragging"); }); r.addEventListener("dragend", () => r.classList.remove("dragging")); dropOn(r, sy); }
     });
     const hn = (wl.hide && wl.hide[wl.cur] || []).length;
     if (hn) { const b = L.appendChild(document.createElement("button")); b.type = "button"; b.className = "wlshow"; b.textContent = "Show " + hn + " hidden"; b.onclick = () => { delete wl.hide[wl.cur]; saveWl(); renderWl(); }; }
-    const on = L.querySelector(".wlr.on"); if (on) on.scrollIntoView({ block: "nearest" });
+    L.scrollTop = top0; const at = wl.cur + "|" + st.sym, on = L.querySelector(".wlr.on"); if (on && at !== wlSeen) on.scrollIntoView({ block: "nearest" }); wlSeen = at; // selecting or flagging does not move the list
+  }
+  // + Section: a new title above the open (or right-clicked) stock like TradingView, else at the end; its name is ready to type
+  function wlNewSec(above) {
+    if (!wl.cur.startsWith("u:")) return; const l = wl.lists[wl.cur.slice(2)] = wl.lists[wl.cur.slice(2)] || [];
+    if (LS("wlsort", null)) SS("wlsort", null); // titles only show in list order
+    let n = 1; while (l.includes("§Section " + n)) n++; const sec = "§Section " + n, at = l.indexOf(above || st.sym);
+    l.splice(at < 0 ? l.length : at, 0, sec); saveWl(); renderWl();
+    const sp = [...document.querySelectorAll("#wl-list .wlsec > span")].find((x) => x.textContent === sec.slice(1)); if (sp) { sp.parentNode.scrollIntoView({ block: "nearest" }); sp.dispatchEvent(new MouseEvent("dblclick")); }
   }
   // Delete key removes the open stock from your own list (like TradingView)
-  document.addEventListener("keydown", (e) => { if (e.key !== "Delete" || e.target.tagName === "INPUT" || !wl.cur.startsWith("u:")) return; const l = wl.lists[wl.cur.slice(2)], i = l.indexOf(st.sym); if (i < 0) return; const nx = l[i + 1] || l[i - 1]; l.splice(i, 1); saveWl(); renderWlSel(); renderWl(); if (nx) setSym(nx); });
+  document.addEventListener("keydown", (e) => { if (e.key !== "Delete" || e.target.tagName === "INPUT" || !wl.cur.startsWith("u:")) return; if (wlPicked.size) { wlSnap("Removed " + stocksN(wlPicked.size)); wl.lists[wl.cur.slice(2)] = wl.lists[wl.cur.slice(2)].filter((x) => !wlPicked.has(x)); wlPicked.clear(); saveWl(); renderWlSel(); renderWl(); return; } const l = wl.lists[wl.cur.slice(2)], i = l.indexOf(st.sym); if (i < 0) return; const nx = l[i + 1] || l[i - 1]; l.splice(i, 1); saveWl(); renderWlSel(); renderWl(); if (nx) setSym(nx); });
 
   // ---------- sectors panel: every sector with its stocks, strongest RS first
   const secOpen = new Set(LS("secopen", []));
@@ -2936,7 +2979,7 @@ input[type="checkbox"], input[type="radio"] { accent-color: var(--text-primary);
   sbBtns.forEach((b) => (b.onclick = () => { panel = panel === b.dataset.panel ? "" : b.dataset.panel; if (!PHONE) SS("panel", panel); showPanel(); setTimeout(placeFtb, 50); }));
   document.querySelectorAll(".wlcols [data-sort]").forEach((h) => h.addEventListener("click", () => { const so = LS("wlsort", null) || {}, k = h.dataset.sort; // like TradingView: click = sort, again = reverse, third time = list order
     const n = so.k !== k ? { k, d: k === "s" ? 1 : -1 } : so.d === (k === "s" ? 1 : -1) ? { k, d: -so.d } : null; SS("wlsort", n); renderWl(); }));
-  $("wl-sec").addEventListener("click", () => window.__wlNewSec && window.__wlNewSec());
+  $("wl-sec").addEventListener("click", () => wlNewSec());
   $("wl-sel").addEventListener("change", (e) => { wl.cur = e.target.value; saveWl(); renderWl(); });
   $("wl-add").addEventListener("click", () => { if (!wl.cur.startsWith("u:")) return; const l = wl.lists[wl.cur.slice(2)]; if (!l.includes(st.sym)) { l.push(st.sym); saveWl(); renderWlSel(); renderWl(); } });
   $("wl-new").addEventListener("click", () => { const b = $("wl-newbox"); b.style.display = b.style.display === "none" ? "flex" : "none"; $("wl-name").focus(); });
@@ -3028,16 +3071,16 @@ input[type="checkbox"], input[type="radio"] { accent-color: var(--text-primary);
     };
   })();
   // ---------- watchlist list menu (like TradingView's): rename, copy, clear, delete with undo; hide scan lists or whole groups
-  let wlUndo = null, wlUndoT = 0;
-  function wlSnap(what) { wlUndo = JSON.stringify(wl); const U = $("wl-undo"); U.hidden = false; U.innerHTML = ""; U.append(what + "."); const b = document.createElement("button"); b.type = "button"; b.textContent = "Undo"; U.append(b);
-    b.onclick = () => { const o = JSON.parse(wlUndo); Object.keys(wl).forEach((k) => delete wl[k]); Object.assign(wl, o); saveWl(); renderWlSel(); renderWl(); U.hidden = true; }; clearTimeout(wlUndoT); wlUndoT = setTimeout(() => (U.hidden = true), 15000); }
+  let wlUndoT = 0;
+  function wlSnap(what, isFlag) { const uw = JSON.stringify(wl), uf = JSON.stringify(flags); const U = $("wl-undo"); U.hidden = false; U.innerHTML = ""; U.append(what + "."); const b = document.createElement("button"); b.type = "button"; b.textContent = "Undo"; U.append(b);
+    b.onclick = () => { if (isFlag) { Object.keys(flags).forEach((k) => delete flags[k]); Object.assign(flags, JSON.parse(uf)); SS("flags", flags); } else { const o = JSON.parse(uw); Object.keys(wl).forEach((k) => delete wl[k]); Object.assign(wl, o); saveWl(); } flagsDone(); U.hidden = true; }; clearTimeout(wlUndoT); wlUndoT = setTimeout(() => (U.hidden = true), 15000); }
   let wlM = null; const wlClose = () => { if (wlM) { wlM.remove(); wlM = null; } };
   document.addEventListener("mousedown", (e) => { if (wlM && !wlM.contains(e.target)) wlClose(); }, true);
   // items: [label, action, class] ; "danger" asks once more ("Yes, …") before acting; null = separator; [label] alone = heading
   function wlMenu(anchor, items) {
     wlClose(); wlM = document.createElement("div"); wlM.className = "scr-menu";
     items.forEach((it) => { if (!it) { wlM.append(document.createElement("hr")); return; } const [t, fn, c] = it; if (!fn) { const k = document.createElement("div"); k.className = "k"; k.textContent = t; wlM.append(k); return; }
-      const b = document.createElement("button"); b.type = "button"; b.textContent = t; if (c) b.className = c;
+      const b = document.createElement("button"); b.type = "button"; b.textContent = t; if (c === "danger" || c === "on") b.className = c; else if (c) b.appendChild(document.createElement("kbd")).textContent = c;
       b.onclick = () => { if (c === "danger" && !b.classList.contains("sure")) { b.classList.add("sure"); b.textContent = "Yes, " + t[0].toLowerCase() + t.slice(1); return; } wlClose(); fn(); }; wlM.append(b); });
     document.body.append(wlM); const r = anchor.getBoundingClientRect(); wlM.style.left = Math.max(6, Math.min(innerWidth - wlM.offsetWidth - 6, r.right - wlM.offsetWidth)) + "px"; wlM.style.top = Math.min(r.bottom + 4, innerHeight - wlM.offsetHeight - 6) + "px";
   }
@@ -3060,6 +3103,7 @@ input[type="checkbox"], input[type="radio"] { accent-color: var(--text-primary);
       items.push(["Hide the whole group " + g, () => { wl.hidden = [...new Set([...(wl.hidden || []), "g:" + g])]; wl.cur = "u:" + Object.keys(wl.lists)[0]; saveWl(); renderWlSel(); renderWl(); }]);
       items.push(["Copy into a new list of my own", () => { const v = uniq(t.replace(/ \(\d+\)$/, "")); wl.lists[v] = wlSyms(cur).slice(); wl.cur = "u:" + v; saveWl(); renderWlSel(); renderWl(); }]);
     } else items.push(["This list can't be changed"]);
+    if (wlOrd.length) items.push(null, ["Flag all " + stocksN(wlOrd.length) + "…", () => { wlPicked.clear(); wlOrd.forEach((x) => wlPicked.add(x)); renderWl(); rowMenu([...wlPicked], $("wl-menu")); }]);
     const hid = wl.hidden || [];
     if (hid.length) { items.push(null, ["Hidden from the menu"]); hid.forEach((h) => { const lab = h.startsWith("g:") ? "Group: " + h.slice(2) : h.startsWith("s:") ? "Today's scan: " + h.slice(2) : "Running list: " + ((SCAN_LISTS.find((l) => "l:" + l.id === h) || {}).name || h.slice(2));
       items.push(["Show " + lab, () => { wl.hidden = (wl.hidden || []).filter((x) => x !== h); saveWl(); renderWlSel(); renderWl(); }]); }); }
