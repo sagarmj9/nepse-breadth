@@ -8,6 +8,8 @@ book_close is "" when the company has announced the event but not yet set the da
   "rep": {"SYM": [[published, "2083/84 Q1", headline], ... newest first, 8 kept]}   quarterly results
   "exp": {"SYM": [expected date, "2083/84 Q2", last allowed date]}   next results: NEPSE companies do not announce the day,
          so it is the day of the same quarter's report a year ago, else the last day the rules allow (30 days after the quarter)
+  "lock": {"SYM": [[date, "P" promoters | "M" mutual funds, % of all shares or 0], ...]}   lock-in end dates, past and coming:
+         ShareSansar's lock-in table, corrected by the company's own notice (published about a month before the day)
 
 The same visit reads the latest quarterly report for the SIP page. Writes data/fundamentals.json:
   {"asof": "YYYY-MM-DD", "co": {"SYM": [{"q": "2083/2084 Q1", "eps", "bv", "npl", "car"}, ... newest first]}}
@@ -109,12 +111,84 @@ def quarter(ask, html, sym):
 QUARTER_END, ALLOWED = {1: (10, 17), 2: (1, 14), 3: (4, 13), 4: (7, 16)}, 30
 
 
-def results(ask):
-    """Quarterly results a company has published, from its announcements: [[date, quarter, headline], ... newest first]"""
+# days in each month of the Nepali years 2080 to 2090; 1 Baisakh 2080 = 14 April 2023
+BS_FROM, BS_DAY1 = 2080, date(2023, 4, 14)
+BS_LEN = ["31 32 31 32 31 30 30 30 29 29 30 30", "31 32 31 32 31 30 30 30 29 30 29 31", "31 31 32 31 31 31 30 29 30 29 30 30",
+          "31 31 32 31 31 31 30 29 30 29 30 30", "31 31 32 31 31 30 30 30 29 30 30 30", "31 32 31 32 30 31 30 30 29 30 30 30",
+          "30 32 31 32 31 30 30 30 29 30 30 30", "31 31 32 31 31 31 30 29 30 30 30 30", "30 31 32 32 30 31 30 30 29 30 30 30",
+          "30 32 31 32 31 30 30 30 29 30 30 30", "30 32 31 32 31 30 30 30 29 30 30 30"]
+BS_LEN = [[int(x) for x in y.split()] for y in BS_LEN]
+BS_MONTH = [r"bai?sh?akh", r"je(s?th)a?", r"as(h)?adh?a?", r"sh?rawa?n", r"bhadra?", r"as(h)?w[io]n", r"kartik", r"mang?sh?ir", r"pou?sh?", r"magh", r"(f|ph)algun|fagun", r"chaitra"]
+
+
+def from_bs(y, m, d):
+    """Nepali date -> ours, None outside the table"""
+    i = y - BS_FROM
+    if not 0 <= i < len(BS_LEN) or not 1 <= d <= BS_LEN[i][m - 1]:
+        return None
+    return BS_DAY1 + timedelta(days=sum(map(sum, BS_LEN[:i])) + sum(BS_LEN[i][:m - 1]) + d - 1)
+
+
+def notices(rows):
+    """Lock-in end dates in a company's own notices: [[date, "P" or "M"], ...]"""
+    out = []
+    for r in rows:
+        t = " ".join(unescape(strip(r.get("title"))).split())
+        if not re.search(r"expir\w* of the lock-?\s?in", t, re.I):
+            continue
+        m = re.search(r"\bon (\d{1,2})(?:st|nd|rd|th)? ([A-Za-z]+),? (20\d\d)", t)
+        mon = next((i + 1 for i, rx in enumerate(BS_MONTH) if re.fullmatch(rx, m.group(2), re.I)), None) if m else None
+        d = from_bs(int(m.group(3)), mon, int(m.group(1))) if mon else None
+        kind = "P" if re.search(r"promoter", t, re.I) else "M" if re.search(r"mutual fund", t, re.I) else ""
+        if d and kind:
+            out.append([d.isoformat(), kind])
+        elif m:
+            print(f"lock-in notice not understood: {t}", file=sys.stderr)
+    return out
+
+
+def locked(sess):
+    """ShareSansar's table of companies whose promoter shares are still locked: {sym: [[date, "P"/"M", %], ...]}"""
+    cols = ["DT_Row_Index", "symbol", "companyname", "shares", "prom_share", "public_share", "allot_date", "mf_lock_date", "prom_lock_date", "ltp", "date"]
+    out, start, total = {}, 0, 1
+    while start < total:
+        q = {"draw": 1, "start": start, "length": 50, "sector": 0, "type": 1, **{f"columns[{i}][data]": c for i, c in enumerate(cols)}}
+        r = sess.get(BASE + "/promoter-lockin", params=q, headers={"X-Requested-With": "XMLHttpRequest"}, timeout=30)
+        r.raise_for_status()
+        j = r.json()
+        total = int(j.get("recordsTotal") or 0)
+        if not j.get("data"):
+            break
+        for x in j["data"]:
+            pct = num(re.sub(r"[^\d.]", "", strip(x.get("prom_share_per"))))
+            out[strip(x.get("symbol"))] = [e for e in ([day(x.get("mf_lock_date")), "M", 0], [day(x.get("prom_lock_date")), "P", pct]) if e[0]]
+        start += 50
+    return out
+
+
+def merge_locks(old, table, said):
+    """One date per kind and period; the company's own notice wins over the table, the table over what we had"""
+    out = []
+    for src in ([e[:2] + [0] for e in said], table, old):
+        for e in src:
+            same = next((x for x in out if x[1] == e[1] and abs((date.fromisoformat(x[0]) - date.fromisoformat(e[0])).days) <= 60), None)
+            if not same:
+                out.append(list(e))
+            elif not same[2]:
+                same[2] = e[2]
+    return sorted(out)
+
+
+def announcements(ask):
     # the site answers "nothing found" when the columns are missing or more than 50 rows are asked for
     cols = {"columns[0][data]": "published_date", "columns[1][data]": "title"}
+    return ask("/company-announcements", draw=1, start=0, length=50, **cols).json().get("data") or []
+
+
+def results(rows):
+    """Quarterly results a company has published, from its announcements: [[date, quarter, headline], ... newest first]"""
     out = {}
-    for r in ask("/company-announcements", draw=1, start=0, length=50, **cols).json().get("data") or []:
+    for r in rows:
         title, d = " ".join(unescape(strip(r.get("title"))).split()), day(r.get("published_date"))
         q, fy = re.search(r"\b(1st|2nd|3rd|4th|first|second|third|fourth) quarter", title, re.I), re.search(r"\b(20\d\d)/(?:20)?(\d\d)\b", title)
         if d and q and fy:
@@ -175,6 +249,12 @@ def main():
     old, rep, exp = was.get("ev", {}), was.get("rep", {}), {}
     sess = requests.Session()
     sess.headers["User-Agent"] = UA
+    lock = was.get("lock", {})
+    try:
+        table = locked(sess)
+    except Exception as e:
+        table = {}
+        print(f"lock-in table: {e}", file=sys.stderr)
     ev, fails = {}, []
     fpath = ROOT / "data/fundamentals.json"
     co = json.loads(fpath.read_text())["co"] if fpath.exists() else {}
@@ -187,7 +267,9 @@ def main():
             except Exception as e:
                 print(f"{s} report: {e}", file=sys.stderr)
             try:
-                rep[s] = results(ask) or rep.get(s, [])
+                rows = announcements(ask)
+                rep[s] = results(rows) or rep.get(s, [])
+                lock[s] = merge_locks(lock.get(s, []), table.get(s, []), notices(rows))
             except Exception as e:
                 print(f"{s} results: {e}", file=sys.stderr)
         try:
@@ -207,11 +289,11 @@ def main():
         x = expected(rep.get(s), date.today())
         if x:
             exp[s] = x
-    path.write_text(json.dumps({"asof": date.today().isoformat(), "ev": ev, "rep": {s: r for s, r in rep.items() if r}, "exp": exp}, ensure_ascii=False, separators=(",", ":")))
+    path.write_text(json.dumps({"asof": date.today().isoformat(), "ev": ev, "rep": {s: r for s, r in rep.items() if r}, "exp": exp, "lock": {s: x for s, x in lock.items() if x}}, ensure_ascii=False, separators=(",", ":")))
     fpath.write_text(json.dumps({"asof": date.today().isoformat(), "co": co}, separators=(",", ":")))
     print("fundamentals.json:", len(co), "companies,", {k: sum(1 for x in co.values() if k in x[0]) for k, _ in RATIOS})
     up = sum(1 for L in ev.values() for e in L if not e[0] or e[0] > date.today().isoformat())
-    print(f"events.json: {len(ev)} stocks, {up} upcoming, {len(fails)} failed; results of {sum(1 for r in rep.values() if r)} stocks, {len(exp)} with an expected date")
+    print(f"events.json: {len(ev)} stocks, {up} upcoming, {len(fails)} failed; results of {sum(1 for r in rep.values() if r)} stocks, {len(exp)} with an expected date; lock-in: {len(table)} in the table, {sum(1 for x in lock.values() if x)} stocks, {sum(1 for x in lock.values() for e in x if e[0] >= date.today().isoformat())} coming")
     return 0
 
 

@@ -598,7 +598,7 @@ input[type="checkbox"], input[type="radio"] { accent-color: var(--text-primary);
         <label class="chk"><input type="checkbox" data-ind="pvol"> Volume (plain, TradingView default: green / red bars)</label>
         <label class="chk"><input type="checkbox" id="c-rs"> RS line vs NEPSE</label>
         <label class="chk"><input type="checkbox" id="c-trades"> My trades (buy/sell arrows, stop)</label>
-        <label class="chk"><input type="checkbox" id="c-ev"> Events: results, dividend, bonus, right, AGM (bottom of chart)</label>
+        <label class="chk"><input type="checkbox" id="c-ev"> Events: results, dividend, bonus, right, AGM, lock-in (bottom of chart)</label>
         
         <div class="k">My indicators (from NepseAlpha)</div>
         <label class="chk"><input type="checkbox" data-ind="pdot"> <i style="background:#9c27b0"></i> Purple Dot (move 5%+ on 200K+ volume)</label>
@@ -953,11 +953,11 @@ input[type="checkbox"], input[type="radio"] { accent-color: var(--text-primary);
   const loadAdj = () => (ADJ || !MK.adj ? Promise.resolve() : fetch("data/adj.json", { cache: "no-cache" }).then((r) => (r.ok ? r.json() : {})).catch(() => ({})).then((j) => { ADJ = j || {}; }));
   const adjF = (s, d) => { let f = 1; if (st.adj && ADJ && ADJ[s]) ADJ[s].forEach(([ed, k]) => { if (d < ed) f *= k; }); return f; };
   // corporate events (data/events.json, made by the daily events job from ShareSansar): small dots along the bottom of the price pane
-  // and results: E = quarterly results, A = AGM, C = book closure without a dividend (the last two from data/news.json, coming ones only)
-  let EVD = null, EVX = { rep: {}, exp: {}, cal: [] };
+  // and results: E = quarterly results, L = lock-in of promoter or mutual fund shares ends, A = AGM, C = book closure without a dividend (the last two from data/news.json, coming ones only)
+  let EVD = null, EVX = { rep: {}, exp: {}, lock: {}, cal: [] };
   const evJ = (f) => fetch("data/" + f, { cache: "no-cache" }).then((r) => (r.ok ? r.json() : {})).catch(() => ({}));
-  const loadEv = () => (!MK.events ? Promise.resolve({}) : EVD ? Promise.resolve(EVD) : Promise.all([evJ("events.json"), evJ("news.json")]).then(([j, n]) => { EVX = { rep: j.rep || {}, exp: j.exp || {}, cal: n.cal || [] }; return (EVD = j.ev || {}); }));
-  const EVC = { D: "#1565c0", B: "#7b1fa2", R: "#e65100", E: "#00897b", A: "#546e7a", C: "#546e7a" };
+  const loadEv = () => (!MK.events ? Promise.resolve({}) : EVD ? Promise.resolve(EVD) : Promise.all([evJ("events.json"), evJ("news.json")]).then(([j, n]) => { EVX = { rep: j.rep || {}, exp: j.exp || {}, lock: j.lock || {}, cal: n.cal || [] }; return (EVD = j.ev || {}); }));
+  const EVC = { D: "#1565c0", B: "#7b1fa2", R: "#e65100", E: "#00897b", A: "#546e7a", C: "#546e7a", L: "#c62828" };
   const npToday = () => new Date(Date.now() + 5.75 * 36e5).toISOString().slice(0, 10), dGap = (a, b) => Math.round((Date.parse(b) - Date.parse(a)) / 864e5);
   const inDays = (d) => { const n = dGap(npToday(), d); return n <= 0 ? "today" : n === 1 ? "tomorrow" : "in " + n + " days"; };
   // the exchange lowers the price on the book closure day for bonus and right shares: how much, at the last close
@@ -976,6 +976,8 @@ input[type="checkbox"], input[type="radio"] { accent-color: var(--text-primary);
     return '<br>Price around it: <b style="color:' + (m >= 0 ? "#089981" : "#f23645") + '">' + (m > 0 ? "+" : "") + m.toFixed(1) + '%</b> <span class="k">' + fmtD(ALL[i - 1].time) + " to " + fmtD(ALL[z].time) + "</span>";
   }
   const evEsc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
+  const evLock = ([d, k, pct], up) => '<span class="tag">Lock-in ends</span><br><b>' + (k === "P" ? "Promoter shares" + (pct ? " (" + pct + "% of all shares)" : "") : "Mutual fund shares") + "</b><br>" + (up ? "<b>Coming:</b> " : "") + fmtD(d) +
+    (up ? "<br>After this day they can be sold, so more shares can come to the market." : "<br>From then on these shares could be sold.") + (k === "P" ? ' <span class="k">Directors and senior staff still have limits on selling.</span>' : "") + (up ? "" : repMove(d));
   // coming events of the stock on the chart, soonest first: {k, d, t: short text, h: pop-up}
   function evComing() {
     const s = st.sym, last = ALL.length ? ALL[ALL.length - 1].time : "", T = last >= npToday() ? dayAfter(last) : npToday(), out = []; // the day is over once its bar is in
@@ -985,6 +987,7 @@ input[type="checkbox"], input[type="radio"] { accent-color: var(--text-primary);
     EVX.cal.forEach((c) => { if (c[1] !== s || c[0] < T || (c[2] !== "AGM" && c[2] !== "BOOK") || (c[2] === "BOOK" && out.some((o) => o.d === c[0]))) return;
       const a = c[2] === "AGM"; out.push({ k: a ? "A" : "C", d: c[0], t: (a ? (/AGM|SGM/.test(c[3]) ? c[3] : "AGM") : "Book close") + " " + inDays(c[0]) + (a ? "" : " (no dividend)"),
         h: '<span class="tag">' + (a ? "AGM day" : "Book closure day") + "</span><br><b>" + evEsc(c[3]) + "</b><br><b>Coming:</b> " + fmtD(c[0]) }); });
+    (EVX.lock[s] || []).forEach((e) => { if (e[0] >= T) out.push({ k: "L", d: e[0], t: (e[1] === "P" ? "Promoter" : "Mutual fund") + " lock-in ends " + inDays(e[0]), h: evLock(e, true) }); });
     const x = EVX.exp[s]; if (x && x[2] >= T) { const d = x[0] >= T ? x[0] : x[2]; out.push({ k: "E", d, est: true, t: x[1].split(" ")[1] + " results expected " + (d === x[2] ? "by " : "around ") + fmtD(d).replace(/ \d{4}$/, ""),
       h: '<span class="tag">Quarterly results</span><br><b>' + x[1] + "</b><br><b>Expected " + (d === x[2] ? "by " : "around ") + fmtD(d) + '</b><br><span class="k">' + (d === x[2] ? "Last day the rules allow." : "Same time as last year. Last day the rules allow: " + fmtD(x[2]) + ".") + " The company does not announce the day before.</span><br>Your rule: no new buy 2 to 4 days before results." }); }
     return out.sort((a, b) => a.d.localeCompare(b.d));
@@ -1054,8 +1057,10 @@ input[type="checkbox"], input[type="radio"] { accent-color: var(--text-primary);
     (EVX.rep[st.sym] || []).forEach(([d, q, title]) => { if (d < bars[0].time || d > bars[n - 1].time) { if (d < bars[0].time || cut != null) return; }
       let lo = 0, hi = n - 1; while (lo < hi) { const m = (lo + hi + 1) >> 1; if (bars[m].time <= d) lo = m; else hi = m - 1; }
       mark(lo, "E", false, '<span class="tag">Quarterly results</span><br><b>' + evEsc(q) + "</b> <span class=\"k\">published " + fmtD(d) + "</span><br>" + evEsc(title) + repMove(d)); });
+    (EVX.lock[st.sym] || []).forEach((e) => { const d = e[0]; if (d < bars[0].time || d > bars[n - 1].time) return;
+      let lo = 0, hi = n - 1; while (lo < hi) { const m = (lo + hi + 1) >> 1; if (bars[m].time <= d) lo = m; else hi = m - 1; } mark(lo, "L", false, evLock(e, false)); });
     if (cut != null) return; // replay: the future is hidden
-    const next = evComing(); next.forEach((o) => { if ("EAC".includes(o.k)) mark(n - 1 + Math.max(1, Math.ceil(wdays(lastAll, o.d) / per)), o.k, true, o.h); });
+    const next = evComing(); next.forEach((o) => { if ("EACL".includes(o.k)) mark(n - 1 + Math.max(1, Math.ceil(wdays(lastAll, o.d) / per)), o.k, true, o.h); });
     // the nearest event in words at the bottom left: orange when it is 5 days away or less
     const T = npToday(), soon = next.filter((o) => dGap(T, o.d) <= 45); if (!soon.length) return;
     const o = soon[0], c = L.appendChild(document.createElement("div")), i = c.appendChild(document.createElement("i")), t = c.appendChild(document.createElement("span"));
