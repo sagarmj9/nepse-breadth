@@ -557,7 +557,8 @@ body *, body button, body input, body select { font-family: var(--tvf); }
 .indpop .k { font-size: 11px !important; letter-spacing: .06em; color: var(--text-muted) !important; text-transform: uppercase; margin-top: 10px; }
 .indpop label.chk { padding: 6px 8px; border-radius: 4px; } .indpop label.chk:hover { background: var(--hov); }
 #ind-q { height: 38px; font-size: 14px !important; border-radius: 6px !important; padding-left: 34px !important; background: var(--surface-1) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='18' height='18' viewBox='0 0 18 18' fill='none' stroke='%23787b86' stroke-width='1.3'%3E%3Ccircle cx='7.5' cy='7.5' r='5'/%3E%3Cpath d='M11.2 11.2L16 16'/%3E%3C/svg%3E") no-repeat 10px center !important; position: sticky; top: 58px; z-index: 1; }
-@media (max-width: 600px) { .indpop { top: 10px !important; max-height: calc(100vh - 20px) !important; } }
+.indpop::before, #ind-x { grid-area: 1 / 1; } #ind-x { justify-self: end; align-self: center; z-index: 2; margin-right: -8px; }
+@media (max-width: 600px) { .indpop::before { padding-right: 34px; } .indpop { top: 10px !important; max-height: calc(100vh - 20px) !important; } }
 .wlr.on { background: rgba(41, 98, 255, .12) !important; font-weight: 400 !important; }
 :root[data-theme="dark"] .wlr.on { background: rgba(41, 98, 255, .22) !important; }
 input[type="checkbox"], input[type="radio"] { accent-color: var(--text-primary); }
@@ -589,7 +590,7 @@ input[type="checkbox"], input[type="radio"] { accent-color: var(--text-primary);
     <div class="seg" id="tf"><button type="button" data-tf="15" title="15 minutes">15m</button><button type="button" data-tf="60" title="1 hour">1h</button><button type="button" data-tf="D" title="Daily">D</button><button type="button" data-tf="W" title="Weekly">W</button><button type="button" data-tf="M" title="Monthly">M</button></div>
     <div class="ind">
       <button class="btn" id="ind-btn" type="button" aria-expanded="false" title="Indicators, Deep Volume and templates">ƒx Indicators</button>
-      <div class="indpop" id="ind-pop">
+      <div class="indpop" id="ind-pop"><button class="btn" id="ind-x" type="button" aria-label="Close">✕</button>
         <input id="ind-q" type="search" placeholder="Search indicators" autocomplete="off" aria-label="Search indicators">
         <div id="ind-fav"></div>
         <div class="k">Moving averages</div><div id="mas"></div>
@@ -1862,11 +1863,21 @@ input[type="checkbox"], input[type="radio"] { accent-color: var(--text-primary);
 
   // indicators menu
   $("ind-btn").onclick = (e) => { e.stopPropagation(); const on = $("ind-pop").classList.toggle("on"); $("ind-btn").setAttribute("aria-expanded", String(on)); };
-  $("ind-pop").addEventListener("click", (e) => e.stopPropagation());
+  $("ind-pop").addEventListener("click", (e) => e.stopPropagation()); $("ind-x").onclick = () => closeIndPop();
   function closeIndPop() { $("ind-pop").classList.remove("on"); $("ind-btn").setAttribute("aria-expanded", "false"); }
   // a settings window opened from the Indicators window replaces it, like TradingView (it used to open hidden behind it)
   document.querySelectorAll("section.dvs").forEach((w) => new MutationObserver(() => { if (!w.hidden) closeIndPop(); }).observe(w, { attributes: true, attributeFilter: ["hidden"] }));
   document.addEventListener("click", () => { $("ind-pop").classList.remove("on"); $("ind-btn").setAttribute("aria-expanded", "false"); });
+  // pressing anywhere outside an open window closes it, like TradingView. What you changed in the window stays (Cancel is the way to undo)
+  const openWins = () => [...document.querySelectorAll(".dvs")].filter((w) => !w.hidden);
+  function closeWins(t) { let n = 0; openWins().forEach((w) => { if (t && w.contains(t)) return; if (w.contains(document.activeElement)) document.activeElement.blur(); w.hidden = true; n++; }); return n; }
+  document.addEventListener("pointerdown", (e) => { if (!(e.target.closest && e.target.closest(".cgrid"))) closeWins(e.target); }, true);
+  document.addEventListener("keydown", (e) => { if (e.key === "Escape" && !document.querySelector(".cgrid") && closeWins()) { e.preventDefault(); e.stopImmediatePropagation(); } }, true);
+  // several charts in one layout: a press in one chart also closes what is open in the others (a press inside a frame is not seen outside it)
+  const pressOut = () => { closeWins(); ["mousedown", "click"].forEach((t) => document.body.dispatchEvent(new MouseEvent(t, { bubbles: true }))); };
+  const tellFrames = (not) => document.querySelectorAll("iframe").forEach((f) => { if (f.contentWindow !== not) f.contentWindow.postMessage({ t: "chart-out" }, location.origin); });
+  if (!EMB) document.addEventListener("pointerdown", () => tellFrames(null), true);
+  window.addEventListener("message", (e) => { if (e.origin !== location.origin || !e.data) return; if (EMB ? e.data.t === "chart-out" : e.data.t === "chart-active") { pressOut(); if (!EMB) tellFrames(e.source); } });
 
   // drawing tools down the left side (our own code on the free library's primitive API).
   // Trend line, horizontal line, box, text, Fibonacci retracement (2 clicks), Fibonacci extension (3 clicks).
