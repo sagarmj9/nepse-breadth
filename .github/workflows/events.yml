@@ -3,6 +3,8 @@ name: Corporate events (dividend, bonus, right) and SIP
 on:
   schedule:
     - cron: '30 12 * * *'   # 18:15 Nepal time, after the daily price update
+  push:
+    branches: [claude/project-thread-ha8dvn]
   workflow_dispatch:
 
 permissions:

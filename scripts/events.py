@@ -111,9 +111,10 @@ QUARTER_END, ALLOWED = {1: (10, 17), 2: (1, 14), 3: (4, 13), 4: (7, 16)}, 30
 
 def results(ask):
     """Quarterly results a company has published, from its announcements: [[date, quarter, headline], ... newest first]"""
+    # the site answers "nothing found" when the columns are missing or more than 50 rows are asked for
     cols = {"columns[0][data]": "published_date", "columns[1][data]": "title"}
     out = {}
-    for r in ask("/company-announcements", draw=1, start=0, length=100, **cols).json().get("data") or []:
+    for r in ask("/company-announcements", draw=1, start=0, length=50, **cols).json().get("data") or []:
         title, d = " ".join(unescape(strip(r.get("title"))).split()), day(r.get("published_date"))
         q, fy = re.search(r"\b(1st|2nd|3rd|4th|first|second|third|fourth) quarter", title, re.I), re.search(r"\b(20\d\d)/(?:20)?(\d\d)\b", title)
         if d and q and fy:
@@ -210,7 +211,7 @@ def main():
     fpath.write_text(json.dumps({"asof": date.today().isoformat(), "co": co}, separators=(",", ":")))
     print("fundamentals.json:", len(co), "companies,", {k: sum(1 for x in co.values() if k in x[0]) for k, _ in RATIOS})
     up = sum(1 for L in ev.values() for e in L if not e[0] or e[0] > date.today().isoformat())
-    print(f"events.json: {len(ev)} stocks, {up} upcoming, {len(fails)} failed; results of {len(rep)} stocks, {len(exp)} with an expected date")
+    print(f"events.json: {len(ev)} stocks, {up} upcoming, {len(fails)} failed; results of {sum(1 for r in rep.values() if r)} stocks, {len(exp)} with an expected date")
     return 0
 
 
