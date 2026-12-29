@@ -398,8 +398,10 @@ body *, body button, body input, body select { font-family: var(--tvf); }
 .bar .btn svg, .ltb button svg, .sb button svg, .dfav button svg, #lfly svg { display: block; flex: none; }
 .bar .seg { border: 0 !important; border-radius: 0; gap: 0; }
 .bar .seg button + button { border-left: 0 !important; }
-#mkt a { display: inline-flex; align-items: center; height: 34px; padding: 0 9px; border-radius: 4px; font-size: 14px; color: var(--text-primary); text-decoration: none; }
-#mkt a:hover, #mkt a[aria-current] { background: var(--hov); } #mkt a[aria-current] { font-weight: 600; } html.emb #mkt { display: none; }
+/* market switch in the menu: two flags beside the theme (drawn, because Windows shows no flag emoji) */
+.mrow { display: flex; align-items: center; gap: 8px; margin: 8px 0; } .mrow .themes { flex: 1; margin: 0 !important; } .mrow .themes button { flex: 1; }
+#mkt { display: flex; gap: 4px; } #mkt a { display: grid; place-items: center; width: 42px; height: 34px; border-radius: 6px; border: 2px solid transparent; box-sizing: border-box; } #mkt svg { height: 24px; display: block; } #mkt a:last-child svg { height: 20px; box-shadow: 0 0 0 1px rgba(128,128,128,.45); }
+#mkt a:hover { background: var(--hov); } #mkt a[aria-current] { border-color: #2962ff; } html.emb #mkt { display: none; }
 .det .tvl { display: inline-block; margin-top: 8px; font-size: 12.5px; color: #2962ff; text-decoration: none; } .det .tvl:hover { text-decoration: underline; }
 .bar .seg button { min-width: 28px; padding: 0 6px !important; color: var(--text-primary) !important; }
 .bar .seg button[aria-pressed="true"] { background: var(--hov) !important; color: var(--text-primary) !important; font-weight: 600; }
@@ -582,11 +584,11 @@ input[type="checkbox"], input[type="radio"] { accent-color: var(--text-primary);
       <p id="upd">Loading…</p>
     </div>
     <div class="themes" id="theme" role="group" aria-label="Colour theme"><button type="button" data-t="light">Light</button><button type="button" data-t="dark">Dark</button><button type="button" data-t="blue">Blue</button></div>
+    <div id="mkt" role="group" aria-label="Market"><a href="../chart.html" title="Nepal chart" aria-label="Nepal chart"><svg viewBox="0 0 24 28" aria-hidden="true"><path d="M3 2.500 20 14H10.500L20 25.500H3z" fill="#DC143C" stroke="#003893" stroke-width="2.200" stroke-linejoin="round"/><path d="M5.200 9.200a3 3 0 0 0 5.600 0 3.400 3.400 0 0 1-5.600 0z" fill="#fff" stroke="#fff" stroke-width=".7"/><path d="M8 16.300l.8 1.700 1.800-.6-.6 1.800 1.700.8-1.700.8.6 1.800-1.800-.6-.8 1.700-.8-1.700-1.800.6.6-1.800-1.700-.8 1.700-.8-.6-1.800 1.800.6z" fill="#fff"/></svg></a><a href="chart.html" aria-current="page" title="Korea chart" aria-label="Korea chart"><svg viewBox="-36 -24 72 48" aria-hidden="true"><path fill="#fff" d="M-36-24h72v48h-72z"/><g transform="rotate(-56.310)"><path stroke="#000" stroke-width="2.400" d="M-6-26H6M-6-22H6M-6-18H6M-6 18H6M-6 22H6M-6 26H6"/><path stroke="#fff" d="M0 16v12"/><circle r="12" fill="#CD2E3A"/><path fill="#0047A0" d="M0-12A6 6 0 0 0 0 0 6 6 0 0 1 0 12 12 12 0 0 1 0-12z"/></g><g transform="rotate(-123.690)"><path stroke="#000" stroke-width="2.400" d="M-6-26H6M-6-22H6M-6-18H6M-6 18H6M-6 22H6M-6 26H6"/><path stroke="#fff" d="M0-23.500v3M0 16v3.800M0 24v4"/></g></svg></a></div>
   </header>
 
   <div class="bar">
-    <span class="rel"><button class="btn" id="menu-btn" type="button" title="Menu: pages, theme, notes">☰</button><div class="pop2" id="menu-pop"><div class="mtitle">Chart <span>· by Sagar</span></div></div></span>
-    <span class="seg" id="mkt" role="group" aria-label="Market"><a href="../chart.html">NEPSE</a><a href="chart.html" aria-current="page">KRX</a></span>
+    <span class="rel"><button class="btn" id="menu-btn" type="button" title="Menu: pages, theme, Nepal / Korea, notes">☰</button><div class="pop2" id="menu-pop"><div class="mtitle">Chart <span>· by Sagar</span></div></div></span>
     <button class="btn" id="prev" type="button" title="Previous stock">‹</button>
     <input type="text" id="sym" list="syms" autocomplete="off" spellcheck="false" aria-label="Stock symbol">
     <datalist id="syms"></datalist>
@@ -1911,7 +1913,7 @@ input[type="checkbox"], input[type="radio"] { accent-color: var(--text-primary);
     if (t.emb) Object.entries(t.emb).forEach(([e, x]) => Object.entries(x).forEach(([k, v]) => localStorage.setItem(MK.store + "e" + e + "_" + k, JSON.stringify(v)))); LAY_KEYS.forEach((k) => { if (t[k] != null) { st[k] = JSON.parse(JSON.stringify(t[k])); SS(k, st[k]); } }); if (!Array.isArray(t.copies)) { st.copies = []; SS("copies", st.copies); } syncCopies();
     if (t.grid && $("layout").value !== t.grid) { $("layout").value = t.grid; $("layout").dispatchEvent(new Event("change")); }
     location.reload(); }
-  { const MP = $("menu-pop"), mk = document.querySelector("header .markets"); if (mk) MP.appendChild(mk); MP.appendChild($("theme")); MP.appendChild($("upd")); const nt = document.querySelector(".wrap > .note"); if (nt) MP.appendChild(nt);
+  { const MP = $("menu-pop"), mk = document.querySelector("header .markets"); if (mk) MP.appendChild(mk); const mr = MP.appendChild(document.createElement("div")); mr.className = "mrow"; mr.append($("theme"), $("mkt")); MP.appendChild($("upd")); const nt = document.querySelector(".wrap > .note"); if (nt) MP.appendChild(nt);
     $("menu-btn").onclick = (e) => { e.stopPropagation(); $("menu-pop").classList.toggle("on"); }; MP.addEventListener("click", (e) => e.stopPropagation()); document.addEventListener("click", () => MP.classList.remove("on")); }
   function fitScreen() { // like TradingView / NepseAlpha: top bar + chart + date row fill the window exactly
     if (EMB) return; const cw = document.querySelector(".cw"), cb = $("chartbox"), C = $("chart"); if (!cw) return;
