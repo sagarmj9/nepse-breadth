@@ -118,7 +118,7 @@ BS_LEN = ["31 32 31 32 31 30 30 30 29 29 30 30", "31 32 31 32 31 30 30 30 29 30 
           "30 32 31 32 31 30 30 30 29 30 30 30", "31 31 32 31 31 31 30 29 30 30 30 30", "30 31 32 32 30 31 30 30 29 30 30 30",
           "30 32 31 32 31 30 30 30 29 30 30 30", "30 32 31 32 31 30 30 30 29 30 30 30"]
 BS_LEN = [[int(x) for x in y.split()] for y in BS_LEN]
-BS_MONTH = [r"bai?sh?akh", r"je(s?th)a?", r"as(h)?adh?a?", r"sh?rawa?n", r"bhadra?", r"as(h)?w[io]n", r"kartik", r"mang?sh?ir", r"pou?sh?", r"magh", r"(f|ph)algun|fagun", r"chaitra"]
+BS_MONTH = [r"bai?sh?akh", r"je(s?th)a?", r"as(h)?adh?a?", r"sh?rawa?n", r"bhadra?", r"as(h)?w[io]n|as(h)?[ow]*j", r"kartik", r"mang?sh?ir", r"pou?sh?", r"magh", r"(f|ph)algun|fagun", r"chaitra"]
 
 
 def from_bs(y, m, d):
