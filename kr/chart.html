@@ -172,7 +172,7 @@ header { display: flex; align-items: center; justify-content: space-between; gap
 .evd.ann::after { content: ""; position: absolute; left: 4px; top: 4px; width: 5px; height: 5px; border-radius: 50%; background: var(--surface-1); }
 #evtip .tag { display: inline-block; font-size: 10.5px; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; opacity: .7; margin-bottom: 2px; }
 .evtip { position: absolute; z-index: 30; display: none; max-width: 260px; padding: 7px 9px; border-radius: 8px; background: var(--surface-1); border: 1px solid var(--border); box-shadow: 0 4px 14px rgba(0,0,0,.18); font-size: 12px; line-height: 1.45; pointer-events: none; }
-.evsoon { position: absolute; display: flex; align-items: center; gap: 6px; max-width: min(420px, 90%); padding: 3px 9px; border: 1px solid var(--border); border-radius: 6px; background: var(--surface-1); color: var(--text-primary); font: 600 12px/18px system-ui, sans-serif; white-space: nowrap; pointer-events: auto; cursor: default; transform: translateY(-100%); }
+.evsoon { position: absolute; display: flex; align-items: center; gap: 6px; box-sizing: border-box; padding: 3px 9px; border: 1px solid var(--border); border-radius: 6px; background: var(--surface-1); color: var(--text-primary); font: 600 12px/18px system-ui, sans-serif; white-space: nowrap; pointer-events: auto; cursor: default; transform: translateY(-100%); }
 .evsoon span { overflow: hidden; text-overflow: ellipsis; } .evsoon i { flex: none; width: 15px; height: 15px; border-radius: 50%; color: #fff; font: 700 9.5px/15px system-ui, sans-serif; text-align: center; } .evsoon small { font-weight: 500; font-size: 11px; color: var(--text-muted); }
 .evsoon.near { background: #ff9800; border-color: #ff9800; color: #1b1300; } .evsoon.near small { color: inherit; }
 .evtip hr { border: 0; border-top: 1px solid var(--border); margin: 6px 0; }
@@ -1032,8 +1032,10 @@ input[type="checkbox"], input[type="radio"] { accent-color: var(--text-primary);
     if (ann && bc && ann <= bc) h += '<br><span class="k">' + wdays(ann, bc) + " trading days from announcement to book close</span>";
     return '<span class="tag">' + (isAnn ? "◆ Announcement day" : "● Book closure day") + "</span><br>" + h;
   }
+  let evPin = false; // a tapped pop-up stays (also when the chart is redrawn) until you tap somewhere else
+  document.addEventListener("pointerdown", (e) => { if (evPin && !e.target.closest("#evl")) { evPin = false; $("evtip").style.display = "none"; } }, true);
   function evDraw() {
-    const L = $("evl"), tip = $("evtip"); if (!L) return; L.textContent = ""; tip.style.display = "none";
+    const L = $("evl"), tip = $("evtip"); if (!L) return; L.textContent = ""; if (!evPin) tip.style.display = "none";
     if (!MK.events || !st.ev || intra() || !bars.length || !ALL.length) return;
     if (!EVD) { loadEv().then(() => evDraw()); return; }
     const list = EVD[st.sym] || [];
@@ -1063,7 +1065,7 @@ input[type="checkbox"], input[type="radio"] { accent-color: var(--text-primary);
           const a = document.createElement("div"); a.className = "evd ann"; a.style.background = EVC[kind];
           a.style.left = Math.round(lw + ax) + "px"; a.style.top = Math.round(ph - 12 - al * 19) + "px";
           a.onmouseenter = () => { tip.innerHTML = evText(e, up, true); tip.style.display = "block"; const bx = a.offsetLeft + L.offsetLeft, by = a.offsetTop + L.offsetTop; const tw = tip.offsetWidth, th = tip.offsetHeight, W = L.parentElement.clientWidth; tip.style.left = Math.max(4, Math.min(W - tw - 4, bx - tw / 2)) + "px"; tip.style.top = Math.max(4, by - th - 14) + "px"; };
-          a.onmouseleave = () => (tip.style.display = "none");
+          a.onclick = () => { evPin = true; a.onmouseenter(); }; a.onmouseleave = () => { if (!evPin) tip.style.display = "none"; };
           L.appendChild(a);
         }
       }
@@ -1071,12 +1073,12 @@ input[type="checkbox"], input[type="radio"] { accent-color: var(--text-primary);
       d.style.left = Math.round(lw + x) + "px"; d.style.top = Math.round(ph - 12 - lvl * 19) + "px";
       if (up) d.style.color = EVC[kind]; else d.style.background = EVC[kind];
       d.onmouseenter = () => { tip.innerHTML = evText(e, up, false); tip.style.display = "block"; const bx = d.offsetLeft + L.offsetLeft, by = d.offsetTop + L.offsetTop; const tw = tip.offsetWidth, th = tip.offsetHeight, W = L.parentElement.clientWidth; tip.style.left = Math.max(4, Math.min(W - tw - 4, bx - tw / 2)) + "px"; tip.style.top = Math.max(4, by - th - 14) + "px"; };
-      d.onmouseleave = () => (tip.style.display = "none");
+      d.onclick = () => { evPin = true; d.onmouseenter(); }; d.onmouseleave = () => { if (!evPin) tip.style.display = "none"; };
       L.appendChild(d);
     });
     const show = (el, h) => { const on = () => { tip.innerHTML = h; tip.style.display = "block"; const bx = el.offsetLeft + L.offsetLeft, by = el.offsetTop + L.offsetTop, W = L.parentElement.clientWidth, soon = el.className.startsWith("evsoon");
         tip.style.left = Math.max(4, Math.min(W - tip.offsetWidth - 4, soon ? bx : bx - tip.offsetWidth / 2)) + "px"; tip.style.top = Math.max(4, by - tip.offsetHeight - (soon ? 30 : 14)) + "px"; };
-      el.onmouseenter = on; el.onclick = on; el.onmouseleave = () => (tip.style.display = "none"); };
+      el.onmouseenter = on; el.onclick = () => { evPin = true; on(); }; el.onmouseleave = () => { if (!evPin) tip.style.display = "none"; }; };
     const mark = (idx, k, up, h) => { const x = ts.logicalToCoordinate(idx); if (x == null || x < 0 || x > pw) return;
       const lvl = (stack[idx] = (stack[idx] || 0) + 1) - 1 + (x > pw - 70 ? 1 : 0), m = document.createElement("div"); m.className = "evd" + (up ? " up" : ""); m.textContent = k; m.style[up ? "color" : "background"] = EVC[k];
       m.style.left = Math.round(lw + x) + "px"; m.style.top = Math.round(ph - 12 - lvl * 19) + "px"; show(m, h); L.appendChild(m); };
@@ -1089,7 +1091,7 @@ input[type="checkbox"], input[type="radio"] { accent-color: var(--text-primary);
     const T = npToday(), soon = next.filter((o) => dGap(T, o.d) <= 45); if (!soon.length) return;
     const o = soon[0], c = L.appendChild(document.createElement("div")), i = c.appendChild(document.createElement("i")), t = c.appendChild(document.createElement("span"));
     c.className = "evsoon" + (dGap(T, o.d) <= 5 ? " near" : ""); i.textContent = o.k; i.style.background = EVC[o.k]; t.textContent = o.t; if (soon.length > 1) c.appendChild(document.createElement("small")).textContent = "+" + (soon.length - 1) + " more";
-    c.style.left = lw + 8 + "px"; c.style.top = ph - 26 + "px"; show(c, soon.map((q) => q.h).join("<hr>"));
+    c.style.left = lw + 8 + "px"; c.style.top = ph - 26 + "px"; c.style.maxWidth = Math.min(420, pw - 16) + "px"; show(c, soon.map((q) => q.h).join("<hr>"));
   }
   { let raf = 0; const again = () => { if (raf) return; raf = requestAnimationFrame(() => { raf = 0; evDraw(); }); }; window.__evAgain = again; window.addEventListener("resize", again); }
   function adjusted(s, raw) {
@@ -1637,6 +1639,7 @@ input[type="checkbox"], input[type="radio"] { accent-color: var(--text-primary);
 
   // ---------- controls
   function setSym(s, keep) {
+    evPin = false;
     s = SYMS.length ? findSym(s) || (MK.load ? null : String(s || "").trim().toUpperCase()) : s; if (!s) { $("sym").value = lab(st.sym); return; }
     st.sym = s; SS("sym", s); $("sym").value = lab(s); if (MK.setDec) MK.setDec(!!(STK[s] && STK[s].idx)); if (typeof paintSymFlag === "function") try { paintSymFlag(); } catch (e) {} if (window.__clearSel) window.__clearSel(); if (window.__scrMark) window.__scrMark(); stopPlay(); cut = null; $("rpbar").classList.remove("on"); $("rp").setAttribute("aria-pressed", "false");
     Promise.all([loadSym(s), loadAdj(), loadIntra(s)]).then(([d]) => { if (s !== st.sym) return; ALL = adjusted(s, d); draw(false); setWatermark(); if (EMB && typeof tellState === "function") tellState(); });
@@ -1879,7 +1882,7 @@ input[type="checkbox"], input[type="radio"] { accent-color: var(--text-primary);
   $("z-all").onclick = () => chart.timeScale().fitContent();
   $("refresh").onclick = () => {
     // reload the latest data for this stock AND reset the view: normal zoom, price scale back to auto-fit
-    if (MK.load) MK.load.reset(); P26 = null; IDX = null; delete cache[st.sym]; ADJ = null; EVD = null; $("refresh").disabled = true;
+    evPin = false; if (MK.load) MK.load.reset(); P26 = null; IDX = null; delete cache[st.sym]; ADJ = null; EVD = null; $("refresh").disabled = true;
     Promise.all([loadP26(), loadIdx()]).then(() => { setSym(st.sym); setTimeout(() => $("z-fit").onclick(), 400); $("refresh").disabled = false; }).catch(() => { $("refresh").disabled = false; });
   };
 
