@@ -987,7 +987,7 @@ input[type="checkbox"], input[type="radio"] { accent-color: var(--text-primary);
     EVX.cal.forEach((c) => { if (c[1] !== s || c[0] < T || (c[2] !== "AGM" && c[2] !== "BOOK") || (c[2] === "BOOK" && out.some((o) => o.d === c[0]))) return;
       const a = c[2] === "AGM"; out.push({ k: a ? "A" : "C", d: c[0], t: (a ? (/AGM|SGM/.test(c[3]) ? c[3] : "AGM") : "Book close") + " " + inDays(c[0]) + (a ? "" : " (no dividend)"),
         h: '<span class="tag">' + (a ? "AGM day" : "Book closure day") + "</span><br><b>" + evEsc(c[3]) + "</b><br><b>Coming:</b> " + fmtD(c[0]) }); });
-    (EVX.lock[s] || []).forEach((e) => { if (e[0] >= T) out.push({ k: "L", d: e[0], t: (e[1] === "P" ? "Promoter" : "Mutual fund") + " lock-in ends " + inDays(e[0]), h: evLock(e, true) }); });
+    (EVX.lock[s] || []).forEach((e) => { if (e[0] >= T) out.push({ k: "L", d: e[0], t: "Lock-in ends " + inDays(e[0]) + (e[1] === "P" ? " (promoter)" : " (mutual fund)"), h: evLock(e, true) }); });
     const x = EVX.exp[s]; if (x && x[2] >= T) { const d = x[0] >= T ? x[0] : x[2]; out.push({ k: "E", d, est: true, t: x[1].split(" ")[1] + " results expected " + (d === x[2] ? "by " : "around ") + fmtD(d).replace(/ \d{4}$/, ""),
       h: '<span class="tag">Quarterly results</span><br><b>' + x[1] + "</b><br><b>Expected " + (d === x[2] ? "by " : "around ") + fmtD(d) + '</b><br><span class="k">' + (d === x[2] ? "Last day the rules allow." : "Same time as last year. Last day the rules allow: " + fmtD(x[2]) + ".") + " The company does not announce the day before.</span><br>Your rule: no new buy 2 to 4 days before results." }); }
     return out.sort((a, b) => a.d.localeCompare(b.d));
