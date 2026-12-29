@@ -5,6 +5,10 @@ Source: ShareSansar company pages (public). Writes data/events.json:
                                        [book_close, "R", ratio, issue_price, opens, closes, announced], ...]}}
 book_close is "" when the company has announced the event but not yet set the date.
 
+  "rep": {"SYM": [[published, "2083/84 Q1", headline], ... newest first, 8 kept]}   quarterly results
+  "exp": {"SYM": [expected date, "2083/84 Q2", last allowed date]}   next results: NEPSE companies do not announce the day,
+         so it is the day of the same quarter's report a year ago, else the last day the rules allow (30 days after the quarter)
+
 The same visit reads the latest quarterly report for the SIP page. Writes data/fundamentals.json:
   {"asof": "YYYY-MM-DD", "co": {"SYM": [{"q": "2083/2084 Q1", "eps", "bv", "npl", "car"}, ... newest first]}}
 eps is annualized by ShareSansar. One more quarter is added each time a new report comes; 8 are kept.
@@ -13,7 +17,7 @@ import json
 import re
 import sys
 import time
-from datetime import date
+from datetime import date, timedelta
 from html import unescape
 from pathlib import Path
 
@@ -101,6 +105,43 @@ def quarter(ask, html, sym):
     return out if len(out) > 1 else None
 
 
+# last day of each Nepali quarter in our calendar (month, day; can be a day off), and the days a company has to publish
+QUARTER_END, ALLOWED = {1: (10, 17), 2: (1, 14), 3: (4, 13), 4: (7, 16)}, 30
+
+
+def results(ask):
+    """Quarterly results a company has published, from its announcements: [[date, quarter, headline], ... newest first]"""
+    cols = {"columns[0][data]": "published_date", "columns[1][data]": "title"}
+    out = {}
+    for r in ask("/company-announcements", draw=1, start=0, length=100, **cols).json().get("data") or []:
+        title, d = " ".join(unescape(strip(r.get("title"))).split()), day(r.get("published_date"))
+        q, fy = re.search(r"\b(1st|2nd|3rd|4th|first|second|third|fourth) quarter", title, re.I), re.search(r"\b(20\d\d)/(?:20)?(\d\d)\b", title)
+        if d and q and fy:
+            n = {"f": 1, "s": 2, "t": 3}.get(q.group(1)[0].lower()) if q.group(1).isalpha() else int(q.group(1)[0])
+            n = 4 if q.group(1).lower() == "fourth" else n
+            k = f"{fy.group(1)}/{fy.group(2)} Q{n}"
+            if k not in out or d < out[k][0]:       # the first notice of a quarter counts
+                out[k] = [d, k, title]
+    return sorted(out.values(), reverse=True)[:8]
+
+
+def expected(rep, today):
+    """[expected date, quarter, last allowed date] of the next results, None when unknown or long overdue"""
+    if not rep:
+        return None
+    fy, n = max(r[1] for r in rep).split(" Q")
+    y, n = int(fy[:4]), int(n) + 1
+    if n > 4:
+        y, n = y + 1, 1
+    m, d = QUARTER_END[n]
+    last = date(y - 57 + (n > 1) if n != 4 else y - 56, m, d) + timedelta(days=ALLOWED)     # 2083 begins in April 2026
+    before = next((r[0] for r in rep if r[1] == f"{y - 1}/{y % 100:02d} Q{n}"), None)
+    guess = min(date.fromisoformat(before) + timedelta(days=365), last) if before else last
+    if guess < today:
+        guess = last
+    return [guess.isoformat(), f"{y}/{(y + 1) % 100:02d} Q{n}", last.isoformat()] if last >= today else None
+
+
 def company(sess, sym, seen=None):
     ask, html = visit(sess, sym)
     if seen is not None:
@@ -129,7 +170,8 @@ def main():
     stocks = stocks["stocks"] if isinstance(stocks, dict) else stocks
     syms = [s.get("sym") or s.get("s") for s in stocks]
     path = ROOT / "data/events.json"
-    old = json.loads(path.read_text()).get("ev", {}) if path.exists() else {}
+    was = json.loads(path.read_text()) if path.exists() else {}
+    old, rep, exp = was.get("ev", {}), was.get("rep", {}), {}
     sess = requests.Session()
     sess.headers["User-Agent"] = UA
     ev, fails = {}, []
@@ -143,6 +185,10 @@ def main():
                     co[s] = sorted([q] + [x for x in co.get(s, []) if x["q"] != q["q"]], key=lambda x: x["q"], reverse=True)[:KEEP]
             except Exception as e:
                 print(f"{s} report: {e}", file=sys.stderr)
+            try:
+                rep[s] = results(ask) or rep.get(s, [])
+            except Exception as e:
+                print(f"{s} results: {e}", file=sys.stderr)
         try:
             got = company(sess, s, report)
             if got:
@@ -156,11 +202,15 @@ def main():
     if len(fails) > len(syms) // 2:
         print(f"Too many failures ({len(fails)}), keeping the old file.", file=sys.stderr)
         return 1
-    path.write_text(json.dumps({"asof": date.today().isoformat(), "ev": ev}, separators=(",", ":")))
+    for s in syms:
+        x = expected(rep.get(s), date.today())
+        if x:
+            exp[s] = x
+    path.write_text(json.dumps({"asof": date.today().isoformat(), "ev": ev, "rep": {s: r for s, r in rep.items() if r}, "exp": exp}, ensure_ascii=False, separators=(",", ":")))
     fpath.write_text(json.dumps({"asof": date.today().isoformat(), "co": co}, separators=(",", ":")))
     print("fundamentals.json:", len(co), "companies,", {k: sum(1 for x in co.values() if k in x[0]) for k, _ in RATIOS})
     up = sum(1 for L in ev.values() for e in L if not e[0] or e[0] > date.today().isoformat())
-    print(f"events.json: {len(ev)} stocks, {up} upcoming, {len(fails)} failed")
+    print(f"events.json: {len(ev)} stocks, {up} upcoming, {len(fails)} failed; results of {len(rep)} stocks, {len(exp)} with an expected date")
     return 0
 
 
