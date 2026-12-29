@@ -318,8 +318,9 @@ footer { margin-top: 26px; font-size: 12px; color: var(--text-muted); text-align
       <li><a href="#headline">Market read</a></li><li><a href="#highs">Highs vs lows</a></li><li><a href="#sessions">Last 125 sessions</a></li>
       <li><a href="#trend">Chart</a></li><li><a href="#today">Today's numbers</a></li><li><a href="#clusters">Sectors</a></li>
       <li><a href="#strong">Strong themes</a></li><li><a href="#momentum">Broad momentum</a></li><li><a href="#h52">52-week highs</a></li>
-      <li><a href="#rs">RS rating</a></li><li><a href="#log">Breadth log</a></li><li><a href="#sizer">Position sizer</a></li><li><a href="#howto">How to read</a></li>
+      <li><a href="#rs">RS rating</a></li><li><a href="#log">Breadth log</a></li><li><a href="#sizer">Position sizer</a></li>
       <!--BCHARTS--><li><a href="#bcharts">Breadth charts</a></li><!--/BCHARTS-->
+      <li><a href="#howto">How to read</a></li>
     </ul>
   </nav>
   <button class="jfab" id="jfab" type="button" aria-controls="jump" aria-expanded="false">⇣ Jump to</button>
@@ -464,6 +465,16 @@ footer { margin-top: 26px; font-size: 12px; color: var(--text-muted); text-align
     <p class="sub" style="margin:10px 0 0">A calculator, not a recommendation. Fees and capital gains tax are not included. The figures you type stay in this browser.</p>
   </section>
 
+  <!--BCHARTS-->
+  <section class="card" id="bcharts">
+    <h2>Breadth charts</h2>
+    <p class="sub">The NEPSE index on top, breadth below it on the same dates. Tap a name to add or remove its panel. Mouse wheel or pinch to zoom, drag to move; Reset brings back the normal view.</p>
+    <div class="controls" id="bc-ind" role="group" aria-label="Breadth panels"></div>
+    <div class="controls" id="bc-range" role="group" aria-label="Time range"></div>
+    <div class="bc-chart" id="bc-chart">Loading the charts…</div>
+  </section>
+  <!--/BCHARTS-->
+
   <section class="card" id="howto">
     <h2>How to read it</h2>
     <ul class="help">
@@ -475,16 +486,6 @@ footer { margin-top: 26px; font-size: 12px; color: var(--text-muted); text-align
       <li>Before 2026 fewer stocks were counted (some merged companies are missing from old data), so compare old years with the % columns. NEPSE index values start from Nov 2025.</li>
     </ul>
   </section>
-
-  <!--BCHARTS-->
-  <section class="card" id="bcharts">
-    <h2>Breadth charts</h2>
-    <p class="sub">The NEPSE index on top, breadth below it on the same dates. Tap a name to add or remove its panel. Mouse wheel or pinch to zoom, drag to move; Reset brings back the normal view.</p>
-    <div class="controls" id="bc-ind" role="group" aria-label="Breadth panels"></div>
-    <div class="controls" id="bc-range" role="group" aria-label="Time range"></div>
-    <div class="bc-chart" id="bc-chart">Loading the charts…</div>
-  </section>
-  <!--/BCHARTS-->
 
   <footer>
     For education only — not investment advice. Data: Nepal Stock Exchange (nepalstock.com) daily prices; 2019–2025 history from the public nepse-data dataset.<br>
