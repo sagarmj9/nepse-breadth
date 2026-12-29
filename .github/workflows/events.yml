@@ -2,7 +2,7 @@ name: Corporate events (dividend, bonus, right) and SIP
 
 on:
   schedule:
-    - cron: '30 12 * * *'   # 18:15 Nepal time, after the daily price update
+    - cron: '20 10 * * *'   # 7:20 PM Korea, 16:05 Nepal time, after the market closes at 15:00 (GitHub often starts hours late)
   workflow_dispatch:
 
 permissions:
