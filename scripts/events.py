@@ -168,6 +168,16 @@ def locked(sess):
 
 def merge_locks(old, table, said):
     """One date per kind and period; the company's own notice wins over the table, the table over what we had"""
+    # The promoters' lock runs 3 years and the mutual funds' 6 months from the same day. When the company's notice shows
+    # the table has that day clearly wrong, the promoters' date moves too (NMIC: 27 days off).
+    mf = next((e[0] for e in table if e[1] == "M"), None)
+    said_mf = next((d for d, k in said if k == "M" and mf and 10 < abs((date.fromisoformat(d) - date.fromisoformat(mf)).days) <= 60), None)
+    if said_mf:
+        y, m, d = map(int, said_mf.split("-"))
+        m += 30
+        y, m = y + (m - 1) // 12, (m - 1) % 12 + 1
+        table = [[date(y, m, min(d, 28)).isoformat(), "P", e[2]] if e[1] == "P" else e for e in table]
+    old = [e for e in old if e[0] < date.today().isoformat() or not table]     # a coming date the table no longer has is out of date
     out = []
     for src in ([e[:2] + [0] for e in said], table, old):
         for e in src:
