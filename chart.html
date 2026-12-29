@@ -172,6 +172,10 @@ header { display: flex; align-items: center; justify-content: space-between; gap
 .evd.ann::after { content: ""; position: absolute; left: 4px; top: 4px; width: 5px; height: 5px; border-radius: 50%; background: var(--surface-1); }
 #evtip .tag { display: inline-block; font-size: 10.5px; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; opacity: .7; margin-bottom: 2px; }
 .evtip { position: absolute; z-index: 30; display: none; max-width: 260px; padding: 7px 9px; border-radius: 8px; background: var(--surface-1); border: 1px solid var(--border); box-shadow: 0 4px 14px rgba(0,0,0,.18); font-size: 12px; line-height: 1.45; pointer-events: none; }
+.evsoon { position: absolute; display: flex; align-items: center; gap: 6px; box-sizing: border-box; padding: 3px 9px; border: 1px solid var(--border); border-radius: 6px; background: var(--surface-1); color: var(--text-primary); font: 600 12px/18px system-ui, sans-serif; white-space: nowrap; pointer-events: auto; cursor: default; transform: translateY(-100%); }
+.evsoon span { overflow: hidden; text-overflow: ellipsis; } .evsoon i { flex: none; width: 15px; height: 15px; border-radius: 50%; color: #fff; font: 700 9.5px/15px system-ui, sans-serif; text-align: center; } .evsoon small { font-weight: 500; font-size: 11px; color: var(--text-muted); }
+.evsoon.near { background: #ff9800; border-color: #ff9800; color: #1b1300; } .evsoon.near small { color: inherit; }
+.evtip hr { border: 0; border-top: 1px solid var(--border); margin: 6px 0; }
 .evtip b { font-weight: 650; } .evtip .k { color: var(--text-secondary); font-size: 11px; }
 .chartbox { position: relative; border: 1px solid var(--border); border-radius: 12px; overflow: hidden; background: var(--surface-1); padding-left: 44px; }
 /* left drawing bar, like TradingView's (our own style) */
@@ -594,7 +598,7 @@ input[type="checkbox"], input[type="radio"] { accent-color: var(--text-primary);
         <label class="chk"><input type="checkbox" data-ind="pvol"> Volume (plain, TradingView default: green / red bars)</label>
         <label class="chk"><input type="checkbox" id="c-rs"> RS line vs NEPSE</label>
         <label class="chk"><input type="checkbox" id="c-trades"> My trades (buy/sell arrows, stop)</label>
-        <label class="chk"><input type="checkbox" id="c-ev"> Events: dividend, bonus, right (bottom of chart)</label>
+        <label class="chk"><input type="checkbox" id="c-ev"> Events: results, dividend, bonus, right, AGM, lock-in (bottom of chart)</label>
         
         <div class="k">My indicators (from NepseAlpha)</div>
         <label class="chk"><input type="checkbox" data-ind="pdot"> <i style="background:#9c27b0"></i> Purple Dot (move 5%+ on 200K+ volume)</label>
@@ -949,9 +953,45 @@ input[type="checkbox"], input[type="radio"] { accent-color: var(--text-primary);
   const loadAdj = () => (ADJ || !MK.adj ? Promise.resolve() : fetch("data/adj.json", { cache: "no-cache" }).then((r) => (r.ok ? r.json() : {})).catch(() => ({})).then((j) => { ADJ = j || {}; }));
   const adjF = (s, d) => { let f = 1; if (st.adj && ADJ && ADJ[s]) ADJ[s].forEach(([ed, k]) => { if (d < ed) f *= k; }); return f; };
   // corporate events (data/events.json, made by the daily events job from ShareSansar): small dots along the bottom of the price pane
-  let EVD = null;
-  const loadEv = () => (!MK.events ? Promise.resolve({}) : EVD ? Promise.resolve(EVD) : fetch("data/events.json", { cache: "no-cache" }).then((r) => (r.ok ? r.json() : {})).catch(() => ({})).then((j) => (EVD = (j && j.ev) || {})));
-  const EVC = { D: "#1565c0", B: "#7b1fa2", R: "#e65100" };
+  // and results: E = quarterly results, L = lock-in of promoter or mutual fund shares ends, A = AGM, C = book closure without a dividend (the last two from data/news.json, coming ones only)
+  let EVD = null, EVX = { rep: {}, exp: {}, lock: {}, cal: [] };
+  const evJ = (f) => fetch("data/" + f, { cache: "no-cache" }).then((r) => (r.ok ? r.json() : {})).catch(() => ({}));
+  const loadEv = () => (!MK.events ? Promise.resolve({}) : EVD ? Promise.resolve(EVD) : Promise.all([evJ("events.json"), evJ("news.json")]).then(([j, n]) => { EVX = { rep: j.rep || {}, exp: j.exp || {}, lock: j.lock || {}, cal: n.cal || [] }; return (EVD = j.ev || {}); }));
+  const EVC = { D: "#1565c0", B: "#7b1fa2", R: "#e65100", E: "#00897b", A: "#546e7a", C: "#546e7a", L: "#c62828" };
+  const npToday = () => new Date(Date.now() + 5.75 * 36e5).toISOString().slice(0, 10), dGap = (a, b) => Math.round((Date.parse(b) - Date.parse(a)) / 864e5);
+  const inDays = (d) => { const n = dGap(npToday(), d); return n <= 0 ? "today" : n === 1 ? "tomorrow" : "in " + n + " days"; };
+  // the exchange lowers the price on the book closure day for bonus and right shares: how much, at the last close
+  function evDrop(e) {
+    const P = ALL.length ? ALL[ALL.length - 1].close : 0; let f = 1;
+    if (e[1] === "D") f = 1 / (1 + (+e[2] || 0) / 100);
+    else if (P) { const [a, b] = String(e[2]).split(":").map(Number), r = b / a; if (r > 0 && +e[3] < P) f = (P + r * e[3]) / (1 + r) / P; }
+    return f < 1 ? (1 - f) * 100 : 0;
+  }
+  const dayAfter = (d) => new Date(Date.parse(d) + 864e5).toISOString().slice(0, 10);
+  const dayBefore = (d) => { const x = new Date(d + "T00:00:00Z"); do x.setUTCDate(x.getUTCDate() - 1); while (x.getUTCDay() % 6 === 0); return x.toISOString().slice(0, 10); };
+  // price move from the last close before a report to the close of the first trading day after it
+  function repMove(d) {
+    const i = ALL.findIndex((b) => b.time >= d); if (i < 1) return "";
+    const z = ALL[i].time === d ? Math.min(i + 1, ALL.length - 1) : i, k = adjF(st.sym, ALL[i - 1].time) / adjF(st.sym, ALL[z].time), m = (ALL[z].close / (ALL[i - 1].close * k) - 1) * 100;
+    return '<br>Price around it: <b style="color:' + (m >= 0 ? "#089981" : "#f23645") + '">' + (m > 0 ? "+" : "") + m.toFixed(1) + '%</b> <span class="k">' + fmtD(ALL[i - 1].time) + " to " + fmtD(ALL[z].time) + "</span>";
+  }
+  const evEsc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
+  const evLock = ([d, k, pct], up) => '<span class="tag">Lock-in ends</span><br><b>' + (k === "P" ? "Promoter shares" + (pct ? " (" + pct + "% of all shares)" : "") : "Mutual fund shares") + "</b><br>" + (up ? "<b>Coming:</b> " : "") + fmtD(d) +
+    (up ? "<br>After this day they can be sold, so more shares can come to the market." : "<br>From then on these shares could be sold.") + (k === "P" ? ' <span class="k">Directors and senior staff still have limits on selling.</span>' : "") + (up ? "" : repMove(d));
+  // coming events of the stock on the chart, soonest first: {k, d, t: short text, h: pop-up}
+  function evComing() {
+    const s = st.sym, last = ALL.length ? ALL[ALL.length - 1].time : "", T = last >= npToday() ? dayAfter(last) : npToday(), out = []; // the day is over once its bar is in
+    ((EVD && EVD[s]) || []).forEach((e) => { if (!e[0] || e[0] < T) return;
+      const b = e[1] === "D", what = b ? [e[2] ? e[2] + "% bonus" : "", e[3] ? e[3] + "% cash" : ""].filter(Boolean).join(" + ") : "right share " + e[2];
+      out.push({ k: b ? (e[2] ? "B" : "D") : "R", d: e[0], t: "Book close " + inDays(e[0]) + ": " + what, h: evText(e, true, false) }); });
+    EVX.cal.forEach((c) => { if (c[1] !== s || c[0] < T || (c[2] !== "AGM" && c[2] !== "BOOK") || (c[2] === "BOOK" && out.some((o) => o.d === c[0]))) return;
+      const a = c[2] === "AGM"; out.push({ k: a ? "A" : "C", d: c[0], t: (a ? (/AGM|SGM/.test(c[3]) ? c[3] : "AGM") : "Book close") + " " + inDays(c[0]) + (a ? "" : " (no dividend)"),
+        h: '<span class="tag">' + (a ? "AGM day" : "Book closure day") + "</span><br><b>" + evEsc(c[3]) + "</b><br><b>Coming:</b> " + fmtD(c[0]) }); });
+    (EVX.lock[s] || []).forEach((e) => { if (e[0] >= T) out.push({ k: "L", d: e[0], t: "Lock-in ends " + inDays(e[0]) + (e[1] === "P" ? " (promoter)" : " (mutual fund)"), h: evLock(e, true) }); });
+    const x = EVX.exp[s]; if (x && x[2] >= T) { const d = x[0] >= T ? x[0] : x[2]; out.push({ k: "E", d, est: true, t: x[1].split(" ")[1] + " results expected " + (d === x[2] ? "by " : "around ") + fmtD(d).replace(/ \d{4}$/, ""),
+      h: '<span class="tag">Quarterly results</span><br><b>' + x[1] + "</b><br><b>Expected " + (d === x[2] ? "by " : "around ") + fmtD(d) + '</b><br><span class="k">' + (d === x[2] ? "Last day the rules allow." : "Same time as last year. Last day the rules allow: " + fmtD(x[2]) + ".") + " The company does not announce the day before.</span><br>Your rule: no new buy 2 to 4 days before results." }); }
+    return out.sort((a, b) => a.d.localeCompare(b.d));
+  }
   const fmtD = (d) => { if (!d) return ""; const [y, m, dd] = d.slice(0, 10).split("-"); return +dd + " " + "Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec".split(" ")[+m - 1] + " " + y; };
   const wdays = (a, b) => { let n = 0; const d = new Date(a + "T00:00:00Z"), e = new Date(b + "T00:00:00Z"); while (d < e) { d.setUTCDate(d.getUTCDate() + 1); const w = d.getUTCDay(); if (w !== 0 && w !== 6) n++; } return n; };
   function evText(e, up, isAnn) {
@@ -960,14 +1000,17 @@ input[type="checkbox"], input[type="radio"] { accent-color: var(--text-primary);
     else h = "<b>Right share " + e[2] + "</b><br>at Rs " + e[3] + (e[4] ? '<br><span class="k">Apply ' + fmtD(e[4]) + (e[5] ? " to " + fmtD(e[5]) : "") + "</span>" : "");
     const ann = k === "D" ? e[4] : e[6];
     h += "<br>" + (ann ? "Announced " + fmtD(ann) + "<br>" : "") + (bc ? (up ? "<b>Coming:</b> book close " : "Book close ") + fmtD(bc) : "<b>Coming:</b> book close date not set yet");
+    if (up && bc) { const dr = evDrop(e); h += "<br>Last day to buy for it" + (dayBefore(bc) < npToday() ? " was" : ":") + " <b>" + fmtD(dayBefore(bc)) + '</b> <span class="k">(earlier if that is a holiday)</span>'; if (dr >= 0.05) h += "<br>On book close day the price is set about <b>" + dr.toFixed(1) + '% lower</b>. <span class="k">' + (k === "R" ? "Holders can buy new shares at Rs " + e[3] + " to make up for it; if you do not apply, it is a loss." : "You get more shares for it, so this drop is not a loss.") + " Check your stop-loss.</span>"; }
     if (ann && bc && ann <= bc) h += '<br><span class="k">' + wdays(ann, bc) + " trading days from announcement to book close</span>";
     return '<span class="tag">' + (isAnn ? "◆ Announcement day" : "● Book closure day") + "</span><br>" + h;
   }
+  let evPin = false; // a tapped pop-up stays (also when the chart is redrawn) until you tap somewhere else
+  document.addEventListener("pointerdown", (e) => { if (evPin && !e.target.closest("#evl")) { evPin = false; $("evtip").style.display = "none"; } }, true);
   function evDraw() {
-    const L = $("evl"), tip = $("evtip"); if (!L) return; L.textContent = ""; tip.style.display = "none";
+    const L = $("evl"), tip = $("evtip"); if (!L) return; L.textContent = ""; if (!evPin) tip.style.display = "none";
     if (!MK.events || !st.ev || intra() || !bars.length || !ALL.length) return;
     if (!EVD) { loadEv().then(() => evDraw()); return; }
-    const list = EVD[st.sym]; if (!list || !list.length) return;
+    const list = EVD[st.sym] || [];
     const ce = $("chart"); L.style.left = ce.offsetLeft + "px"; L.style.top = ce.offsetTop + "px"; L.style.width = ce.clientWidth + "px";
     const ts = chart.timeScale(), lw = (() => { try { return chart.options().leftPriceScale.visible ? chart.priceScale("left").width() || 0 : 0; } catch (e) { return 0; } })(), pw = ts.width();
     const pane0 = chart.panes()[0], ph = pane0 && pane0.getHeight ? pane0.getHeight() : ce.clientHeight;
@@ -994,7 +1037,7 @@ input[type="checkbox"], input[type="radio"] { accent-color: var(--text-primary);
           const a = document.createElement("div"); a.className = "evd ann"; a.style.background = EVC[kind];
           a.style.left = Math.round(lw + ax) + "px"; a.style.top = Math.round(ph - 12 - al * 19) + "px";
           a.onmouseenter = () => { tip.innerHTML = evText(e, up, true); tip.style.display = "block"; const bx = a.offsetLeft + L.offsetLeft, by = a.offsetTop + L.offsetTop; const tw = tip.offsetWidth, th = tip.offsetHeight, W = L.parentElement.clientWidth; tip.style.left = Math.max(4, Math.min(W - tw - 4, bx - tw / 2)) + "px"; tip.style.top = Math.max(4, by - th - 14) + "px"; };
-          a.onmouseleave = () => (tip.style.display = "none");
+          a.onclick = () => { evPin = true; a.onmouseenter(); }; a.onmouseleave = () => { if (!evPin) tip.style.display = "none"; };
           L.appendChild(a);
         }
       }
@@ -1002,9 +1045,27 @@ input[type="checkbox"], input[type="radio"] { accent-color: var(--text-primary);
       d.style.left = Math.round(lw + x) + "px"; d.style.top = Math.round(ph - 12 - lvl * 19) + "px";
       if (up) d.style.color = EVC[kind]; else d.style.background = EVC[kind];
       d.onmouseenter = () => { tip.innerHTML = evText(e, up, false); tip.style.display = "block"; const bx = d.offsetLeft + L.offsetLeft, by = d.offsetTop + L.offsetTop; const tw = tip.offsetWidth, th = tip.offsetHeight, W = L.parentElement.clientWidth; tip.style.left = Math.max(4, Math.min(W - tw - 4, bx - tw / 2)) + "px"; tip.style.top = Math.max(4, by - th - 14) + "px"; };
-      d.onmouseleave = () => (tip.style.display = "none");
+      d.onclick = () => { evPin = true; d.onmouseenter(); }; d.onmouseleave = () => { if (!evPin) tip.style.display = "none"; };
       L.appendChild(d);
     });
+    const show = (el, h) => { const on = () => { tip.innerHTML = h; tip.style.display = "block"; const bx = el.offsetLeft + L.offsetLeft, by = el.offsetTop + L.offsetTop, W = L.parentElement.clientWidth, soon = el.className.startsWith("evsoon");
+        tip.style.left = Math.max(4, Math.min(W - tip.offsetWidth - 4, soon ? bx : bx - tip.offsetWidth / 2)) + "px"; tip.style.top = Math.max(4, by - tip.offsetHeight - (soon ? 30 : 14)) + "px"; };
+      el.onmouseenter = on; el.onclick = () => { evPin = true; on(); }; el.onmouseleave = () => { if (!evPin) tip.style.display = "none"; }; };
+    const mark = (idx, k, up, h) => { const x = ts.logicalToCoordinate(idx); if (x == null || x < 0 || x > pw) return;
+      const lvl = (stack[idx] = (stack[idx] || 0) + 1) - 1 + (x > pw - 70 ? 1 : 0), m = document.createElement("div"); m.className = "evd" + (up ? " up" : ""); m.textContent = k; m.style[up ? "color" : "background"] = EVC[k];
+      m.style.left = Math.round(lw + x) + "px"; m.style.top = Math.round(ph - 12 - lvl * 19) + "px"; show(m, h); L.appendChild(m); };
+    (EVX.rep[st.sym] || []).forEach(([d, q, title]) => { if (d < bars[0].time || d > bars[n - 1].time) { if (d < bars[0].time || cut != null) return; }
+      let lo = 0, hi = n - 1; while (lo < hi) { const m = (lo + hi + 1) >> 1; if (bars[m].time <= d) lo = m; else hi = m - 1; }
+      mark(lo, "E", false, '<span class="tag">Quarterly results</span><br><b>' + evEsc(q) + "</b> <span class=\"k\">published " + fmtD(d) + "</span><br>" + evEsc(title) + repMove(d)); });
+    (EVX.lock[st.sym] || []).forEach((e) => { const d = e[0]; if (d < bars[0].time || d > bars[n - 1].time) return;
+      let lo = 0, hi = n - 1; while (lo < hi) { const m = (lo + hi + 1) >> 1; if (bars[m].time <= d) lo = m; else hi = m - 1; } mark(lo, "L", false, evLock(e, false)); });
+    if (cut != null) return; // replay: the future is hidden
+    const next = evComing(); next.forEach((o) => { if ("EACL".includes(o.k)) mark(n - 1 + Math.max(1, Math.ceil(wdays(lastAll, o.d) / per)), o.k, true, o.h); });
+    // the nearest event in words at the bottom left: orange when it is 5 days away or less
+    const T = npToday(), soon = next.filter((o) => dGap(T, o.d) <= 45); if (!soon.length) return;
+    const o = soon[0], c = L.appendChild(document.createElement("div")), i = c.appendChild(document.createElement("i")), t = c.appendChild(document.createElement("span"));
+    c.className = "evsoon" + (dGap(T, o.d) <= 5 ? " near" : ""); i.textContent = o.k; i.style.background = EVC[o.k]; t.textContent = o.t; if (soon.length > 1) c.appendChild(document.createElement("small")).textContent = "+" + (soon.length - 1) + " more";
+    c.style.left = lw + 8 + "px"; c.style.top = ph - 26 + "px"; c.style.maxWidth = Math.min(420, pw - 16) + "px"; show(c, soon.map((q) => q.h).join("<hr>"));
   }
   { let raf = 0; const again = () => { if (raf) return; raf = requestAnimationFrame(() => { raf = 0; evDraw(); }); }; window.__evAgain = again; window.addEventListener("resize", again); }
   function adjusted(s, raw) {
@@ -1552,6 +1613,7 @@ input[type="checkbox"], input[type="radio"] { accent-color: var(--text-primary);
 
   // ---------- controls
   function setSym(s, keep) {
+    evPin = false;
     s = SYMS.length ? findSym(s) || (MK.load ? null : String(s || "").trim().toUpperCase()) : s; if (!s) { $("sym").value = lab(st.sym); return; }
     st.sym = s; SS("sym", s); $("sym").value = lab(s); if (MK.setDec) MK.setDec(!!(STK[s] && STK[s].idx)); if (typeof paintSymFlag === "function") try { paintSymFlag(); } catch (e) {} if (window.__clearSel) window.__clearSel(); if (window.__scrMark) window.__scrMark(); stopPlay(); cut = null; $("rpbar").classList.remove("on"); $("rp").setAttribute("aria-pressed", "false");
     Promise.all([loadSym(s), loadAdj(), loadIntra(s)]).then(([d]) => { if (s !== st.sym) return; ALL = adjusted(s, d); draw(false); setWatermark(); if (EMB && typeof tellState === "function") tellState(); });
@@ -1794,7 +1856,7 @@ input[type="checkbox"], input[type="radio"] { accent-color: var(--text-primary);
   $("z-all").onclick = () => chart.timeScale().fitContent();
   $("refresh").onclick = () => {
     // reload the latest data for this stock AND reset the view: normal zoom, price scale back to auto-fit
-    if (MK.load) MK.load.reset(); P26 = null; IDX = null; delete cache[st.sym]; ADJ = null; EVD = null; $("refresh").disabled = true;
+    evPin = false; if (MK.load) MK.load.reset(); P26 = null; IDX = null; delete cache[st.sym]; ADJ = null; EVD = null; $("refresh").disabled = true;
     Promise.all([loadP26(), loadIdx()]).then(() => { setSym(st.sym); setTimeout(() => $("z-fit").onclick(), 400); $("refresh").disabled = false; }).catch(() => { $("refresh").disabled = false; });
   };
 
