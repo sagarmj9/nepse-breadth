@@ -2,7 +2,7 @@ name: News and announcements
 
 on:
   schedule:
-    - cron: '37 0-15 * * *'   # every hour from 6:22 to 21:22 Nepal time (GitHub often starts late)
+    - cron: '37 10 * * *'   # once a day at 16:22 Nepal time, after the market closes at 15:00 (GitHub often starts late)
   workflow_dispatch:
 
 permissions:
