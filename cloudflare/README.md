@@ -1,8 +1,8 @@
 # Private site on Cloudflare (free plan)
 
-Only the NEPSE Breadth page (`breadth.html`) is open; a visitor without a login who opens the front page lands there. Every other page and data file needs the password, and the journal, watchlists, drawings, layouts and settings are saved online so all devices match.
+Every page and data file needs the password. To open the NEPSE Breadth page (`breadth.html`) to everyone, set `BREADTH_OPEN = true` in `worker.js`; the rest stays locked and visitors without a login land on Breadth. The journal, watchlists, drawings, layouts and settings are saved online so all devices match.
 
-- `worker.js`: login check in front of every file. `PUBLIC` lists what is open; anything new is locked until it is added there. Also the online store (a Durable Object with SQLite) and its daily backups.
+- `worker.js`: login check in front of every file. `PUBLIC` lists the files that open with the Breadth page; anything else is always locked. Also the online store (a Durable Object with SQLite) and its daily backups.
 - `login.js`: the login page.
 - `sync.js`: runs first on each page, sends changes and fetches newer ones. If the journal, watchlists or drawings changed on two devices, it asks which to keep.
 - `build.mjs`: makes `dist/` (the files to serve) and adds `sync.js` to each page. The pages in the repository are not changed.

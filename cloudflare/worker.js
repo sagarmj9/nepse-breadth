@@ -1,9 +1,10 @@
-// Login for the site. Only the NEPSE Breadth page is open; every other page and data file needs the password.
+// Login for the site. Every page and data file needs the password; BREADTH_OPEN can open the NEPSE Breadth page to everyone.
 import { DurableObject } from "cloudflare:workers";
 import { loginPage } from "./login.js";
 
-const HOME = "/breadth.html"; // where a visitor without a login lands
-// Exactly what the open Breadth page loads. Everything not matched here is locked, so a new page or file starts locked.
+const BREADTH_OPEN = false; // true = anyone can see the NEPSE Breadth page; the rest stays locked
+const HOME = BREADTH_OPEN ? "/breadth.html" : "/login"; // where a visitor without a login lands
+// Exactly what the Breadth page loads, for when it is open. Everything not matched here is locked, so a new page or file starts locked.
 const PUBLIC = /^\/(breadth\.html|sync\.js|vendor\/lightweight-charts\.standalone\.production\.js|styles\/(site\.css|shell\.js|market-read\.js|breadth-charts\.js|fonts\/[\w.-]+)|data\/(breadth\.csv|breadth_chart\.json|stocks\.json|scans\/(index|\d{4}-\d\d-\d\d)\.json))$/;
 
 const DAYS = 180;              // how long a device stays logged in
@@ -62,19 +63,19 @@ export default {
 
     if (path === "/login") {
       const next = url.searchParams.get("next");
-      if (!ready) return page(loginPage({ message: `Not set up yet: add LOGIN_PASSWORD (at least ${MIN_PASSWORD} characters) in Cloudflare.`, closed: true }), 503);
-      if (request.method !== "POST") return page(loginPage({ next }));
+      if (!ready) return page(loginPage({ breadth: BREADTH_OPEN, message: `Not set up yet: add LOGIN_PASSWORD (at least ${MIN_PASSWORD} characters) in Cloudflare.`, closed: true }), 503);
+      if (request.method !== "POST") return page(loginPage({ breadth: BREADTH_OPEN, next }));
       const ip = request.headers.get("CF-Connecting-IP") || "?";
-      if (!(await store().mayTry(ip))) return page(loginPage({ next, message: "Too many wrong tries. Wait 15 minutes, then try again." }), 429);
+      if (!(await store().mayTry(ip))) return page(loginPage({ breadth: BREADTH_OPEN, next, message: "Too many wrong tries. Wait 15 minutes, then try again." }), 429);
       const typed = String((await request.formData()).get("password") || "");
-      if (!(await same("login", typed, password))) return page(loginPage({ next, message: "Wrong password. Try again." }), 401);
+      if (!(await same("login", typed, password))) return page(loginPage({ breadth: BREADTH_OPEN, next, message: "Wrong password. Try again." }), 401);
       await store().clearTries(ip);
       return redirect(backTo(url, next), cookies(await newSession(password), DAYS * 86400));
     }
     if (path === "/logout" && request.method === "POST") return redirect(url.origin + HOME, cookies("", 0));
 
-    const open = PUBLIC.test(path);
-    if (path === "/" && !(ready && (await loggedIn(request, password)))) return redirect(url.origin + HOME); // the front page (Overview) is private
+    const open = BREADTH_OPEN && PUBLIC.test(path);
+    if (BREADTH_OPEN && path === "/" && !(ready && (await loggedIn(request, password)))) return redirect(url.origin + HOME); // the front page (Overview) is private
     if (!open && !(ready && (await loggedIn(request, password)))) {
       const wantsPage = request.method === "GET" && (request.headers.get("Accept") || "").includes("text/html");
       return wantsPage ? redirect(url.origin + "/login?next=" + encodeURIComponent(path + url.search)) : json({ error: "Log in first" }, 401);
