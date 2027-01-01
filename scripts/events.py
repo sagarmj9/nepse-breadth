@@ -190,20 +190,33 @@ def merge_locks(old, table, said):
     return sorted(out)
 
 
-# Important company news by the words of the headline: (kind, needs, must not have)
+# Important company news by the words of the headline: (kind, needs, must not have).
+# Sagar wants N only for news that can move the price; every other headline is read in the sidebar.
+# So only the first step counts: a deal or its swap ratio, not its approvals and meetings; a stop, not the restart.
 IMPORTANT = [
-    ("Merger or takeover", r"\bmerg(er|e|es|ed|ing)\b|\bacqui(re|res|red|ring|sition)\b|swap ratio|\btakeover\b", r"branch|authori[sz]?|auction|\bwhy\b|furniture|land\b|right to|customer"),
-    ("Trading stop", r"(suspen|halt|freez|froze|delist|lifts?\b|resum).*\b(trading|transaction|shares?)\b|\b(trading|transaction|shares?)\b.*(suspen|halt|froze|delist|resum|lifted)", r"adjust|electric|power|production|generation|internet|margin|\btops\b|delisting$|book clos"),
-    ("Trouble", r"\barrest|\bfraud|corruption|\bhacked|cyber theft|money launder|blacklist|insolven|bankrupt|\bpenalt|\bfined\b|action against|\blawsuit|investigat|problematic|prompt corrective|embezzl", r"awareness|vigilan|campaign|risks|prevent|training|defaulter|borrower|orientation|supports|movement"),
-    ("Damage", r"\b(flood|landslide|fire|explosion|earthquake)s?\b.*(damage|hit|destroy|stop|halt|disrupt|shut)|(damage|destroy|stop|halt|disrupt|shut)\w*\b.*\b(flood|landslide|fire|explosion|earthquake)s?\b|flood hit", r"insur|donat|relief|claim|supplies|famil|branch|undamaged|index"),
-    ("Management", r"\b(ceo|chief executive|chair(man|person|woman)?)\b.*\b(resign|steps? down|sacked|dismiss|suspend|removed)|\b(resign\w*|dismiss\w*|suspen\w*|removal)\b.*\b(ceo|chief executive|chair(man|person|woman)?)\b", r"^$"),
-    ("Loss", r"(reports?|rising|huge|heavy) (net )?loss", r"quarter"),
+    ("Merger or takeover", r"swap ratio", r"\bwhy\b|\bwho\b|refute|den(y|ies)"),
+    ("Merger or takeover", r"\bmerg(er|e|es|ed|ing)\b|\bacqui(re|res|red|ring|sition)\b|swap ratio|\btakeover\b", r"branch|authori[sz]?|auction|\bwhy\b|\bwho\b|furniture|land\b|right to|customer|\bcards?\b|acquiring|(?<!until )\b[as]gm\b|success|approval|green light|unified|commence|listed in|notice regarding|post-merger|following merger|suspen|refute|den(y|ies)|speculation|investment company|capital\b"),
+    ("Trading stop", r"(suspen|halt|freez|froze|delist).*\b(trading|transaction|shares?)\b|\b(trading|transaction|shares?)\b.*(suspen|halt|froze|delist)", r"adjust|electric|power|production|generation|internet|margin|\btops\b|delisting$|book clos|joint|to be halted|merger|acquisition|issu(e|ance)\b.*(ipo|public)|public share|\bipo\b|lift|resum|\bends?\b"),
+    ("Trouble", r"\barrest|\bfraud|corruption|\bhacked|cyber theft|money launder|blacklist|insolven|bankrupt|\bpenalt|\bfined\b|action against|\blawsuit|investigat|problematic|prompt corrective|embezzl", r"awareness|vigilan|campaign|risks|prevent|training|defaulter|borrower|orientation|supports|movement|initiative|clears|against (these|two|three|four|five|six|seven|eight|nine|ten|\d+|several|some|various)\b|imposed on (development|commercial|microfinance)"),
+    ("Damage", r"\b(flood|landslide|fire|explosion|earthquake)s?\b.*(damage|hit|destroy|stop|halt|disrupt|shut)|(damage|destroy|stop|halt|disrupt|shut)\w*\b.*\b(flood|landslide|fire|explosion|earthquake)s?\b|flood hit", r"insur|donat|relief|claim|supplies|famil|branch|undamaged|index|resum|upgrade|telecom|remains shut"),
+    ("Management", r"\b(ceo|chief executive|chair(man|person|woman)?)\b.*\b(resign|steps? down|sacked|dismiss|suspend|removed)|\b(resign\w*|dismiss\w*|suspen\w*|removal)\b.*\b(ceo|chief executive|chair(man|person|woman)?)\b", r"\bden(y|ies)\b|baseless|independent director"),
+    ("Loss", r"(reports?|rising|huge|heavy) (net )?loss", r"quarter|\bq[1-4]\b"),
 ]
 
 
 def important(title):
     """Kind of important news a headline is, "" for everyday news"""
     return next((k for k, yes, no in IMPORTANT if re.search(yes, title, re.I) and not re.search(no, title, re.I)), "")
+
+
+def first_only(rows, seen=()):
+    """One mark per story: the same kind of news again within 7 days of an earlier one is left out. Newest first."""
+    out, at = [], [(x[1], x[0]) for x in seen]
+    for x in sorted(rows):
+        if not any(k == x[1] and abs((date.fromisoformat(x[0]) - date.fromisoformat(d)).days) <= 7 for k, d in at):
+            out.append(x)
+            at.append((x[1], x[0]))
+    return out[::-1]
 
 
 def own_news(ask, rows, old):
@@ -221,7 +234,7 @@ def own_news(ask, rows, old):
         if d and kind:
             a = re.search(r"/(?:newsdetail|announcementdetail)/[^\"'\s<>]+", str(r.get("title")))
             out[(d, t)] = [d, kind, t, a.group(0) if a else ""]
-    return sorted((x for x in out.values() if x[0] >= since and important(x[2])), reverse=True)
+    return first_only([x[0], important(x[2]), *x[2:]] for x in out.values() if x[0] >= since and important(x[2]))
 
 
 def announcements(ask):
