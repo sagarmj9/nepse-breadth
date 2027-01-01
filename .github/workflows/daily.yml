@@ -47,6 +47,10 @@ jobs:
         run: python scripts/sector_index.py
         continue-on-error: true
 
+      - name: Company sizes and number of trades (Overview page)
+        run: python scripts/marketcap.py
+        continue-on-error: true
+
       - name: Save results
         run: |
           git config user.name "github-actions[bot]"
