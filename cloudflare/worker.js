@@ -2,8 +2,9 @@
 import { DurableObject } from "cloudflare:workers";
 import { loginPage } from "./login.js";
 
+const HOME = "/breadth.html"; // where a visitor without a login lands
 // Exactly what the open Breadth page loads. Everything not matched here is locked, so a new page or file starts locked.
-const PUBLIC = /^\/(index\.html|sync\.js|vendor\/lightweight-charts\.standalone\.production\.js|styles\/(site\.css|shell\.js|breadth-charts\.js|fonts\/[\w.-]+)|data\/(breadth\.csv|breadth_chart\.json|stocks\.json|scans\/(index|\d{4}-\d\d-\d\d)\.json))?$/;
+const PUBLIC = /^\/(breadth\.html|sync\.js|vendor\/lightweight-charts\.standalone\.production\.js|styles\/(site\.css|shell\.js|market-read\.js|breadth-charts\.js|fonts\/[\w.-]+)|data\/(breadth\.csv|breadth_chart\.json|stocks\.json|scans\/(index|\d{4}-\d\d-\d\d)\.json))$/;
 
 const DAYS = 180;              // how long a device stays logged in
 const MIN_PASSWORD = 12;
@@ -70,9 +71,10 @@ export default {
       await store().clearTries(ip);
       return redirect(backTo(url, next), cookies(await newSession(password), DAYS * 86400));
     }
-    if (path === "/logout" && request.method === "POST") return redirect(url.origin + "/", cookies("", 0));
+    if (path === "/logout" && request.method === "POST") return redirect(url.origin + HOME, cookies("", 0));
 
     const open = PUBLIC.test(path);
+    if (path === "/" && !(ready && (await loggedIn(request, password)))) return redirect(url.origin + HOME); // the front page (Overview) is private
     if (!open && !(ready && (await loggedIn(request, password)))) {
       const wantsPage = request.method === "GET" && (request.headers.get("Accept") || "").includes("text/html");
       return wantsPage ? redirect(url.origin + "/login?next=" + encodeURIComponent(path + url.search)) : json({ error: "Log in first" }, 401);

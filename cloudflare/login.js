@@ -18,5 +18,5 @@ ${closed ? "" : `<form method="post" action="/login${next ? "?next=" + esc(encod
 <input type="text" name="username" value="sagar" autocomplete="username" hidden>
 <label for="p">Password</label><input id="p" name="password" type="password" autocomplete="current-password" required autofocus>
 <button>Log in</button></form>`}
-<a href="/">Back to the Breadth page</a></main></body></html>`;
+<a href="/breadth.html">Back to the Breadth page</a></main></body></html>`;
 }

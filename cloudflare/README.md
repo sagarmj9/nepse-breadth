@@ -1,6 +1,6 @@
 # Private site on Cloudflare (free plan)
 
-Only the NEPSE Breadth page is open. Every other page and data file needs the password, and the journal, watchlists, drawings, layouts and settings are saved online so all devices match.
+Only the NEPSE Breadth page (`breadth.html`) is open; a visitor without a login who opens the front page lands there. Every other page and data file needs the password, and the journal, watchlists, drawings, layouts and settings are saved online so all devices match.
 
 - `worker.js`: login check in front of every file. `PUBLIC` lists what is open; anything new is locked until it is added there. Also the online store (a Durable Object with SQLite) and its daily backups.
 - `login.js`: the login page.
