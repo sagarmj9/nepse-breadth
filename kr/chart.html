@@ -239,6 +239,9 @@ header { display: flex; align-items: center; justify-content: space-between; gap
 .ixopen { font-weight: 700; }
 .idxsub select { font: inherit; text-transform: none; letter-spacing: 0; font-size: 13px; color: var(--text-primary); background: var(--surface-1); border: 1px solid var(--border); border-radius: 6px; padding: 5px 8px; width: 100%; }
 .idxsub { font-size: 11px; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; color: var(--text-muted); padding: 8px 10px 4px; }
+#gorecent { position: absolute; z-index: 7; display: none; width: 28px; height: 28px; border-radius: 50%; border: 1px solid var(--border); background: var(--surface-1); color: var(--text-primary); box-shadow: 0 2px 8px rgba(0,0,0,.18); cursor: pointer; padding: 0; align-items: center; justify-content: center; opacity: .9; }
+#gorecent.on { display: inline-flex; } #gorecent:hover { opacity: 1; background: #2962ff; border-color: #2962ff; color: #fff; }
+#gorecent svg { width: 15px; height: 15px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
 #rtags .rax { position: absolute; z-index: 3; border-left: 1px solid var(--border); pointer-events: none; }
 #rtags .rax i { position: absolute; left: 0; font-style: normal; font-size: 11px; color: var(--text-muted); padding-left: 6px; transform: translateY(-50%); font-variant-numeric: tabular-nums; white-space: nowrap; }
 #rtags .rax i::before { content: ""; position: absolute; left: 0; top: 50%; width: 4px; border-top: 1px solid var(--border); }
@@ -1490,6 +1493,17 @@ input[type="checkbox"], input[type="radio"] { accent-color: var(--text-primary);
       const t = T.appendChild(document.createElement("span")); t.textContent = x.o.pct === false ? oscFmt(x.o, x.last) : x.last.toFixed(x.o.k === "rvol" ? 0 : 1) + "%"; t.style.background = x.c; t.style.top = (C.offsetTop + y - 9) + "px"; t.style.left = X + "px"; t.style.width = W + "px"; });
   }
   chart.timeScale().subscribeVisibleLogicalRangeChange(() => requestAnimationFrame(rTags));
+  // "Scroll to the most recent bar" (like TradingView): a round » button near the price scale when the last candle is off the right edge
+  { const C = $("chart"), B = C.parentElement.appendChild(document.createElement("button")); B.type = "button"; B.id = "gorecent"; B.title = "Scroll to the most recent bar (Alt+Shift+→)"; B.setAttribute("aria-label", "Scroll to the most recent bar");
+    B.innerHTML = '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 3.5 8.5 8 4 12.5M8.5 3.5 13 8l-4.5 4.5"/></svg>';
+    const place = () => { const r = chart.timeScale().getVisibleLogicalRange(), n = typeof bars !== "undefined" && bars ? bars.length : 0;
+      const off = !!(r && n && r.to < n - 1.5); B.classList.toggle("on", off); if (!off) return;
+      const pane0 = chart.panes()[0], ph = pane0 && pane0.getHeight ? pane0.getHeight() : C.clientHeight; let pw = 60; try { pw = chart.priceScale("right").width() || 60; } catch (e) {}
+      B.style.left = (C.offsetLeft + C.clientWidth - pw - 40) + "px"; B.style.top = (C.offsetTop + ph - 40) + "px"; };
+    const go = () => { chart.timeScale().scrollToRealTime(); setTimeout(place, 350); };
+    B.addEventListener("click", (e) => { e.stopPropagation(); go(); });
+    chart.timeScale().subscribeVisibleLogicalRangeChange(() => requestAnimationFrame(place)); window.addEventListener("resize", () => requestAnimationFrame(place));
+    document.addEventListener("keydown", (e) => { if (e.altKey && e.shiftKey && !e.ctrlKey && e.key === "ArrowRight" && !/INPUT|SELECT|TEXTAREA/.test((e.target || {}).tagName || "")) { e.preventDefault(); go(); } }); }
   window.addEventListener("resize", () => requestAnimationFrame(rTags));
   function sizePanes() { // the chart grows 110px for each extra panel, so the price area keeps its size
     const xh = "0px"; // full window like TradingView: extra panels share the height instead of growing the page
@@ -1613,7 +1627,7 @@ input[type="checkbox"], input[type="radio"] { accent-color: var(--text-primary);
   function showKeys() {
     let D = $("keys"); if (!D) { D = document.body.appendChild(document.createElement("div")); D.id = "keys"; D.className = "dvs"; D.hidden = true;
       const K = [["Type a letter", "Search a stock"], ["↑ / ↓", "Previous / next stock in the list"], ["← / →", "Step in bar replay"], ["Alt+R", "Reset chart (zoom + fit price)"], ["Alt+A", "Auto price scale on/off"], ["Alt+L", "Log scale on/off"], ["Alt+G", "Go to date"], ["Alt+I", "Indicators"], ["Alt+W", "Add stock to watchlist"],
-        ["Ctrl+A", "Select the whole watchlist (mouse over the list), then right-click to flag"], ["Ctrl / Shift + click", "Select several watchlist stocks"], ["Alt+T", "Trend line"], ["Alt+H", "Horizontal line"], ["Alt+Shift+T", "Ray"], ["Alt+J", "Horizontal ray"], ["Alt+V", "Vertical line"], ["Alt+Shift+R", "Rectangle"], ["Alt+F", "Fib retracement"], ["Alt+E", "Fib extension"], ["Alt+X", "Text"], ["Alt+M", "Measure"], ["Delete", "Delete selected drawing"], ["Alt+Enter", "2 / 4 charts: maximize / restore the active chart (1 chart, or stocks selected in the watchlist: flag them)"], ["Alt+Shift+Enter", "Flag the stock"], ["Ctrl+Z / Ctrl+Y", "Undo / redo drawing"], ["Esc", "Cancel tool / close"], ["?", "This list"]];
+        ["Ctrl+A", "Select the whole watchlist (mouse over the list), then right-click to flag"], ["Ctrl / Shift + click", "Select several watchlist stocks"], ["Alt+Shift+→", "Scroll to the most recent bar"], ["Alt+T", "Trend line"], ["Alt+H", "Horizontal line"], ["Alt+Shift+T", "Ray"], ["Alt+J", "Horizontal ray"], ["Alt+V", "Vertical line"], ["Alt+Shift+R", "Rectangle"], ["Alt+F", "Fib retracement"], ["Alt+E", "Fib extension"], ["Alt+X", "Text"], ["Alt+M", "Measure"], ["Delete", "Delete selected drawing"], ["Alt+Enter", "2 / 4 charts: maximize / restore the active chart (1 chart, or stocks selected in the watchlist: flag them)"], ["Alt+Shift+Enter", "Flag the stock"], ["Ctrl+Z / Ctrl+Y", "Undo / redo drawing"], ["Esc", "Cancel tool / close"], ["?", "This list"]];
       D.innerHTML = '<div class="dvh"><b>Keyboard shortcuts</b></div><table class="ktab">' + K.map(([a, b]) => "<tr><td><kbd>" + a + "</kbd></td><td>" + b + "</td></tr>").join("") + '</table><div style="padding:8px 14px;text-align:right"><button class="btn" type="button" id="keys-x">Close</button></div>';
       $("keys-x").onclick = () => (D.hidden = true); document.addEventListener("keydown", (e) => { if (e.key === "Escape") D.hidden = true; }); }
     D.hidden = false;
