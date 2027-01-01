@@ -328,12 +328,17 @@ html.emb #chart { height: 100vh !important; }
 #godate input[type=date] { font: inherit; padding: 4px 8px; border: 1px solid var(--border); border-radius: 6px; background: var(--surface-1); color: var(--text-primary); }
 .legend.folded .lrow:not(.prow) { display: none; } .lrow.prow { position: absolute; left: 0; white-space: nowrap; } .lrow .ln i { font-style: normal; color: var(--text-muted); } .lrow .tvv { margin-right: 7px; } .lfold { pointer-events: auto; margin-left: 6px; font-size: 11px; padding: 0 6px; border: 1px solid var(--border); border-radius: 5px; background: var(--surface-1); color: var(--text-secondary); cursor: pointer; } .lfold:hover { color: #fff; background: #1784C7; border-color: #1784C7; }
 .lrow.hid { opacity: .5; } .lrow.hid .ln { text-decoration: line-through; }
-.lic { display: none; gap: 2px; margin-left: 2px; order: 9; align-items: center; } .lrow:hover .lic { display: inline-flex; }
-/* the buttons (settings, eye, remove) open in a steady strip just below the indicator's name, so nothing on the row moves (Sagar's ask) */
-@media (min-width: 601px) { .lrow { position: relative; } .lrow:hover { z-index: 25; }
-  .lrow .lic { position: absolute; left: -1px; top: 100%; margin: 0; padding: 2px 3px; background: var(--surface-1); border: 1px solid var(--border); border-radius: 0 0 5px 5px; box-shadow: 0 4px 10px rgba(0,0,0,.14); z-index: 26; white-space: nowrap; }
-  .lrow .lic::before { content: ""; position: absolute; left: 0; right: 0; top: -4px; height: 4px; }
-  .lrow .lic button { font-size: 13px; min-width: 24px; height: 22px; padding: 0 4px; } .lrow .lic .lcol { width: 22px; height: 18px; } }
+.lic { display: none; gap: 2px; margin: -3px 8px -3px 0; order: 1; align-items: center; } .lrow:hover .lic { display: inline-flex; } .lrow .ln { order: 0; } .lrow > :not(.ln):not(.lic) { order: 2; }
+.lrow .lic button { display: inline-flex; align-items: center; justify-content: center; min-width: 24px; height: 22px; padding: 0 3px; border: 1px solid var(--border) !important; background: var(--surface-1) !important; color: var(--text-primary) !important; border-radius: 4px; font-size: 13px; line-height: 1; }
+.lrow .lic button:hover { background: color-mix(in srgb, var(--text-primary) 10%, var(--surface-1)) !important; }
+.lrow .lic button svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
+.lrow .lic .lcol { width: 22px; height: 22px; border: 1px solid var(--border); border-radius: 4px; }
+.lrow:hover { padding-right: 0; }
+.lfoldw { pointer-events: auto; margin-top: 3px; } .legend.folded .lfoldw { margin-top: 0; }
+.lfoldw .lfold2 { display: inline-flex; align-items: center; gap: 3px; height: 22px; min-width: 26px; padding: 0 5px; border: 1px solid var(--border); border-radius: 4px; background: var(--surface-1); color: var(--text-primary); cursor: pointer; font: inherit; font-size: 12px; }
+.lfoldw .lfold2:hover { background: color-mix(in srgb, var(--text-primary) 10%, var(--surface-1)); }
+.lfoldw .lfold2 svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+
 .lic .lcol { width: 18px; height: 16px; padding: 0; border: 0; background: none; cursor: pointer; }
 .lic button { border: 0; background: none; cursor: pointer; font-size: 12px; padding: 0 3px; color: var(--text-secondary); border-radius: 4px; }
 .lic button:hover { background: color-mix(in srgb, #1784C7 18%, transparent); color: var(--text-primary); }
@@ -1715,8 +1720,14 @@ input[type="checkbox"], input[type="radio"] { accent-color: var(--text-primary);
     if (st.rs && !intra()) { const r = row("rs", "RS vs " + MK.idx[0], () => { st.rs = false; SS("rs", st.rs); }); if (on("rs")) paneBtns(r.querySelector(".lic"), "rs"); }
     st.cmp.forEach((c, k) => { const r = L.appendChild(document.createElement("div")); r.className = "lrow"; const n = r.appendChild(document.createElement("span")); n.className = "ln"; n.textContent = "⇄ " + lab(c); n.style.color = CMP_COL[k % CMP_COL.length];
       const ic = r.appendChild(document.createElement("span")); ic.className = "lic"; const x = ic.appendChild(document.createElement("button")); x.type = "button"; x.textContent = "✕"; x.title = "Remove compare"; x.onclick = (e) => { e.stopPropagation(); st.cmp.splice(k, 1); SS("cmp", st.cmp); drawCmp(); legend(null); }; });
-    { const rows = [...L.querySelectorAll(".lrow:not(.prow)")]; if (rows.length) { const fb = L.firstChild.appendChild(document.createElement("button")); fb.type = "button"; fb.className = "lfold"; fb.dataset.tip = st.lfold ? "Show indicator names" : "Hide indicator names";
-        fb.textContent = st.lfold ? "▾ " + rows.length : "▴"; fb.onclick = (e) => { e.stopPropagation(); st.lfold = !st.lfold; SS("lfold", st.lfold); legend(lastP); }; L.classList.toggle("folded", !!st.lfold); } else L.classList.remove("folded"); }
+    { const rows = [...L.querySelectorAll(".lrow:not(.prow)")]; if (rows.length) { const w = L.appendChild(document.createElement("div")); w.className = "lfoldw"; const fb = w.appendChild(document.createElement("button")); fb.type = "button"; fb.className = "lfold2";
+        fb.title = st.lfold ? "Show indicator legend (" + rows.length + ")" : "Hide indicator legend";
+        fb.innerHTML = st.lfold ? '<svg viewBox="0 0 16 16"><path d="M4 6l4 4 4-4"/></svg><span>' + rows.length + '</span>' : '<svg viewBox="0 0 16 16"><path d="M4 10l4-4 4 4"/></svg>';
+        fb.onclick = (e) => { e.stopPropagation(); st.lfold = !st.lfold; SS("lfold", st.lfold); legend(lastP); }; L.classList.toggle("folded", !!st.lfold); } else L.classList.remove("folded");
+      // TradingView-style line icons on the row buttons
+      const SV = { eye: '<svg viewBox="0 0 16 16"><path d="M1.5 8S4 3.5 8 3.5 14.5 8 14.5 8 12 12.5 8 12.5 1.5 8 1.5 8z"/><circle cx="8" cy="8" r="2"/></svg>', off: '<svg viewBox="0 0 16 16"><path d="M1.5 8S4 3.5 8 3.5 14.5 8 14.5 8 12 12.5 8 12.5 1.5 8 1.5 8z"/><circle cx="8" cy="8" r="2"/><path d="M2.5 13.5l11-11"/></svg>',
+        gear: '<svg viewBox="0 0 16 16"><circle cx="8" cy="8" r="2.2"/><path d="M8 1.8v1.6M8 12.6v1.6M1.8 8h1.6M12.6 8h1.6M3.6 3.6l1.1 1.1M11.3 11.3l1.1 1.1M3.6 12.4l1.1-1.1M11.3 4.7l1.1-1.1"/><circle cx="8" cy="8" r="4.3"/></svg>', x: '<svg viewBox="0 0 16 16"><path d="M4 4l8 8M12 4l-8 8"/></svg>' };
+      L.querySelectorAll(".lrow .lic button").forEach((bt) => { const t = bt.textContent.trim(), m = { "👁": "eye", "◌": "off", "⚙": "gear", "✕": "x" }[t]; if (m) bt.innerHTML = SV[m]; }); }
     // info strip like the NepseAlpha script: Vol | Avg vol (50) | RVol (20) | Up/Down vol (50)
     const VL = $("vlab"); VL.textContent = "";
     placeScaleBtns();
