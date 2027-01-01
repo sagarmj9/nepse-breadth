@@ -17,7 +17,7 @@
   };
   const MENU = kr
     ? [["", ["./", "Breadth", "breadth"], ["indices.html", "Indices", "sectors"], ["scan.html", "Scanner", "scan"], ["chart.html", "Chart", "chart"]]]
-    : [["Market", ["./", "Breadth", "breadth"], ["today.html", "Day summary", "day"], ["sectors.html", "Sectors", "sectors"], ["brokers.html", "Brokers", "brokers"]],
+    : [["Market", ["./", "Overview", "day"], ["breadth.html", "Breadth", "breadth"], ["sectors.html", "Sectors", "sectors"], ["brokers.html", "Brokers", "brokers"]],
       ["Find stocks", ["scan.html", "Scanner", "scan"], ["screener.html", "Screener", "screener"], ["minervini.html", "Minervini", "minervini"], ["oneil.html", "O'Neil", "oneil"], ["stages.html", "Stages", "stages"]],
       ["My trading", ["chart.html", "Chart", "chart"], ["journal.html", "Journal", "journal"], ["sip.html", "SIP", "sip"], ["calendar.html", "Dividends", "money"], ["tools.html", "Calculators", "calc"]]];
   const file = location.pathname.split("/").pop();
@@ -36,8 +36,8 @@
   side.append(home);
 
   // Nepal / Korea: go to the same page in the other market when it has one
-  const pair = { "sectors.html": "indices.html", "indices.html": "sectors.html" };
-  const same = ["./", "scan.html"].includes(page) ? page.replace("./", "") : pair[page] || "";
+  const pair = kr ? { "./": "breadth.html", "scan.html": "scan.html", "indices.html": "sectors.html" } : { "scan.html": "scan.html", "sectors.html": "indices.html" };
+  const same = pair[page] || ""; // Korea has no Overview: its front page is Breadth
   const mkt = make("div", "side-mkt"); mkt.setAttribute("role", "group"); mkt.setAttribute("aria-label", "Market");
   [["Nepal", kr ? "../" + same : page, !kr], ["KRX", kr ? page : "kr/" + same, kr]].forEach(([n, h, cur]) => { const a = make("a", "", n); a.href = h; if (cur) a.setAttribute("aria-current", "true"); mkt.append(a); });
   side.append(mkt);
@@ -56,7 +56,7 @@
 
   // phones: tab bar at the bottom, "More" opens the full menu
   const veil = make("div", "side-veil"), tabs = make("nav", "tabs-m"); tabs.setAttribute("aria-label", "Main pages");
-  const main = kr ? MENU[0].slice(1) : [MENU[0][1], MENU[1][1], MENU[2][1], MENU[2][2]];
+  const main = kr ? MENU[0].slice(1) : [MENU[0][1], MENU[0][2], MENU[1][1], MENU[2][1], MENU[2][2]];
   main.forEach((l) => tabs.append(link(l)));
   const more = make("button", "", svg("more") + "<span>More</span>"); more.type = "button"; more.setAttribute("aria-controls", "side"); more.setAttribute("aria-expanded", "false");
   tabs.style.gridTemplateColumns = "repeat(" + (main.length + 1) + ", 1fr)"; tabs.append(more);
