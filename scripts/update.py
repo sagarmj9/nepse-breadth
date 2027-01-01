@@ -190,6 +190,8 @@ def fetch(nepse):
     idx_items = idx.get("content", []) if isinstance(idx, dict) else idx
     old_idx = {r["date"]: r for r in read_csv(INDEX)}
     for r in idx_items:
+        if not num(r.get("closingIndex")):   # during market hours today's close is still 0
+            continue
         old_idx[r["businessDate"]] = {
             "date": r["businessDate"], "close": r.get("closingIndex"),
             "change": r.get("absChange"), "pct_change": r.get("percentageChange"),

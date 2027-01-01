@@ -8,6 +8,7 @@ A robot that updates NEPSE market breadth every trading day, using data from nep
 - **`data/history_prices.csv`**: older daily prices (2019–2025) for normal company shares, imported once from the public dataset [Aabishkar2/nepse-data](https://github.com/Aabishkar2/nepse-data) with `scripts/import_history.py` (NEPSE's own site only keeps about one year).
 - **`data/stocks.json`**: per-stock snapshot for the latest day (returns, new highs, RS rating) used by the website lists.
 - **`data/breadth_chart.json`**: daily series for the "Breadth charts" section of the Breadth page (drawn by `styles/breadth-charts.js`), written by `scripts/update.py`.
+- **`data/marketcap.json`**: market value and number of trades per stock, from NEPSE's price list (`scripts/marketcap.py`), for the Overview page.
 - **`data/universe.csv`**: the stocks counted (normal company shares only; no promoter shares, mutual funds or debentures).
 
 It runs automatically at 15:45 and 17:45 Nepal time (GitHub Actions → *Daily NEPSE breadth update*).
@@ -17,7 +18,9 @@ Note: before 2026 the counts include fewer stocks (about 150 in 2020, 240 in 202
 
 For education and personal research only. Not investment advice.
 
-Korea: `kr/` pages are made from the Nepal pages by `scripts/build_pages.py` (run it after editing `index.html`, `scan.html` or `chart.html`). `scripts/krx_chart.py` makes the Korea Chart page's files: `data/kr/chart/CODE.json` (older months, rewritten about once a month), `data/kr/recent.json`, `styles.json` and `screen.json` (daily). `kr/indices.html` is written by hand; `scripts/krx_index.py` makes its data from KRX's own index tables (`index_prices/`, `index_members.json`, `indices.json`, `index_recent.json`, `chart/I*.json`).
+Korea: `kr/` pages are made from the Nepal pages by `scripts/build_pages.py` (run it after editing `breadth.html`, `scan.html` or `chart.html`). `scripts/krx_chart.py` makes the Korea Chart page's files: `data/kr/chart/CODE.json` (older months, rewritten about once a month), `data/kr/recent.json`, `styles.json` and `screen.json` (daily). `kr/indices.html` is written by hand; `scripts/krx_index.py` makes its data from KRX's own index tables (`index_prices/`, `index_members.json`, `indices.json`, `index_recent.json`, `chart/I*.json`).
+
+Pages: `index.html` is the Overview (the front page: the whole market day on one page, built in the browser from files in `data/`). `breadth.html` is the Breadth page, which was the front page before.
 
 Look of the site: `styles/site.css` (colours, font, panels) and `styles/shell.js` (side menu, phone tab bar, theme) are shared by every page except `chart.html`, which keeps its own TradingView-style look. To add a page, link both files as the other pages do and add it to `MENU` in `styles/shell.js`. Fonts: Georgia for page titles and the market read (Gelasio where Georgia is missing), Archivo for the rest (both SIL Open Font License files in `styles/fonts/`).
 
