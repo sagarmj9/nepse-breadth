@@ -1,12 +1,12 @@
 """
-Builds the Korea pages (kr/index.html, kr/scan.html, kr/chart.html) from the Nepal pages.
-Run after every change to index.html, scan.html or chart.html:   python scripts/build_pages.py
+Builds the Korea pages (kr/index.html, kr/scan.html, kr/chart.html) from the Nepal pages (breadth.html, scan.html, chart.html).
+Run after every change to breadth.html, scan.html or chart.html:   python scripts/build_pages.py
 """
 import os
 import re
 
 ROOT = os.path.join(os.path.dirname(__file__), "..")
-src = open(os.path.join(ROOT, "index.html"), encoding="utf-8").read()
+src = open(os.path.join(ROOT, "breadth.html"), encoding="utf-8").read()
 
 KR_MARKET = '''/*MARKET*/
   const M = {
@@ -19,6 +19,7 @@ KR_MARKET = '''/*MARKET*/
 REPLACE = [
     ('href="styles/site.css"', 'href="../styles/site.css"'),
     ('src="styles/shell.js"', 'src="../styles/shell.js"'),
+    ('src="styles/market-read.js"', 'src="../styles/market-read.js"'),
     ("<title>NEPSE Market Breadth · by Sagar</title>", "<title>KRX Market Breadth · by Sagar</title>"),
     ("<h1>NEPSE Market Breadth</h1>", "<h1>KRX Market Breadth</h1>"),
     ('href="data/breadth.csv"', 'href="../data/kr/breadth.csv"'),
@@ -146,6 +147,7 @@ for a, b in [
     ("NEPSE, then each sector (tap to see its stocks)", "KRX indices, then sectors (tap to see the stocks)"),
     ('        <a class="scr-ic" href="screener.html" title="Open the full Screener page" target="_blank" rel="noopener">↗</a>\n', ""),
     ('<a href="scan.html">Scanner</a><a href="journal.html">Journal</a>', '<a href="scan.html">Scanner</a>'),
+    ('<a href="./">Overview</a><a href="breadth.html">Breadth</a>', '<a href="./">Breadth</a>'),
     ('<a href="chart.html" aria-current="page" title="Nepal chart"', '<a href="../chart.html" title="Nepal chart"'),
     ('<a href="kr/chart.html" title="Korea chart"', '<a href="chart.html" aria-current="page" title="Korea chart"'),
     ('placeholder="Symbol" autocomplete="off"><button class="btn" id="cmp-add"', 'placeholder="Name or code" autocomplete="off"><button class="btn" id="cmp-add"'),

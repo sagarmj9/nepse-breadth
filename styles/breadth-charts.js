@@ -1,4 +1,4 @@
-/* "Breadth charts" section on the NEPSE Breadth page (index.html): the NEPSE index on top and one panel
+/* "Breadth charts" section on the NEPSE Breadth page (breadth.html): the NEPSE index on top and one panel
    below it for each breadth indicator that is switched on. Data: data/breadth_chart.json (scripts/update.py). */
 (function () {
   "use strict";
