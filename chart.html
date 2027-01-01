@@ -179,6 +179,7 @@ header { display: flex; align-items: center; justify-content: space-between; gap
 .evsoon { position: absolute; display: flex; align-items: center; gap: 6px; box-sizing: border-box; padding: 3px 9px; border: 1px solid var(--border); border-radius: 6px; background: var(--surface-1); color: var(--text-primary); font: 600 12px/18px system-ui, sans-serif; white-space: nowrap; pointer-events: auto; cursor: default; transform: translateY(-100%); }
 .evsoon span { overflow: hidden; text-overflow: ellipsis; } .evsoon i { flex: none; width: 15px; height: 15px; border-radius: 50%; color: #fff; font: 700 9.5px/15px system-ui, sans-serif; text-align: center; } .evsoon small { font-weight: 500; font-size: 11px; color: var(--text-muted); }
 .evsoon.near { background: #ff9800; border-color: #ff9800; color: #1b1300; } .evsoon.near small { color: inherit; }
+.evtip.pin { pointer-events: auto; } .evtip a { color: inherit; text-decoration: underline; text-underline-offset: 2px; }
 .evtip hr { border: 0; border-top: 1px solid var(--border); margin: 6px 0; }
 .evtip b { font-weight: 650; } .evtip .k { color: var(--text-secondary); font-size: 11px; }
 .chartbox { position: relative; border: 1px solid var(--border); border-radius: 12px; overflow: hidden; background: var(--surface-1); padding-left: 44px; }
@@ -1013,7 +1014,8 @@ input[type="checkbox"], input[type="radio"] { accent-color: var(--text-primary);
     return '<span class="tag">' + (isAnn ? "◆ Announcement day" : "● Book closure day") + "</span><br>" + h;
   }
   let evPin = false; // a tapped pop-up stays (also when the chart is redrawn) until you tap somewhere else
-  document.addEventListener("pointerdown", (e) => { if (evPin && !e.target.closest("#evl, #evtip")) { evPin = false; $("evtip").style.display = "none"; } }, true);
+  document.addEventListener("pointerdown", (e) => { if (evPin && !e.target.closest("#evl, #evtip")) { evPin = false; $("evtip").style.display = "none"; } if (!evPin) $("evtip").classList.remove("pin"); }, true);
+  $("evl").addEventListener("click", () => { if (evPin) $("evtip").classList.add("pin"); }); // its links can be tapped then
   function evDraw() {
     const L = $("evl"), tip = $("evtip"); if (!L) return; L.textContent = ""; if (!evPin) tip.style.display = "none";
     if (!MK.events || !st.ev || intra() || !bars.length || !ALL.length) return;
