@@ -144,12 +144,16 @@ header { display: flex; align-items: center; justify-content: space-between; gap
 .wlsec { display: flex; align-items: center; gap: 6px; padding: 5px 8px; font-size: 11.5px; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; color: var(--text-secondary); background: color-mix(in srgb, var(--text-primary) 5%, transparent); border-bottom: 1px solid var(--border); cursor: pointer; }
 .wlsec span { flex: 1; } .wlsec small { font-weight: 400; color: var(--text-muted); } .wlsec .wlfold { border: 0; background: none; cursor: pointer; color: inherit; padding: 0 2px; } .wlsec .x { border: 0; background: none; cursor: pointer; color: var(--text-muted); opacity: 0; } .wlsec:hover .x { opacity: 1; }
 .wlsecin { font: inherit; text-transform: none; flex: 1; padding: 1px 4px; border: 1px solid #1784C7; border-radius: 4px; background: var(--surface-1); color: var(--text-primary); }
+.scr-menu button svg { width: 13px; height: 13px; vertical-align: -2px; margin-right: 8px; } .scr-menu .dots { display: flex; gap: 6px; padding: 4px 8px 6px; }
+.scr-menu .dots button { width: 22px; height: 22px; padding: 0; border-radius: 50%; display: grid; place-items: center; } .scr-menu .dots i { width: 15px; height: 15px; border-radius: 50%; background: var(--c); } .scr-menu .dots .on i { box-shadow: 0 0 0 2px var(--surface-1), 0 0 0 4px var(--c); }
+.scr-menu button kbd { float: right; font: inherit; font-size: 11.5px; color: var(--text-muted); }
+.wl .wlr.sel, .wl .wlr.sel:hover { background: rgba(41, 98, 255, .22) !important; }
 .wlr.dragging { opacity: .4; } .dropto { box-shadow: inset 0 2px 0 #1784C7; }
 .wlcols [data-sort] { cursor: pointer; user-select: none; } .wlcols [data-sort]:hover { color: #1784C7; }
 .wlcols { color: var(--text-muted); font-size: 11.5px; border-bottom: 1px solid var(--border); }
 .wlcols span:nth-child(n+3), .wlr span:nth-child(3), .wlr span:nth-child(4), .wlr span.since { text-align: right; }
 #wl-list { overflow: auto; flex: 1; }
-.wlr { cursor: pointer; border-bottom: 1px solid color-mix(in srgb, var(--border) 50%, transparent); }
+.wlr { cursor: pointer; user-select: none; border-bottom: 1px solid color-mix(in srgb, var(--border) 50%, transparent); }
 .wlr:hover { background: color-mix(in srgb, #1784C7 14%, transparent); }
 .wlr.on { background: color-mix(in srgb, #1784C7 24%, transparent); font-weight: 600; }
 .wlr .up { color: #089981; } .wlr .down { color: #f23645; }
@@ -172,6 +176,10 @@ header { display: flex; align-items: center; justify-content: space-between; gap
 .evd.ann::after { content: ""; position: absolute; left: 4px; top: 4px; width: 5px; height: 5px; border-radius: 50%; background: var(--surface-1); }
 #evtip .tag { display: inline-block; font-size: 10.5px; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; opacity: .7; margin-bottom: 2px; }
 .evtip { position: absolute; z-index: 30; display: none; max-width: 260px; padding: 7px 9px; border-radius: 8px; background: var(--surface-1); border: 1px solid var(--border); box-shadow: 0 4px 14px rgba(0,0,0,.18); font-size: 12px; line-height: 1.45; pointer-events: none; }
+.evsoon { position: absolute; display: flex; align-items: center; gap: 6px; box-sizing: border-box; padding: 3px 9px; border: 1px solid var(--border); border-radius: 6px; background: var(--surface-1); color: var(--text-primary); font: 600 12px/18px system-ui, sans-serif; white-space: nowrap; pointer-events: auto; cursor: default; transform: translateY(-100%); }
+.evsoon span { overflow: hidden; text-overflow: ellipsis; } .evsoon i { flex: none; width: 15px; height: 15px; border-radius: 50%; color: #fff; font: 700 9.5px/15px system-ui, sans-serif; text-align: center; } .evsoon small { font-weight: 500; font-size: 11px; color: var(--text-muted); }
+.evsoon.near { background: #ff9800; border-color: #ff9800; color: #1b1300; } .evsoon.near small { color: inherit; }
+.evtip hr { border: 0; border-top: 1px solid var(--border); margin: 6px 0; }
 .evtip b { font-weight: 650; } .evtip .k { color: var(--text-secondary); font-size: 11px; }
 .chartbox { position: relative; border: 1px solid var(--border); border-radius: 12px; overflow: hidden; background: var(--surface-1); padding-left: 44px; }
 /* left drawing bar, like TradingView's (our own style) */
@@ -252,6 +260,7 @@ header { display: flex; align-items: center; justify-content: space-between; gap
 .dvs .tabs button[aria-pressed=true] { background: color-mix(in srgb, #1784C7 14%, transparent); color: var(--text-primary); font-weight: 600; }
 .dvs .body { padding: 10px 16px 14px; display: grid; gap: 9px; }
 .dvs .row { display: flex; align-items: center; justify-content: space-between; gap: 12px; color: var(--text-primary); }
+.dvs .shd { font-size: 11px; letter-spacing: .06em; text-transform: uppercase; color: var(--text-muted); margin-top: 6px; } .dvs .trow { flex-wrap: wrap; min-height: 28px; } .dvs .trow .tl { display: flex; align-items: center; gap: 8px; cursor: pointer; } .dvs .trow.sub > .tl { padding-left: 25px; color: var(--text-secondary); } .dvs .tg { display: flex; align-items: center; gap: 6px; }
 .dvs .row input[type=checkbox] { width: 17px; height: 17px; accent-color: #1784C7; }
 .dvs .row input[type=number] { width: 84px; font: inherit; padding: 3px 6px; border: 1px solid var(--border); border-radius: 6px; background: var(--surface-1); color: var(--text-primary); }
 .dvs .row select { font: inherit; padding: 3px 6px; border: 1px solid var(--border); border-radius: 6px; background: var(--surface-1); color: var(--text-primary); }
@@ -294,7 +303,7 @@ html.emb body { padding: 0 !important; margin: 0 !important; max-width: none !im
 html.emb .wrap { padding: 0 !important; max-width: none !important; } html.emb body { background: var(--surface-1); overflow: hidden; }
 html.emb header, html.emb .wl, html.emb .sb, html.emb .note, html.emb #theme, html.emb .themes, html.emb #layout, html.emb #rp, html.emb #snap, html.emb #fs, html.emb #refresh, html.emb #cmp-btn, html.emb #cfg-btn, html.emb #tpl-quick, html.emb .rule, html.emb hr { display: none !important; }
 html.emb .cw { grid-template-columns: 1fr !important; margin: 0 !important; gap: 0; }
-html.emb .bar, html.emb .ltb, html.emb .rangebar, html.emb .selbar { display: none !important; }
+html.emb .bar, html.emb .ltb, html.emb .rangebar { display: none !important; }
 html.emb .chartbox { padding-left: 0 !important; border: 0 !important; border-radius: 0 !important; }
 html.emb #chart { height: 100vh !important; }
 /* layout mode: one drawing bar for all charts, down the left of the grid, like TradingView */
@@ -313,7 +322,7 @@ html.emb #chart { height: 100vh !important; }
 .vpb { display: inline-flex; gap: 2px; margin-left: 4px; pointer-events: auto; } .vpb button { border: 0; background: transparent; color: var(--text-muted); cursor: pointer; font-size: 12px; padding: 0 3px; border-radius: 4px; } .vpb button:hover { background: #1784C7; color: #fff; }
 .ktab { margin: 8px 14px; border-collapse: collapse; font-size: 13px; } .ktab td { padding: 3px 10px 3px 0; color: var(--text-primary); } .ktab kbd { font-size: 12px; padding: 1px 6px; border: 1px solid var(--border); border-radius: 4px; background: var(--surface-2, var(--surface-1)); white-space: nowrap; }
 #godate input[type=date] { font: inherit; padding: 4px 8px; border: 1px solid var(--border); border-radius: 6px; background: var(--surface-1); color: var(--text-primary); }
-.legend.folded .lrow { display: none; } .lfold { pointer-events: auto; margin-left: 6px; font-size: 11px; padding: 0 6px; border: 1px solid var(--border); border-radius: 5px; background: var(--surface-1); color: var(--text-secondary); cursor: pointer; } .lfold:hover { color: #fff; background: #1784C7; border-color: #1784C7; }
+.legend.folded .lrow:not(.prow) { display: none; } .lrow.prow { position: absolute; left: 0; white-space: nowrap; } .lrow .ln i { font-style: normal; color: var(--text-muted); } .lrow .tvv { margin-right: 7px; } .lfold { pointer-events: auto; margin-left: 6px; font-size: 11px; padding: 0 6px; border: 1px solid var(--border); border-radius: 5px; background: var(--surface-1); color: var(--text-secondary); cursor: pointer; } .lfold:hover { color: #fff; background: #1784C7; border-color: #1784C7; }
 .lrow.hid { opacity: .5; } .lrow.hid .ln { text-decoration: line-through; }
 .lic { display: none; gap: 2px; margin-left: 2px; order: 9; align-items: center; } .lrow:hover .lic { display: inline-flex; }
 .lic .lcol { width: 18px; height: 16px; padding: 0; border: 0; background: none; cursor: pointer; }
@@ -321,7 +330,7 @@ html.emb #chart { height: 100vh !important; }
 .lic button:hover { background: color-mix(in srgb, #1784C7 18%, transparent); color: var(--text-primary); }
 /* selected drawing: small bar with colours and delete, like TradingView */
 .selbar { position: absolute; z-index: 8; display: none; gap: 4px; align-items: center; padding: 5px 6px; border: 1px solid var(--border); border-radius: 9px; background: var(--surface-1); box-shadow: 0 6px 18px rgba(0,0,0,.16); }
-.selbar.on { display: flex; }
+.selbar.on { display: flex; } .selbar { flex-wrap: wrap; max-width: calc(100% - 16px); box-sizing: border-box; }
 .selbar .sw { width: 18px; height: 18px; border-radius: 4px; border: 1px solid var(--border); cursor: pointer; padding: 0; }
 .selbar .sw.cur { outline: 2px solid var(--text-primary); outline-offset: 1px; }
 .selbar button.b { border: 0; background: none; cursor: pointer; font-size: 13px; padding: 2px 6px; border-radius: 6px; color: var(--text-primary); }
@@ -389,8 +398,10 @@ body *, body button, body input, body select { font-family: var(--tvf); }
 .bar .btn svg, .ltb button svg, .sb button svg, .dfav button svg, #lfly svg { display: block; flex: none; }
 .bar .seg { border: 0 !important; border-radius: 0; gap: 0; }
 .bar .seg button + button { border-left: 0 !important; }
-#mkt a { display: inline-flex; align-items: center; height: 34px; padding: 0 9px; border-radius: 4px; font-size: 14px; color: var(--text-primary); text-decoration: none; }
-#mkt a:hover, #mkt a[aria-current] { background: var(--hov); } #mkt a[aria-current] { font-weight: 600; } html.emb #mkt { display: none; }
+/* market switch in the menu: two flags beside the theme (drawn, because Windows shows no flag emoji) */
+.mrow { display: flex; align-items: center; gap: 8px; margin: 8px 0; } .mrow .themes { flex: 1; margin: 0 !important; } .mrow .themes button { flex: 1; }
+#mkt { display: flex; gap: 4px; } #mkt a { display: grid; place-items: center; width: 42px; height: 34px; border-radius: 6px; border: 2px solid transparent; box-sizing: border-box; } #mkt svg { height: 24px; display: block; } #mkt a:last-child svg { height: 20px; box-shadow: 0 0 0 1px rgba(128,128,128,.45); }
+#mkt a:hover { background: var(--hov); } #mkt a[aria-current] { border-color: #2962ff; } html.emb #mkt { display: none; }
 .det .tvl { display: inline-block; margin-top: 8px; font-size: 12.5px; color: #2962ff; text-decoration: none; } .det .tvl:hover { text-decoration: underline; }
 .bar .seg button { min-width: 28px; padding: 0 6px !important; color: var(--text-primary) !important; }
 .bar .seg button[aria-pressed="true"] { background: var(--hov) !important; color: var(--text-primary) !important; font-weight: 600; }
@@ -531,6 +542,18 @@ body *, body button, body input, body select { font-family: var(--tvf); }
 .mvr .up, .mvr i.up { color: #089981; } .mvr .dn, .mvr i.dn { color: #f23645; } .mvr .v { width: 76px; text-align: right; }
 .mvr:hover { background: var(--hov); } .mvr.on { box-shadow: inset 3px 0 0 var(--tvblue); background: rgba(41, 98, 255, .12); } .mvr:focus-visible { outline: 2px solid var(--tvblue); outline-offset: -2px; }
 .mvmore { display: block; width: 100%; border: 0; background: none; color: var(--tvblue); font: inherit; font-size: 13px; padding: 8px; cursor: pointer; } .mvmore:hover { background: var(--hov); }
+/* News panel: headlines, company announcements, coming dates */
+#news-list { overflow: auto; flex: 1; font-size: 13px; line-height: 18px; }
+.nwbar { display: flex; align-items: center; gap: 8px; padding: 6px 10px; border-bottom: 1px solid var(--border); font-size: 12px; color: var(--text-muted); }
+.nwbar label { display: flex; align-items: center; gap: 6px; color: var(--text-primary); cursor: pointer; } .nwbar span { margin-left: auto; white-space: nowrap; } .nwbar span.late { color: #f7931a; }
+.nwd { position: sticky; top: 0; z-index: 1; background: var(--surface-1); font-size: 12px; font-weight: 700; color: var(--text-secondary); padding: 8px 10px 5px; border-bottom: 1px solid var(--border); }
+.nwd.now { color: var(--tvblue); }
+.nwr { padding: 7px 10px; border-bottom: 1px solid color-mix(in srgb, var(--border) 50%, transparent); } .nwr:hover { background: var(--hov); }
+.nwr a { color: var(--text-primary); text-decoration: none; overflow-wrap: anywhere; } .nwr a:hover { color: var(--tvblue); text-decoration: underline; } .nwr a:visited { color: var(--text-secondary); }
+.nws { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 4px; }
+.nwr button { border: 0; border-radius: 4px; background: rgba(41, 98, 255, .14); color: var(--text-primary); font: inherit; font-size: 12px; line-height: 16px; font-weight: 600; padding: 2px 7px; cursor: pointer; } .nwr button:hover, .nwr button.on { background: var(--tvblue); color: #fff; }
+.nwr a:focus-visible, .nwr button:focus-visible { outline: 2px solid var(--tvblue); outline-offset: 1px; }
+.nwc { display: grid; grid-template-columns: 74px minmax(0, 1fr); gap: 8px; align-items: baseline; padding: 5px 10px; } .nwc > :first-child { justify-self: start; }
 #wl-panel #wl-list { flex: 1 1 auto; min-height: 80px; overflow: auto; }
 #wl-panel .wldet { flex: none; border-top: 4px solid var(--bg); max-height: 46%; overflow: auto; }
 #wl-panel .wldet:empty { display: none; }
@@ -541,7 +564,8 @@ body *, body button, body input, body select { font-family: var(--tvf); }
 .indpop .k { font-size: 11px !important; letter-spacing: .06em; color: var(--text-muted) !important; text-transform: uppercase; margin-top: 10px; }
 .indpop label.chk { padding: 6px 8px; border-radius: 4px; } .indpop label.chk:hover { background: var(--hov); }
 #ind-q { height: 38px; font-size: 14px !important; border-radius: 6px !important; padding-left: 34px !important; background: var(--surface-1) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='18' height='18' viewBox='0 0 18 18' fill='none' stroke='%23787b86' stroke-width='1.3'%3E%3Ccircle cx='7.5' cy='7.5' r='5'/%3E%3Cpath d='M11.2 11.2L16 16'/%3E%3C/svg%3E") no-repeat 10px center !important; position: sticky; top: 58px; z-index: 1; }
-@media (max-width: 600px) { .indpop { top: 10px !important; max-height: calc(100vh - 20px) !important; } }
+.indpop::before, #ind-x { grid-area: 1 / 1; } #ind-x { justify-self: end; align-self: center; z-index: 2; margin-right: -8px; }
+@media (max-width: 600px) { .indpop::before { padding-right: 34px; } .indpop { top: 10px !important; max-height: calc(100vh - 20px) !important; } }
 .wlr.on { background: rgba(41, 98, 255, .12) !important; font-weight: 400 !important; }
 :root[data-theme="dark"] .wlr.on { background: rgba(41, 98, 255, .22) !important; }
 input[type="checkbox"], input[type="radio"] { accent-color: var(--text-primary); }
@@ -560,11 +584,11 @@ input[type="checkbox"], input[type="radio"] { accent-color: var(--text-primary);
       <p id="upd">Loading…</p>
     </div>
     <div class="themes" id="theme" role="group" aria-label="Colour theme"><button type="button" data-t="light">Light</button><button type="button" data-t="dark">Dark</button><button type="button" data-t="blue">Blue</button></div>
+    <div id="mkt" role="group" aria-label="Market"><a href="../chart.html" title="Nepal chart" aria-label="Nepal chart"><svg viewBox="0 0 24 28" aria-hidden="true"><path d="M3 2.500 20 14H10.500L20 25.500H3z" fill="#DC143C" stroke="#003893" stroke-width="2.200" stroke-linejoin="round"/><path d="M5.200 9.200a3 3 0 0 0 5.600 0 3.400 3.400 0 0 1-5.600 0z" fill="#fff" stroke="#fff" stroke-width=".7"/><path d="M8 16.300l.8 1.700 1.800-.6-.6 1.800 1.700.8-1.700.8.6 1.800-1.800-.6-.8 1.700-.8-1.700-1.800.6.6-1.800-1.700-.8 1.700-.8-.6-1.800 1.800.6z" fill="#fff"/></svg></a><a href="chart.html" aria-current="page" title="Korea chart" aria-label="Korea chart"><svg viewBox="-36 -24 72 48" aria-hidden="true"><path fill="#fff" d="M-36-24h72v48h-72z"/><g transform="rotate(-56.310)"><path stroke="#000" stroke-width="2.400" d="M-6-26H6M-6-22H6M-6-18H6M-6 18H6M-6 22H6M-6 26H6"/><path stroke="#fff" d="M0 16v12"/><circle r="12" fill="#CD2E3A"/><path fill="#0047A0" d="M0-12A6 6 0 0 0 0 0 6 6 0 0 1 0 12 12 12 0 0 1 0-12z"/></g><g transform="rotate(-123.690)"><path stroke="#000" stroke-width="2.400" d="M-6-26H6M-6-22H6M-6-18H6M-6 18H6M-6 22H6M-6 26H6"/><path stroke="#fff" d="M0-23.500v3M0 16v3.800M0 24v4"/></g></svg></a></div>
   </header>
 
   <div class="bar">
-    <span class="rel"><button class="btn" id="menu-btn" type="button" title="Menu: pages, theme, notes">☰</button><div class="pop2" id="menu-pop"><div class="mtitle">Chart <span>· by Sagar</span></div></div></span>
-    <span class="seg" id="mkt" role="group" aria-label="Market"><a href="../chart.html">NEPSE</a><a href="chart.html" aria-current="page">KRX</a></span>
+    <span class="rel"><button class="btn" id="menu-btn" type="button" title="Menu: pages, theme, Nepal / Korea, notes">☰</button><div class="pop2" id="menu-pop"><div class="mtitle">Chart <span>· by Sagar</span></div></div></span>
     <button class="btn" id="prev" type="button" title="Previous stock">‹</button>
     <input type="text" id="sym" list="syms" autocomplete="off" spellcheck="false" aria-label="Stock symbol">
     <datalist id="syms"></datalist>
@@ -573,7 +597,7 @@ input[type="checkbox"], input[type="radio"] { accent-color: var(--text-primary);
     <div class="seg" id="tf"><button type="button" data-tf="15" title="15 minutes">15m</button><button type="button" data-tf="60" title="1 hour">1h</button><button type="button" data-tf="D" title="Daily">D</button><button type="button" data-tf="W" title="Weekly">W</button><button type="button" data-tf="M" title="Monthly">M</button></div>
     <div class="ind">
       <button class="btn" id="ind-btn" type="button" aria-expanded="false" title="Indicators, Deep Volume and templates">ƒx Indicators</button>
-      <div class="indpop" id="ind-pop">
+      <div class="indpop" id="ind-pop"><button class="btn" id="ind-x" type="button" aria-label="Close">✕</button>
         <input id="ind-q" type="search" placeholder="Search indicators" autocomplete="off" aria-label="Search indicators">
         <div id="ind-fav"></div>
         <div class="k">Moving averages</div><div id="mas"></div>
@@ -582,7 +606,7 @@ input[type="checkbox"], input[type="radio"] { accent-color: var(--text-primary);
         <label class="chk"><input type="checkbox" data-ind="pvol"> Volume (plain, TradingView default: green / red bars)</label>
         <label class="chk"><input type="checkbox" id="c-rs"> RS line vs KOSPI</label>
         <label class="chk"><input type="checkbox" id="c-trades"> My trades (buy/sell arrows, stop)</label>
-        <label class="chk"><input type="checkbox" id="c-ev"> Events: dividend, bonus, right (bottom of chart)</label>
+        <label class="chk"><input type="checkbox" id="c-ev"> Events: results, dividend, bonus, right, AGM, lock-in (bottom of chart)</label>
         
         <div class="k">My indicators</div>
         <label class="chk"><input type="checkbox" data-ind="pdot"> <i style="background:#9c27b0"></i> Purple Dot (move 5%+ on 200K+ volume)</label>
@@ -594,9 +618,9 @@ input[type="checkbox"], input[type="radio"] { accent-color: var(--text-primary);
         <label class="chk"><input type="checkbox" data-ind="nr"> <i style="background:#2962ff"></i> NR4 / NR7 + Inside bar (tight days marked above the candle)</label>
         <label class="chk"><input type="checkbox" data-ind="wma"> <i style="background:#e91e63"></i> Weekly MAs on the daily chart (10 and 40 weeks)</label>
         <label class="chk"><input type="checkbox" data-ind="dma"> <i style="background:#00acc1"></i> Distance from 10 MA (%)</label>
-        <label class="chk"><input type="checkbox" data-ind="bb"> <i style="background:#2962ff"></i> Bollinger Bands (20, 2, TradingView's built-in; orange = squeeze)</label>
-        <label class="chk"><input type="checkbox" data-ind="rsi"> <i style="background:#7e57c2"></i> RSI (14, TradingView's built-in)</label>
-        <label class="chk"><input type="checkbox" data-ind="macd"> <i style="background:#2962ff"></i> MACD (12, 26, 9, TradingView's built-in)</label>
+        <label class="chk"><input type="checkbox" data-ind="bb"> <i style="background:#2962ff"></i> Bollinger Bands (20, 2, same as TradingView)</label>
+        <label class="chk"><input type="checkbox" data-ind="rsi"> <i style="background:#7e57c2"></i> RSI (14, same as TradingView)</label>
+        <label class="chk"><input type="checkbox" data-ind="macd"> <i style="background:#2962ff"></i> MACD (12, 26, 9, same as TradingView)</label>
         <div class="hint">Hover an indicator's name on the chart: ⇧ puts it on the price chart (left % scale), ⇩ gives it its own panel.</div>
         <div class="k">Templates</div>
         <div class="tpl"><select id="tpl-sel" aria-label="Indicator template"><option value="">Load a template…</option></select>
@@ -695,6 +719,11 @@ input[type="checkbox"], input[type="radio"] { accent-color: var(--text-primary);
       <div class="wlh"><div class="mvseg" id="mov-seg" role="group" aria-label="Gainers and losers over"><button type="button" data-p="1" title="1 trading day">Day</button><button type="button" data-p="5" title="5 trading days">Week</button><button type="button" data-p="20" title="20 trading days">Month</button><button type="button" data-p="60" title="60 trading days">3 months</button></div></div>
       <div id="mov-list"></div>
     </aside>
+    <aside class="wl" id="news-panel" aria-label="News, announcements and coming dates" hidden>
+      <div class="wlh"><div class="mvseg" id="news-seg" role="group" aria-label="What to show"><button type="button" data-n="news" title="Market and company news">News</button><button type="button" data-n="ann" title="Notices published by companies">Announcements</button><button type="button" data-n="cal" title="Coming book closures, AGMs, IPOs and right shares">Coming up</button></div></div>
+      <div class="nwbar"><label><input type="checkbox" id="news-one"><b id="news-sym"></b> only</label><span id="news-at"></span></div>
+      <div id="news-list"></div>
+    </aside>
     <aside class="wl scr" id="scr-panel" aria-label="Stock screener" hidden>
       <div class="scr-top">
         <button type="button" class="scr-name" id="scr-name" title="Screens: pick, save, rename, copy">Screen ▾</button>
@@ -711,6 +740,7 @@ input[type="checkbox"], input[type="radio"] { accent-color: var(--text-primary);
       <button type="button" data-panel="det" title="Stock details">ⓘ<small>Details</small></button>
       <button type="button" data-panel="sec" title="Indices: KOSPI, KOSDAQ and sectors">▦<small>Indices</small></button>
       <button type="button" data-panel="mov" title="Top gainers, losers and turnover">⇅<small>Movers</small></button>
+      <button type="button" data-panel="news" id="sb-news" title="News, company announcements and coming dates">▤<small>News</small></button>
       <button type="button" data-panel="obj" title="Drawings on this chart (object tree)">✎<small>Drawings</small></button>
       <button type="button" data-panel="scr" title="Stock screener: filter stocks, click one to chart it">⧩<small>Screener</small></button>
     </nav>
@@ -746,8 +776,8 @@ input[type="checkbox"], input[type="radio"] { accent-color: var(--text-primary);
     first: "005930",
     // own watchlists, flags, drawings, compare and screens; indicators and colours start as a copy of the NEPSE chart's
     store: "krchart_", seed: "chart_", own: ["sym", "wl", "flags", "draw", "lines", "cmp", "scr2", "wlsort", "secopen"],
-    label: (x) => x.n || x.s, hide: ["c-trades", "c-ev", "adjseg", "ps-adj"],
-    adj: false, events: false, journal: false, running: false,          // no Korean data for these; prices are always split-adjusted
+    label: (x) => x.n || x.s, hide: ["c-trades", "c-ev", "adjseg", "ps-adj", "sb-news"],
+    adj: false, events: false, journal: false, running: false, news: false,          // no Korean data for these; prices are always split-adjusted
     liq: (x) => x.vavg != null && x.vavg >= 100000,                     // same rule as the Korea scanner
     tv: (s) => "https://www.tradingview.com/chart/?symbol=KRX%3A" + encodeURIComponent(s),
     px: (v) => (MK.dec && v % 1 ? v.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 }) : Math.round(v).toLocaleString("en-US")),   // won have no decimals, index points do
@@ -883,7 +913,7 @@ input[type="checkbox"], input[type="radio"] { accent-color: var(--text-primary);
     o.fill = { attached(p) { this.req = p.requestUpdate; }, updateAllViews() {}, paneViews() { return [{ zOrder: () => "bottom", renderer: () => ({ draw: (tg) => { const D = o.data; if (!D || !+P(o.K, "fill") && !+P(o.K, "sq")) return;
       tg.useMediaCoordinateSpace(({ context: c }) => { const ts = chart.timeScale(), pts = D.map((q) => [ts.timeToCoordinate(q.t), candles.priceToCoordinate(q.u), candles.priceToCoordinate(q.l), q.sq]).filter((q) => q[0] != null && q[1] != null && q[2] != null);
         if (pts.length < 2) return;
-        if (+P(o.K, "fill")) { c.beginPath(); pts.forEach((q, i) => (i ? c.lineTo(q[0], q[1]) : c.moveTo(q[0], q[1]))); for (let i = pts.length - 1; i >= 0; i--) c.lineTo(pts[i][0], pts[i][2]); c.closePath(); c.fillStyle = fade(P(o.K, "col"), 0.07); c.fill(); }
+        if (+P(o.K, "fill")) { c.beginPath(); pts.forEach((q, i) => (i ? c.lineTo(q[0], q[1]) : c.moveTo(q[0], q[1]))); for (let i = pts.length - 1; i >= 0; i--) c.lineTo(pts[i][0], pts[i][2]); c.closePath(); c.fillStyle = fade(P(o.K, "fcol"), +P(o.K, "fop") / 100); c.fill(); }
         if (+P(o.K, "sq")) { c.fillStyle = "rgba(255,152,0,0.16)"; for (let i = 1; i < pts.length; i++) if (pts[i][3] && pts[i - 1][3] != null) { const a = pts[i - 1], b = pts[i]; c.beginPath(); c.moveTo(a[0], a[1]); c.lineTo(b[0], b[1]); c.lineTo(b[0], b[2]); c.lineTo(a[0], a[2]); c.closePath(); c.fill(); } } }); } }) }]; } };
     candles.attachPrimitive(o.fill); return o; };
   const bbSets = {}; const bbSet = (K) => bbSets[K] || (bbSets[K] = mkBB(K));
@@ -962,9 +992,45 @@ input[type="checkbox"], input[type="radio"] { accent-color: var(--text-primary);
   const loadAdj = () => (ADJ || !MK.adj ? Promise.resolve() : fetch("data/adj.json", { cache: "no-cache" }).then((r) => (r.ok ? r.json() : {})).catch(() => ({})).then((j) => { ADJ = j || {}; }));
   const adjF = (s, d) => { let f = 1; if (st.adj && ADJ && ADJ[s]) ADJ[s].forEach(([ed, k]) => { if (d < ed) f *= k; }); return f; };
   // corporate events (data/events.json, made by the daily events job from ShareSansar): small dots along the bottom of the price pane
-  let EVD = null;
-  const loadEv = () => (!MK.events ? Promise.resolve({}) : EVD ? Promise.resolve(EVD) : fetch("data/events.json", { cache: "no-cache" }).then((r) => (r.ok ? r.json() : {})).catch(() => ({})).then((j) => (EVD = (j && j.ev) || {})));
-  const EVC = { D: "#1565c0", B: "#7b1fa2", R: "#e65100" };
+  // and results: E = quarterly results, L = lock-in of promoter or mutual fund shares ends, A = AGM, C = book closure without a dividend (the last two from data/news.json, coming ones only)
+  let EVD = null, EVX = { rep: {}, exp: {}, lock: {}, cal: [] };
+  const evJ = (f) => fetch("data/" + f, { cache: "no-cache" }).then((r) => (r.ok ? r.json() : {})).catch(() => ({}));
+  const loadEv = () => (!MK.events ? Promise.resolve({}) : EVD ? Promise.resolve(EVD) : Promise.all([evJ("events.json"), evJ("news.json")]).then(([j, n]) => { EVX = { rep: j.rep || {}, exp: j.exp || {}, lock: j.lock || {}, cal: n.cal || [] }; return (EVD = j.ev || {}); }));
+  const EVC = { D: "#1565c0", B: "#7b1fa2", R: "#e65100", E: "#00897b", A: "#546e7a", C: "#546e7a", L: "#c62828" };
+  const npToday = () => new Date(Date.now() + 5.75 * 36e5).toISOString().slice(0, 10), dGap = (a, b) => Math.round((Date.parse(b) - Date.parse(a)) / 864e5);
+  const inDays = (d) => { const n = dGap(npToday(), d); return n <= 0 ? "today" : n === 1 ? "tomorrow" : "in " + n + " days"; };
+  // the exchange lowers the price on the book closure day for bonus and right shares: how much, at the last close
+  function evDrop(e) {
+    const P = ALL.length ? ALL[ALL.length - 1].close : 0; let f = 1;
+    if (e[1] === "D") f = 1 / (1 + (+e[2] || 0) / 100);
+    else if (P) { const [a, b] = String(e[2]).split(":").map(Number), r = b / a; if (r > 0 && +e[3] < P) f = (P + r * e[3]) / (1 + r) / P; }
+    return f < 1 ? (1 - f) * 100 : 0;
+  }
+  const dayAfter = (d) => new Date(Date.parse(d) + 864e5).toISOString().slice(0, 10);
+  const dayBefore = (d) => { const x = new Date(d + "T00:00:00Z"); do x.setUTCDate(x.getUTCDate() - 1); while (x.getUTCDay() % 6 === 0); return x.toISOString().slice(0, 10); };
+  // price move from the last close before a report to the close of the first trading day after it
+  function repMove(d) {
+    const i = ALL.findIndex((b) => b.time >= d); if (i < 1) return "";
+    const z = ALL[i].time === d ? Math.min(i + 1, ALL.length - 1) : i, k = adjF(st.sym, ALL[i - 1].time) / adjF(st.sym, ALL[z].time), m = (ALL[z].close / (ALL[i - 1].close * k) - 1) * 100;
+    return '<br>Price around it: <b style="color:' + (m >= 0 ? "#089981" : "#f23645") + '">' + (m > 0 ? "+" : "") + m.toFixed(1) + '%</b> <span class="k">' + fmtD(ALL[i - 1].time) + " to " + fmtD(ALL[z].time) + "</span>";
+  }
+  const evEsc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
+  const evLock = ([d, k, pct], up) => '<span class="tag">Lock-in ends</span><br><b>' + (k === "P" ? "Promoter shares" + (pct ? " (" + pct + "% of all shares)" : "") : "Mutual fund shares") + "</b><br>" + (up ? "<b>Coming:</b> " : "") + fmtD(d) +
+    (up ? "<br>After this day they can be sold, so more shares can come to the market." : "<br>From then on these shares could be sold.") + (k === "P" ? ' <span class="k">Directors and senior staff still have limits on selling.</span>' : "") + (up ? "" : repMove(d));
+  // coming events of the stock on the chart, soonest first: {k, d, t: short text, h: pop-up}
+  function evComing() {
+    const s = st.sym, last = ALL.length ? ALL[ALL.length - 1].time : "", T = last >= npToday() ? dayAfter(last) : npToday(), out = []; // the day is over once its bar is in
+    ((EVD && EVD[s]) || []).forEach((e) => { if (!e[0] || e[0] < T) return;
+      const b = e[1] === "D", what = b ? [e[2] ? e[2] + "% bonus" : "", e[3] ? e[3] + "% cash" : ""].filter(Boolean).join(" + ") : "right share " + e[2];
+      out.push({ k: b ? (e[2] ? "B" : "D") : "R", d: e[0], t: "Book close " + inDays(e[0]) + ": " + what, h: evText(e, true, false) }); });
+    EVX.cal.forEach((c) => { if (c[1] !== s || c[0] < T || (c[2] !== "AGM" && c[2] !== "BOOK") || (c[2] === "BOOK" && out.some((o) => o.d === c[0]))) return;
+      const a = c[2] === "AGM"; out.push({ k: a ? "A" : "C", d: c[0], t: (a ? (/AGM|SGM/.test(c[3]) ? c[3] : "AGM") : "Book close") + " " + inDays(c[0]) + (a ? "" : " (no dividend)"),
+        h: '<span class="tag">' + (a ? "AGM day" : "Book closure day") + "</span><br><b>" + evEsc(c[3]) + "</b><br><b>Coming:</b> " + fmtD(c[0]) }); });
+    (EVX.lock[s] || []).forEach((e) => { if (e[0] >= T) out.push({ k: "L", d: e[0], t: "Lock-in ends " + inDays(e[0]) + (e[1] === "P" ? " (promoter)" : " (mutual fund)"), h: evLock(e, true) }); });
+    const x = EVX.exp[s]; if (x && x[2] >= T) { const d = x[0] >= T ? x[0] : x[2]; out.push({ k: "E", d, est: true, t: x[1].split(" ")[1] + " results expected " + (d === x[2] ? "by " : "around ") + fmtD(d).replace(/ \d{4}$/, ""),
+      h: '<span class="tag">Quarterly results</span><br><b>' + x[1] + "</b><br><b>Expected " + (d === x[2] ? "by " : "around ") + fmtD(d) + '</b><br><span class="k">' + (d === x[2] ? "Last day the rules allow." : "Same time as last year. Last day the rules allow: " + fmtD(x[2]) + ".") + " The company does not announce the day before.</span><br>Your rule: no new buy 2 to 4 days before results." }); }
+    return out.sort((a, b) => a.d.localeCompare(b.d));
+  }
   const fmtD = (d) => { if (!d) return ""; const [y, m, dd] = d.slice(0, 10).split("-"); return +dd + " " + "Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec".split(" ")[+m - 1] + " " + y; };
   const wdays = (a, b) => { let n = 0; const d = new Date(a + "T00:00:00Z"), e = new Date(b + "T00:00:00Z"); while (d < e) { d.setUTCDate(d.getUTCDate() + 1); const w = d.getUTCDay(); if (w !== 0 && w !== 6) n++; } return n; };
   function evText(e, up, isAnn) {
@@ -973,14 +1039,17 @@ input[type="checkbox"], input[type="radio"] { accent-color: var(--text-primary);
     else h = "<b>Right share " + e[2] + "</b><br>at Rs " + e[3] + (e[4] ? '<br><span class="k">Apply ' + fmtD(e[4]) + (e[5] ? " to " + fmtD(e[5]) : "") + "</span>" : "");
     const ann = k === "D" ? e[4] : e[6];
     h += "<br>" + (ann ? "Announced " + fmtD(ann) + "<br>" : "") + (bc ? (up ? "<b>Coming:</b> book close " : "Book close ") + fmtD(bc) : "<b>Coming:</b> book close date not set yet");
+    if (up && bc) { const dr = evDrop(e); h += "<br>Last day to buy for it" + (dayBefore(bc) < npToday() ? " was" : ":") + " <b>" + fmtD(dayBefore(bc)) + '</b> <span class="k">(earlier if that is a holiday)</span>'; if (dr >= 0.05) h += "<br>On book close day the price is set about <b>" + dr.toFixed(1) + '% lower</b>. <span class="k">' + (k === "R" ? "Holders can buy new shares at Rs " + e[3] + " to make up for it; if you do not apply, it is a loss." : "You get more shares for it, so this drop is not a loss.") + " Check your stop-loss.</span>"; }
     if (ann && bc && ann <= bc) h += '<br><span class="k">' + wdays(ann, bc) + " trading days from announcement to book close</span>";
     return '<span class="tag">' + (isAnn ? "◆ Announcement day" : "● Book closure day") + "</span><br>" + h;
   }
+  let evPin = false; // a tapped pop-up stays (also when the chart is redrawn) until you tap somewhere else
+  document.addEventListener("pointerdown", (e) => { if (evPin && !e.target.closest("#evl")) { evPin = false; $("evtip").style.display = "none"; } }, true);
   function evDraw() {
-    const L = $("evl"), tip = $("evtip"); if (!L) return; L.textContent = ""; tip.style.display = "none";
+    const L = $("evl"), tip = $("evtip"); if (!L) return; L.textContent = ""; if (!evPin) tip.style.display = "none";
     if (!MK.events || !st.ev || intra() || !bars.length || !ALL.length) return;
     if (!EVD) { loadEv().then(() => evDraw()); return; }
-    const list = EVD[st.sym]; if (!list || !list.length) return;
+    const list = EVD[st.sym] || [];
     const ce = $("chart"); L.style.left = ce.offsetLeft + "px"; L.style.top = ce.offsetTop + "px"; L.style.width = ce.clientWidth + "px";
     const ts = chart.timeScale(), lw = (() => { try { return chart.options().leftPriceScale.visible ? chart.priceScale("left").width() || 0 : 0; } catch (e) { return 0; } })(), pw = ts.width();
     const pane0 = chart.panes()[0], ph = pane0 && pane0.getHeight ? pane0.getHeight() : ce.clientHeight;
@@ -1007,7 +1076,7 @@ input[type="checkbox"], input[type="radio"] { accent-color: var(--text-primary);
           const a = document.createElement("div"); a.className = "evd ann"; a.style.background = EVC[kind];
           a.style.left = Math.round(lw + ax) + "px"; a.style.top = Math.round(ph - 12 - al * 19) + "px";
           a.onmouseenter = () => { tip.innerHTML = evText(e, up, true); tip.style.display = "block"; const bx = a.offsetLeft + L.offsetLeft, by = a.offsetTop + L.offsetTop; const tw = tip.offsetWidth, th = tip.offsetHeight, W = L.parentElement.clientWidth; tip.style.left = Math.max(4, Math.min(W - tw - 4, bx - tw / 2)) + "px"; tip.style.top = Math.max(4, by - th - 14) + "px"; };
-          a.onmouseleave = () => (tip.style.display = "none");
+          a.onclick = () => { evPin = true; a.onmouseenter(); }; a.onmouseleave = () => { if (!evPin) tip.style.display = "none"; };
           L.appendChild(a);
         }
       }
@@ -1015,9 +1084,27 @@ input[type="checkbox"], input[type="radio"] { accent-color: var(--text-primary);
       d.style.left = Math.round(lw + x) + "px"; d.style.top = Math.round(ph - 12 - lvl * 19) + "px";
       if (up) d.style.color = EVC[kind]; else d.style.background = EVC[kind];
       d.onmouseenter = () => { tip.innerHTML = evText(e, up, false); tip.style.display = "block"; const bx = d.offsetLeft + L.offsetLeft, by = d.offsetTop + L.offsetTop; const tw = tip.offsetWidth, th = tip.offsetHeight, W = L.parentElement.clientWidth; tip.style.left = Math.max(4, Math.min(W - tw - 4, bx - tw / 2)) + "px"; tip.style.top = Math.max(4, by - th - 14) + "px"; };
-      d.onmouseleave = () => (tip.style.display = "none");
+      d.onclick = () => { evPin = true; d.onmouseenter(); }; d.onmouseleave = () => { if (!evPin) tip.style.display = "none"; };
       L.appendChild(d);
     });
+    const show = (el, h) => { const on = () => { tip.innerHTML = h; tip.style.display = "block"; const bx = el.offsetLeft + L.offsetLeft, by = el.offsetTop + L.offsetTop, W = L.parentElement.clientWidth, soon = el.className.startsWith("evsoon");
+        tip.style.left = Math.max(4, Math.min(W - tip.offsetWidth - 4, soon ? bx : bx - tip.offsetWidth / 2)) + "px"; tip.style.top = Math.max(4, by - tip.offsetHeight - (soon ? 30 : 14)) + "px"; };
+      el.onmouseenter = on; el.onclick = () => { evPin = true; on(); }; el.onmouseleave = () => { if (!evPin) tip.style.display = "none"; }; };
+    const mark = (idx, k, up, h) => { const x = ts.logicalToCoordinate(idx); if (x == null || x < 0 || x > pw) return;
+      const lvl = (stack[idx] = (stack[idx] || 0) + 1) - 1 + (x > pw - 70 ? 1 : 0), m = document.createElement("div"); m.className = "evd" + (up ? " up" : ""); m.textContent = k; m.style[up ? "color" : "background"] = EVC[k];
+      m.style.left = Math.round(lw + x) + "px"; m.style.top = Math.round(ph - 12 - lvl * 19) + "px"; show(m, h); L.appendChild(m); };
+    (EVX.rep[st.sym] || []).forEach(([d, q, title]) => { if (d < bars[0].time || d > bars[n - 1].time) { if (d < bars[0].time || cut != null) return; }
+      let lo = 0, hi = n - 1; while (lo < hi) { const m = (lo + hi + 1) >> 1; if (bars[m].time <= d) lo = m; else hi = m - 1; }
+      mark(lo, "E", false, '<span class="tag">Quarterly results</span><br><b>' + evEsc(q) + "</b> <span class=\"k\">published " + fmtD(d) + "</span><br>" + evEsc(title) + repMove(d)); });
+    (EVX.lock[st.sym] || []).forEach((e) => { const d = e[0]; if (d < bars[0].time || d > bars[n - 1].time) return;
+      let lo = 0, hi = n - 1; while (lo < hi) { const m = (lo + hi + 1) >> 1; if (bars[m].time <= d) lo = m; else hi = m - 1; } mark(lo, "L", false, evLock(e, false)); });
+    if (cut != null) return; // replay: the future is hidden
+    const next = evComing(); next.forEach((o) => { if ("EACL".includes(o.k)) mark(n - 1 + Math.max(1, Math.ceil(wdays(lastAll, o.d) / per)), o.k, true, o.h); });
+    // the nearest event in words at the bottom left: orange when it is 5 days away or less
+    const T = npToday(), soon = next.filter((o) => dGap(T, o.d) <= 45); if (!soon.length) return;
+    const o = soon[0], c = L.appendChild(document.createElement("div")), i = c.appendChild(document.createElement("i")), t = c.appendChild(document.createElement("span"));
+    c.className = "evsoon" + (dGap(T, o.d) <= 5 ? " near" : ""); i.textContent = o.k; i.style.background = EVC[o.k]; t.textContent = o.t; if (soon.length > 1) c.appendChild(document.createElement("small")).textContent = "+" + (soon.length - 1) + " more";
+    c.style.left = lw + 8 + "px"; c.style.top = ph - 26 + "px"; c.style.maxWidth = Math.min(420, pw - 16) + "px"; show(c, soon.map((q) => q.h).join("<hr>"));
   }
   { let raf = 0; const again = () => { if (raf) return; raf = requestAnimationFrame(() => { raf = 0; evDraw(); }); }; window.__evAgain = again; window.addEventListener("resize", again); }
   function adjusted(s, raw) {
@@ -1123,10 +1210,10 @@ input[type="checkbox"], input[type="radio"] { accent-color: var(--text-primary);
     if (pv) { const n = Math.max(1, PV.len | 0 || 20), out = bars.map((b, i) => { if (i < n - 1) return { time: b.time }; let t = 0; for (let k = i - n + 1; k <= i; k++) t += bars[k].volume; return { time: b.time, value: t / n }; }); volAvg.setData(out); } else
     volAvg.setData(on("vol") ? bars.map((b, i) => (va[i] != null ? { time: b.time, value: va[i] } : { time: b.time })) : []);
     // Bollinger Bands; squeeze = width within 10% of its narrowest of the last 120 bars (the screener's rule, there on daily bars)
-    keysOf("bb").concat(Object.keys(bbSets).filter((x) => !keysOf("bb").includes(x))).forEach((K) => { const B2 = bbSet(K), show = keysOf("bb").includes(K) && on(K), n = Math.max(2, P(K, "len") | 0), k = +P(K, "mult") || 2, cols = [P(K, "col"), P(K, "col2"), P(K, "col3")], D = [];
-      if (show) { const cl2 = bars.map((x) => x.close), W = []; for (let i = n - 1; i < bars.length; i++) { let m = 0; for (let j = i - n + 1; j <= i; j++) m += cl2[j]; m /= n; let v = 0; for (let j = i - n + 1; j <= i; j++) v += (cl2[j] - m) ** 2; const sd = Math.sqrt(v / n);
-          const w = m ? (4 * sd) / m : null; W.push(w); let sq = null; if (W.length >= 120) { let lo = Infinity; for (let j = W.length - 120; j < W.length; j++) lo = Math.min(lo, W[j]); sq = w <= lo * 1.1; } D.push({ t: bars[i].time, m, u: m + k * sd, l: m - k * sd, sq }); } }
-      B2.data = show ? D : null; if (K === "bb") bbData = B2.data; B2.s.forEach((s2, j) => { s2.applyOptions({ color: cols[j], lineWidth: +P(K, "width") || 1, lineStyle: +P(K, "ls") || 0 }); s2.setData(show ? D.map((q) => ({ time: q.t, value: [q.m, q.u, q.l][j] })) : []); }); if (B2.fill.req) B2.fill.req(); });
+    keysOf("bb").concat(Object.keys(bbSets).filter((x) => !keysOf("bb").includes(x))).forEach((K) => { const B2 = bbSet(K), show = keysOf("bb").includes(K) && on(K), n = Math.max(1, P(K, "len") | 0), k = +P(K, "mult") || 2, cols = [P(K, "col"), P(K, "col2"), P(K, "col3")], D = [];
+      if (show) { const v2 = bars.map((x) => srcOf(x, P(K, "src"))), W = [], off = P(K, "off") | 0; maOf(P(K, "ma"), v2, n, bars.map((x) => x.volume)).forEach(([i, m]) => { const sd = sdOf(v2, i, n);
+          const w = m ? (4 * sd) / m : null; W.push(w); let sq = null; if (W.length >= 120) { let lo = Infinity; for (let j = W.length - 120; j < W.length; j++) lo = Math.min(lo, W[j]); sq = w <= lo * 1.1; } if (bars[i + off]) D.push({ t: bars[i + off].time, m, u: m + k * sd, l: m - k * sd, sq }); }); }
+      B2.data = show ? D : null; if (K === "bb") bbData = B2.data; B2.s.forEach((s2, j) => { const vis = +P(K, ["s1", "s2", "s3"][j]) === 1; s2.applyOptions({ color: cols[j], lineWidth: lnW(K, ["width", "w2", "w3"][j]), lineStyle: lnS(K, ["ls", "ls2", "ls3"][j]), visible: vis, lastValueVisible: show && vis && P(K, "scale") !== false }); s2.setData(show ? D.map((q) => ({ time: q.t, value: [q.m, q.u, q.l][j] })) : []); }); if (B2.fill.req) B2.fill.req(); });
     // weekly moving averages drawn on the daily chart (step line: the week's value)
     { const show = on("wma") && st.tf !== "M" && !intra(); const lens = [P("wma", "len"), P("wma", "len2")], cols = [P("wma", "col"), P("wma", "col2")];
       wmaS.forEach((s, j) => { s.applyOptions({ color: cols[j], lineWidth: +P("wma", "width") || 1.5 }); if (!show) { s.setData([]); return; }
@@ -1191,6 +1278,7 @@ input[type="checkbox"], input[type="radio"] { accent-color: var(--text-primary);
     const seen = new Map(); stopPts.forEach((p) => seen.set(p.time, p)); stopLine.setData(st.trades ? [...seen.values()].sort((a, b) => a.time.localeCompare(b.time)) : []);
     // my horizontal lines
     if (!st.hideDraw) (st.lines[st.sym] || []).forEach((p, i) => { const on = typeof sel !== "undefined" && sel && sel.k === "h" && sel.i === i; lineObjs.push(candles.createPriceLine({ price: p, color: on ? "#1784C7" : css("--text-secondary"), lineWidth: on ? 2 : 1, lineStyle: on ? 0 : 2, axisLabelVisible: true, title: "" })); });
+    if (!st.hideDraw) (st.draw[st.sym] || []).forEach((d) => { if (d.t === "hline" && !d.hid) lineObjs.push(candles.createPriceLine({ price: d.a[1], color: d.col || "#2962ff", lineVisible: false, axisLabelVisible: true, title: "" })); });
     // zoom: keep the same number of bars on screen, anchored to the right edge
     if (keepRange && range) chart.timeScale().setVisibleLogicalRange(range);
     else { const span = intra() ? Math.min(st.span[st.tf] || 140, Math.max(40, bars.length)) : st.span[st.tf] || 140; chart.timeScale().setVisibleLogicalRange({ from: bars.length - span, to: bars.length + 5 }); }
@@ -1238,9 +1326,17 @@ input[type="checkbox"], input[type="radio"] { accent-color: var(--text-primary);
     adr: { t: "ADR%", len: 20, col: "#ff9800", width: 1, op: 100, scale: true, lbl: false },
     nr: { t: "NR4 / NR7 + Inside bar", n4: 0, ib: 1, col: "#2962ff", col2: "#ff9800", col3: "#787b86", dot: true },
     wma: { t: "Weekly MAs", len: 10, len2: 40, col: "#2962ff", col2: "#e91e63", width: 1.5 },
-    bb: { t: "Bollinger Bands", len: 20, mult: 2, fill: 1, sq: 1, col: "#2962ff", col2: "#f23645", col3: "#089981", width: 1, tv: true },
-    rsi: { t: "RSI", len: 14, up: 70, dn: 30, col: "#7e57c2", width: 1, op: 100, scale: true, lbl: false, tv: true },
-    macd: { t: "MACD", fast: 12, slow: 26, sig: 9, col: "#2962ff", col2: "#ff6d00", width: 1, op: 100, scale: true, lbl: false, tv: true },
+    // TradingView's three built-ins: same inputs, colours and switches as its own settings windows. sN = show, colN = colour, wN = width, lsN = line style
+    bb: { t: "Bollinger Bands", len: 20, ma: "SMA", src: "close", mult: 2, off: 0, s1: 1, s2: 1, s3: 1, col: "#2962ff", col2: "#f23645", col3: "#089981", fill: 1, fcol: "#2196f3", fop: 5, sq: 0, width: 1, scale: true, vals: 1, ins: 1, tv: true },
+    rsi: { t: "RSI", len: 14, src: "close", div: 0, maT: "SMA", maL: 14, maM: 2, s1: 1, s2: 1, col: "#7e57c2", col2: "#fdd835", up: 70, mid: 50, dn: 30, sup: 1, smid: 1, sdn: 1, cup: "#787b86", cmid: "#787b86", cdn: "#787b86", fill: 1, fcol: "#7e57c2", fop: 10, ob: 1, obc: "#4caf50", os: 1, osc: "#f23645", width: 1, op: 100, scale: true, lbl: false, vals: 1, ins: 1, tv: true },
+    macd: { t: "MACD", src: "close", fast: 12, slow: 26, sig: 9, oT: "EMA", sT: "EMA", sh: 1, h0: "#26a69a", h1: "#b2dfdb", h2: "#ffcdd2", h3: "#ff5252", s1: 1, s2: 1, col: "#2962ff", col2: "#ff6d00", sz: 1, zero: 0, cz: "#787b86", width: 1, op: 100, scale: true, lbl: false, vals: 1, ins: 1, tv: true },
+  };
+  const MAT = ["SMA", "EMA", "SMMA (RMA)", "WMA", "VWMA"], SRC = [["close", "Close"], ["open", "Open"], ["high", "High"], ["low", "Low"], ["hl2", "(H + L)/2"], ["hlc3", "(H + L + C)/3"], ["ohlc4", "(O + H + L + C)/4"]];
+  // Style tab of the three built-ins: one row per line or shade. s = show, c = colour, w / ls = width / line style, v = level, op = strength of the shade in %
+  const IND_ST = {
+    bb: [{ t: "Basis", s: "s1", c: "col", w: "width", ls: "ls" }, { t: "Upper", s: "s2", c: "col2", w: "w2", ls: "ls2" }, { t: "Lower", s: "s3", c: "col3", w: "w3", ls: "ls3" }, { t: "Background", s: "fill", c: "fcol", op: "fop" }, { t: "Squeeze shade (orange)", s: "sq" }],
+    rsi: [{ t: "RSI", s: "s1", c: "col", w: "width", ls: "ls" }, { t: "RSI-based MA", s: "s2", c: "col2", w: "w2", ls: "ls2" }, { t: "Upper band", s: "sup", c: "cup", v: "up" }, { t: "Middle band", s: "smid", c: "cmid", v: "mid" }, { t: "Lower band", s: "sdn", c: "cdn", v: "dn" }, { t: "Background fill", s: "fill", c: "fcol", op: "fop" }, { t: "Overbought gradient fill", s: "ob", c: "obc" }, { t: "Oversold gradient fill", s: "os", c: "osc" }],
+    macd: [{ t: "Histogram", s: "sh" }, { t: "Rising above zero", c: "h0", sub: 1 }, { t: "Falling above zero", c: "h1", sub: 1 }, { t: "Rising below zero", c: "h2", sub: 1 }, { t: "Falling below zero", c: "h3", sub: 1 }, { t: "MACD", s: "s1", c: "col", w: "width", ls: "ls" }, { t: "Signal line", s: "s2", c: "col2", w: "w2", ls: "ls2" }, { t: "Zero", s: "sz", c: "cz", v: "zero" }],
   };
   const IND_IN0 = { // inputs shown on the Inputs tab: [key, label, min, max, step]
     rvol: [["len", "Average length (bars)", 2, 200, 1]], bforce: [["len", "Lowest low of the last (bars)", 2, 400, 1]],
@@ -1250,9 +1346,10 @@ input[type="checkbox"], input[type="radio"] { accent-color: var(--text-primary);
     w52: [["len", "Look-back (weeks)", 4, 156, 1]], adr: [["len", "Length (days)", 2, 200, 1]],
     nr: [["n4", "Also mark NR4 (1 = yes, 0 = no)", 0, 1, 1], ["ib", "Mark inside bars (1 = yes, 0 = no)", 0, 1, 1]],
     wma: [["len", "Weekly MA 1 (weeks)", 2, 100, 1], ["len2", "Weekly MA 2 (weeks)", 2, 200, 1]], dmaE: [],
-    bb: [["len", "Length", 2, 200, 1], ["mult", "StdDev (band width)", 0.5, 5, 0.1], ["fill", "Fill between the bands (1 = yes, 0 = no)", 0, 1, 1], ["sq", "Shade squeeze days orange (1 = yes, 0 = no)", 0, 1, 1]],
-    rsi: [["len", "Length", 2, 100, 1], ["up", "Upper band", 50, 100, 1], ["dn", "Lower band", 0, 50, 1]],
-    macd: [["fast", "Fast length", 2, 100, 1], ["slow", "Slow length", 2, 200, 1], ["sig", "Signal smoothing", 1, 50, 1]],
+    // [key, label, min, max, step] = number, [key, label, [choices]] = drop-down, [key, label] = tick box
+    bb: [["len", "Length", 1, 500, 1], ["ma", "Basis MA type", MAT], ["src", "Source", SRC], ["mult", "StdDev", 0.1, 50, 0.1], ["off", "Offset", -500, 500, 1]],
+    rsi: ["RSI settings", ["len", "RSI length", 1, 500, 1], ["src", "Source", SRC], ["div", "Calculate divergence"], "Smoothing", ["maT", "Type", ["None", "SMA", "SMA + Bollinger Bands"].concat(MAT.slice(1))], ["maL", "Length", 1, 500, 1], ["maM", "BB StdDev", 0.1, 50, 0.1]],
+    macd: [["src", "Source", SRC], ["fast", "Fast length", 1, 500, 1], ["slow", "Slow length", 1, 500, 1], ["sig", "Signal length", 1, 50, 1], ["oT", "Oscillator MA type", ["EMA", "SMA"]], ["sT", "Signal MA type", ["EMA", "SMA"]]],
   };
   // extra copies of an indicator ("rsi~2"), like adding RSI twice in TradingView: they use the base indicator's defaults
   const baseK = (k) => (typeof k === "string" && k.includes("~") ? k.split("~")[0] : k);
@@ -1263,6 +1360,16 @@ input[type="checkbox"], input[type="radio"] { accent-color: var(--text-primary);
   const UDEF = (() => { try { return JSON.parse(localStorage.getItem(MK.store + "inddef") || "{}") || {}; } catch (e) { return {}; } })();
   const P = (k, n) => { const o0 = st.ip[k]; if (!(o0 && o0[n] != null) && UDEF[baseK(k)] && UDEF[baseK(k)][n] != null && n !== "vis") return UDEF[baseK(k)][n]; const o = st.ip[k]; return o && o[n] != null ? o[n] : IND_DEF[k][n]; };
   const emaS = (v, n) => { const o = []; if (v.length < n) return o; let e = v.slice(0, n).reduce((a, x) => a + x, 0) / n; o.push([n - 1, e]); const k = 2 / (n + 1); for (let i = n; i < v.length; i++) { e = v[i] * k + e * (1 - k); o.push([i, e]); } return o; };
+  const isTV = (k) => ["bb", "rsi", "macd"].includes(baseK(k));
+  const lnW = (k, n) => +(P(k, n) || P(k, "width")) || 1, lnS = (k, n) => +(P(k, n) != null ? P(k, n) : P(k, "ls")) || 0;
+  const srcOf = (b, s) => (s === "hl2" ? (b.high + b.low) / 2 : s === "hlc3" ? (b.high + b.low + b.close) / 3 : s === "ohlc4" ? (b.open + b.high + b.low + b.close) / 4 : b[s] != null ? b[s] : b.close);
+  // any of TradingView's average types over a plain list -> [[index, value]…]; q = volumes (VWMA)
+  const maOf = (type, v, n, q) => { n = Math.max(1, n | 0); if (type === "EMA") return emaS(v, n); const o = [];
+    if (type === "SMMA (RMA)") { if (v.length < n) return o; let e = v.slice(0, n).reduce((a, x) => a + x, 0) / n; o.push([n - 1, e]); for (let i = n; i < v.length; i++) { e = (e * (n - 1) + v[i]) / n; o.push([i, e]); } return o; }
+    if (type === "WMA") { for (let i = n - 1; i < v.length; i++) { let t = 0; for (let j = 0; j < n; j++) t += v[i - j] * (n - j); o.push([i, t / (n * (n + 1) / 2)]); } return o; }
+    if (type === "VWMA") { for (let i = n - 1; i < v.length; i++) { let t = 0, w = 0; for (let j = 0; j < n; j++) { t += v[i - j] * q[i - j]; w += q[i - j]; } if (w) o.push([i, t / w]); } return o; }
+    return sma(v, n); };
+  const sdOf = (v, i, n) => { let m = 0; for (let j = i - n + 1; j <= i; j++) m += v[j]; m /= n; let t = 0; for (let j = i - n + 1; j <= i; j++) t += (v[j] - m) ** 2; return Math.sqrt(t / n); };
   const OSC = [
     { k: "rvol", t: "RVOL", lines: (B, K = "rvol") => { const a = [], L = P(K, "len"); sma(B.map((b) => b.volume), L).forEach(([i, v]) => a.push({ time: B[i].time, value: v ? (B[i].volume / v) * 100 : 0 })); return [{ c: P(K, "col"), d: a }]; }, base: 100 },
     { k: "bforce", t: "Buying Force", lines: (B, K = "bforce") => { const a = [], L = P(K, "len"); B.forEach((b, i) => { if (i < L - 1) return; let lo = Infinity; for (let j = i - L + 1; j <= i; j++) lo = Math.min(lo, B[j].low); a.push({ time: b.time, value: ((b.close - lo) / lo) * 100 }); }); return [{ c: P(K, "col"), d: a }]; }, base: 0 },
@@ -1273,32 +1380,49 @@ input[type="checkbox"], input[type="radio"] { accent-color: var(--text-primary);
         const a = []; if (st.tf === "D") { const m = new Map(byDay); B.forEach((b) => { const v = m.get(b.time); if (v != null) a.push({ time: b.time, value: v }); }); }
         else { let j = 0; B.forEach((b, i) => { const nx = B[i + 1] ? B[i + 1].time : "9999"; let v = null; while (j < byDay.length && byDay[j][0] < nx) { v = byDay[j][1]; j++; } if (v != null) a.push({ time: b.time, value: v }); }); }
         return [{ c: P(K, "col"), d: a }]; }, base: null },
-    { k: "rsi", t: "RSI", pct: false, levels: (K = "rsi") => [P(K, "up"), 50, P(K, "dn")], lines: (B, K = "rsi") => { // Wilder RSI, like TradingView's built-in RSI (14)
-        const L = P(K, "len"), a = []; let up = 0, dn = 0; for (let i = 1; i < B.length; i++) { const ch = B[i].close - B[i - 1].close, u = Math.max(ch, 0), d = Math.max(-ch, 0);
-          if (i <= L) { up += u; dn += d; if (i === L) { up /= L; dn /= L; a.push({ time: B[i].time, value: dn === 0 ? 100 : 100 - 100 / (1 + up / dn) }); } }
-          else { up = (up * (L - 1) + u) / L; dn = (dn * (L - 1) + d) / L; a.push({ time: B[i].time, value: dn === 0 ? 100 : 100 - 100 / (1 + up / dn) }); } }
-        return [{ c: P(K, "col"), d: a }]; }, base: null },
-    { k: "macd", t: "MACD", pct: false, lines: (B, K = "macd") => { // TradingView's built-in MACD (12, 26, 9): EMA fast - EMA slow, EMA signal, histogram
-        const c = B.map((b) => b.close), f = new Map(emaS(c, P(K, "fast"))), sl = new Map(emaS(c, P(K, "slow"))), m = [];
+    { k: "rsi", t: "RSI", pct: false, base: null, // Wilder RSI + its own average, bands and shades, like TradingView's built-in
+      lv: (K = "rsi") => [["sup", "up", "cup", 1], ["smid", "mid", "cmid", 0.5], ["sdn", "dn", "cdn", 1]].filter((x) => +P(K, x[0])).map((x) => ({ price: +P(K, x[1]), color: fade(P(K, x[2]), x[3]) })),
+      lines: (B, K = "rsi") => { const L = Math.max(1, P(K, "len") | 0), S = P(K, "src"), v = B.map((b) => srcOf(b, S)), a = [], q = []; let up = 0, dn = 0;
+        for (let i = 1; i < B.length; i++) { const ch = v[i] - v[i - 1], u = Math.max(ch, 0), d = Math.max(-ch, 0);
+          if (i <= L) { up += u; dn += d; if (i < L) continue; up /= L; dn /= L; } else { up = (up * (L - 1) + u) / L; dn = (dn * (L - 1) + d) / L; }
+          a.push({ time: B[i].time, value: dn === 0 ? 100 : 100 - 100 / (1 + up / dn) }); q.push(B[i].volume); }
+        const T = P(K, "maT"), n = Math.max(1, P(K, "maL") | 0), rv = a.map((x) => x.value), bbOn = T === "SMA + Bollinger Bands", mm = T === "None" ? [] : maOf(bbOn ? "SMA" : T, rv, n, q), m = mm.map(([i, x]) => ({ time: a[i].time, value: x })), hi = [], lo = [];
+        if (bbOn) mm.forEach(([i, x]) => { const sd = sdOf(rv, i, n) * (+P(K, "maM") || 2); hi.push({ time: a[i].time, value: x + sd }); lo.push({ time: a[i].time, value: x - sd }); });
+        return [{ c: P(K, "col"), t: "RSI", d: a, w: lnW(K, "width"), ls: lnS(K, "ls"), hide: !+P(K, "s1") }, { c: P(K, "col2"), t: "RSI-based MA", d: m, w: lnW(K, "w2"), ls: lnS(K, "ls2"), hide: !+P(K, "s2") || T === "None" },
+          { c: "#4caf50", t: "Upper BB", d: hi, w: 1, ls: 0, hide: !bbOn, quiet: true }, { c: "#4caf50", t: "Lower BB", d: lo, w: 1, ls: 0, hide: !bbOn, quiet: true }]; },
+      paint: (c, W, X, Y, L, K = "rsi") => { const up = +P(K, "up"), dn = +P(K, "dn"), mid = +P(K, "mid"), yu = Y(up), yd = Y(dn), ym = Y(mid); if (yu == null || yd == null || ym == null) return;
+        if (+P(K, "fill")) { c.fillStyle = fade(P(K, "fcol"), +P(K, "fop") / 100); c.fillRect(0, Math.min(yu, yd), W, Math.abs(yd - yu)); }
+        const pts = L[0].d.map((q) => [X(q.time), Y(q.value)]).filter((q) => q[0] != null && q[1] != null);
+        const area = (y0, y1, col) => { if (pts.length < 2 || y0 == null || y1 == null) return; const t = Math.min(y0, y1) - 2000, isUp = y1 < y0; c.save(); c.beginPath(); if (isUp) c.rect(0, t, W, y0 - t); else c.rect(0, y0, W, 4000); c.clip();
+          c.beginPath(); c.moveTo(pts[0][0], ym); pts.forEach((q) => c.lineTo(q[0], q[1])); c.lineTo(pts[pts.length - 1][0], ym); c.closePath(); const g = c.createLinearGradient(0, y0, 0, y1); g.addColorStop(0, fade(col, 0)); g.addColorStop(1, fade(col, 1)); c.fillStyle = g; c.fill(); c.restore(); };
+        if (+P(K, "ob")) area(yu, Y(100), P(K, "obc")); if (+P(K, "os")) area(yd, Y(0), P(K, "osc"));
+        if (L[2].d.length) { const A = L[2].d.map((q, i) => [X(q.time), Y(q.value), Y(L[3].d[i].value)]).filter((q) => q[0] != null); if (A.length > 1) { c.beginPath(); A.forEach((q, i) => (i ? c.lineTo(q[0], q[1]) : c.moveTo(q[0], q[1]))); for (let i = A.length - 1; i >= 0; i--) c.lineTo(A[i][0], A[i][2]); c.closePath(); c.fillStyle = "rgba(76,175,80,0.1)"; c.fill(); } }
+        if (+P(K, "div")) rsiDiv(L[0].d).forEach((g) => { const x0 = X(g.a.time), x1 = X(g.b.time), y0 = Y(g.a.value), y1 = Y(g.b.value); if (x0 == null || x1 == null) return; const col = g.bull ? "#4caf50" : "#f23645"; c.strokeStyle = col; c.lineWidth = 2; c.beginPath(); c.moveTo(x0, y0); c.lineTo(x1, y1); c.stroke();
+          c.font = "10px sans-serif"; const y = y1 + (g.bull ? 6 : -20); c.fillStyle = col; c.fillRect(x1 - 14, y, 28, 14); c.fillStyle = "#fff"; c.textAlign = "center"; c.textBaseline = "middle"; c.fillText(g.bull ? "Bull" : "Bear", x1, y + 7); }); } },
+    { k: "macd", t: "MACD", pct: false, base: null, // fast average - slow average, its signal line and the 4-colour histogram, like TradingView's built-in
+      lv: (K = "macd") => (+P(K, "sz") ? [{ price: +P(K, "zero"), color: fade(P(K, "cz"), 0.5) }] : []),
+      lines: (B, K = "macd") => { const S = P(K, "src"), c = B.map((b) => srcOf(b, S)), f = new Map(maOf(P(K, "oT"), c, P(K, "fast"))), sl = new Map(maOf(P(K, "oT"), c, P(K, "slow"))), m = [], C = ["h0", "h1", "h2", "h3"].map((x) => P(K, x));
         B.forEach((b, i) => { if (f.has(i) && sl.has(i)) m.push([i, f.get(i) - sl.get(i)]); });
-        const sg = emaS(m.map((x) => x[1]), P(K, "sig")), mm = [], ss = [], hh = []; let prev = null;
-        m.forEach(([i, v]) => mm.push({ time: B[i].time, value: v }));
+        const sg = maOf(P(K, "sT"), m.map((x) => x[1]), P(K, "sig")), mm = m.map(([i, v]) => ({ time: B[i].time, value: v })), ss = [], hh = []; let prev = null;
         sg.forEach(([j, v]) => { const [i, mv] = m[j], h = mv - v; ss.push({ time: B[i].time, value: v });
-          hh.push({ time: B[i].time, value: h, color: h >= 0 ? (prev != null && h < prev ? "#B2DFDB" : "#26A69A") : (prev != null && h > prev ? "#FFCDD2" : "#FF5252") }); prev = h; });
-        return [{ h: true, c: "#26A69A", t: "Histogram", d: hh }, { c: P(K, "col"), t: "MACD", d: mm }, { c: P(K, "col2"), t: "Signal", d: ss }]; }, base: 0 },
+          hh.push({ time: B[i].time, value: h, color: h >= 0 ? (prev != null && h <= prev ? C[1] : C[0]) : (prev != null && h > prev ? C[2] : C[3]) }); prev = h; });
+        return [{ h: true, c: C[0], t: "Histogram", d: hh, hide: !+P(K, "sh") }, { c: P(K, "col"), t: "MACD", d: mm, w: lnW(K, "width"), ls: lnS(K, "ls"), hide: !+P(K, "s1") }, { c: P(K, "col2"), t: "Signal", d: ss, w: lnW(K, "w2"), ls: lnS(K, "ls2"), hide: !+P(K, "s2") }]; } },
   ];
+  // regular divergence with TradingView's rules: RSI pivots with 5 bars on each side, 5 to 60 bars apart
+  function rsiDiv(d) { const out = [], bar = new Map(bars.map((b) => [b.time, b])); [true, false].forEach((bull) => { let last = null; for (let i = 5; i < d.length - 5; i++) { const v = d[i].value; let ok = true; for (let j = 1; j <= 5 && ok; j++) ok = bull ? v < d[i + j].value && v <= d[i - j].value : v > d[i + j].value && v >= d[i - j].value; if (!ok) continue;
+      if (last != null && i - last - 1 >= 5 && i - last - 1 <= 60) { const a = d[last], p = bar.get(a.time), q = bar.get(d[i].time); if (p && q && (bull ? v > a.value && q.low < p.low : v < a.value && q.high > p.high)) out.push({ bull, a, b: d[i] }); } last = i; } }); return out; }
   const oscTitle = (o) => { const b = baseK(o.k), K = o.k; return b === "dma" ? "Dist " + P(K, "len") + (+P(K, "ema") ? " EMA" : " MA") : IND_DEF0[b].t + (K !== b && IND_IN0[b] && IND_IN0[b].some((x) => x[0] === "len") ? " " + P(K, "len") : ""); };
   OSC.forEach((o) => { Object.defineProperty(o, "t", { get: () => oscTitle(o) }); });
   const OSC_N = OSC.length;
   st.copies = Array.isArray(st.copies) ? st.copies.filter((k) => MULTI.includes(baseK(k))) : [];
-  function syncCopies() { OSC.length = OSC_N; st.copies.forEach((ck) => { const b = OSC.find((o) => o.k === baseK(ck)); if (!b) return; const c = { k: ck, pct: b.pct, base: b.base, lines: (B) => b.lines(B, ck) }; if (b.levels) c.levels = () => b.levels(ck); Object.defineProperty(c, "t", { get: () => oscTitle(c) }); OSC.push(c); }); }
+  function syncCopies() { OSC.length = OSC_N; st.copies.forEach((ck) => { const b = OSC.find((o) => o.k === baseK(ck)); if (!b) return; const c = { k: ck, pct: b.pct, base: b.base, lines: (B) => b.lines(B, ck) }; if (b.lv) c.lv = () => b.lv(ck); if (b.paint) c.paint = (c2, W, X, Y, L) => b.paint(c2, W, X, Y, L, ck); Object.defineProperty(c, "t", { get: () => oscTitle(c) }); OSC.push(c); }); }
   syncCopies();
   function addCopy(b) { let n = 2; while (st.copies.includes(b + "~" + n) || st.ind[b + "~" + n]) n++; const ck = b + "~" + n; st.copies.push(ck); SS("copies", st.copies); st.ind[ck] = true; SS("ind", st.ind); syncCopies(); draw(true); openInd(ck); }
   function dropCopy(ck) { st.copies = st.copies.filter((x) => x !== ck); SS("copies", st.copies); delete st.ind[ck]; SS("ind", st.ind); ["ip", "place", "pscale", "pside", "hid"].forEach((f) => { if (st[f] && st[f][ck] != null) { delete st[f][ck]; SS(f, st[f]); } }); syncCopies(); }
   let oscSeries = [], oscKey = "";
   // placement like TradingView: "left" = price chart with a left % scale, "pane" = own panel; st.porder = panel order (move up / down)
   const oscPlace = (k) => st.place[k] || (["adr", "rsi", "macd"].includes(baseK(k)) ? "pane" : "left");
-  const oscFmt = (o, v) => (o.pct === false ? v.toFixed(2) : v.toFixed(baseK(o.k) === "rvol" ? 0 : 1) + "%");
+  const oscFmt = (o, v) => (o.pct === false ? (baseK(o.k) === "macd" && v && Math.abs(v) < 1 ? v.toFixed(4) : v.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 })).replace("-", "−") : v.toFixed(baseK(o.k) === "rvol" ? 0 : 1) + "%");
   const plStack = []; // placement moves for Ctrl+Z, like TradingView's undo
   const plSnap = () => { plStack.push({ at: Date.now(), v: JSON.stringify({ place: st.place, pside: st.pside, pscale: st.pscale, porder: st.porder || null }) }); if (plStack.length > 30) plStack.shift(); };
   window.__plUndo = (since) => { const t = plStack[plStack.length - 1]; if (!t || t.at < since) return false; plStack.pop(); const o = JSON.parse(t.v); ["place", "pside", "pscale"].forEach((k) => { st[k] = o[k] || {}; SS(k, st[k]); }); st.porder = o.porder; SS("porder", st.porder); draw(true); return true; };
@@ -1322,9 +1446,10 @@ input[type="checkbox"], input[type="radio"] { accent-color: var(--text-primary);
       paneOrder(onL).forEach((o) => { if (!isLeft(o)) paneKeys.push(o.k); });
       paneOrder(onL).forEach((o) => { const left = isLeft(o), pane = left ? 0 : n++; const LL = o.lines(bars); LL.forEach((ln) => {
         const lc = ln.c, w = P(o.k, "width") || 1.5, op = indOp(o.k, left), sc = indScale(o.k), side = oscSide(o.k), rt = left && side === "right"; // on the price chart, right side = own hidden scale + our own % tag on the right edge (price scale untouched)
-        const sOpt = { priceLineVisible: false, lastValueVisible: sc && !rt, title: sc && !left && !ln.h ? (ln.t || o.t) : "", priceScaleId: !sc ? "ov_" + o.k : rt ? "ovR" : side === "left" ? "left" : "right", priceFormat: { type: "custom", minMove: 0.01, formatter: (v) => oscFmt(o, v) } };
-        const s = ln.h ? chart.addSeries(LW.HistogramSeries, Object.assign(sOpt, { color: lc, base: 0 }), pane) : chart.addSeries(LW.LineSeries, Object.assign(sOpt, { color: fade(lc, op / 100), lineVisible: op > 0, lineWidth: w, lineStyle: +P(o.k, "ls") || 0, crosshairMarkerVisible: false }), pane);
-        if (o.levels && ln === LL[0]) o.levels().forEach((lv, li) => s.createPriceLine({ price: lv, color: li === 1 ? fade(css("--text-muted"), 0.5) : css("--text-muted"), lineWidth: 1, lineStyle: 2, axisLabelVisible: false }));
+        const sOpt = { priceLineVisible: false, lastValueVisible: sc && !rt && !ln.quiet, title: sc && !left && !ln.h && !isTV(o.k) ? (ln.t || o.t) : "", visible: !ln.hide, priceScaleId: !sc ? "ov_" + o.k : rt ? "ovR" : side === "left" ? "left" : "right", priceFormat: { type: "custom", minMove: 0.01, formatter: (v) => oscFmt(o, v) } };
+        const s = ln.h ? chart.addSeries(LW.HistogramSeries, Object.assign(sOpt, { color: lc, base: 0 }), pane) : chart.addSeries(LW.LineSeries, Object.assign(sOpt, { color: fade(lc, op / 100), lineVisible: op > 0, lineWidth: ln.w || w, lineStyle: ln.ls != null ? ln.ls : +P(o.k, "ls") || 0, crosshairMarkerVisible: false }), pane);
+        if (o.lv && ln === LL.find((x) => !x.hide)) o.lv().forEach((q) => s.createPriceLine({ price: q.price, color: q.color, lineWidth: 1, lineStyle: 2, axisLabelVisible: false }));
+        if (o.paint && ln === (LL.find((x) => !x.hide) || LL[0])) s.attachPrimitive({ updateAllViews() {}, paneViews: () => [{ zOrder: () => "bottom", renderer: () => ({ draw: (tg) => { const L = oscLC[o.k]; if (L && L[0].d.length) tg.useMediaCoordinateSpace(({ context: c, mediaSize: z }) => o.paint(c, z.width, (t) => chart.timeScale().timeToCoordinate(t), (v) => s.priceToCoordinate(v), L)); } }) }] });
         if ((!left || baseK(o.k) === "dma") && op > 0 && o.base != null) s.createPriceLine({ price: o.base, color: left ? fade(lc, op / 200) : css("--text-muted"), lineWidth: 1, lineStyle: 2, axisLabelVisible: false });
         if (!left) s.priceScale().applyOptions({ scaleMargins: { top: 0.08, bottom: 0.06 } }); else if (!sc || rt) s.priceScale().applyOptions({ visible: false, scaleMargins: { top: 0.1, bottom: 0.06 } });
         oscSeries.push({ s, o, c: ln.c, t: ln.t, rt: rt && sc });
@@ -1352,9 +1477,9 @@ input[type="checkbox"], input[type="radio"] { accent-color: var(--text-primary);
       for (let v = Math.ceil(lo / step) * step; v <= hi; v += step) { const y = s0.priceToCoordinate(v); if (y == null || y < 6 || y > ph - 6) continue; const t = ax.appendChild(document.createElement("i")); t.textContent = v.toFixed(dec) + "%"; t.style.top = y + "px"; }
     }
     const used = [];
-    R2.filter((x) => x.last != null).forEach((x) => { let y; try { y = x.s.priceToCoordinate(x.last); } catch (e) {} if (y == null || isNaN(y)) return;
+    R2.filter((x) => x.last != null && x.s.options().visible).forEach((x) => { let y; try { y = x.s.priceToCoordinate(x.last); } catch (e) {} if (y == null || isNaN(y)) return;
       while (used.some((u) => Math.abs(u - y) < 17)) y += 17; used.push(y);
-      const t = T.appendChild(document.createElement("span")); t.textContent = x.last.toFixed(x.o.k === "rvol" ? 0 : 1) + "%"; t.style.background = x.c; t.style.top = (C.offsetTop + y - 9) + "px"; t.style.left = X + "px"; t.style.width = W + "px"; });
+      const t = T.appendChild(document.createElement("span")); t.textContent = x.o.pct === false ? oscFmt(x.o, x.last) : x.last.toFixed(x.o.k === "rvol" ? 0 : 1) + "%"; t.style.background = x.c; t.style.top = (C.offsetTop + y - 9) + "px"; t.style.left = X + "px"; t.style.width = W + "px"; });
   }
   chart.timeScale().subscribeVisibleLogicalRangeChange(() => requestAnimationFrame(rTags));
   window.addEventListener("resize", () => requestAnimationFrame(rTags));
@@ -1365,9 +1490,9 @@ input[type="checkbox"], input[type="radio"] { accent-color: var(--text-primary);
   }
   function sizePanes2() { // stretch factors: volume ~18%, RS ~11% (only when on), each indicator panel 110px, price gets the rest
     const H = $("chart").clientHeight, PN = chart.panes(), rsOn = on("rs"), nx = Math.max(0, PN.length - 2 - (rsOn ? 1 : 0));
-    const each = nx ? Math.max(56, Math.min(110, H * 0.32 / nx)) : 0;
+    const each = nx ? Math.max(56, Math.min(110, H * 0.32 / nx)) : 0, tall = nx ? Math.max(56, Math.min(160, H * 0.38 / nx)) : 0; // RSI and MACD get more room
     const vol = on("vol") || on("pvol") ? Math.max(60, H * (nx > 2 ? 0.14 : 0.18)) : 4, rs = rsOn ? Math.max(46, H * 0.1) : 0;
-    const f = PN.map((_, i) => (i === 0 ? 0 : i === 1 ? vol : rsOn && i === 2 ? rs : each));
+    const f = PN.map((_, i) => (i === 0 ? 0 : i === 1 ? vol : rsOn && i === 2 ? rs : isTV(paneKeys[i]) ? tall : each));
     PN.forEach((_, i) => { const u = st.psz[paneKeys[i]]; if (i && u) f[i] = Math.min(u, H * 0.6); if (i && st.pcol[paneKeys[i]]) f[i] = 22; });
     f[0] = Math.max(120, H - f.slice(1).reduce((a, c) => a + c, 0));
     const mi = st.pmax ? paneKeys.indexOf(st.pmax) : -1; if (mi >= 0) PN.forEach((_, i) => (f[i] = i === mi ? H : 1));
@@ -1407,19 +1532,34 @@ input[type="checkbox"], input[type="radio"] { accent-color: var(--text-primary);
     if (k === "ma") return openMa();
     const D = IND_DEF[k]; if (!D) return; const box = $("ind-set"); box.hidden = false; box.textContent = "";
     const ip = (st.ip[k] = st.ip[k] || {});
-    const save = () => { if (!Object.keys(ip).length) delete st.ip[k]; SS("ip", st.ip); draw(true); };
+    const save = () => { if (Object.keys(ip).length) st.ip[k] = ip; else delete st.ip[k]; SS("ip", st.ip); draw(true); };
     const el = (t, cls, txt, par) => { const e = (par || box).appendChild(document.createElement(t)); if (cls) e.className = cls; if (txt != null) e.textContent = txt; return e; };
     const hd = el("header"); el("b", "", (k.includes("~") ? (OSC.find((o) => o.k === k) || D).t + " (copy)" : D.t) + " settings", hd); const x = el("button", "btn", "✕", hd); x.type = "button"; x.title = "Close"; x.onclick = () => (box.hidden = true);
     const tabs = el("div", "tabs"), body = el("div", "body"), ft = el("footer");
     const snap = JSON.stringify([st.ip[k] || null, st.place[k] || null, st.pscale[k] || null, st.pside[k] || null]);
     const T = [["Inputs", "in"], ["Style", "st"], ["Placement", "pl"], ["Visibility", "vis"]].filter(([, id]) => id !== "pl" || OSC.some((o) => o.k === k)).filter(([, id]) => id !== "st" || D.col).filter(([, id]) => id !== "in" || (IND_IN[k] || []).length);
     let cur = T[0][1];
+    const put = (n, v) => { if (v === D[n] && !(UDEF[baseK(k)] && UDEF[baseK(k)][n] != null)) delete ip[n]; else ip[n] = v; save(); };
     const row = (label) => { const r = el("label", "row", null, body); el("span", "", label, r); return r; };
     const render = () => { body.textContent = ""; [...tabs.children].forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.t === cur)));
-      if (cur === "in") { (IND_IN[k] || []).forEach(([n, lab, mn, mx, stp]) => { const r = row(lab), i = el("input", "", null, r); i.type = "number"; i.min = mn; i.max = mx; i.step = stp; i.value = P(k, n);
-          i.onchange = () => { const v = +i.value; if (!isFinite(v) || v < mn) return; if (v === D[n]) delete ip[n]; else ip[n] = v; save(); }; });
+      if (cur === "in") { (IND_IN[k] || []).forEach((q) => { if (typeof q === "string") { el("div", "shd", q, body); return; }
+          const [n, lab, mn, mx, stp] = q, r = row(lab);
+          if (Array.isArray(mn)) { const s = el("select", "", null, r); mn.forEach((c) => { const o = el("option", "", Array.isArray(c) ? c[1] : c, s); o.value = Array.isArray(c) ? c[0] : c; }); s.value = P(k, n); s.onchange = () => { put(n, s.value); render(); }; return; }
+          if (mn == null) { const c = el("input", "", null, r); c.type = "checkbox"; c.checked = !!+P(k, n); c.onchange = () => put(n, c.checked ? 1 : 0); return; }
+          const i = el("input", "", null, r); i.type = "number"; i.min = mn; i.max = mx; i.step = stp; i.value = P(k, n); if (n === "maM") i.disabled = P(k, "maT") !== "SMA + Bollinger Bands"; if (n === "maL") i.disabled = P(k, "maT") === "None";
+          i.onchange = () => { let v = +i.value; if (i.value === "" || !isFinite(v) || v < mn) { i.value = P(k, n); return; } v = Math.min(v, mx); if (stp === 1) v = Math.round(v); i.value = v; put(n, v); }; });
         el("div", "hint", D.tv ? "Defaults are TradingView's built-in values." : "Defaults are the same as on your NEPSE chart.", body); }
-      if (cur === "st") { const kb = baseK(k); (kb === "nr" ? [["col", "NR7 colour"], ["col2", "NR4 colour"], ["col3", "Inside bar colour"]] : kb === "bb" ? [["col", "Basis colour"], ["col2", "Upper band colour"], ["col3", "Lower band colour"]] : [["col", D.dot ? "Dot colour" : kb === "macd" ? "MACD line colour" : D.col2 ? "Line 1 colour" : "Line colour"], ["col2", kb === "macd" ? "Signal line colour" : "Line 2 colour"]]).filter(([n]) => D[n]).forEach(([n, lab]) => { const r = row(lab), i = el("input", "", null, r); i.type = "color"; i.value = P(k, n); i.oninput = () => { ip[n] = i.value; save(); }; });
+      if (cur === "st" && IND_ST[baseK(k)]) { const LS2 = [[0, "Solid"], [2, "Dashed"], [1, "Dotted"]];
+        const sel = (r, opts, val, tip, f) => { const s = el("select", "", null, r); s.title = tip; opts.forEach(([v, t]) => { const o = el("option", "", t, s); o.value = v; }); s.value = val; s.onchange = () => f(+s.value); };
+        const num = (r, n, mn, mx, tip) => { const i = el("input", "", null, r); i.type = "number"; i.title = tip; i.min = mn; i.max = mx; i.value = P(k, n); i.onchange = () => { const v = +i.value; if (i.value === "" || !isFinite(v)) { i.value = P(k, n); return; } i.value = Math.max(mn, Math.min(mx, v)); put(n, +i.value); }; };
+        const tick = (r, n, lab, off) => { const l = el("label", "tl", null, r), c = el("input", "", null, l); c.type = "checkbox"; c.checked = n === "scale" ? indScale(k) : !!+P(k, n); el("span", "", lab, l); c.onchange = () => put(n, n === "scale" ? c.checked : c.checked ? 1 : 0); };
+        IND_ST[baseK(k)].forEach((q) => { const r = el("div", "row trow" + (q.sub ? " sub" : ""), null, body); if (q.s) tick(r, q.s, q.t); else el("span", "tl", q.t, r); const g = el("div", "tg", null, r);
+          if (q.c) { const i = el("input", "", null, g); i.type = "color"; i.value = P(k, q.c); i.title = "Colour"; i.oninput = () => put(q.c, i.value); }
+          if (q.w) { sel(g, [...new Set([1, 2, 3, 4, lnW(k, q.w)])].sort((x, y) => x - y).map((w) => [w, w + " px"]), lnW(k, q.w), "Width", (v) => put(q.w, v)); sel(g, LS2, lnS(k, q.ls), "Line style", (v) => put(q.ls, v)); }
+          if (q.v) num(g, q.v, q.v === "zero" ? -1e6 : 0, q.v === "zero" ? 1e6 : 100, "Level");
+          if (q.op) { num(g, q.op, 0, 100, "Strength of the shade, 0 to 100%"); el("span", "", "%", g); } });
+        el("div", "shd", "Values", body); [["scale", "Labels on price scale"], ["vals", "Values beside the name"], ["ins", "Inputs beside the name"]].forEach(([n, t]) => tick(el("div", "row trow", null, body), n, t)); }
+      else if (cur === "st") { const kb = baseK(k); (kb === "nr" ? [["col", "NR7 colour"], ["col2", "NR4 colour"], ["col3", "Inside bar colour"]] : kb === "bb" ? [["col", "Basis colour"], ["col2", "Upper band colour"], ["col3", "Lower band colour"]] : [["col", D.dot ? "Dot colour" : kb === "macd" ? "MACD line colour" : D.col2 ? "Line 1 colour" : "Line colour"], ["col2", kb === "macd" ? "Signal line colour" : "Line 2 colour"]]).filter(([n]) => D[n]).forEach(([n, lab]) => { const r = row(lab), i = el("input", "", null, r); i.type = "color"; i.value = P(k, n); i.oninput = () => { ip[n] = i.value; save(); }; });
         if (D.width) { const r = row("Line style"), s = el("select", "", null, r); [[0, "Solid"], [2, "Dashed"], [1, "Dotted"]].forEach(([v, t]) => { const o = el("option", "", t, s); o.value = v; }); s.value = +P(k, "ls") || 0; s.onchange = () => { if (+s.value) ip.ls = +s.value; else delete ip.ls; save(); }; }
         if (D.width) { const r = row("Line width"), s = el("select", "", null, r); [...new Set([1, 1.5, 2, 3, +P(k, "width")])].sort((x, y) => x - y).forEach((w) => { const o = el("option", "", w + " px", s); o.value = w; }); s.value = P(k, "width"); s.onchange = () => { ip.width = +s.value; save(); }; }
         if (OSC.some((o) => o.k === k)) {
@@ -1465,7 +1605,7 @@ input[type="checkbox"], input[type="radio"] { accent-color: var(--text-primary);
   function showKeys() {
     let D = $("keys"); if (!D) { D = document.body.appendChild(document.createElement("div")); D.id = "keys"; D.className = "dvs"; D.hidden = true;
       const K = [["Type a letter", "Search a stock"], ["↑ / ↓", "Previous / next stock in the list"], ["← / →", "Step in bar replay"], ["Alt+R", "Reset chart (zoom + fit price)"], ["Alt+A", "Auto price scale on/off"], ["Alt+L", "Log scale on/off"], ["Alt+G", "Go to date"], ["Alt+I", "Indicators"], ["Alt+W", "Add stock to watchlist"],
-        ["Alt+T", "Trend line"], ["Alt+H", "Horizontal line"], ["Alt+Shift+T", "Ray"], ["Alt+J", "Horizontal ray"], ["Alt+V", "Vertical line"], ["Alt+Shift+R", "Rectangle"], ["Alt+F", "Fib retracement"], ["Alt+E", "Fib extension"], ["Alt+X", "Text"], ["Alt+M", "Measure"], ["Delete", "Delete selected drawing"], ["Alt+Enter", "2 / 4 charts: maximize / restore the active chart (1 chart: flag the stock)"], ["Alt+Shift+Enter", "Flag the stock"], ["Ctrl+Z / Ctrl+Y", "Undo / redo drawing"], ["Esc", "Cancel tool / close"], ["?", "This list"]];
+        ["Ctrl+A", "Select the whole watchlist (mouse over the list), then right-click to flag"], ["Ctrl / Shift + click", "Select several watchlist stocks"], ["Alt+T", "Trend line"], ["Alt+H", "Horizontal line"], ["Alt+Shift+T", "Ray"], ["Alt+J", "Horizontal ray"], ["Alt+V", "Vertical line"], ["Alt+Shift+R", "Rectangle"], ["Alt+F", "Fib retracement"], ["Alt+E", "Fib extension"], ["Alt+X", "Text"], ["Alt+M", "Measure"], ["Delete", "Delete selected drawing"], ["Alt+Enter", "2 / 4 charts: maximize / restore the active chart (1 chart, or stocks selected in the watchlist: flag them)"], ["Alt+Shift+Enter", "Flag the stock"], ["Ctrl+Z / Ctrl+Y", "Undo / redo drawing"], ["Esc", "Cancel tool / close"], ["?", "This list"]];
       D.innerHTML = '<div class="dvh"><b>Keyboard shortcuts</b></div><table class="ktab">' + K.map(([a, b]) => "<tr><td><kbd>" + a + "</kbd></td><td>" + b + "</td></tr>").join("") + '</table><div style="padding:8px 14px;text-align:right"><button class="btn" type="button" id="keys-x">Close</button></div>';
       $("keys-x").onclick = () => (D.hidden = true); document.addEventListener("keydown", (e) => { if (e.key === "Escape") D.hidden = true; }); }
     D.hidden = false;
@@ -1524,23 +1664,31 @@ input[type="checkbox"], input[type="radio"] { accent-color: var(--text-primary);
     const indRow = (k, label, val, col) => { if (!st.ind[k] || !visOK(k)) return; const r = row(k, label, () => { if (k.includes("~")) dropCopy(k); else { st.ind[k] = false; SS("ind", st.ind); } }); if (val != null && !st.hid[k]) { const v = add(r, val); if (col) v.style.color = col; } };
     // ⚙ on hover opens that indicator's settings (Inputs / Style / Placement), double-click the name does the same, like TradingView
     const igear = (k) => { const r = L.lastChild, ic = r && r.querySelector(".lic"); if (!ic) return; const g = document.createElement("button"); g.type = "button"; g.textContent = "⚙"; g.title = "Settings"; g.onclick = (e) => { e.stopPropagation(); openInd(k); }; ic.insertBefore(g, ic.firstChild); const nm = r.querySelector(".ln"); if (nm) nm.ondblclick = () => openInd(k); return ic; };
+    // TradingView's row: name, the inputs in grey, then each value in its line's colour
+    const tvRow = (k, ins, vals) => { const r = L.lastChild; if (+P(k, "ins")) r.querySelector(".ln").appendChild(document.createElement("i")).textContent = " " + ins.join(" "); if (!st.hid[k] && +P(k, "vals")) vals.forEach(([v, c]) => { const x = add(r, v); x.style.color = c; x.className = "tvv"; }); };
+    const paneTop = (k) => { const i2 = paneKeys.indexOf(k), pn = i2 > 0 && chart.panes()[i2], e = pn && pn.getHTMLElement && pn.getHTMLElement(); return e ? e.getBoundingClientRect().top - L.getBoundingClientRect().top : null; };
     if (st.ind.pvol && visOK("pvol")) { indRow("pvol", on("vol") ? "Volume (hidden while Deep Volume is on)" : "Volume", st.hid.pvol ? null : fmtV(b.volume)); const r = L.lastChild, ic = r && r.querySelector(".lic");
       if (ic) { const m = document.createElement("button"); m.type = "button"; m.textContent = st.pvs.ma ? "MA✓" : "MA"; m.title = st.pvs.len + "-bar volume average line"; m.onclick = (e) => { e.stopPropagation(); st.pvs.ma = !st.pvs.ma; SS("pvs", st.pvs); draw(true); }; ic.insertBefore(m, ic.firstChild);
         const g = document.createElement("button"); g.type = "button"; g.textContent = "⚙"; g.title = "Volume settings (like TradingView's)"; g.onclick = (e) => { e.stopPropagation(); openPvolSet(); }; ic.insertBefore(g, ic.firstChild); } }
     keysOf("bb").forEach((K) => { const BD = bbSets[K] && bbSets[K].data; if (!st.ind[K] || !BD) return; const q = BD.find((x) => x.t === b.time); let sqn = 0; if (q && q.sq) { for (let j = BD.indexOf(q); j >= 0 && BD[j].sq; j--) sqn++; }
-      indRow(K, "BB " + P(K, "len") + " " + P(K, "mult"), q && !st.hid[K] ? f2(q.m) + " / " + f2(q.u) + " / " + f2(q.l) + (sqn ? " · squeeze " + sqn + (intra() ? " candles" : sqn === 1 ? " day" : " days") : "") : null, P(K, "col")); igear(K); });
+      indRow(K, "BB", null); tvRow(K, [P(K, "len"), P(K, "ma"), P(K, "src"), P(K, "mult")], q ? [["s1", q.m, "col"], ["s2", q.u, "col2"], ["s3", q.l, "col3"]].filter((x) => +P(K, x[0])).map((x) => [f2(x[1]), P(K, x[2])]).concat(sqn && +P(K, "sq") ? [["squeeze " + sqn + (intra() ? " candles" : sqn === 1 ? " day" : " days"), "#ff9800"]] : []) : []); igear(K); });
     keysOf("pdot").forEach((K) => { if (st.ind[K]) { indRow(K, "Purple Dot" + (K !== "pdot" ? " " + P(K, "pct") + "%" : ""), null); igear(K); } });
     keysOf("fast").forEach((K) => { if (st.ind[K]) { indRow(K, "Fast movers" + (K !== "fast" ? " " + P(K, "pct") + "%" : ""), null); igear(K); } });
     keysOf("nr").forEach((K) => { if (st.ind[K]) { indRow(K, "NR4 / NR7 + IB", null); igear(K); } }); if (st.ind.wma && !intra()) { indRow("wma", "Weekly MA " + P("wma", "len") + " / " + P("wma", "len2"), null); igear("wma"); }
-    OSC.forEach((o) => { if (!st.ind[o.k] || !visOK(o.k) || (intra() && NOINTRA.includes(o.k))) return; const Ls = o.lines(bars.slice(0, i + 1)); const bk = baseK(o.k); indRow(o.k, bk === "rsi" ? "RSI " + P(o.k, "len") : bk === "macd" ? "MACD " + P(o.k, "fast") + " " + P(o.k, "slow") + " " + P(o.k, "sig") : o.t, Ls.filter((l) => !l.h || bk === "macd").map((l) => { const last = l.d[l.d.length - 1]; return last ? oscFmt(o, last.value) : "–"; }).join(" / "), (Ls.find((l) => !l.h) || Ls[0]).c);
-      const ic = igear(o.k); if (!ic) return;
+    OSC.forEach((o) => { if (!st.ind[o.k] || !visOK(o.k) || (intra() && NOINTRA.includes(o.k))) return; let ic;
+      if (isTV(o.k)) { const T2 = oscLC[o.k] || [], K = o.k, rsi = baseK(K) === "rsi"; indRow(K, rsi ? "RSI" : "MACD", null);
+        tvRow(K, rsi ? [P(K, "len"), P(K, "src")] : [P(K, "src"), P(K, "fast"), P(K, "slow"), P(K, "sig")], T2.filter((l) => !l.hide && !l.quiet).map((l) => { const q = l.d.find((x) => x.time === b.time); return q ? [oscFmt(o, q.value), q.color || l.c] : ["–", l.c]; }));
+        ic = igear(K); if (oscPlace(K) === "pane" && on(K) && !(st.pmax && st.pmax !== K)) { const y = paneTop(K); if (y != null) { const r = L.lastChild; r.classList.add("prow"); r.style.top = Math.round(y + 4) + "px"; } }
+      } else {
+      const Ls = o.lines(bars.slice(0, i + 1)); const bk = baseK(o.k); indRow(o.k, bk === "rsi" ? "RSI " + P(o.k, "len") : bk === "macd" ? "MACD " + P(o.k, "fast") + " " + P(o.k, "slow") + " " + P(o.k, "sig") : o.t, Ls.filter((l) => !l.h || bk === "macd").map((l) => { const last = l.d[l.d.length - 1]; return last ? oscFmt(o, last.value) : "–"; }).join(" / "), (Ls.find((l) => !l.h) || Ls[0]).c);
+      ic = igear(o.k); } if (!ic) return;
       if (oscPlace(o.k) === "pane") paneBtns(ic, o.k);
       const mv = document.createElement("button"); mv.type = "button"; const lf = oscPlace(o.k) === "left"; mv.textContent = lf ? "⇩" : "⇧"; mv.title = lf ? "Move to its own panel below" : "Move onto the price chart (left % scale)";
       mv.onclick = (e) => { e.stopPropagation(); plSnap(); st.place[o.k] = lf ? "pane" : "left"; SS("place", st.place); draw(true); }; ic.insertBefore(mv, ic.children[1]); });
     if (st.rs && !intra()) { const r = row("rs", "RS vs " + MK.idx[0], () => { st.rs = false; SS("rs", st.rs); }); if (on("rs")) paneBtns(r.querySelector(".lic"), "rs"); }
     st.cmp.forEach((c, k) => { const r = L.appendChild(document.createElement("div")); r.className = "lrow"; const n = r.appendChild(document.createElement("span")); n.className = "ln"; n.textContent = "⇄ " + lab(c); n.style.color = CMP_COL[k % CMP_COL.length];
       const ic = r.appendChild(document.createElement("span")); ic.className = "lic"; const x = ic.appendChild(document.createElement("button")); x.type = "button"; x.textContent = "✕"; x.title = "Remove compare"; x.onclick = (e) => { e.stopPropagation(); st.cmp.splice(k, 1); SS("cmp", st.cmp); drawCmp(); legend(null); }; });
-    { const rows = [...L.querySelectorAll(".lrow")]; if (rows.length) { const fb = L.firstChild.appendChild(document.createElement("button")); fb.type = "button"; fb.className = "lfold"; fb.dataset.tip = st.lfold ? "Show indicator names" : "Hide indicator names";
+    { const rows = [...L.querySelectorAll(".lrow:not(.prow)")]; if (rows.length) { const fb = L.firstChild.appendChild(document.createElement("button")); fb.type = "button"; fb.className = "lfold"; fb.dataset.tip = st.lfold ? "Show indicator names" : "Hide indicator names";
         fb.textContent = st.lfold ? "▾ " + rows.length : "▴"; fb.onclick = (e) => { e.stopPropagation(); st.lfold = !st.lfold; SS("lfold", st.lfold); legend(lastP); }; L.classList.toggle("folded", !!st.lfold); } else L.classList.remove("folded"); }
     // info strip like the NepseAlpha script: Vol | Avg vol (50) | RVol (20) | Up/Down vol (50)
     const VL = $("vlab"); VL.textContent = "";
@@ -1565,15 +1713,16 @@ input[type="checkbox"], input[type="radio"] { accent-color: var(--text-primary);
 
   // ---------- controls
   function setSym(s, keep) {
+    evPin = false;
     s = SYMS.length ? findSym(s) || (MK.load ? null : String(s || "").trim().toUpperCase()) : s; if (!s) { $("sym").value = lab(st.sym); return; }
     st.sym = s; SS("sym", s); $("sym").value = lab(s); if (MK.setDec) MK.setDec(!!(STK[s] && STK[s].idx)); if (typeof paintSymFlag === "function") try { paintSymFlag(); } catch (e) {} if (window.__clearSel) window.__clearSel(); if (window.__scrMark) window.__scrMark(); stopPlay(); cut = null; $("rpbar").classList.remove("on"); $("rp").setAttribute("aria-pressed", "false");
     Promise.all([loadSym(s), loadAdj(), loadIntra(s)]).then(([d]) => { if (s !== st.sym) return; ALL = adjusted(s, d); draw(false); setWatermark(); if (EMB && typeof tellState === "function") tellState(); });
     if (!EMB && typeof broadcastSym === "function") broadcastSym(s);
-    if (Object.keys(STK).length) { renderWl(); if (panel === "sec") renderSec(); if (panel === "mov") renderMov(); } if (typeof renderObj === "function" && panel === "obj") renderObj();
+    if (Object.keys(STK).length) { renderWl(); if (panel === "sec") renderSec(); if (panel === "mov") renderMov(); if (panel === "news") renderNews(); } if (typeof renderObj === "function" && panel === "obj") renderObj();
   }
   $("sym").addEventListener("change", () => setSym($("sym").value));
   $("sym").addEventListener("keydown", (e) => { if (e.key === "Enter") setSym($("sym").value); });
-  const step = (d) => { const L = (panel === "scr" && window.__scrSyms && window.__scrSyms().length) ? window.__scrSyms() : panel === "mov" && movCur.includes(st.sym) ? movCur : (typeof wlSyms === "function" && wlSyms().length) ? wlSyms() : SYMS; const i = L.indexOf(st.sym); setSym(L[(i + d + L.length) % L.length]); };
+  const step = (d) => { const L = (panel === "scr" && window.__scrSyms && window.__scrSyms().length) ? window.__scrSyms() : panel === "mov" && movCur.includes(st.sym) ? movCur : wlOrd.length ? wlOrd : SYMS; const i = L.indexOf(st.sym); setSym(L[(i + d + L.length) % L.length]); };
   $("prev").onclick = () => step(-1); $("next").onclick = () => step(1);
   const tfBtns = [...document.querySelectorAll("#tf button")];
   const markTf = () => tfBtns.forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.tf === st.tf)));
@@ -1678,6 +1827,7 @@ input[type="checkbox"], input[type="radio"] { accent-color: var(--text-primary);
     info: IC('<circle cx="14" cy="14" r="8.5"/><path d="M14 12.5v6"/><circle cx="14" cy="9.5" r=".5"/>'),
     idx: IC('<path d="M6.5 21.5v-7M11 21.5V8.5M15.5 21.5v-5M20 21.5V11M4.5 21.5h19"/>'),
     mov: IC('<path d="M9.5 22V7M5.5 11l4-4 4 4M18.5 6v15M14.5 17l4 4 4-4"/>'),
+    news: IC('<path d="M5.5 7h13v14.5h-11a2 2 0 0 1-2-2zM18.5 11.5h4v8a2 2 0 0 1-2 2h-2"/><path d="M8.5 10.5h7M8.5 14h7M8.5 17.5h4.5"/>'),
     tree: IC('<path d="M6.5 7h15M9.5 12h12M9.5 17h12M9.5 22h12M6.5 7v15"/>'),
     scr: IC('<path d="M5.5 7h17l-6.5 7.5v6l-4 2v-8z"/>')
   };
@@ -1716,7 +1866,7 @@ input[type="checkbox"], input[type="radio"] { accent-color: var(--text-primary);
     for (const id in m) ico($(id), m[id]);
     $("ind-btn").innerHTML = TVI.ind + "<span>Indicators</span>";
     ico(document.querySelector('#ltb [data-tool="cursor"]'), "cursor"); ["box", "text", "measure"].forEach((t) => ico(document.querySelector('#ltb > [data-tool="' + t + '"]'), t));
-    const sbm = { wl: "list", det: "info", sec: "idx", mov: "mov", obj: "tree", scr: "scr" }; document.querySelectorAll(".sb [data-panel]").forEach((b) => { const sm = b.querySelector("small"); b.innerHTML = TVI[sbm[b.dataset.panel]] || b.innerHTML; if (sm) b.appendChild(sm); });
+    const sbm = { wl: "list", det: "info", sec: "idx", mov: "mov", news: "news", obj: "tree", scr: "scr" }; document.querySelectorAll(".sb [data-panel]").forEach((b) => { const sm = b.querySelector("small"); b.innerHTML = TVI[sbm[b.dataset.panel]] || b.innerHTML; if (sm) b.appendChild(sm); });
     // thin separators between groups, like TradingView's top bar
     ["next", "tf", "ind-btn", "adjseg", "cmp-btn"].forEach((id) => { let el = $(id); if (!el) return; while (el.parentElement && !el.parentElement.classList.contains("bar")) el = el.parentElement; const s = document.createElement("span"); s.className = "sep"; el.after(s); });
     { const t = document.querySelector(".bar #tpl-quick"); let el = t && t.nextElementSibling; while (el && !el.classList.contains("imenu") && !el.classList.contains("favbar")) el = el.nextElementSibling; if (el) { const f = el.nextElementSibling && el.nextElementSibling.classList.contains("favbar") ? el.nextElementSibling : el; const s = document.createElement("span"); s.className = "sep"; f.after(s); } }
@@ -1763,7 +1913,7 @@ input[type="checkbox"], input[type="radio"] { accent-color: var(--text-primary);
     if (t.emb) Object.entries(t.emb).forEach(([e, x]) => Object.entries(x).forEach(([k, v]) => localStorage.setItem(MK.store + "e" + e + "_" + k, JSON.stringify(v)))); LAY_KEYS.forEach((k) => { if (t[k] != null) { st[k] = JSON.parse(JSON.stringify(t[k])); SS(k, st[k]); } }); if (!Array.isArray(t.copies)) { st.copies = []; SS("copies", st.copies); } syncCopies();
     if (t.grid && $("layout").value !== t.grid) { $("layout").value = t.grid; $("layout").dispatchEvent(new Event("change")); }
     location.reload(); }
-  { const MP = $("menu-pop"), mk = document.querySelector("header .markets"); if (mk) MP.appendChild(mk); MP.appendChild($("theme")); MP.appendChild($("upd")); const nt = document.querySelector(".wrap > .note"); if (nt) MP.appendChild(nt);
+  { const MP = $("menu-pop"), mk = document.querySelector("header .markets"); if (mk) MP.appendChild(mk); const mr = MP.appendChild(document.createElement("div")); mr.className = "mrow"; mr.append($("theme"), $("mkt")); MP.appendChild($("upd")); const nt = document.querySelector(".wrap > .note"); if (nt) MP.appendChild(nt);
     $("menu-btn").onclick = (e) => { e.stopPropagation(); $("menu-pop").classList.toggle("on"); }; MP.addEventListener("click", (e) => e.stopPropagation()); document.addEventListener("click", () => MP.classList.remove("on")); }
   function fitScreen() { // like TradingView / NepseAlpha: top bar + chart + date row fill the window exactly
     if (EMB) return; const cw = document.querySelector(".cw"), cb = $("chartbox"), C = $("chart"); if (!cw) return;
@@ -1806,17 +1956,27 @@ input[type="checkbox"], input[type="radio"] { accent-color: var(--text-primary);
   $("z-all").onclick = () => chart.timeScale().fitContent();
   $("refresh").onclick = () => {
     // reload the latest data for this stock AND reset the view: normal zoom, price scale back to auto-fit
-    if (MK.load) MK.load.reset(); P26 = null; IDX = null; delete cache[st.sym]; ADJ = null; EVD = null; $("refresh").disabled = true;
+    evPin = false; if (MK.load) MK.load.reset(); P26 = null; IDX = null; delete cache[st.sym]; ADJ = null; EVD = null; $("refresh").disabled = true;
     Promise.all([loadP26(), loadIdx()]).then(() => { setSym(st.sym); setTimeout(() => $("z-fit").onclick(), 400); $("refresh").disabled = false; }).catch(() => { $("refresh").disabled = false; });
   };
 
   // indicators menu
   $("ind-btn").onclick = (e) => { e.stopPropagation(); const on = $("ind-pop").classList.toggle("on"); $("ind-btn").setAttribute("aria-expanded", String(on)); };
-  $("ind-pop").addEventListener("click", (e) => e.stopPropagation());
+  $("ind-pop").addEventListener("click", (e) => e.stopPropagation()); $("ind-x").onclick = () => closeIndPop();
   function closeIndPop() { $("ind-pop").classList.remove("on"); $("ind-btn").setAttribute("aria-expanded", "false"); }
   // a settings window opened from the Indicators window replaces it, like TradingView (it used to open hidden behind it)
   document.querySelectorAll("section.dvs").forEach((w) => new MutationObserver(() => { if (!w.hidden) closeIndPop(); }).observe(w, { attributes: true, attributeFilter: ["hidden"] }));
   document.addEventListener("click", () => { $("ind-pop").classList.remove("on"); $("ind-btn").setAttribute("aria-expanded", "false"); });
+  // pressing anywhere outside an open window closes it, like TradingView. What you changed in the window stays (Cancel is the way to undo)
+  const openWins = () => [...document.querySelectorAll(".dvs")].filter((w) => !w.hidden);
+  function closeWins(t) { let n = 0; openWins().forEach((w) => { if (t && w.contains(t)) return; if (w.contains(document.activeElement)) document.activeElement.blur(); w.hidden = true; n++; }); return n; }
+  document.addEventListener("pointerdown", (e) => { if (!(e.target.closest && e.target.closest(".cgrid"))) closeWins(e.target); }, true);
+  document.addEventListener("keydown", (e) => { if (e.key === "Escape" && !document.querySelector(".cgrid") && closeWins()) { e.preventDefault(); e.stopImmediatePropagation(); } }, true);
+  // several charts in one layout: a press in one chart also closes what is open in the others (a press inside a frame is not seen outside it)
+  const pressOut = () => { closeWins(); ["mousedown", "click"].forEach((t) => document.body.dispatchEvent(new MouseEvent(t, { bubbles: true }))); };
+  const tellFrames = (not) => document.querySelectorAll("iframe").forEach((f) => { if (f.contentWindow !== not) f.contentWindow.postMessage({ t: "chart-out" }, location.origin); });
+  if (!EMB) document.addEventListener("pointerdown", () => tellFrames(null), true);
+  window.addEventListener("message", (e) => { if (e.origin !== location.origin || !e.data) return; if (EMB ? e.data.t === "chart-out" : e.data.t === "chart-active") { pressOut(); if (!EMB) tellFrames(e.source); } });
 
   // drawing tools down the left side (our own code on the free library's primitive API).
   // Trend line, horizontal line, box, text, Fibonacci retracement (2 clicks), Fibonacci extension (3 clicks).
@@ -1864,7 +2024,7 @@ input[type="checkbox"], input[type="radio"] { accent-color: var(--text-primary);
         const X = (d) => { const c = cx(d); return c == null ? null : c * hr; }, Y = (v) => { const c = cy(v); return c == null ? null : c * vr; };
         const col = css("--text-primary");
         const one = (d, temp, isSel, isHov) => {
-          ctx.save(); const bw = d.w || 1.6; ctx.lineWidth = (isSel ? bw + 1 : bw) * hr; if (temp) ctx.setLineDash([5 * hr, 4 * hr]); else if (d.ls === 1) ctx.setLineDash([6 * hr, 4 * hr]); else if (d.ls === 2) ctx.setLineDash([1.5 * hr, 3 * hr]);
+          ctx.save(); const bw = d.w || 1.6; ctx.lineWidth = (isSel ? bw + 1 : bw) * hr; if (d.ls === 1) ctx.setLineDash([6 * hr, 4 * hr]); else if (d.ls === 2) ctx.setLineDash([1.5 * hr, 3 * hr]);
           const dot = (x, y) => { if (!isSel && !isHov && !temp) return; ctx.save(); ctx.setLineDash([]); ctx.beginPath(); ctx.arc(x, y, 4.5 * hr, 0, 7); ctx.fillStyle = css("--surface-1") || "#fff"; ctx.fill(); ctx.lineWidth = 1.5 * hr; ctx.strokeStyle = "#2962ff"; ctx.stroke(); ctx.restore(); };
           const dc = d.col || (d.t === "box" ? "#9c27b0" : d.t === "text" ? col : "#2962ff");
           if (d.t === "text") { const x = X(d.a[0]), y = Y(d.a[1]); if (x == null || y == null) return ctx.restore();
@@ -1884,6 +2044,7 @@ input[type="checkbox"], input[type="radio"] { accent-color: var(--text-primary);
               ctx.fillStyle = c; ctx.fillText(k + " (" + f2(v) + ")", x1 + 4 * hr, y - 2 * vr); });
             pts.forEach((q) => dot(q[0], q[1])); return ctx.restore();
           }
+          if (d.t === "hline") { const y = Y(d.a[1]); if (y == null) return ctx.restore(); ctx.strokeStyle = dc; ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(W, y); ctx.stroke(); if (d.label) { ctx.setLineDash([]); ctx.font = ((d.fs || 12) * vr) + "px system-ui, sans-serif"; ctx.fillStyle = dc; ctx.textAlign = "right"; ctx.textBaseline = "bottom"; ctx.fillText(d.label, W - 8 * hr, y - 3 * vr); } dot(W / 2, y); return ctx.restore(); }
           if (d.t === "vline" || d.t === "hray") { const x = X(d.a[0]), y = Y(d.a[1]); if (x == null || y == null) return ctx.restore(); ctx.strokeStyle = dc; ctx.beginPath();
             if (d.t === "vline") { ctx.moveTo(x, 0); ctx.lineTo(x, sc.bitmapSize.height); } else { ctx.moveTo(x, y); ctx.lineTo(W, y); ctx.fillStyle = dc; ctx.font = (11 * vr) + "px system-ui, sans-serif"; ctx.textBaseline = "bottom"; ctx.fillText((d.label ? d.label + "  " : "") + f2(d.a[1]), x + 4 * hr, y - 2 * vr); }
             ctx.stroke(); dot(x, y); return ctx.restore(); }
@@ -1910,7 +2071,7 @@ input[type="checkbox"], input[type="radio"] { accent-color: var(--text-primary);
           ctx.fillStyle = "#fff"; ctx.textAlign = "center"; ctx.textBaseline = "middle"; ctx.fillText(lines[0], bx + w / 2, by + h * 0.3); ctx.fillText(lines[1], bx + w / 2, by + h * 0.72); ctx.restore(); };
         if (meas) ruler(meas, false);
         if (tool === "measure" && pend.length && hover) { ruler({ a: pend[0], b: hover }, true); return; }
-        if (tool && pend.length && hover) { const q = [...pend, hover]; one({ t: tool, a: q[0], b: q[1], c: q[2] }, true); }
+        if (tool && pend.length && hover) { const q = [...pend, hover]; one(Object.assign(toolStyle(tool), { t: tool, a: q[0], b: q[1], c: q[2] }), true); }
       }) }) }];
     },
   };
@@ -1924,6 +2085,7 @@ input[type="checkbox"], input[type="radio"] { accent-color: var(--text-primary);
       const d = L[i]; if (d.hid) continue;
       if (d.t === "text") { const x = cx(d.a[0]), y = cy(d.a[1]); if (x != null && px >= x - 4 && px <= x + 8 * (d.txt || "").length + 8 && Math.abs(py - y) < 11) return { k: "d", i }; continue; }
       if (d.t === "fib" || d.t === "fibx") { const xs = [d.a, d.b, d.c].filter(Boolean).map((q) => cx(q[0])); if (xs.some((x) => x == null) || px < Math.min(...xs) - 6 || px > Math.max(Math.min(...xs) + 40, ...xs) + 6) continue; if (fibLevels(d).some(([, v]) => Math.abs(cy(v) - py) < 5)) return { k: "d", i }; continue; }
+      if (d.t === "hline") { const y = cy(d.a[1]); if (y != null && Math.abs(py - y) < 6) return { k: "d", i }; continue; }
       if (d.t === "vline") { const x = cx(d.a[0]); if (x != null && Math.abs(px - x) < 6) return { k: "d", i }; continue; }
       if (d.t === "hray") { const x = cx(d.a[0]), y = cy(d.a[1]); if (x != null && y != null && px >= x - 6 && px <= chart.timeScale().width() && Math.abs(py - y) < 6) return { k: "d", i }; continue; }
       const x1 = cx(d.a[0]), y1 = cy(d.a[1]), x2 = cx(d.b[0]), y2 = cy(d.b[1]); if ([x1, y1, x2, y2].some((v) => v == null)) continue;
@@ -1941,19 +2103,22 @@ input[type="checkbox"], input[type="radio"] { accent-color: var(--text-primary);
     const B = $("selbar"); B.textContent = ""; if (!sel) { B.classList.remove("on"); return; }
     if (sel.k === "d") { const d = drawsOf()[sel.i]; if (!d) { B.classList.remove("on"); return; }
       DCOL.forEach((c) => { const b = B.appendChild(document.createElement("button")); b.type = "button"; b.className = "sw" + ((d.col || "") === c ? " cur" : ""); b.style.background = c; b.title = "Colour";
-        b.onclick = (e) => { e.stopPropagation(); d.col = c; SS("draw", st.draw); remStyle(d); showSelBar(); drawLayer.update(); }; });
-      const sb = (txt, tip, on, fn) => { const b = B.appendChild(document.createElement("button")); b.type = "button"; b.className = "b" + (on ? " cur" : ""); b.textContent = txt; b.title = tip; b.onclick = (e) => { e.stopPropagation(); fn(); SS("draw", st.draw); remStyle(d); showSelBar(); drawLayer.update(); }; return b; };
+        b.onclick = (e) => { e.stopPropagation(); d.col = c; SS("draw", st.draw); remStyle(d, ["col"]); showSelBar(); drawLayer.update(); if (d.t === "hline") draw(true); }; });
+      const sb = (txt, tip, on, fn, keys) => { const b = B.appendChild(document.createElement("button")); b.type = "button"; b.className = "b" + (on ? " cur" : ""); b.textContent = txt; b.title = tip; b.onclick = (e) => { e.stopPropagation(); fn(); SS("draw", st.draw); remStyle(d, keys); showSelBar(); drawLayer.update(); }; return b; };
       if (d.t !== "text") { B.appendChild(document.createElement("i")).className = "sep";
-        [[1, "1px"], [1.6, "2px"], [2.6, "3px"], [4, "4px"]].forEach(([w, t]) => sb(t, "Line width " + t, (d.w || 1.6) === w, () => (d.w = w)));
+        [[1, "1px"], [1.6, "2px"], [2.6, "3px"], [4, "4px"]].forEach(([w, t]) => sb(t, "Line width " + t, (d.w || 1.6) === w, () => (d.w = w), ["w"]));
         B.appendChild(document.createElement("i")).className = "sep";
-        [["─", 0, "Solid"], ["╌", 1, "Dashed"], ["┈", 2, "Dotted"]].forEach(([t, v, tip]) => sb(t, tip, (d.ls || 0) === v, () => (d.ls = v))); }
+        [["─", 0, "Solid"], ["╌", 1, "Dashed"], ["┈", 2, "Dotted"]].forEach(([t, v, tip]) => sb(t, tip, (d.ls || 0) === v, () => (d.ls = v), ["ls"])); }
       if (d.t === "trend") { B.appendChild(document.createElement("i")).className = "sep";
-        sb("⟶", "Extend right (ray)", d.ext === "right", () => (d.ext = d.ext === "right" ? "" : "right")); sb("⟷", "Extend both ways", d.ext === "both", () => (d.ext = d.ext === "both" ? "" : "both")); }
+        sb("⟶", "Extend right (ray)", d.ext === "right", () => { d.tool = toolOf(d); d.ext = d.ext === "right" ? "" : "right"; }, ["ext"]); sb("⟷", "Extend both ways", d.ext === "both", () => { d.tool = toolOf(d); d.ext = d.ext === "both" ? "" : "both"; }, ["ext"]); }
       B.appendChild(document.createElement("i")).className = "sep";
       sb(d.lock ? "🔒" : "🔓", d.lock ? "Unlock (can move again)" : "Lock (stops it moving by mistake)", !!d.lock, () => (d.lock = !d.lock));
       sb("⧉", "Clone (copy next to it)", false, () => { const c = JSON.parse(JSON.stringify(d)); delete c.lock; const sh = (q) => { if (!q) return q; const i = Math.min(bars.length - 1, idxOf(q[0]) + 5); return [bars[i].time, q[1]]; }; c.a = sh(c.a); if (c.b) c.b = sh(c.b); if (c.c) c.c = sh(c.c); c._at = Date.now(); drawsOf().push(c); sel = { k: "d", i: drawsOf().length - 1 }; });
       if (d.t === "text") { const ed = B.appendChild(document.createElement("button")); ed.type = "button"; ed.className = "b"; ed.textContent = "✎"; ed.title = "Edit text";
         ed.onclick = (e) => { e.stopPropagation(); const x = cx(d.a[0]), y = cy(d.a[1]); tb._edit = d; tb._pt = d.a; tb.hidden = false; tb.value = d.txt || ""; tb.style.left = (x + $("chart").offsetLeft + leftW()) + "px"; tb.style.top = (y + $("chart").offsetTop - 12) + "px"; setTimeout(() => tb.focus(), 0); }; } }
+    // horizontal lines made before they had their own style: one press turns the line into a normal drawing
+    if (sel.k === "h") { const H = st.lines[st.sym] || [], c = B.appendChild(document.createElement("button")); c.type = "button"; c.className = "b"; c.textContent = "🎨"; c.title = "Change colour and style";
+      c.onclick = (e) => { e.stopPropagation(); const v = H.splice(sel.i, 1)[0]; if (v == null) return; drawsOf().push({ t: "hline", a: [bars[bars.length - 1].time, v], col: "#787b86", w: 1, ls: 1, _at: Date.now() }); SS("lines", st.lines); SS("draw", st.draw); select({ k: "d", i: drawsOf().length - 1 }); }; }
     if (sel.k === "d") { const g = B.appendChild(document.createElement("button")); g.type = "button"; g.className = "b"; g.textContent = "⚙"; g.title = "Settings (style, text, coordinates)"; g.onclick = (e) => { e.stopPropagation(); openDrawSet(sel.i); }; }
     const del = B.appendChild(document.createElement("button")); del.type = "button"; del.className = "b"; del.textContent = "🗑"; del.title = "Delete (Delete key)"; del.onclick = (e) => { e.stopPropagation(); deleteSel(); };
     B.classList.add("on");
@@ -1961,7 +2126,8 @@ input[type="checkbox"], input[type="radio"] { accent-color: var(--text-primary);
     x = Math.max(48, Math.min(x, box.clientWidth - B.offsetWidth - 70)); y = Math.max(4, Math.min(y, box.clientHeight - 40)); B.style.left = x + "px"; B.style.top = y + "px";
   }
   const leftW = () => { try { return chart.options().leftPriceScale.visible ? chart.priceScale("left").width() : 0; } catch (e) { return 0; } };
-  const select = (s, at) => { sel = s; selAt = at || null; $("del").disabled = !sel; draw(true); drawLayer.update(); showSelBar(); if (window.__objR) window.__objR(); };
+  const select = (s, at) => { sel = s; selAt = at || null; $("del").disabled = !sel; draw(true); drawLayer.update(); showSelBar(); if (window.__objR) window.__objR(); if (EMB && typeof tellState === "function") tellState(); };
+  window.__hasSel = () => !!sel;
   const redoStack = [];
   // ---------- TradingView-style tool groups: the button shows the last tool used; the small arrow opens the full list with favourites
   const TOOLS = { trend: ["╱", "Trend line", "Alt+T"], ray: ["↗", "Ray", "Alt+Shift+T"], xline: ["⟷", "Extended line", ""], hline: ["―", "Horizontal line", "Alt+H"], hray: ["⟶", "Horizontal ray", "Alt+J"], vline: ["│", "Vertical line", "Alt+V"],
@@ -1986,20 +2152,31 @@ input[type="checkbox"], input[type="radio"] { accent-color: var(--text-primary);
   // long-press a group button also opens its list (touch / TradingView habit)
   document.querySelectorAll("#ltb [data-g]").forEach((b) => { let tm = 0; b.addEventListener("pointerdown", () => { tm = setTimeout(() => { tm = -1; openFly(b.dataset.g, b.parentElement.querySelector(".lga")); }, 450); }); b.addEventListener("pointerup", (e) => { if (tm === -1) { e.preventDefault(); } clearTimeout(tm); }); b.addEventListener("pointerleave", () => clearTimeout(tm)); });
   // favourites: a small floating bar you can drag, like TradingView's favourites toolbar
+  // keep the favourites bar inside the chart: a place saved on a wide chart can be off a narrow layout chart
+  function fitDFav() { const F = $("dfav"); if (!F.classList.contains("on")) return; const P = F.offsetParent || F.parentElement; if (!P) return;
+    const W = P.clientWidth, H = P.clientHeight, w = F.offsetWidth, h = F.offsetHeight; if (!W || !H) return;
+    F.style.left = Math.max(0, Math.min(F.offsetLeft, W - w - 8)) + "px"; F.style.top = Math.max(0, Math.min(F.offsetTop, H - h - 30)) + "px"; }
+  addEventListener("resize", () => fitDFav()); if (window.ResizeObserver) new ResizeObserver(() => fitDFav()).observe($("chart"));
   function renderDFav() { const F = $("dfav"); F.textContent = ""; if (!dFav.length) { F.classList.remove("on"); return; }
     const g = F.appendChild(document.createElement("span")); g.className = "grip"; g.textContent = "⋮⋮"; g.title = "Drag to move";
     dFav.forEach((t) => { const T = TOOLS[t]; if (!T) return; const b = F.appendChild(document.createElement("button")); b.type = "button"; b.dataset.ftool = t; if (TVI[t]) b.innerHTML = TVI[t]; else b.textContent = T[0]; b.title = T[1] + (T[2] ? " (" + T[2] + ")" : ""); b.onclick = () => setTool(t); });
-    const pos = LS("dfavPos", null) || { x: 60, y: Math.max(60, ((chart.panes()[0] && chart.panes()[0].getHeight ? chart.panes()[0].getHeight() : 400) - 44)) };; F.style.left = pos.x + "px"; F.style.top = pos.y + "px"; F.classList.add("on"); markTools();
+    const pos = LS("dfavPos", null) || { x: 60, y: Math.max(60, ((chart.panes()[0] && chart.panes()[0].getHeight ? chart.panes()[0].getHeight() : 400) - 44)) };; F.classList.add("on"); F.style.left = pos.x + "px"; F.style.top = pos.y + "px"; fitDFav(); markTools();
     g.onpointerdown = (e) => { e.preventDefault(); const sx = e.clientX - F.offsetLeft, sy = e.clientY - F.offsetTop; const mv = (ev) => { F.style.left = Math.max(0, ev.clientX - sx) + "px"; F.style.top = Math.max(0, ev.clientY - sy) + "px"; }; const up = () => { removeEventListener("pointermove", mv); removeEventListener("pointerup", up); SS("dfavPos", { x: F.offsetLeft, y: F.offsetTop }); }; addEventListener("pointermove", mv); addEventListener("pointerup", up); }; }
   renderDFav();
   { const b = $("staydraw"); const mk = () => b.setAttribute("aria-pressed", String(!!st.stay)); mk(); b.onclick = () => { st.stay = !st.stay; SS("stayDraw", st.stay); mk(); }; }
   // ---------- drawing settings window (TradingView: Style / Text / Coordinates)
-  const remStyle = (d) => { if (!d || !d.t) return; const D = LS("drawDef", {}) || {}, o = {}; ["col", "w", "ls", "fo", "fs"].forEach((k) => { if (d[k] != null) o[k] = d[k]; }); D[d.t] = o; SS("drawDef", D); };
+  // each tool keeps the last colour / width / line style you gave it, for good, like TradingView. One memory for Nepal and Korea and for every chart of a layout.
+  // Only the thing you change is remembered, so locking, moving or copying an old drawing never brings its old style back
+  function toolOf(d) { return d.t !== "trend" ? d.t : d.tool || (d.ext === "right" ? "ray" : d.ext === "both" ? "xline" : "trend"); }
+  const DDK = "chart_drawDef";
+  function drawDefs() { let D = {}; try { D = JSON.parse(localStorage.getItem(DDK)) || {}; if (MK.store + "drawDef" !== DDK) D = Object.assign({}, JSON.parse(localStorage.getItem(MK.store + "drawDef")) || {}, D); } catch (e) {} return D; }
+  function toolStyle(t) { const D = drawDefs(), o = Object.assign({}, D[t] || ((t === "ray" || t === "xline") && D.trend) || {}); if (t === "ray") o.ext = "right"; else if (t === "xline") o.ext = "both"; else if (t !== "trend") delete o.ext; return o; }
+  function remStyle(d, keys) { if (!d || !d.t || !keys) return; const D = drawDefs(), t = toolOf(d), o = toolStyle(t); keys.forEach((k) => { if (d[k] != null && d[k] !== "") o[k] = d[k]; else delete o[k]; }); D[t] = o; try { localStorage.setItem(DDK, JSON.stringify(D)); } catch (e) {} }
   function openDrawSet(i) {
     const d = drawsOf()[i]; if (!d) return; const box = $("draw-set"); box.hidden = false; box.textContent = "";
     const el = (t, cls, txt, par) => { const e = (par || box).appendChild(document.createElement(t)); if (cls) e.className = cls; if (txt != null) e.textContent = txt; return e; };
-    const NAME = { trend: d.ext === "right" ? "Ray" : d.ext === "both" ? "Extended line" : "Trend line", box: "Rectangle", fib: "Fib retracement", fibx: "Fib extension", text: "Text", vline: "Vertical line", hray: "Horizontal ray" };
-    const save = () => { SS("draw", st.draw); remStyle(d); drawLayer.update(); showSelBar(); };
+    const NAME = { trend: d.ext === "right" ? "Ray" : d.ext === "both" ? "Extended line" : "Trend line", box: "Rectangle", fib: "Fib retracement", fibx: "Fib extension", text: "Text", hline: "Horizontal line", vline: "Vertical line", hline: "Horizontal line", hray: "Horizontal ray" };
+    const save = (...keys) => { SS("draw", st.draw); remStyle(d, keys); drawLayer.update(); showSelBar(); if (d.t === "hline") draw(true); };
     const hd = el("header"); el("b", "", (NAME[d.t] || "Drawing") + " settings", hd); const x = el("button", "btn", "✕", hd); x.type = "button"; x.onclick = () => (box.hidden = true);
     const tabs = el("div", "tabs"), body = el("div", "body"), ft = el("footer");
     const T = [["Style", "st"], ["Text", "tx"], ["Coordinates", "co"]];
@@ -2007,17 +2184,17 @@ input[type="checkbox"], input[type="radio"] { accent-color: var(--text-primary);
     const row = (lab) => { const r = el("div", "row", null, body); el("span", "", lab, r); return r; };
     const render = () => { body.textContent = ""; tabs.querySelectorAll("button").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.t === cur)));
       if (cur === "st") {
-        { const r = row("Colour"), c = el("input", "", null, r); c.type = "color"; c.value = /^#/.test(d.col || "") ? d.col : d.t === "box" ? "#9c27b0" : d.t === "text" ? "#333333" : "#2962ff"; c.oninput = () => { d.col = c.value; save(); }; }
+        { const r = row("Colour"), c = el("input", "", null, r); c.type = "color"; c.value = /^#/.test(d.col || "") ? d.col : d.t === "box" ? "#9c27b0" : d.t === "text" ? "#333333" : "#2962ff"; c.oninput = () => { d.col = c.value; save("col"); }; }
         if (d.t !== "text") {
-          { const r = row("Line width"), sg = el("div", "seg", null, r); [[1, "1"], [1.6, "2"], [2.6, "3"], [4, "4"]].forEach(([w, t]) => { const b = el("button", "", t, sg); b.type = "button"; b.setAttribute("aria-pressed", String((d.w || 1.6) === w)); b.onclick = () => { d.w = w; save(); render(); }; }); }
-          { const r = row("Line style"), sg = el("div", "seg", null, r); [[0, "Solid"], [1, "Dashed"], [2, "Dotted"]].forEach(([v, t]) => { const b = el("button", "", t, sg); b.type = "button"; b.setAttribute("aria-pressed", String((d.ls || 0) === v)); b.onclick = () => { d.ls = v; save(); render(); }; }); } }
-        if (d.t === "trend") { const r = row("Extend"), sg = el("div", "seg", null, r); [["", "None"], ["right", "Right"], ["both", "Both ways"]].forEach(([v, t]) => { const b = el("button", "", t, sg); b.type = "button"; b.setAttribute("aria-pressed", String((d.ext || "") === v)); b.onclick = () => { d.ext = v; save(); render(); }; }); }
-        if (d.t === "box") { const r = row("Fill"), sl = el("input", "", null, r), out = el("b", "opv", (d.fo != null ? d.fo : 12) + "%", r); sl.type = "range"; sl.min = 0; sl.max = 60; sl.step = 2; sl.value = d.fo != null ? d.fo : 12; sl.oninput = () => { d.fo = +sl.value; out.textContent = sl.value + "%"; save(); }; }
+          { const r = row("Line width"), sg = el("div", "seg", null, r); [[1, "1"], [1.6, "2"], [2.6, "3"], [4, "4"]].forEach(([w, t]) => { const b = el("button", "", t, sg); b.type = "button"; b.setAttribute("aria-pressed", String((d.w || 1.6) === w)); b.onclick = () => { d.w = w; save("w"); render(); }; }); }
+          { const r = row("Line style"), sg = el("div", "seg", null, r); [[0, "Solid"], [1, "Dashed"], [2, "Dotted"]].forEach(([v, t]) => { const b = el("button", "", t, sg); b.type = "button"; b.setAttribute("aria-pressed", String((d.ls || 0) === v)); b.onclick = () => { d.ls = v; save("ls"); render(); }; }); } }
+        if (d.t === "trend") { const r = row("Extend"), sg = el("div", "seg", null, r); [["", "None"], ["right", "Right"], ["both", "Both ways"]].forEach(([v, t]) => { const b = el("button", "", t, sg); b.type = "button"; b.setAttribute("aria-pressed", String((d.ext || "") === v)); b.onclick = () => { d.tool = toolOf(d); d.ext = v; save("ext"); render(); }; }); }
+        if (d.t === "box") { const r = row("Fill"), sl = el("input", "", null, r), out = el("b", "opv", (d.fo != null ? d.fo : 12) + "%", r); sl.type = "range"; sl.min = 0; sl.max = 60; sl.step = 2; sl.value = d.fo != null ? d.fo : 12; sl.oninput = () => { d.fo = +sl.value; out.textContent = sl.value + "%"; save("fo"); }; }
         { const r = row("Lock (can't move)"), c = el("input", "", null, r); c.type = "checkbox"; c.checked = !!d.lock; c.onchange = () => { d.lock = c.checked; save(); }; }
       }
       if (cur === "tx") {
         const ta = el("textarea", "", null, body); ta.placeholder = d.t === "text" ? "Your text" : "Label shown on the drawing (optional)"; ta.value = d.t === "text" ? d.txt || "" : d.label || ""; ta.oninput = () => { if (d.t === "text") d.txt = ta.value; else { d.label = ta.value; if (!d.label) delete d.label; } save(); };
-        { const r = row("Font size"), sg = el("div", "seg", null, r); [10, 12, 14, 18, 24].forEach((v) => { const b = el("button", "", String(v), sg); b.type = "button"; b.setAttribute("aria-pressed", String((d.fs || (d.t === "text" ? 13 : 12)) === v)); b.onclick = () => { d.fs = v; save(); render(); }; }); }
+        { const r = row("Font size"), sg = el("div", "seg", null, r); [10, 12, 14, 18, 24].forEach((v) => { const b = el("button", "", String(v), sg); b.type = "button"; b.setAttribute("aria-pressed", String((d.fs || (d.t === "text" ? 13 : 12)) === v)); b.onclick = () => { d.fs = v; save("fs"); render(); }; }); }
       }
       if (cur === "co") {
         el("div", "hint", "Date and price of each point. Dates after the last candle are allowed (empty space on the right).", body);
@@ -2026,7 +2203,7 @@ input[type="checkbox"], input[type="radio"] { accent-color: var(--text-primary);
           const upd = () => { if (dt.value && pr.value !== "") { d[k] = [dt.value, +(+pr.value).toFixed(2)]; save(); } }; dt.onchange = upd; pr.onchange = upd; });
       } };
     T.forEach(([t, id]) => { const b = el("button", "", t, tabs); b.type = "button"; b.dataset.t = id; b.onclick = () => { cur = id; render(); }; });
-    const tpl = el("button", "btn", "Use as default for new " + (NAME[d.t] || "drawings").toLowerCase() + "s", ft); tpl.type = "button"; tpl.onclick = () => { const D = LS("drawDef", {}); D[d.t] = { col: d.col, w: d.w, ls: d.ls, fo: d.fo, fs: d.fs }; SS("drawDef", D); tpl.textContent = "✓ Saved as default"; };
+    const tpl = el("button", "btn", "Use as default for new " + (NAME[d.t] || "drawings").toLowerCase() + "s", ft); tpl.type = "button"; tpl.onclick = () => { remStyle(d, ["col", "w", "ls", "fo", "fs"]); tpl.textContent = "✓ Saved as default"; };
     const dn = el("button", "btn", "Done", ft); dn.type = "button"; dn.onclick = () => (box.hidden = true);
     render();
   }
@@ -2054,7 +2231,7 @@ input[type="checkbox"], input[type="radio"] { accent-color: var(--text-primary);
   document.addEventListener("keydown", (e) => { if (!(e.ctrlKey || e.metaKey) || /INPUT|SELECT|TEXTAREA/.test(e.target.tagName)) return; const k = e.key.toLowerCase();
     if (k === "c" && sel && sel.k === "d" && drawsOf()[sel.i]) { clipD = JSON.parse(JSON.stringify(drawsOf()[sel.i])); e.preventDefault(); }
     else if (k === "v" && clipD) { cloneD(clipD, 0); e.preventDefault(); } });
-  window.__clearSel = () => { sel = null; selAt = null; $("selbar").classList.remove("on"); $("del").disabled = true; };
+  window.__clearSel = () => { sel = null; selAt = null; $("selbar").classList.remove("on"); $("del").disabled = true; if (EMB && typeof tellState === "function") tellState(); };
   function deleteSel() {
     if (!sel) return;
     if (sel.k === "d") redoStack.push({ k: "d", v: drawsOf().splice(sel.i, 1)[0], s: st.sym }); else redoStack.push({ k: "h", v: (st.lines[st.sym] || []).splice(sel.i, 1)[0], s: st.sym });
@@ -2080,8 +2257,8 @@ input[type="checkbox"], input[type="radio"] { accent-color: var(--text-primary);
   const tb = $("textbox");
   function hideTextBox() { tb.hidden = true; tb.value = ""; tb._pt = null; }
   function askText(pt, p) { tb._pt = pt; tb._edit = null; tb.hidden = false; tb.style.left = (p.point.x + $("chart").offsetLeft + leftW()) + "px"; tb.style.top = (p.point.y + $("chart").offsetTop - 12) + "px"; setTimeout(() => tb.focus(), 0); }
-  tb.addEventListener("keydown", (e) => { e.stopPropagation(); if (e.key === "Escape") return setTool(null); if (e.key !== "Enter") return; const t = tb.value.trim(); if (tb._edit) { if (t) tb._edit.txt = t; tb._edit = null; SS("draw", st.draw); hideTextBox(); drawLayer.update(); return; } if (t && tb._pt) { drawsOf().push({ t: "text", a: tb._pt, txt: t, _at: Date.now() }); SS("draw", st.draw); } if (st.stay && tool) { hideTextBox(); drawLayer.update(); return; } setTool(null); });
-  const finish = (pt) => { if (tool === "measure") { meas = { t: "measure", a: pend[0], b: pt }; setTool(null); drawLayer.update(); return; } const q = [...pend, pt]; const d = Object.assign({ t: tool === "ray" || tool === "xline" ? "trend" : tool, a: q[0], b: q[1], _at: Date.now() }, JSON.parse(JSON.stringify((LS("drawDef", {}) || {})[tool === "ray" || tool === "xline" ? "trend" : tool] || {}))); if (tool === "ray") d.ext = "right"; if (tool === "xline") d.ext = "both"; if (!d.b) delete d.b; if (q[2]) d.c = q[2]; drawsOf().push(d); SS("draw", st.draw); if (st.stay) { pend = []; hover = null; drawLayer.update(); return; } setTool(null); select({ k: "d", i: drawsOf().length - 1 }); };
+  tb.addEventListener("keydown", (e) => { e.stopPropagation(); if (e.key === "Escape") return setTool(null); if (e.key !== "Enter") return; const t = tb.value.trim(); if (tb._edit) { if (t) tb._edit.txt = t; tb._edit = null; SS("draw", st.draw); hideTextBox(); drawLayer.update(); return; } if (t && tb._pt) { drawsOf().push(Object.assign(toolStyle("text"), { t: "text", a: tb._pt, txt: t, _at: Date.now() })); SS("draw", st.draw); } if (st.stay && tool) { hideTextBox(); drawLayer.update(); return; } setTool(null); });
+  const finish = (pt) => { if (tool === "measure") { meas = { t: "measure", a: pend[0], b: pt }; setTool(null); drawLayer.update(); return; } const q = [...pend, pt]; const d = Object.assign(toolStyle(tool), { t: tool === "ray" || tool === "xline" ? "trend" : tool, a: q[0], b: q[1], _at: Date.now() }); if (d.t === "trend") d.tool = tool; if (!d.b) delete d.b; if (q[2]) d.c = q[2]; drawsOf().push(d); SS("draw", st.draw); if (st.stay) { pend = []; hover = null; drawLayer.update(); return; } setTool(null); select({ k: "d", i: drawsOf().length - 1 }); };
   // the chart reports a quick second click as a double-click, so handle both the same way
   chart.subscribeDblClick((p) => {
     // only count it as handled when it really finished a drawing or selected one; otherwise the browser click does the work
@@ -2101,13 +2278,13 @@ input[type="checkbox"], input[type="radio"] { accent-color: var(--text-primary);
     const b = bars[Math.max(0, Math.min(bars.length - 1, Math.round(logical)))];
     onChartClick({ point: { x, y }, logical, time: b && b.time });
   });
+  const addHline = (price, t) => { drawsOf().push(Object.assign(toolStyle("hline"), { t: "hline", a: [t || bars[bars.length - 1].time, +price.toFixed(2)], _at: Date.now() })); SS("draw", st.draw); };
   function onChartClick(p) {
     if (justDragged) return;
     if (meas && !tool) { meas = null; drawLayer.update(); return; }
     if (tool === "hline" && p.point) {
       const price = candles.coordinateToPrice(p.point.y); if (price == null) return;
-      const H = (st.lines[st.sym] = st.lines[st.sym] || []); H.push(+price.toFixed(2)); H._at = Date.now(); SS("lines", st.lines);
-      if (!st.stay) setTool(null); draw(true); return;
+      addHline(price, p.time); if (st.stay) { draw(true); return; } setTool(null); select({ k: "d", i: drawsOf().length - 1 }); return;
     }
     if (tool === "text" && p.point) { const pt = ptAt(p); if (pt) askText(pt, p); return; }
     if (tool && NEED[tool] && p.point) {
@@ -2191,7 +2368,7 @@ input[type="checkbox"], input[type="radio"] { accent-color: var(--text-primary);
     item("⟲", "Reset chart view", () => $("z-fit").onclick());
     item("⟳", "Refresh data", () => $("refresh").onclick());
     sep();
-    item("—", pr == null ? "Add horizontal line" : "Add horizontal line at " + prTxt, () => { const H = (st.lines[st.sym] = st.lines[st.sym] || []); H.push(+pr.toFixed(2)); H._at = Date.now(); SS("lines", st.lines); draw(true); }, "", pr == null);
+    item("—", pr == null ? "Add horizontal line" : "Add horizontal line at " + prTxt, () => { addHline(pr); draw(true); }, "", pr == null);
     item("⧉", pr == null ? "Copy price" : "Copy price " + prTxt, () => { try { navigator.clipboard.writeText(pr.toFixed(2)); } catch (err) {} }, "", pr == null);
     item("+", "Add " + lab(st.sym) + " to watchlist", () => $("wl-add").click(), "", $("wl-add").disabled);
     sep();
@@ -2334,7 +2511,7 @@ input[type="checkbox"], input[type="radio"] { accent-color: var(--text-primary);
   const FLAG_SVG = '<svg viewBox="0 0 12 12" aria-hidden="true"><path d="M2 1v10" stroke="currentColor" stroke-width="1.4" fill="none"/><path d="M2.7 1.5h7.3l-1.8 2.6 1.8 2.6H2.7z" fill="currentColor"/></svg>';
   const FLAG_SVG0 = '<svg viewBox="0 0 12 12" aria-hidden="true"><path d="M2 1v10" stroke="currentColor" stroke-width="1.4" fill="none"/><path d="M2.7 1.5h7.3l-1.8 2.6 1.8 2.6H2.7z" fill="none" stroke="currentColor" stroke-width="1.1"/></svg>';
   let flagFor = null, flagLast = LS("flagLast", "red");
-  const paintFlag = (b, sym) => { const f = flags[sym]; b.innerHTML = f ? FLAG_SVG : FLAG_SVG0; b.classList.toggle("set", !!f); b.style.color = f ? FLAGC[f] : ""; b.title = f ? f[0].toUpperCase() + f.slice(1) + " flag: click to remove, right-click for colours" : "Flag (Alt+Enter): click = " + flagLast + ", right-click to pick a colour"; };
+  const paintFlag = (b, sym) => { const f = flags[sym]; b.innerHTML = f ? FLAG_SVG : FLAG_SVG0; b.classList.toggle("set", !!f); b.style.color = f ? FLAGC[f] : ""; b.title = f ? f[0].toUpperCase() + f.slice(1) + " flag: click to remove, right-click for colours" : "Flag (Alt+Enter): click = " + flagLast + ", right-click to pick a colour. Many stocks: Ctrl+A or Ctrl + click, then right-click"; };
   const nice = (n) => n[0].toUpperCase() + n.slice(1);
   function openFlags(sym, el) {
     const P = $("flagpop"); P.textContent = ""; flagFor = sym;
@@ -2344,10 +2521,37 @@ input[type="checkbox"], input[type="radio"] { accent-color: var(--text-primary);
     const r = el.getBoundingClientRect(); P.style.left = Math.max(4, Math.min(innerWidth - 170, r.left - 4)) + "px"; P.style.top = Math.min(innerHeight - 300, r.bottom + 6) + "px"; P.classList.add("on");
   }
   function setFlag(n) { if (!flagFor) return; if (n) { flags[flagFor] = n; flagLast = n; SS("flagLast", n); } else delete flags[flagFor]; SS("flags", flags); $("flagpop").classList.remove("on"); if (window.__scrRedraw) window.__scrRedraw(); renderWlSel(); renderWl(); paintSymFlag(); }
+  function flagsDone() { renderWlSel(); renderWl(); paintSymFlag(); if (window.__scrRedraw) window.__scrRedraw(); }
+  // several stocks at once, TradingView's rules: Ctrl / Shift + click or Ctrl+A selects, right-click = menu, a stock holds one colour (the new one replaces the old), flagged stocks stay visible in every list
+  let wlOrd = [], wlLastPick = null, wlSelKey = "", wlSeen = "";
+  const wlPicked = new Set(), stocksN = (k) => k + (k === 1 ? " stock" : " stocks");
+  function flagMany(list, n) {
+    if (list.length > 1) wlSnap(n ? "Flagged " + stocksN(list.length) + " " + n : "Unflagged " + stocksN(list.length), true);
+    list.forEach((x) => { if (n) flags[x] = n; else delete flags[x]; }); if (n) { flagLast = n; SS("flagLast", n); } SS("flags", flags); flagsDone();
+  }
+  const flagTog = (list) => flagMany(list, list.every((x) => flags[x]) ? null : flagLast);
+  function rowMenu(list, anchor, e) {
+    const one = list.length === 1, sy = list[0], nm = one ? lab(sy) : "all selected", own = wl.cur.startsWith("u:"), M = [["Flag/Unflag " + nm, () => flagTog(list), "Alt+Enter"]], all = Object.keys(flags).length;
+    if (all) M.push(["Unflag all symbols (" + all + ", every list)", () => { wlSnap("Unflagged " + stocksN(all), true); Object.keys(flags).forEach((k) => delete flags[k]); SS("flags", flags); flagsDone(); }, "danger"]);
+    M.push(null, ["Add " + nm + " to watchlist…", () => wlMenu(anchor, [["Add " + (one ? nm : stocksN(list.length)) + " to"], ...Object.keys(wl.lists).map((n) => [n, () => { const l = wl.lists[n], add = list.filter((x) => !l.includes(x)); wlSnap(add.length ? "Added " + stocksN(add.length) + " to " + n : "Already in " + n); l.push(...add); saveWl(); renderWlSel(); renderWl(); }])])]);
+    if (one && sy !== st.sym) M.push(["Add " + nm + " to compare", () => addCmp(sy)]);
+    if (own) M.push(null, ["Add section above", () => wlNewSec(sy)]);
+    wlMenu(anchor, M);
+    const d = document.createElement("div"); d.className = "dots"; FLAGS.forEach(([n, c]) => { const b = d.appendChild(document.createElement("button")); b.type = "button"; b.title = nice(n); b.style.setProperty("--c", c); b.innerHTML = "<i></i>"; if (list.every((x) => flags[x] === n)) b.className = "on"; b.onclick = () => { wlClose(); flagMany(list, n); }; });
+    wlM.firstChild.after(d);
+    if (e) { wlM.style.left = Math.max(6, Math.min(innerWidth - wlM.offsetWidth - 6, e.clientX)) + "px"; } wlM.style.top = Math.max(6, Math.min(e ? e.clientY + 2 : parseFloat(wlM.style.top), innerHeight - wlM.offsetHeight - 6)) + "px";
+  }
+  let wlFocus = false; document.addEventListener("pointerdown", (e) => { wlFocus = !!e.target.closest("#wl-list"); }, true);
+  document.addEventListener("keydown", (e) => {
+    if (/^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName)) return;
+    if ((e.ctrlKey || e.metaKey) && !e.altKey && !e.shiftKey && e.key.toLowerCase() === "a" && $("wl-list").offsetParent && (wlFocus || $("wl-list").matches(":hover"))) { e.preventDefault(); wlOrd.forEach((x) => wlPicked.add(x)); renderWl(); }
+    else if (e.key === "Escape" && wlPicked.size) { wlPicked.clear(); renderWl(); }
+  });
   function toggleFlag(sym) { flagFor = sym; setFlag(flags[sym] ? null : flagLast); }
   function paintSymFlag() { const b = $("symflag"); if (b) paintFlag(b, st.sym); }
   { const b = $("symflag"); b.addEventListener("click", (e) => { e.stopPropagation(); toggleFlag(st.sym); }); b.addEventListener("contextmenu", (e) => { e.preventDefault(); e.stopPropagation(); openFlags(st.sym, b); }); }
   document.addEventListener("keydown", (e) => { if (!e.altKey || e.ctrlKey || e.key !== "Enter") return; e.preventDefault(); e.stopImmediatePropagation();
+    if (wlPicked.size) { flagTog([...wlPicked]); return; } // stocks selected in the watchlist
     if (!e.shiftKey && EMB) { parent.postMessage({ t: "chart-max", k: +EMB }, location.origin); return; } // a chart inside a layout: maximize / restore it
     if (!e.shiftKey && window.__maxToggle && window.__maxToggle()) return;
     toggleFlag(st.sym); }, true);
@@ -2398,12 +2602,14 @@ input[type="checkbox"], input[type="radio"] { accent-color: var(--text-primary);
     sel.value = wl.cur;
   }
   function renderWl() {
-    const L = $("wl-list"); L.textContent = "";
-    const own = wl.cur.startsWith("u:"); $("wl-add").disabled = !own;
+    const L = $("wl-list"), top0 = wlSelKey === wl.cur ? L.scrollTop : 0; L.textContent = "";
+    const own = wl.cur.startsWith("u:"); ["wl-add", "wl-sec"].forEach((id) => ($(id).style.display = own ? "" : "none")); // scan and colour lists fill themselves
+    if (wlSelKey !== wl.cur) { wlSelKey = wl.cur; wlPicked.clear(); }
     let syms = wlSyms(); const so = LS("wlsort", null);
     if (so && so.k) { const v = (sy) => so.k === "s" ? lab(sy) : so.k === "since" ? ((sinceOf(sy) || {}).p ?? -1e9) : (STK[sy] || {})[so.k] ?? -1e9; syms = [...syms].sort((a, b) => { const A = v(a), B = v(b); return (A < B ? -1 : A > B ? 1 : 0) * so.d; }); }
     document.querySelectorAll(".wlcols [data-sort]").forEach((h) => { h.textContent = h.textContent.replace(/ [▲▼]$/, "") + (so && so.k === h.dataset.sort ? (so.d > 0 ? " ▲" : " ▼") : ""); });
-    if (!syms.length) { L.appendChild(document.createElement("div")).className = "wlnote"; L.lastChild.textContent = own ? "Empty list. Open a stock and press + Add." : "No stocks in this list today."; const hn = (wl.hide && wl.hide[wl.cur] || []).length; if (hn) { const b = L.appendChild(document.createElement("button")); b.type = "button"; b.className = "wlshow"; b.textContent = "Show " + hn + " hidden"; b.onclick = () => { delete wl.hide[wl.cur]; saveWl(); renderWl(); }; } return; }
+    wlOrd = syms; [...wlPicked].forEach((x) => { if (!syms.includes(x)) wlPicked.delete(x); });
+    if (!syms.length && !(own && (wl.lists[wl.cur.slice(2)] || []).some((x) => x.startsWith("§")))) { L.appendChild(document.createElement("div")).className = "wlnote"; L.lastChild.textContent = own ? "Empty list. Open a stock and press + Add." : "No stocks in this list today."; const hn = (wl.hide && wl.hide[wl.cur] || []).length; if (hn) { const b = L.appendChild(document.createElement("button")); b.type = "button"; b.className = "wlshow"; b.textContent = "Show " + hn + " hidden"; b.onclick = () => { delete wl.hide[wl.cur]; saveWl(); renderWl(); }; } return; }
     // your own lists can have section titles (like TradingView): fold, rename, delete; drag stocks to reorder or move between sections
     const raw = own ? (wl.lists[wl.cur.slice(2)] || []) : null, sorted = !!(so && so.k);
     const items = own && !sorted ? raw.filter((x) => x.startsWith("§") || STK[x]) : syms; let folded = false;
@@ -2425,10 +2631,8 @@ input[type="checkbox"], input[type="radio"] { accent-color: var(--text-primary);
         const done = (ok) => { const v = inp.value.trim(); if (ok && v && !raw.includes("§" + v)) { raw[raw.indexOf(sec)] = "§" + v; if (wl.fold[fk]) { wl.fold[wl.cur + "|§" + v] = true; delete wl.fold[fk]; } saveWl(); } renderWl(); };
         inp.onkeydown = (ev) => { ev.stopPropagation(); if (ev.key === "Enter") done(true); if (ev.key === "Escape") done(false); }; inp.onblur = () => done(true); inp.onclick = (ev) => ev.stopPropagation(); };
       dropOn(r, sec); return r; };
-    window.__wlNewSec = () => { if (!own) return; let n = 1; while (raw.includes("§Section " + n)) n++; raw.push("§Section " + n); saveWl(); renderWl(); const last = [...L.querySelectorAll(".wlsec span")].pop(); if (last) last.dispatchEvent(new MouseEvent("dblclick")); };
-    $("wl-sec").disabled = !own;
     items.forEach((sy) => { if (sy.startsWith("§")) { secRow(sy); return; } if (folded) return;
-      const x = STK[sy], r = L.appendChild(document.createElement("div")); r.className = "wlr" + (sy === st.sym ? " on" : ""); r.title = MK.load ? x.n + " · " + sy + " · " + x.sec : x.n || sy;
+      const x = STK[sy], r = L.appendChild(document.createElement("div")); r.className = "wlr" + (sy === st.sym ? " on" : "") + (wlPicked.has(sy) ? " sel" : ""); r.title = MK.load ? x.n + " · " + sy + " · " + x.sec : x.n || sy;
       const fb = r.appendChild(document.createElement("button")); fb.type = "button"; fb.className = "flag"; paintFlag(fb, sy);
       if (flags[sy]) { r.classList.add("flagged"); r.style.setProperty("--fc", FLAGC[flags[sy]]); }
       fb.addEventListener("click", (e) => { e.stopPropagation(); toggleFlag(sy); });
@@ -2443,15 +2647,27 @@ input[type="checkbox"], input[type="radio"] { accent-color: var(--text-primary);
       const fl = wl.cur.startsWith("f:");
       { const b = d.appendChild(document.createElement("button")); b.className = "x"; b.type = "button"; b.textContent = "×"; b.title = own ? "Remove from this list (or press Delete)" : fl ? "Remove the colour flag" : "Hide from this list";
         b.addEventListener("click", (e) => { e.stopPropagation(); if (own) { const l = wl.lists[wl.cur.slice(2)]; l.splice(l.indexOf(sy), 1); } else if (fl) { delete flags[sy]; SS("flags", flags); } else { wl.hide = wl.hide || {}; (wl.hide[wl.cur] = wl.hide[wl.cur] || []).push(sy); } saveWl(); renderWlSel(); renderWl(); }); }
-      r.addEventListener("click", () => pick(sy));
+      r.addEventListener("contextmenu", (e) => { e.preventDefault(); if (!wlPicked.has(sy)) { wlPicked.clear(); L.querySelectorAll(".sel").forEach((x) => x.classList.remove("sel")); } rowMenu(wlPicked.size ? [...wlPicked] : [sy], r, e); });
+      r.addEventListener("click", (e) => { // Ctrl + click = add to the selection, Shift + click = everything in between
+        if (e.ctrlKey || e.metaKey) { if (!wlPicked.delete(sy)) wlPicked.add(sy); wlLastPick = sy; renderWl(); return; }
+        if (e.shiftKey) { const V = items.filter((x) => !x.startsWith("§")), b = V.indexOf(sy); let a = V.indexOf(wlPicked.size ? wlLastPick : st.sym); if (a < 0) a = b; V.slice(Math.min(a, b), Math.max(a, b) + 1).forEach((x) => wlPicked.add(x)); renderWl(); return; }
+        if (wlPicked.size) { wlPicked.clear(); renderWl(); } wlLastPick = sy; pick(sy); });
       if (own && !sorted) { r.draggable = true; r.addEventListener("dragstart", (e) => { e.dataTransfer.setData("text/wl", sy); r.classList.add("dragging"); }); r.addEventListener("dragend", () => r.classList.remove("dragging")); dropOn(r, sy); }
     });
     const hn = (wl.hide && wl.hide[wl.cur] || []).length;
     if (hn) { const b = L.appendChild(document.createElement("button")); b.type = "button"; b.className = "wlshow"; b.textContent = "Show " + hn + " hidden"; b.onclick = () => { delete wl.hide[wl.cur]; saveWl(); renderWl(); }; }
-    const on = L.querySelector(".wlr.on"); if (on) on.scrollIntoView({ block: "nearest" });
+    L.scrollTop = top0; const at = wl.cur + "|" + st.sym, on = L.querySelector(".wlr.on"); if (on && at !== wlSeen) on.scrollIntoView({ block: "nearest" }); wlSeen = at; // selecting or flagging does not move the list
+  }
+  // + Section: a new title above the open (or right-clicked) stock like TradingView, else at the end; its name is ready to type
+  function wlNewSec(above) {
+    if (!wl.cur.startsWith("u:")) return; const l = wl.lists[wl.cur.slice(2)] = wl.lists[wl.cur.slice(2)] || [];
+    if (LS("wlsort", null)) SS("wlsort", null); // titles only show in list order
+    let n = 1; while (l.includes("§Section " + n)) n++; const sec = "§Section " + n, at = l.indexOf(above || st.sym);
+    l.splice(at < 0 ? l.length : at, 0, sec); saveWl(); renderWl();
+    const sp = [...document.querySelectorAll("#wl-list .wlsec > span")].find((x) => x.textContent === sec.slice(1)); if (sp) { sp.parentNode.scrollIntoView({ block: "nearest" }); sp.dispatchEvent(new MouseEvent("dblclick")); }
   }
   // Delete key removes the open stock from your own list (like TradingView)
-  document.addEventListener("keydown", (e) => { if (e.key !== "Delete" || e.target.tagName === "INPUT" || !wl.cur.startsWith("u:")) return; const l = wl.lists[wl.cur.slice(2)], i = l.indexOf(st.sym); if (i < 0) return; const nx = l[i + 1] || l[i - 1]; l.splice(i, 1); saveWl(); renderWlSel(); renderWl(); if (nx) setSym(nx); });
+  document.addEventListener("keydown", (e) => { if (e.key !== "Delete" || e.target.tagName === "INPUT" || !wl.cur.startsWith("u:")) return; if (wlPicked.size) { wlSnap("Removed " + stocksN(wlPicked.size)); wl.lists[wl.cur.slice(2)] = wl.lists[wl.cur.slice(2)].filter((x) => !wlPicked.has(x)); wlPicked.clear(); saveWl(); renderWlSel(); renderWl(); return; } const l = wl.lists[wl.cur.slice(2)], i = l.indexOf(st.sym); if (i < 0) return; const nx = l[i + 1] || l[i - 1]; l.splice(i, 1); saveWl(); renderWlSel(); renderWl(); if (nx) setSym(nx); });
 
   // ---------- sectors panel: every sector with its stocks, strongest RS first
   const secOpen = new Set(LS("secopen", []));
@@ -2546,6 +2762,34 @@ input[type="checkbox"], input[type="radio"] { accent-color: var(--text-primary);
   }
   $("mov-seg").addEventListener("click", (e) => { const b = e.target.closest("[data-p]"); if (!b) return; movP = b.dataset.p; SS("movp", movP); renderMov(); });
 
+  // ---------- news panel (data/news.json, made once a day after the close by scripts/news.py): headlines open on ShareSansar, a symbol opens its chart
+  var NEWS = null, newsT = 0, newsErr = false;
+  let newsTab = LS("newstab", "news"), newsOne = false;
+  function openNews() { // read again when the panel is opened more than 10 minutes after the last read
+    renderNews(); if (Date.now() - newsT < 6e5) return; newsT = Date.now();
+    fetch(MK.data + "news.json", { cache: "no-cache" }).then((r) => { if (!r.ok) throw new Error(r.status); return r.json(); }).then((j) => { NEWS = j; newsErr = false; }).catch(() => { newsErr = true; newsT = 0; }).then(renderNews);
+  }
+  function renderNews() {
+    const L = $("news-list"), mk = (t, c, p, x) => { const e = p.appendChild(document.createElement(t)); if (c) e.className = c; if (x != null) e.textContent = x; return e; };
+    document.querySelectorAll("#news-seg button").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.n === newsTab)));
+    $("news-sym").textContent = lab(st.sym); $("news-one").checked = newsOne; L.textContent = "";
+    if (!NEWS) { mk("div", "scr-empty", L, newsErr ? "The news could not be loaded. Close and open this panel to try again." : "Loading…"); return; }
+    const at = new Date(NEWS.at), old = Date.now() - at > 1296e5, A = $("news-at"); A.className = old ? "late" : ""; A.title = "Last time the site looked for news (your local time)";
+    A.textContent = "Updated " + (at.toDateString() === new Date().toDateString() ? "" : at.toLocaleDateString("en-GB", { day: "numeric", month: "short" }) + " ") + at.toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit" });
+    const np = (k) => new Date(Date.now() + 5.75 * 36e5 + k * 864e5).toISOString().slice(0, 10), T = np(0), near = { [T]: "Today", [np(-1)]: "Yesterday", [np(1)]: "Tomorrow" }; // Nepal dates
+    const head = (d) => { const t = new Date(d + "T00:00:00Z").toLocaleDateString("en-GB", { weekday: "short", day: "numeric", month: "short", timeZone: "UTC" }); mk("div", "nwd" + (d === T ? " now" : ""), L, near[d] ? near[d] + " · " + t : t); };
+    const link = (p, x, u) => { const a = mk("a", "", p, x); if (/^\/[a-z]/.test(u)) { a.href = "https://www.sharesansar.com" + u; a.target = "_blank"; a.rel = "noopener noreferrer"; } };
+    const chip = (p, s) => { if (!STK[s]) return mk("b", "", p, s); const b = mk("button", s === st.sym ? "on" : "", p, s); b.type = "button"; b.title = "Open the " + (STK[s].n || s) + " chart"; b.onclick = () => pick(s); };
+    const cal = newsTab === "cal", rows = (NEWS[newsTab] || []).filter((r) => (cal ? r[0] >= T && (!newsOne || r[1] === st.sym) : !newsOne || r[3].includes(st.sym)));
+    let d = ""; rows.forEach((r) => { if (r[0] !== d) head((d = r[0]));
+      if (cal) { const e = mk("div", "nwr nwc", L); chip(e, r[1]); link(e, r[3], r[4]); return; }
+      const e = mk("div", "nwr", L); link(e, r[1], r[2]); if (r[3].length) { const c = mk("div", "nws", e); r[3].forEach((s) => chip(c, s)); } });
+    if (!rows.length) mk("div", "scr-empty", L, cal ? "No coming dates" + (newsOne ? " for " + lab(st.sym) : "") + "." : "No " + (newsTab === "ann" ? "announcements" : "news") + (newsOne ? " about " + lab(st.sym) : "") + ((NEWS[newsTab] || []).length ? " since " + new Date(NEWS[newsTab].slice(-1)[0][0] + "T00:00:00Z").toLocaleDateString("en-GB", { day: "numeric", month: "long", timeZone: "UTC" }) : "") + ".");
+    else mk("div", "scr-empty", L, "Source: ShareSansar. Dates are Nepal dates.");
+  }
+  $("news-seg").addEventListener("click", (e) => { const b = e.target.closest("[data-n]"); if (!b) return; newsTab = b.dataset.n; SS("newstab", newsTab); renderNews(); $("news-list").scrollTop = 0; });
+  $("news-one").addEventListener("change", (e) => { newsOne = e.target.checked; renderNews(); $("news-list").scrollTop = 0; });
+
   // ---------- A / L buttons sit at the bottom right of the price pane, over the price scale
   function placeScaleBtns() {
     const B = $("scbtns"); if (!B) return; let rw = 60; try { rw = chart.priceScale("right").width(); } catch (e) {}
@@ -2634,6 +2878,7 @@ input[type="checkbox"], input[type="radio"] { accent-color: var(--text-primary);
     if (!mgrid) return; cbox.classList.toggle("cell-on", active === 0); mgrid.querySelectorAll(".ifr").forEach((d) => d.classList.toggle("cell-on", +d.dataset.k === active));
     const S = active === 0 ? { sym: st.sym, tf: st.tf, ctype: st.ctype } : fstate[active];
     if (window.__showBoxes) window.__showBoxes();
+    $("del").disabled = active === 0 ? !(window.__hasSel && window.__hasSel()) : !(S && S.hasSel);
     if (S) { $("sym").value = lab(S.sym); tfBtns.forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.tf === S.tf))); if (S.ctype) $("ctype").value = S.ctype; }
   }
   const syncs = Object.assign({ sym: LS("sync", false), tf: false, xh: true, time: false, range: false, draw: true }, LS("syncs", {}));
@@ -2710,7 +2955,7 @@ input[type="checkbox"], input[type="radio"] { accent-color: var(--text-primary);
       tellState();
     });
     // tell the main page what this chart shows
-    var tellState = () => parent.postMessage({ t: "chart-state", k: EMB, sym: st.sym, tf: st.tf, ctype: st.ctype, ma: st.ma, ml: maList(),
+    var tellState = () => parent.postMessage({ t: "chart-state", k: EMB, hasSel: !!(window.__hasSel && window.__hasSel()), sym: st.sym, tf: st.tf, ctype: st.ctype, ma: st.ma, ml: maList(),
       boxes: [...document.querySelectorAll("#ind-pop input[type=checkbox]")].map((i) => [boxSel(i), i.checked]).filter((x) => x[0] && !x[0].startsWith("[data-ma")) }, location.origin);
     window.addEventListener("storage", (e) => { if (e.key === MK.store + "cfg") location.reload(); });
   }
@@ -2730,7 +2975,7 @@ input[type="checkbox"], input[type="radio"] { accent-color: var(--text-primary);
       if (from !== 0) syncIn(msg); frames().forEach((f, i) => { if (i + 1 !== from) send(i + 1, Object.assign({ t: "chart-sx" }, msg)); }); };
     window.addEventListener("message", (e) => { if (e.origin === location.origin && e.data && e.data.t === "sx") relaySync(+e.data.k, e.data); }); }
   // Drawings panel (TradingView's object tree): every drawing and line on this stock, click to select, hide, lock, delete
-  const DNAME = { trend: "Trend line", box: "Rectangle", fib: "Fib retracement", fibx: "Fib extension", text: "Text", vline: "Vertical line", hray: "Horizontal ray" };
+  const DNAME = { trend: "Trend line", box: "Rectangle", fib: "Fib retracement", fibx: "Fib extension", text: "Text", vline: "Vertical line", hline: "Horizontal line", hray: "Horizontal ray" };
   function renderObj() {
     const L = $("obj-list"); if (!L) return; L.textContent = ""; const D = st.draw[st.sym] || [], H = st.lines[st.sym] || [];
     $("obj-n").textContent = lab(st.sym) + " · " + (D.length + H.length);
@@ -2753,20 +2998,21 @@ input[type="checkbox"], input[type="radio"] { accent-color: var(--text-primary);
   }
   // side panels: click an icon to open its panel, click it again to hide the panel
   const PHONE = matchMedia("(max-width: 900px)").matches;
-  let panel = PHONE ? "" : LS("panel", "wl"); // on a phone the chart gets the whole screen; tap ☰ List to open the watchlist over it
+  let panel = PHONE ? "" : LS("panel", "wl"); if (panel === "news" && !MK.news) panel = "wl"; // on a phone the chart gets the whole screen; tap ☰ List to open the watchlist over it
   const sbBtns = [...document.querySelectorAll(".sb [data-panel]")];
   function showPanel() {
     sbBtns.forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.panel === panel)));
-    $("wl-panel").hidden = panel !== "wl"; $("sec-panel").hidden = panel !== "sec"; $("mov-panel").hidden = panel !== "mov"; $("det-panel").hidden = panel !== "det"; $("obj-panel").hidden = panel !== "obj"; if (panel === "obj") renderObj();
+    $("wl-panel").hidden = panel !== "wl"; $("sec-panel").hidden = panel !== "sec"; $("mov-panel").hidden = panel !== "mov"; $("news-panel").hidden = panel !== "news"; $("det-panel").hidden = panel !== "det"; $("obj-panel").hidden = panel !== "obj"; if (panel === "obj") renderObj();
     $("scr-panel").hidden = panel !== "scr"; document.querySelector(".cw").classList.toggle("wide", panel === "scr"); if (panel !== "scr") document.querySelector(".cw").classList.remove("xw"); if (panel === "scr") window.__scrOpen && window.__scrOpen();
     document.querySelector(".cw").classList.toggle("nopanel", !panel);
     if (panel === "sec" && STOCKS.length) renderSec();
     if (panel === "mov" && STOCKS.length) openMov();
+    if (panel === "news") openNews();
   }
   sbBtns.forEach((b) => (b.onclick = () => { panel = panel === b.dataset.panel ? "" : b.dataset.panel; if (!PHONE) SS("panel", panel); showPanel(); setTimeout(placeFtb, 50); }));
   document.querySelectorAll(".wlcols [data-sort]").forEach((h) => h.addEventListener("click", () => { const so = LS("wlsort", null) || {}, k = h.dataset.sort; // like TradingView: click = sort, again = reverse, third time = list order
     const n = so.k !== k ? { k, d: k === "s" ? 1 : -1 } : so.d === (k === "s" ? 1 : -1) ? { k, d: -so.d } : null; SS("wlsort", n); renderWl(); }));
-  $("wl-sec").addEventListener("click", () => window.__wlNewSec && window.__wlNewSec());
+  $("wl-sec").addEventListener("click", () => wlNewSec());
   $("wl-sel").addEventListener("change", (e) => { wl.cur = e.target.value; saveWl(); renderWl(); });
   $("wl-add").addEventListener("click", () => { if (!wl.cur.startsWith("u:")) return; const l = wl.lists[wl.cur.slice(2)]; if (!l.includes(st.sym)) { l.push(st.sym); saveWl(); renderWlSel(); renderWl(); } });
   $("wl-new").addEventListener("click", () => { const b = $("wl-newbox"); b.style.display = b.style.display === "none" ? "flex" : "none"; $("wl-name").focus(); });
@@ -2858,16 +3104,16 @@ input[type="checkbox"], input[type="radio"] { accent-color: var(--text-primary);
     };
   })();
   // ---------- watchlist list menu (like TradingView's): rename, copy, clear, delete with undo; hide scan lists or whole groups
-  let wlUndo = null, wlUndoT = 0;
-  function wlSnap(what) { wlUndo = JSON.stringify(wl); const U = $("wl-undo"); U.hidden = false; U.innerHTML = ""; U.append(what + "."); const b = document.createElement("button"); b.type = "button"; b.textContent = "Undo"; U.append(b);
-    b.onclick = () => { const o = JSON.parse(wlUndo); Object.keys(wl).forEach((k) => delete wl[k]); Object.assign(wl, o); saveWl(); renderWlSel(); renderWl(); U.hidden = true; }; clearTimeout(wlUndoT); wlUndoT = setTimeout(() => (U.hidden = true), 15000); }
+  let wlUndoT = 0;
+  function wlSnap(what, isFlag) { const uw = JSON.stringify(wl), uf = JSON.stringify(flags); const U = $("wl-undo"); U.hidden = false; U.innerHTML = ""; U.append(what + "."); const b = document.createElement("button"); b.type = "button"; b.textContent = "Undo"; U.append(b);
+    b.onclick = () => { if (isFlag) { Object.keys(flags).forEach((k) => delete flags[k]); Object.assign(flags, JSON.parse(uf)); SS("flags", flags); } else { const o = JSON.parse(uw); Object.keys(wl).forEach((k) => delete wl[k]); Object.assign(wl, o); saveWl(); } flagsDone(); U.hidden = true; }; clearTimeout(wlUndoT); wlUndoT = setTimeout(() => (U.hidden = true), 15000); }
   let wlM = null; const wlClose = () => { if (wlM) { wlM.remove(); wlM = null; } };
   document.addEventListener("mousedown", (e) => { if (wlM && !wlM.contains(e.target)) wlClose(); }, true);
   // items: [label, action, class] ; "danger" asks once more ("Yes, …") before acting; null = separator; [label] alone = heading
   function wlMenu(anchor, items) {
     wlClose(); wlM = document.createElement("div"); wlM.className = "scr-menu";
     items.forEach((it) => { if (!it) { wlM.append(document.createElement("hr")); return; } const [t, fn, c] = it; if (!fn) { const k = document.createElement("div"); k.className = "k"; k.textContent = t; wlM.append(k); return; }
-      const b = document.createElement("button"); b.type = "button"; b.textContent = t; if (c) b.className = c;
+      const b = document.createElement("button"); b.type = "button"; b.textContent = t; if (c === "danger" || c === "on") b.className = c; else if (c) b.appendChild(document.createElement("kbd")).textContent = c;
       b.onclick = () => { if (c === "danger" && !b.classList.contains("sure")) { b.classList.add("sure"); b.textContent = "Yes, " + t[0].toLowerCase() + t.slice(1); return; } wlClose(); fn(); }; wlM.append(b); });
     document.body.append(wlM); const r = anchor.getBoundingClientRect(); wlM.style.left = Math.max(6, Math.min(innerWidth - wlM.offsetWidth - 6, r.right - wlM.offsetWidth)) + "px"; wlM.style.top = Math.min(r.bottom + 4, innerHeight - wlM.offsetHeight - 6) + "px";
   }
@@ -2890,6 +3136,7 @@ input[type="checkbox"], input[type="radio"] { accent-color: var(--text-primary);
       items.push(["Hide the whole group " + g, () => { wl.hidden = [...new Set([...(wl.hidden || []), "g:" + g])]; wl.cur = "u:" + Object.keys(wl.lists)[0]; saveWl(); renderWlSel(); renderWl(); }]);
       items.push(["Copy into a new list of my own", () => { const v = uniq(t.replace(/ \(\d+\)$/, "")); wl.lists[v] = wlSyms(cur).slice(); wl.cur = "u:" + v; saveWl(); renderWlSel(); renderWl(); }]);
     } else items.push(["This list can't be changed"]);
+    if (wlOrd.length) items.push(null, ["Flag all " + stocksN(wlOrd.length) + "…", () => { wlPicked.clear(); wlOrd.forEach((x) => wlPicked.add(x)); renderWl(); rowMenu([...wlPicked], $("wl-menu")); }]);
     const hid = wl.hidden || [];
     if (hid.length) { items.push(null, ["Hidden from the menu"]); hid.forEach((h) => { const lab = h.startsWith("g:") ? "Group: " + h.slice(2) : h.startsWith("s:") ? "Today's scan: " + h.slice(2) : "Running list: " + ((SCAN_LISTS.find((l) => "l:" + l.id === h) || {}).name || h.slice(2));
       items.push(["Show " + lab, () => { wl.hidden = (wl.hidden || []).filter((x) => x !== h); saveWl(); renderWlSel(); renderWl(); }]); }); }

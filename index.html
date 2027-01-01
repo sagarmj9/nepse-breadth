@@ -4,1589 +4,292 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex, nofollow">
-<title>NEPSE Market Breadth · by Sagar</title>
-<style>
-:root {
-  color-scheme: light;
-  --bg: #f6f5f2;
-  --surface-1: #fcfcfb;
-  --surface-2: #f0efeb;
-  --border: #e2e0da;
-  --text-primary: #0b0b0b;
-  --text-secondary: #52514e;
-  --text-muted: #7a7973;
-  --grid: #e7e5df;
-  --series-1: #2a78d6;
-  --series-2: #eb6834;
-  --series-3: #1baf7a;
-  --series-4: #eda100;
-  --sig-red: #ea4335;
-  --sig-yellow: #fbbc04;
-  --sig-green: #34a853;
-  --teal: #1f9e88;
-  --clay: #df6a42;
-  --accent: #111827;
-  --mix: 0.78;
-  --hl: var(--teal);
-}
-@media (prefers-color-scheme: dark) {
-  :root:where(:not([data-theme="light"]):not([data-theme="blue"])) {
-    color-scheme: dark;
-    --bg: #121211; --surface-1: #1a1a19; --surface-2: #232321; --border: #33322f;
-    --text-primary: #f0efec; --text-secondary: #c3c2b7; --text-muted: #8f8e86; --grid: #2c2b29;
-    --series-1: #3987e5; --series-2: #d95926; --series-3: #199e70; --series-4: #c98500;
-    --teal: #7ae6ce; --clay: #ff8e68; --accent: #f0efec; --mix: 0.62;
-  }
-}
-:root[data-theme="dark"] {
-  color-scheme: dark;
-  --bg: #121211; --surface-1: #1a1a19; --surface-2: #232321; --border: #33322f;
-  --text-primary: #f0efec; --text-secondary: #c3c2b7; --text-muted: #8f8e86; --grid: #2c2b29;
-  --series-1: #3987e5; --series-2: #d95926; --series-3: #199e70; --series-4: #c98500;
-  --teal: #7ae6ce; --clay: #ff8e68; --accent: #f0efec; --mix: 0.62;
-}
-/* Blue theme = Sagar's "Beyond Ordinary Blue": deep navy page, blue highlights; charts keep normal green/red */
-:root[data-theme="blue"] {
-  color-scheme: dark;
-  --bg: #0E2236; --surface-1: #122A3F; --surface-2: #1A3654; --border: #24476B;
-  --text-primary: #F5F8FF; --text-secondary: #C3D3E6; --text-muted: #8AA3BF; --grid: #1F3B5A;
-  --series-1: #3987e5; --series-2: #d95926; --series-3: #199e70; --series-4: #c98500;
-  --teal: #7ae6ce; --clay: #ff8e68; --accent: #5BB4EA; --mix: 0.62;
-  --hl: #2E9BE0;
-}
-.themes { display: inline-flex; border: 1px solid var(--border); border-radius: 8px; overflow: hidden; }
-.themes button { border: 0; background: var(--surface-1); color: var(--text-secondary); font: inherit; font-size: 13px; padding: 6px 11px; cursor: pointer; transition: background-color .15s ease, color .15s ease; }
-.themes button + button { border-left: 1px solid var(--border); }
-.themes button:hover { color: var(--text-primary); background: var(--surface-2); }
-.themes button[aria-pressed="true"] { background: var(--accent); color: var(--bg); }
-* { box-sizing: border-box; }
-:root { --serif: Georgia, "Iowan Old Style", "Times New Roman", serif; }
-html { scroll-behavior: smooth; -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale; }
-@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } *, *::before, *::after { transition: none !important; animation: none !important; } }
-body { margin: 0; background: var(--bg); color: var(--text-primary);
-  font: 15px/1.5 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
-.wrap { max-width: 1180px; margin: 0 auto; padding: 20px 18px 40px; }
-header { display: flex; align-items: flex-end; justify-content: space-between; gap: 12px; flex-wrap: wrap; padding-bottom: 12px; border-bottom: 3px double var(--text-primary); }
-.brand h1 { margin: 0; font: 700 30px/1.15 var(--serif); letter-spacing: -0.01em; }
-.brand h1 .markets { font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
-/* market ticker line under the masthead (like markets.manasarora.com) */
-.tick { display: flex; flex-wrap: wrap; gap: 6px 22px; padding: 9px 2px; border-bottom: 1px solid var(--border); font-size: 13px; color: var(--text-secondary); }
-.tick b { color: var(--text-primary); font-variant-numeric: tabular-nums; }
-.tick .up { color: var(--teal); } .tick .dn { color: var(--clay); }
-.tick:empty { display: none; }
-.brand p { margin: 2px 0 0; color: var(--text-secondary); font-size: 13px; }
-.brand .by { color: var(--text-muted); font-weight: 500; }
-.markets { display: inline-flex; gap: 4px; margin-left: 10px; vertical-align: middle; }
-.markets a { font-size: 13px; padding: 3px 10px; border-radius: 999px; border: 1px solid var(--border); color: var(--text-secondary); text-decoration: none; }
-.markets a[aria-current="page"] { background: var(--accent); color: var(--bg); border-color: var(--accent); }
-.btn { border: 1px solid var(--border); background: var(--surface-1); color: var(--text-primary);
-  border-radius: 8px; padding: 6px 12px; font: inherit; font-size: 13px; cursor: pointer;
-  transition: background-color .15s ease, border-color .15s ease, color .15s ease, transform .1s ease; }
-.btn:active { transform: translateY(1px); }
-.btn:focus-visible, .chip:focus-visible, a:focus-visible { outline: 2px solid var(--hl); outline-offset: 2px; }
-.btn:hover { background: var(--surface-2); }
-.btn[aria-pressed="true"] { background: var(--accent); color: var(--bg); border-color: var(--accent); }
-/* Jump-to panel: fixed on the right like markets.manasarora.com; a floating button on smaller screens */
-nav.jump { display: none; position: fixed; z-index: 40; right: 14px; bottom: 64px; width: 220px; max-height: calc(100vh - 90px); overflow: auto;
-  background: var(--surface-1); border: 1px solid var(--border); border-radius: 12px; padding: 10px 12px; box-shadow: 0 6px 18px rgba(0,0,0,.18); }
-nav.jump.open { display: block; }
-nav.jump .jt { font-weight: 700; font-size: 15px; margin: 0 0 6px; }
-nav.jump ul { list-style: none; margin: 0; padding: 0; }
-nav.jump li a { display: block; padding: 3px 8px; font-size: 13px; line-height: 1.45; color: var(--text-secondary); text-decoration: none; border-left: 3px solid transparent; }
-nav.jump li a:hover { color: var(--text-primary); }
-nav.jump li a.on { color: var(--text-primary); font-weight: 600; border-left-color: var(--hl); }
-nav.jump li[hidden] { display: none; }
-.jfab { position: fixed; z-index: 41; right: 14px; bottom: 14px; background: var(--accent); color: var(--bg); border: 0; border-radius: 20px;
-  padding: 8px 14px; font: 600 13px system-ui, sans-serif; cursor: pointer; box-shadow: 0 4px 12px rgba(0,0,0,.25); }
-/* Sections menu (show / hide parts of the page, remembered in this browser) */
-.hdr-btns { position: relative; display: flex; gap: 6px; align-items: center; }
-.secmenu { position: absolute; right: 0; top: calc(100% + 6px); z-index: 45; width: 230px; background: var(--surface-1); border: 1px solid var(--border);
-  border-radius: 10px; padding: 8px 10px; box-shadow: 0 6px 18px rgba(0,0,0,.18); display: none; }
-.secmenu.open { display: block; }
-.secmenu label { display: flex; gap: 8px; align-items: center; padding: 3px 2px; font-size: 13px; cursor: pointer; }
-.secmenu .sm-foot { border-top: 1px solid var(--border); margin-top: 6px; padding-top: 8px; display: flex; gap: 6px; }
-section.card { position: relative; }
-section.card.sec-off { display: none; }
-.hidebtn { position: absolute; top: 12px; right: 14px; background: none; border: 0; color: var(--text-muted); font: inherit; font-size: 12px; cursor: pointer; padding: 2px 4px; opacity: .7; }
-#log .row-between { padding-right: 56px; }
-.hidebtn:hover { opacity: 1; color: var(--text-primary); text-decoration: underline; }
-/* How the read has changed (day by day), like markets.manasarora.com */
-.rh { margin-top: 18px; padding-top: 14px; border-top: 1px solid var(--border); }
-.rh-top { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; margin-bottom: 8px; }
-.rh-top b { font-size: 14px; }
-.rh-top .controls { margin: 0; }
-.rh-bar { position: relative; display: flex; height: 30px; border-radius: 4px; overflow: hidden; cursor: pointer; }
-.rh-bar i { flex: 1 1 0; min-width: 0; display: block; }
-.rh-bar i.sel { box-shadow: inset 0 0 0 2px var(--text-primary); }
-.rh-ends { display: flex; justify-content: space-between; gap: 8px; font-size: 12px; color: var(--text-muted); margin-top: 4px; }
-.rh-ends #rh-hint { text-align: center; color: var(--text-secondary); }
-.rh-key { display: flex; flex-wrap: wrap; gap: 4px 16px; font-size: 12.5px; color: var(--text-secondary); margin: 10px 0; }
-.rh-key u, #rh-table u { display: inline-block; width: 10px; height: 10px; border-radius: 2px; margin-right: 6px; text-decoration: none; vertical-align: -1px; }
-.rh-key b { color: var(--text-primary); }
-#rh-wrap { max-height: 420px; margin-top: 10px; }
-#rh-table td:nth-child(2) { text-align: left; }
-.rh .note { font-size: 12px; color: var(--text-muted); margin: 8px 0 0; }
-/* Position sizer */
-.sz-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
-.sz-grid.three { grid-template-columns: repeat(3, minmax(0, 1fr)); margin-top: 10px; }
-.sz-f label { display: block; font-size: 11px; color: var(--text-muted); text-transform: uppercase; letter-spacing: .05em; margin-bottom: 4px; }
-.sz-f input { width: 100%; font: inherit; font-size: 15px; padding: 7px 9px; border-radius: 8px; border: 1px solid var(--border); background: var(--surface-1); color: var(--text-primary); }
-.sz-f input:focus { outline: none; border-color: var(--hl); box-shadow: 0 0 0 3px color-mix(in srgb, var(--hl) 22%, transparent); }
-.sz-dir { display: flex; } .sz-dir .btn { flex: 1; border-radius: 0; } .sz-dir .btn:first-child { border-radius: 8px 0 0 8px; } .sz-dir .btn:last-child { border-radius: 0 8px 8px 0; border-left: 0; }
-.sz-quick { display: flex; gap: 6px; align-items: center; margin: 10px 0 4px; font-size: 12.5px; color: var(--text-secondary); flex-wrap: wrap; }
-.sz-quick .btn { padding: 3px 10px; font-size: 12px; }
-.sz-out { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 14px; }
-.sz-card { background: var(--surface-2); border-radius: 12px; border-left: 4px solid var(--hl); padding: 12px 16px; }
-.sz-card .h { font-size: 11px; text-transform: uppercase; letter-spacing: .06em; color: var(--text-muted); }
-.sz-card .h span { margin-left: 6px; padding: 1px 6px; border-radius: 4px; background: var(--surface-1); color: var(--text-primary); letter-spacing: 0; }
-.sz-card .big { font: 700 38px/1.1 var(--serif); color: var(--hl); margin-top: 4px; font-variant-numeric: tabular-nums; }
-.sz-card .lbl { font-size: 12px; color: var(--text-secondary); margin-bottom: 8px; }
-.sz-l { display: flex; justify-content: space-between; gap: 10px; padding: 6px 0; border-top: 1px solid var(--border); font-size: 13.5px; font-variant-numeric: tabular-nums; }
-.sz-l .risk { color: var(--clay); font-weight: 600; } .sz-l b { font-weight: 600; }
-.sz-t { border: 1px solid var(--border); border-radius: 10px; padding: 10px 12px; }
-.sz-t .r { display: flex; align-items: center; gap: 6px; font-size: 13px; }
-.sz-t .r input { width: 50px; font: 700 14px var(--serif); padding: 2px 6px; border-radius: 6px; border: 1px solid var(--border); background: var(--surface-2); color: var(--text-primary); }
-.sz-t .r small { color: var(--teal); }
-.sz-t .px { font: 700 20px var(--serif); margin-top: 4px; font-variant-numeric: tabular-nums; }
-.sz-t .gain { font-size: 12px; color: var(--teal); }
-.sz-msg { font-size: 15px; margin: 14px 0 0; color: var(--text-secondary); }
-@media (max-width: 700px) { .sz-grid { grid-template-columns: 1fr 1fr; } .sz-out { grid-template-columns: 1fr; } .sz-grid.three { grid-template-columns: 1fr; } }
-/* Earlier / Today slider under the session strips */
-.sess-slide { display: grid; grid-template-columns: 150px auto 1fr auto; gap: 10px; align-items: center; margin-top: 8px; font-size: 12px; color: var(--text-muted); }
-.sess-slide input { width: 100%; accent-color: var(--hl); }
-.sess-slide[hidden] { display: none; }
-@media (max-width: 560px) { .sess-slide { grid-template-columns: auto 1fr auto; } .sess-slide .sp { display: none; } }
-@media (min-width: 1240px) {
-  body { padding-right: 190px; }
-  nav.jump { display: block; top: 24px; bottom: auto; right: 14px; width: 176px; box-shadow: none; }
-  .jfab { display: none; }
-}
-@media (min-width: 1600px) {
-  body { padding-right: 0; }
-  nav.jump { left: calc(50% + 604px); right: auto; width: 190px; }
-}
-section.card { scroll-margin-top: 12px; box-shadow: 0 1px 2px rgba(0,0,0,.04), 0 4px 16px rgba(0,0,0,.03); animation: rise .45s ease both; background: var(--surface-1); border: 1px solid var(--border); border-radius: 14px; padding: 18px; margin-top: 18px; }
-@keyframes rise { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
-section.card h2 { margin: 0 0 4px; font-size: 13px; text-transform: uppercase; letter-spacing: .08em; }
-.sub { margin: 0 0 14px; color: var(--text-secondary); font-size: 13px; }
-.headline .word { font-size: 13px; font-weight: 700; letter-spacing: .08em; padding: 2px 10px; border-radius: 999px; display: inline-block; }
-.headline #summary { font: 22px/1.45 var(--serif); margin: 10px 0 0; max-width: 62em; }
-.headline .word { font-family: var(--serif); letter-spacing: .12em; }
-.tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(145px, 1fr)); gap: 12px; }
-.tile { background: var(--surface-2); border-radius: 12px; padding: 12px 14px; }
-.tile .label { font-size: 12px; color: var(--text-secondary); }
-.tile .value { font-size: 26px; font-weight: 700; line-height: 1.2; font-variant-numeric: tabular-nums; }
-.tile .note { font-size: 12px; color: var(--text-muted); }
-.badge { display: inline-flex; align-items: center; gap: 5px; font-size: 12px; font-weight: 600; padding: 1px 8px; border-radius: 999px; margin-top: 4px; }
-.badge::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: currentColor; opacity: .55; }
-.hl { display: grid; grid-template-columns: 44px 1fr 64px 1fr 84px; align-items: center; gap: 6px 10px; font-variant-numeric: tabular-nums; }
-.hl .hdr { font-size: 11px; color: var(--text-muted); text-transform: uppercase; letter-spacing: .05em; }
-.hl .per { font-weight: 700; }
-.hl .net { text-align: center; font-weight: 700; font-size: 18px; }
-.hl .y { text-align: right; color: var(--text-secondary); font-size: 13px; }
-.bar { display: flex; align-items: center; gap: 6px; height: 22px; font-size: 12px; color: var(--text-secondary); }
-.bar.left { justify-content: flex-end; }
-.bar i { display: block; height: 18px; border-radius: 4px; min-width: 2px; }
-.bar.left i { background: var(--clay); }
-.bar.right i { background: var(--teal); }
-.strips { position: relative; display: grid; grid-template-columns: 150px 1fr; gap: 8px 12px; align-items: center; }
-.strips .tooltip { pointer-events: none; }
-.sess-guide { position: absolute; pointer-events: none; border: 2px solid var(--text-primary); border-radius: 3px; display: none; z-index: 4; }
-.strip-label { font-size: 12.5px; color: var(--text-secondary); line-height: 1.2; }
-.strip { display: flex; gap: 1px; height: 26px; overflow: hidden; }
-.strip.dense { gap: 0; }
-.strip span { flex: 1 1 0; border-radius: 1px; min-width: 0; }
-.strip-dates { grid-column: 2; display: flex; justify-content: space-between; font-size: 11px; color: var(--text-muted); }
-.legend { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; font-size: 12px; color: var(--text-secondary); margin-top: 10px; }
-.ramp { width: 140px; height: 10px; border-radius: 3px; }
-.key { display: inline-flex; align-items: center; gap: 6px; background: none; border: 0; padding: 2px 0; font: inherit; font-size: 12px; color: var(--text-secondary); cursor: pointer; }
-.key i { width: 14px; height: 3px; border-radius: 2px; display: inline-block; }
-.key[aria-pressed="false"] { opacity: .4; text-decoration: line-through; }
-.controls { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 10px; }
-.chart { position: relative; }
-.chart svg { display: block; width: 100%; height: 320px; }
-.tooltip { transition: opacity .12s ease, left .08s ease, top .08s ease; position: absolute; pointer-events: none; background: var(--surface-1); border: 1px solid var(--border);
-  border-radius: 8px; padding: 8px 10px; font-size: 12px; box-shadow: 0 4px 14px rgba(0,0,0,.12);
-  min-width: 150px; opacity: 0; transition: opacity .08s; z-index: 5; }
-.tooltip .t-date { color: var(--text-secondary); margin-bottom: 4px; }
-.tooltip .t-row { display: flex; justify-content: space-between; gap: 12px; }
-.tooltip strong { font-variant-numeric: tabular-nums; }
-.table-wrap { overflow: auto; max-height: 640px; border: 1px solid var(--border); border-radius: 10px; }
-table { border-collapse: separate; border-spacing: 0; width: 100%; font-size: 12.5px; font-variant-numeric: tabular-nums; }
-th, td { padding: 6px 8px; text-align: center; white-space: nowrap; border-bottom: 1px solid var(--border); }
-thead th { position: sticky; top: 0; background: var(--surface-2); font-weight: 600; white-space: normal; min-width: 64px; font-size: 11.5px; line-height: 1.25; z-index: 2; }
-thead tr.groups th { top: 0; font-size: 11px; color: var(--text-secondary); text-transform: uppercase; letter-spacing: .04em; }
-thead tr.cols th { top: 26px; }
-tbody td:first-child, thead th:first-child { position: sticky; left: 0; background: var(--surface-1); z-index: 1; font-weight: 600; }
-thead th:first-child { z-index: 3; background: var(--surface-2); }
-.muted { color: var(--text-muted); }
-.row-between { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; margin-bottom: 10px; }
-a.link { color: var(--series-1); }
-footer { margin-top: 26px; font-size: 12px; color: var(--text-muted); text-align: center; line-height: 1.7; }
-.help { font-size: 13px; color: var(--text-secondary); }
-.help li { margin: 3px 0; }
-.err { color: var(--sig-red); }
-.strip span { cursor: pointer; }
-.strip span.sel { box-shadow: 0 0 0 1px var(--surface-1); }
-.readout { margin-top: 10px; padding: 10px 12px; border-radius: 10px; background: var(--surface-2); font-size: 13px; display: none; }
-.readout.on { display: block; }
-.readout .r-date { font-weight: 700; margin-bottom: 4px; }
-.readout .r-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 2px 16px; }
-.readout b { font-variant-numeric: tabular-nums; }
-.filters { display: flex; gap: 12px; flex-wrap: wrap; align-items: flex-end; margin-bottom: 12px; }
-.filters label { display: flex; flex-direction: column; gap: 4px; font-size: 11px; color: var(--text-muted); text-transform: uppercase; letter-spacing: .05em; }
-.filters select, .filters input { font: inherit; font-size: 14px; padding: 6px 8px; border-radius: 8px; border: 1px solid var(--border); background: var(--surface-1); color: var(--text-primary); min-width: 120px; }
-.filters input { width: 90px; min-width: 0; }
-.actions { display: flex; gap: 6px; flex-wrap: wrap; margin: 4px 0 10px; }
-.result { font: 21px/1.35 var(--serif); margin: 6px 0 10px; }
-.result b { color: var(--hl); }
-.st-wrap { max-height: none; margin-top: 10px; }
-#st-table td:first-child { text-align: left; }
-#st-table td small { color: var(--text-muted); }
-#st-table .imp { color: var(--teal); font-weight: 600; }
-#st-table .wk { color: var(--clay); font-weight: 600; }
-#st-lines p { margin: 4px 0; font-size: 13.5px; }
-/* Strong themes: Manas-style table (uppercase monospace headers, monospace values) */
-#strong { --mono: ui-monospace, "SF Mono", "JetBrains Mono", Menlo, Consolas, monospace; }
-#st-sub { font-family: var(--mono); font-size: 12.5px; }
-#st-table thead th, .st-stocks thead th { font-family: var(--mono); text-transform: uppercase; letter-spacing: .05em; font-size: 11px; font-weight: 500; color: var(--text-muted); background: transparent; border-bottom: 1px solid var(--border); vertical-align: bottom; }
-#st-table thead th:first-child, .st-stocks thead th:first-child { text-align: left; }
-#st-table td, .st-stocks td { font-family: var(--mono); font-size: 13px; padding: 9px 10px; }
-#st-table td:first-child { font-family: inherit; font-weight: 600; font-size: 14px; }
-#st-lines .st-view { color: var(--text-secondary); font-style: italic; }
-#st-table .st-row { cursor: pointer; }
-#st-table .st-row:hover td, #st-table .st-row.sel td { background: var(--surface-2); }
-#st-table .st-row.sel td:first-child { box-shadow: inset 3px 0 0 var(--hl); }
-.st-h3 { font-size: 15px; margin: 16px 0 2px; }
-.st-stocks td:first-child { text-align: left; }
-.st-stocks .imp { color: var(--teal); font-weight: 600; }
-.st-stocks .wk { color: var(--clay); font-weight: 600; }
-.st-note { margin-top: 10px; }
-.chips { display: flex; flex-wrap: wrap; gap: 6px; }
-.chip { transition: filter .15s ease, border-color .15s ease, transform .1s ease; border: 1px solid var(--border); background: var(--surface-2); border-radius: 6px; padding: 3px 8px; font-size: 12.5px; font-weight: 600; font-variant-numeric: tabular-nums; color: var(--text-primary); text-decoration: none; }
-.chip:hover { border-color: var(--hl); filter: brightness(1.06); }
-.chip small { font-weight: 500; color: var(--text-secondary); margin-left: 5px; }
-/* coloured chips (Manas style): teal fill, brighter = stronger */
-.chip.hot { border-color: transparent; }
-.chip.hot small { color: inherit; opacity: .78; }
-.chip.hot:hover { border-color: var(--text-primary); }
-.chip-key { flex-basis: 100%; display: flex; align-items: center; gap: 8px; font-size: 12px; color: var(--text-muted); margin-top: 4px; }
-.chip-key .ramp { width: 110px; height: 9px; }
-.empty { color: var(--text-muted); font-size: 13px; }
-.secrank { display: grid; grid-template-columns: minmax(150px, 220px) 1fr 120px; gap: 6px 14px; align-items: center; font-size: 13px; }
-.secrank .nm { cursor: pointer; }
-.secrank .nm:hover { text-decoration: underline; }
-.secrank .nm small { color: var(--text-muted); }
-.secrank .track { position: relative; height: 12px; background: var(--surface-2); border-radius: 3px; overflow: hidden; }
-.secrank .track i { position: absolute; left: 0; top: 0; bottom: 0; border-radius: 3px; }
-.secrank .track i.pale { background: var(--teal); opacity: .35; }
-.secrank .track i.dark { background: var(--teal); }
-.secrank .ct { text-align: right; color: var(--text-secondary); font-variant-numeric: tabular-nums; }
-.secrank .names { grid-column: 1 / -1; font-size: 12px; color: var(--text-muted); margin: -4px 0 6px; }
-.subhead { font-size: 13px; color: var(--text-secondary); margin: 16px 0 8px; }
-.toast { position: fixed; bottom: 18px; left: 50%; transform: translateX(-50%); background: var(--accent); color: var(--bg); padding: 8px 14px; border-radius: 8px; font-size: 13px; opacity: 0; transition: opacity .2s; pointer-events: none; z-index: 20; }
-.toast.on { opacity: 1; }
-@media (max-width: 560px) { .secrank { grid-template-columns: 1fr 80px; } .secrank .track { grid-column: 1 / -1; order: 3; } }
-@media (max-width: 560px) {
-  .headline #summary { font-size: 18px; }
-  .hl { grid-template-columns: 34px 1fr 52px 1fr; }
-  .hl .y { display: none; }
-  .strips { grid-template-columns: 92px 1fr; }
-  .strip-label { font-size: 11px; }
-}
-</style>
+<title>Market overview · by Sagar</title>
+<script>
+  // the front page used to be Breadth: old links to its sections still work
+  if (/^#(headline|highs|sessions|trend|today|clusters|strong|momentum|h52|rs|log|sizer|bcharts|howto)$/.test(location.hash)) location.replace("breadth.html" + location.hash);
+</script>
+<link rel="stylesheet" href="styles/common.css">
 <link rel="stylesheet" href="styles/site.css">
+<style>
+.grid { display: grid; gap: 16px; margin-top: 16px; }
+.grid > section.card { margin-top: 0; padding: 18px 20px 20px; }
+.g-top { grid-template-columns: 1.3fr 1fr 1fr 1fr; margin-top: 0; }
+.g-mid { grid-template-columns: minmax(0, 1.7fr) minmax(0, 1fr); }
+.g-three { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.g-two { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.wrap .grid h2 { font-size: 17px; }
+.grid .sub { font-size: 13px; margin-bottom: 12px; }
+.num { font-variant-numeric: tabular-nums; }
+button.plain { font: inherit; color: inherit; background: none; border: 0; padding: 0; cursor: pointer; text-align: inherit; }
+button.plain:hover { color: var(--link); }
+
+/* the index, on the same navy panel as the Breadth page */
+section.card.idx { --up: #2FCBA4; --down: #FF5D6A; --flat: #5B7B98; background: #122A3F; border-color: #122A3F; color: #F5F8FF; display: flex; flex-direction: column; }
+:root[data-theme="dark"] .idx.idx { background: #1A1D21; border-color: var(--border); } :root[data-theme="blue"] .idx.idx { background: #16344F; border-color: var(--border); }
+.idx .lv { font: 700 40px/1.05 var(--title); letter-spacing: -.02em; font-variant-numeric: lining-nums tabular-nums; margin-top: 4px; }
+.idx .up { color: var(--up); } .idx .down { color: var(--down); }
+.idx .mv { font-size: 16px; font-weight: 650; margin-top: 4px; }
+.idx .say { color: #C9D7E6; font-size: 13.5px; margin: 10px 0 14px; } .idx .say b { color: #fff; }
+.idx a { color: inherit; text-underline-offset: 3px; }
+.idx dl { display: grid; grid-template-columns: repeat(3, auto); justify-content: space-between; gap: 4px 12px; margin: 0 0 18px; padding-top: 12px; border-top: 1px solid #2B4A66; font-size: 12.5px; color: #C9D7E6; } .idx dl div { display: grid; } .idx dd { margin: 0; font-size: 15px; font-weight: 650; color: #F5F8FF; }
+.adbar { display: flex; gap: 2px; height: 12px; border-radius: 6px; overflow: hidden; margin-top: auto; } .adbar i { min-width: 2px; }
+.adkey { display: flex; justify-content: space-between; gap: 8px; font-size: 13px; color: #C9D7E6; margin-top: 7px; } .adkey b { color: #fff; font-size: 15px; }
+
+.baro { display: block; width: 100%; margin-top: 12px; }
+.baro span { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; font-size: 13.5px; }
+.baro b { font-size: 17px; font-weight: 700; }
+.baro .track { height: 8px; border-radius: 4px; background: var(--surface-2); overflow: hidden; margin-top: 5px; display: block; } .baro .track i { display: block; height: 100%; border-radius: 4px; }
+.fresh { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 16px; padding-top: 12px; border-top: 1px solid var(--border); font-size: 13px; color: var(--text-secondary); } .fresh b { display: block; font-size: 21px; line-height: 1.2; }
+
+.rings { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin-top: 12px; text-align: center; }
+.rings button.plain { text-align: center; display: block; width: 100%; }
+.ring { position: relative; max-width: 88px; margin: 0 auto 6px; } .ring svg { display: block; width: 100%; } .ring b { position: absolute; inset: 0; display: grid; place-items: center; font-size: 17px; font-weight: 700; }
+.rings .t { font-size: 13px; font-weight: 600; display: block; } .rings .n { font-size: 12px; color: var(--text-muted); display: block; line-height: 1.55; }
+
+.rowl { display: flex; justify-content: space-between; align-items: center; gap: 10px; padding: 10px 0; border-bottom: 1px solid var(--border); font-size: 14.5px; } .rowl:last-of-type { border-bottom: 0; }
+.rowl span:first-child { font-weight: 600; }
+.pill { font-weight: 700; font-size: 13.5px; padding: 3px 9px; border-radius: 7px; white-space: nowrap; background: var(--surface-2); }
+.foot { font-size: 12.5px; color: var(--text-muted); margin: 10px 0 0; }
+
+.head { display: flex; justify-content: space-between; align-items: center; gap: 8px 14px; flex-wrap: wrap; }
+.head h2 { margin: 0 !important; }
+.seg { display: inline-flex; gap: 3px; background: var(--surface-2); border-radius: 9px; padding: 3px; }
+.seg button { border: 0; background: none; color: var(--text-secondary); font: 550 13px/1 var(--face); padding: 7px 10px; border-radius: 7px; cursor: pointer; }
+.seg button:hover { color: var(--text-primary); } .seg button[aria-pressed="true"] { background: #126DA6; color: #fff; }
+#line { height: 290px; margin-top: 12px; }
+
+.mini { width: 100%; font-size: 13.5px; margin-top: 8px; }
+.mini th, .mini td { background: none !important; position: static; padding: 7px 4px; } .mini th { font-size: 12px; font-weight: 550; color: var(--text-muted); }
+.mini td:first-child { font-weight: 650; }
+.mini td small { display: block; font-weight: 400; font-size: 11.5px; color: var(--text-muted); line-height: 1.3; }
+#caps td:first-child { white-space: normal; }
+.mini.stocks td:first-child { white-space: normal; width: 99%; } .mini.stocks td small { overflow-wrap: anywhere; }
+
+#sec-table .sym { font-weight: 650; }
+.cellbar { display: inline-grid; grid-template-columns: 46px 40px; align-items: center; gap: 6px; } .cellbar u { display: block; height: 7px; border-radius: 4px; background: var(--surface-2); overflow: hidden; text-decoration: none; } .cellbar i { display: block; height: 100%; border-radius: 4px; }
+
+#heat { position: relative; width: 100%; height: 460px; margin-top: 12px; }
+#heat .g { position: absolute; font-size: 11px; font-weight: 700; color: var(--text-secondary); overflow: hidden; white-space: nowrap; padding: 1px 3px; }
+#heat a { position: absolute; overflow: hidden; text-decoration: none; display: flex; flex-direction: column; align-items: center; justify-content: center; font-weight: 700; line-height: 1.15; border: 1px solid var(--surface-1); }
+#heat a:hover, #heat a:focus-visible { outline: 2px solid var(--text-primary); z-index: 2; }
+
+.ev { display: grid; grid-template-columns: 62px minmax(0, 1fr); gap: 2px 12px; padding: 9px 0; border-bottom: 1px solid var(--border); font-size: 14px; } .ev:last-child { border-bottom: 0; }
+.ev .d { color: var(--text-muted); font-size: 13px; } .ev a { color: inherit; text-decoration: none; } .ev a:hover { color: var(--link); text-decoration: underline; } .ev b a { font-weight: 700; }
+
+@media (max-width: 1320px) { .g-top { grid-template-columns: repeat(2, minmax(0, 1fr)); } .g-mid { grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); } }
+@media (max-width: 1080px) { .g-mid, .g-three, .g-two { grid-template-columns: minmax(0, 1fr); } }
+@media (max-width: 640px) { .g-top { grid-template-columns: minmax(0, 1fr); } #heat { height: 620px; } #line { height: 230px; } .idx .say { margin-bottom: 16px; } }
+</style>
 </head>
 <body>
 <script src="styles/shell.js"></script>
 <div class="wrap">
-  <header>
-    <div class="brand">
-      <h1>NEPSE Market Breadth</h1>
-      <p id="updated">Loading data…</p>
-    </div>
-    <div class="hdr-btns">
-      <button class="btn" id="secbtn" type="button" aria-expanded="false" aria-controls="secmenu">☰ Sections</button>
-      <div class="themes" id="theme" role="group" aria-label="Colour theme"><button type="button" data-t="light">Light</button><button type="button" data-t="dark">Dark</button><button type="button" data-t="blue">Blue</button></div>
-      <div class="secmenu" id="secmenu" role="group" aria-label="Show or hide sections"></div>
-    </div>
-  </header>
-  <div class="tick" id="tick" aria-label="Market today"></div>
-  <nav class="jump" id="jump" aria-label="Jump to section">
-    <div class="jt">Jump to</div>
-    <ul>
-      <li><a href="#headline">Market read</a></li><li><a href="#highs">Highs vs lows</a></li><li><a href="#sessions">Last 125 sessions</a></li>
-      <li><a href="#trend">Chart</a></li><li><a href="#today">Today's numbers</a></li><li><a href="#clusters">Sectors</a></li>
-      <li><a href="#strong">Strong themes</a></li><li><a href="#momentum">Broad momentum</a></li><li><a href="#h52">52-week highs</a></li>
-      <li><a href="#rs">RS rating</a></li><li><a href="#log">Breadth log</a></li><li><a href="#sizer">Position sizer</a></li><li><a href="#howto">How to read</a></li>
-    </ul>
-  </nav>
-  <button class="jfab" id="jfab" type="button" aria-controls="jump" aria-expanded="false">⇣ Jump to</button>
+  <div class="grid g-top">
+    <section class="card idx" id="idx"></section>
+    <section class="card" id="baro"><h2>Barometer</h2><p class="sub">Stocks within 10% of their 52-week high or low</p></section>
+    <section class="card" id="senti"><h2>Sentiment</h2><p class="sub">Stocks above their moving average</p><div class="rings" id="rings"></div></section>
+    <section class="card" id="defend"><h2>Defensive sectors</h2><p class="sub">Held up best in the last month</p></section>
+  </div>
 
-  <section class="card headline" id="headline">
-    <div class="verdict">
-      <div><span class="word" id="word">…</span><p id="summary"></p></div>
-      <div id="crowd-box" hidden>
-        <div class="crowd-top"><b>Every stock, one square</b><div class="crowd-seg" id="crowd-seg" role="group" aria-label="Colour the squares by"></div></div>
-        <div class="crowd" id="crowd"></div>
-        <div class="crowd-say" id="crowd-say"></div>
-      </div>
-    </div>
-    <div class="rh" id="read-hist">
-      <div class="rh-top"><b>How the read has changed</b><div class="controls" id="rh-ranges"></div></div>
-      <div class="rh-bar" id="rh-bar" role="img" aria-label="Market read for each session"></div>
-      <div class="rh-ends"><span id="rh-from"></span><span id="rh-hint">Tap or point at a bar to see that day</span><span id="rh-to"></span></div>
-      <div class="rh-key" id="rh-key"></div>
-      <button class="btn" id="rh-toggle" type="button" aria-expanded="false" aria-controls="rh-wrap">Show day by day</button>
-      <div class="table-wrap" id="rh-wrap" hidden><table id="rh-table"></table></div>
-      <p class="note">Market read formula (0.4 × stocks above the 50-day average + 0.3 × net 1-month highs + 0.3 × net 6-month highs). Past days use today's rule on end-of-day figures.</p>
-    </div>
+  <div class="grid g-mid">
+    <section class="card"><div class="head"><h2>NEPSE index</h2><div class="seg" id="ranges" role="group" aria-label="Chart period"></div></div><div id="line"></div></section>
+    <section class="card" id="caps"><h2>Big and small companies</h2><p class="sub">Average change of the stocks in each group</p></section>
+  </div>
+
+  <div class="grid g-three">
+    <section class="card"><div class="head"><h2>Top gainers</h2><div class="seg" id="seg-gain" role="group" aria-label="Gainers period"></div></div><div id="gain"></div></section>
+    <section class="card"><div class="head"><h2>Top losers</h2><div class="seg" id="seg-lose" role="group" aria-label="Losers period"></div></div><div id="lose"></div></section>
+    <section class="card"><div class="head"><h2>Most traded</h2><div class="seg" id="seg-most" role="group" aria-label="Sort by"></div></div><div id="most"></div></section>
+  </div>
+
+  <section class="card" id="sectors">
+    <h2>Sectors</h2>
+    <p class="sub">NEPSE's own sector indices, the money traded, and how many stocks in each sector are above their moving averages. Press a heading to sort. More on the <a class="link" href="sectors.html">Sectors page</a>.</p>
+    <div class="table-wrap" id="sec-table"></div>
   </section>
 
-  <section class="card" id="highs">
-    <h2>New highs vs new lows</h2>
-    <p class="sub">How many stocks traded above their highest price (right) or below their lowest price (left) of the last 1, 3 and 6 months and 52 weeks. Uses the day's intraday high and low, adjusted for bonus shares.</p>
-    <div class="hl" id="hl"></div>
+  <section class="card">
+    <h2>Where the money went today</h2>
+    <p class="sub">A bigger box means more money traded in that stock today. Green went up, red went down. Press a box to open its chart.</p>
+    <div id="heat"></div>
   </section>
 
-  <section class="card" id="sessions">
-    <h2>The last <span id="sess-n">125</span> sessions</h2>
-    <p class="sub">One thin bar per trading day, oldest on the left, today on the right. Teal = broad strength, clay = broad weakness; the brighter the bar, the stronger the reading. Tap or hover a bar to see that day's numbers. Monthly thrust = stocks up 25%+ in 20 sessions minus stocks down 25%+.</p>
-    <div class="controls" id="sess-ranges"></div>
-    <div class="strips" id="strips"></div>
-    <div class="sess-slide" id="sess-slide"><span class="sp"></span><span>Earlier</span>
-      <input type="range" id="sess-off" min="0" max="0" value="0" step="1" aria-label="Move the window back in time"><span>Today</span></div>
-    <div class="readout" id="readout" aria-live="polite"></div>
-    <div class="legend"><span>Weak</span><span class="ramp" id="ramp"></span><span>Strong</span></div>
-  </section>
+  <div class="grid g-two" id="news-row">
+    <section class="card"><h2>Coming up</h2><div id="coming"></div></section>
+    <section class="card"><h2>Latest news</h2><div id="news"></div></section>
+  </div>
 
-  <section class="card" id="trend">
-    <h2>Chart</h2>
-    <p class="sub" id="chart-sub"></p>
-    <div class="controls" id="views"></div>
-    <div class="controls" id="ranges"></div>
-    <div class="chart" id="chart"><div class="tooltip" id="tip" role="status" aria-live="polite"></div></div>
-    <div class="legend" id="chart-legend"></div>
-  </section>
-
-  <section class="card" id="today">
-    <h2>Today's numbers</h2>
-    <p class="sub">Normal company shares only (no mutual funds, debentures or promoter shares).</p>
+  <section class="card" id="lists">
+    <h2>Lists of the day</h2>
+    <p class="sub">Press a box to see its stocks, then press a stock for its chart.</p>
     <div class="tiles" id="tiles"></div>
+    <div class="filters" id="filters"></div>
   </section>
-
-  <section class="card" id="clusters">
-    <h2>Where new highs cluster</h2>
-    <p class="sub">Sectors ranked by the share of their stocks at a 3-month high today (dark bar). The pale bar is the share at a 1-month high. Tap a sector to list it in Broad momentum below.</p>
-    <div class="actions" id="cl-actions"></div>
-    <div class="secrank" id="cl"></div>
-  </section>
-
-  <section class="card" id="strong" hidden>
-    <h2>Strong themes</h2>
-    <p class="sub" id="st-sub">Where each sector group ranks among all groups, and whether it has strengthened or weakened over the last five sessions.</p>
-    <div id="st-lines"></div>
-    <div class="table-wrap st-wrap"><table id="st-table"></table></div>
-    <div id="st-watch"></div>
-    <p class="sub st-note">How it works. Groups with 3+ stocks. <b>Rank</b> = % of its stocks above the 50 DMA + % within 10% of the 26-week high + median RS rating (higher is stronger). <b>Improving</b> = up 2+ places and neither breadth column fell; <b>Weakening</b> = down 2+ places and neither rose; anything else is <b>Mixed</b>. <b>Steam check</b>: Holding = the group's median 5-day return is 0% or better, else Fading. <b>Moved together</b> = days in the last 5 sessions when 3+ of its stocks rose 4% or more. The rank formula, the "near" distance and the steam test are our own estimates. Tap a group to see its stocks. A strong theme alone is not a buy signal: wait for a setup.</p>
-  </section>
-
-  <section class="card" id="momentum">
-    <h2>Broad momentum</h2>
-    <p class="sub">Pick a sector, a gain and a number of trading days. See how many stocks gained at least that much, so you can tell a broad advance from a few stocks doing the work. Click a name to open it on your Chart page.</p>
-    <div class="filters">
-      <label>Sector<select id="m-sec"></select></label>
-      <label>Gain of at least<select id="m-gain"></select></label>
-      <label>Over the last<select id="m-days"></select></label>
-    </div>
-    <div class="actions" id="m-actions"></div>
-    <p class="result" id="m-result"></p>
-    <div class="chips" id="m-list"></div>
-    <p class="subhead">Every sector, ranked by the share of its stocks that pass the same test (tap one to list it above):</p>
-    <div class="secrank" id="m-rank"></div>
-  </section>
-
-  <section class="card" id="h52">
-    <h2>52-week highs</h2>
-    <p class="sub">Stocks at a new high today, or close to their 52-week high (intraday prices, adjusted for bonus shares). Click a name to open it on your Chart page.</p>
-    <div class="filters">
-      <label>Show<select id="h-mode"></select></label>
-      <label>Within (%)<input id="h-pct" type="number" min="0.5" max="30" step="0.5" value="5"></label>
-      <label>Sector<select id="h-sec"></select></label>
-    </div>
-    <div class="actions" id="h-actions"></div>
-    <p class="result" id="h-result"></p>
-    <div class="chips" id="h-list"></div>
-    <p class="subhead">Every sector, ranked by the share of its stocks that pass the same test (tap one to list it above):</p>
-    <div class="secrank" id="h-rank"></div>
-  </section>
-
-  <section class="card" id="rs">
-    <h2>RS rating</h2>
-    <p class="sub">Relative strength ranked 1 to 99: 99 means a stock has beaten almost every other NEPSE stock over the past year, with the latest three months counting double. Only stocks listed for a full year that traded on at least 20 of the last 60 days are rated.</p>
-    <div class="filters">
-      <label>RS rating at least<input id="r-min" type="number" min="1" max="99" step="1" value="80"></label>
-      <label>Sector<select id="r-sec"></select></label>
-    </div>
-    <div class="actions" id="r-actions"></div>
-    <p class="result" id="r-result"></p>
-    <div class="chips" id="r-list"></div>
-    <p class="subhead">Sectors ranked by the share of their rated stocks at or above this rating:</p>
-    <div class="secrank" id="r-rank"></div>
-  </section>
-
-  <section class="card" id="log">
-    <div class="row-between">
-      <div><h2>Breadth log</h2><p class="sub" style="margin:0">Newest first. Same columns and colours as the Google Sheet, plus 3M and 6M highs/lows.</p></div>
-      <div class="controls" id="rows" style="margin:0"></div>
-    </div>
-    <div class="table-wrap"><table id="table"></table></div>
-    <p class="sub" style="margin:10px 0 0"><a class="link" id="csv-link" href="data/breadth.csv" download>Download all data (CSV)</a></p>
-  </section>
-
-  <section class="card" id="sizer">
-    <h2>Position sizer</h2>
-    <p class="sub">How many shares to buy from your stop-loss and how much of your account you are willing to risk. It runs in your browser; nothing you type is sent anywhere.</p>
-    <div class="sz-grid">
-      <div class="sz-f"><label>Direction</label><div class="sz-dir"><button class="btn" type="button" id="sz-long">Long</button><button class="btn" type="button" id="sz-short">Short</button></div></div>
-      <div class="sz-f"><label for="sz-entry">Entry price (<span class="sz-cur"></span>)</label><input id="sz-entry" inputmode="decimal" placeholder="e.g. 500"></div>
-      <div class="sz-f"><label for="sz-stoppct">Stop-loss (%)</label><input id="sz-stoppct" inputmode="decimal" value="5"></div>
-      <div class="sz-f"><label for="sz-stoppx">Stop-loss price (<span class="sz-cur"></span>)</label><input id="sz-stoppx" inputmode="decimal"></div>
-    </div>
-    <div class="sz-quick" id="sz-quick">Quick stop</div>
-    <div class="sz-grid three" style="margin-top:6px">
-      <div class="sz-f"><label for="sz-acct">Account size (<span class="sz-cur"></span>)</label><input id="sz-acct" inputmode="decimal" value="1000000"></div>
-      <div class="sz-f"><label for="sz-risk">Risk per trade (% of account)</label><input id="sz-risk" inputmode="decimal" value="0.5"></div>
-      <div class="sz-f"><label for="sz-cap">Capital per trade (% of account)</label><input id="sz-cap" inputmode="decimal" value="15"></div>
-    </div>
-    <div id="sz-out"></div>
-    <p class="sub" style="margin:10px 0 0">A calculator, not a recommendation. Fees and capital gains tax are not included. The figures you type stay in this browser.</p>
-  </section>
-
-  <section class="card" id="howto">
-    <h2>How to read it</h2>
-    <ul class="help">
-      <li><b>New highs vs new lows:</b> more stocks making new highs than new lows (positive net) means buyers are in control. The 1-month row reacts first; 6-month and 52-week confirm a real trend.</li>
-      <li><b>20 DMA</b> reacts first (early signal); <b>50 DMA</b> confirms the bigger trend. Green = most stocks above (strong), red = most below (weak).</li>
-      <li><b>Monthly thrust</b> above zero means more stocks have jumped 25%+ in a month than crashed 25%+: strong momentum.</li>
-      <li><b>Extremes matter:</b> too many solid greens in a row means the market is stretched and may pause; long red streaks can mean it is washed out and close to a bounce.</li>
-      <li>Click any stock name to open it on your Chart page. <b>Copy symbols</b> copies the list (e.g. NABIL,NICA,UPPER) so you can paste it into a watchlist on your charting site.</li>
-      <li>Before 2026 fewer stocks were counted (some merged companies are missing from old data), so compare old years with the % columns. NEPSE index values start from Nov 2025.</li>
-    </ul>
-  </section>
-
-  <footer>
-    For education only — not investment advice. Data: Nepal Stock Exchange (nepalstock.com) daily prices; 2019–2025 history from the public nepse-data dataset.<br>
-    Updated automatically every trading day after market close.
-  </footer>
+  <div class="split">
+    <section class="card"><p class="result" id="result"></p><p class="sub" id="about"></p><div class="table-wrap" id="table"></div><div class="actions"><button class="btn" id="copy" type="button">Copy symbols</button></div></section>
+    <section class="card detail" id="detail"></section>
+  </div>
 </div>
-<div class="toast" id="toast" role="status"></div>
-
+<script src="vendor/lightweight-charts.standalone.production.js"></script>
+<script src="styles/common.js"></script>
+<script src="styles/market-read.js"></script>
+<script src="styles/treemap.js"></script>
 <script>
 (function () {
-  "use strict";
-  /*MARKET*/
-  const M = {
-    data: "data/", index: "NEPSE", turnoverNote: "Rs Arba (billion)", turnoverCol: "Turnover (Arba)",
-    chart: (x) => "chart.html?s=" + encodeURIComponent(x.s),
-    label: (x) => x.s, copy: (x) => x.s, minSector: 1, indices: null, cur: "Rs", locale: "en-IN",
-  };
-  /*END MARKET*/
-  const root = document.documentElement;
-  // Theme: Light / Dark / Blue (remembered); with no choice yet it follows the device setting
-  try { const t = localStorage.getItem("theme"); if (t) root.setAttribute("data-theme", t); } catch (e) {}
-  const themeBtns = [...document.querySelectorAll("#theme button")];
-  function markTheme() {
-    const cur = root.getAttribute("data-theme") || (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
-    themeBtns.forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.t === cur)));
-  }
-  themeBtns.forEach((b) => b.addEventListener("click", () => {
-    root.setAttribute("data-theme", b.dataset.t);
-    try { localStorage.setItem("theme", b.dataset.t); } catch (e) {}
-    markTheme();
-    if (state.rows) render();
-  }));
-  markTheme();
-
-  const css = (v) => getComputedStyle(root).getPropertyValue(v).trim();
-  function hexToRgb(h) { h = h.replace("#", ""); return [0, 2, 4].map((i) => parseInt(h.slice(i, i + 2), 16)); }
-  function toRgb(c) { return c.startsWith("#") ? hexToRgb(c) : c.match(/\d+/g).map(Number); }
-  function mix(a, b, t) { const A = toRgb(a), B = toRgb(b); return "rgb(" + A.map((x, i) => Math.round(x + (B[i] - x) * t)).join(",") + ")"; }
-  function signal(frac) {
-    if (frac == null || isNaN(frac)) return null;
-    const f = Math.max(0.25, Math.min(0.75, frac));
-    return f <= 0.5 ? mix(css("--sig-red"), css("--sig-yellow"), (f - 0.25) / 0.25)
-                    : mix(css("--sig-yellow"), css("--sig-green"), (f - 0.5) / 0.25);
-  }
-  function diverge(v, scale) { // teal = strength, clay = weakness; brighter = stronger reading
-    const base = css("--surface-2");
-    if (v == null || isNaN(v)) return base;
-    const t = Math.min(1, Math.abs(v) / scale);
-    if (v > 0) return mix(base, css("--teal"), 0.18 + 0.82 * t);
-    if (v < 0) return mix(base, css("--clay"), 0.18 + 0.82 * t);
-    return base;
-  }
-  function soften(color) {
-    const m = parseFloat(css("--mix")), rgb = toRgb(color), s = hexToRgb(css("--surface-1"));
-    return "rgb(" + rgb.map((x, i) => Math.round(s[i] + (x - s[i]) * m)).join(",") + ")";
-  }
-  function inkFor(bg) {
-    const c = toRgb(bg); const L = (0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2]) / 255;
-    return L > 0.5 ? "#0b0b0b" : "#f5f5f3";
-  }
-  const fmtDate = (d) => d.slice(8, 10) + "/" + d.slice(5, 7) + "/" + d.slice(0, 4);
-  const pct = (x) => (x == null || isNaN(x) ? "–" : (x * 100).toFixed(1) + "%");
-  const signed = (x, dp) => (x == null || isNaN(x) ? "–" : (x > 0 ? "+" : x < 0 ? "−" : "") + Math.abs(x).toFixed(dp || 0));
-  function el(tag, attrs, text) {
-    const e = document.createElement(tag);
-    if (attrs) for (const k in attrs) e.setAttribute(k, attrs[k]);
-    if (text != null) e.textContent = text;
-    return e;
-  }
-  function parseCSV(text) {
-    const rows = []; let row = [], f = "", q = false;
-    for (let i = 0; i < text.length; i++) {
-      const c = text[i];
-      if (q) { if (c === '"') { if (text[i + 1] === '"') { f += '"'; i++; } else q = false; } else f += c; }
-      else if (c === '"') q = true;
-      else if (c === ",") { row.push(f); f = ""; }
-      else if (c === "\n") { row.push(f); rows.push(row); row = []; f = ""; }
-      else if (c !== "\r") f += c;
-    }
-    if (f || row.length) { row.push(f); rows.push(row); }
-    return rows;
-  }
-  const num = (v) => (v === "" || v == null ? null : parseFloat(v));
-  function p95abs(field, rows) {
-    const v = rows.map((r) => Math.abs(r[field])).filter((x) => x != null && !isNaN(x)).sort((a, b) => a - b);
-    return Math.max(1, v[Math.floor(v.length * 0.95)] || 1);
+  const { $, el, num, pct, pctEl } = SP;
+  SP.header("Market overview", "./");
+  const NEAR = 10; // % from the 52-week high or low that counts as "near"
+  const GOOD = ["Bullish engulfing", "Hammer", "Inverted hammer", "Full-body up"], BAD = ["Bearish engulfing", "Shooting star", "Hanging man", "Full-body down"];
+  const MEAN = { "Bullish engulfing": "a green candle that covers all of yesterday's red one", Hammer: "a long lower tail after a fall: buyers came back", "Inverted hammer": "a long upper tail after a fall: a first try by buyers", "Full-body up": "opened at the low and closed at the high",
+    "Bearish engulfing": "a red candle that covers all of yesterday's green one", "Shooting star": "a long upper tail after a rise: sellers came in", "Hanging man": "a long lower tail after a rise: first selling", "Full-body down": "opened at the high and closed at the low", Doji: "open and close almost the same: no winner", "Inside day": "today's range is inside yesterday's: tightening" };
+  const SHORT = { "Commercial Banks": "Banking", "Development Banks": "Development banks", "Hydro Power": "Hydropower", "Manufacturing And Processing": "Manufacturing", "Hotels And Tourism": "Hotels and tourism", "Non Life Insurance": "Non-life insurance", "Life Insurance": "Life insurance", Tradings: "Trading" };
+  const sh = (s) => SHORT[s] || s;
+  const text = (name) => fetch("data/" + name, { cache: "no-cache" }).then((r) => { if (!r.ok) throw new Error(name); return r.text(); });
+  const json = (name) => text(name).then(JSON.parse);
+  const open = (s) => "chart.html?s=" + encodeURIComponent(s);
+  const avg = (a) => (a.length ? a.reduce((x, y) => x + y, 0) / a.length : null);
+  const theme = (n) => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+  const none = (host, t) => $(host).append(el("p", { class: "empty" }, t));
+  function seg(host, names, pick) { // a row of buttons, the first one pressed
+    const b = names.map((n, i) => el("button", { type: "button", "aria-pressed": String(!i), onclick: () => { b.forEach((x, k) => x.setAttribute("aria-pressed", String(k === i))); pick(i); } }, n));
+    $(host).append(...b); pick(0);
   }
 
-  const state = { rows: null, range: "1Y", show: 30, sess: 125, sessOff: 0, rh: 125, rhOpen: false, view: "highs", hidden: {} };
-  fetch(M.data + "breadth.csv", { cache: "no-cache" })
-    .then((r) => { if (!r.ok) throw new Error("HTTP " + r.status); return r.text(); })
-    .then((text) => {
-      const raw = parseCSV(text).slice(1).filter((r) => r.length > 20);
-      state.rows = raw.map((r) => ({
-        date: r[0], up45: num(r[1]), dn45: num(r[2]), up5: num(r[3]), dn5: num(r[4]),
-        a20: num(r[5]), b20: num(r[6]), a50: num(r[7]), b50: num(r[8]),
-        turnover: num(r[9]), nepse: num(r[10]), p20: num(r[11]) / 100, p50: num(r[12]) / 100,
-        up25: num(r[13]), dn25: num(r[14]), thrust: num(r[15]),
-        hi1m: num(r[16]), lo1m: num(r[17]), net1m: num(r[18]),
-        hi52: num(r[19]), lo52: num(r[20]), net52: num(r[21]),
-        close: num(r[22]), counted: num(r[23]),
-        hi3m: num(r[24]), lo3m: num(r[25]), net3m: num(r[26]),
-        hi6m: num(r[27]), lo6m: num(r[28]), net6m: num(r[29]),
-      }));
-      render();
-    })
-    .catch((e) => {
-      const u = document.getElementById("updated"); u.textContent = "";
-      u.appendChild(el("span", { class: "err" }, "Could not load data (" + e.message + "). Try refreshing."));
-    });
+  SP.load("styles.json").then((J) => {
+    $("updated").textContent = "Market day: " + SP.date(J.date) + " · company shares only";
+    const ALL = J.stocks, S = ALL.filter((x) => x.last === J.date), N = ALL.length;
+    const up = S.filter((x) => x.chg > 0).length, dn = S.filter((x) => x.chg < 0).length, fl = S.length - up - dn;
+    const above = (n) => (x) => x.ma[n] != null && x.ma[n] > 0, below = (n) => (x) => x.ma[n] != null && x.ma[n] <= 0;
+    const nearHi = (x) => x.fh != null && x.fh >= -NEAR, nearLo = (x) => x.fl != null && x.fl <= NEAR;
+    const day = json("breadth_chart.json"); // NEPSE closes and turnover, one value a day
 
-  fetch(M.data + "stocks.json", { cache: "no-cache" })
-    .then((r) => (r.ok ? r.json() : null))
-    .then((j) => { if (j) { state.stocks = j.stocks; state.stocksDate = j.date; renderStockSections(); } })
-    .catch(() => {});
-
-  if (M.indices) fetch(M.data + M.indices, { cache: "no-cache" }).then((r) => (r.ok ? r.text() : "")).then((t) => {
-    const rows = parseCSV(t).slice(1).filter((r) => r.length >= 3);
-    state.indices = rows.map((r) => ({ date: r[0], a: num(r[1]), b: num(r[2]) })).reverse(); // newest first
-    if (state.rows) { renderHeadline(state.rows[0]); renderTick(state.rows[0]); }
-  }).catch(() => {});
-  document.getElementById("csv-link").href = M.data + "breadth.csv";
-
-  function render() {
-    const d = state.rows[0];
-    document.getElementById("updated").textContent =
-      "Latest market day: " + fmtDate(d.date) + " · " + (d.counted || "") + " stocks · history since " + fmtDate(state.rows[state.rows.length - 1].date);
-    renderHeadline(d); renderTick(d);
-    renderHighsLows();
-    renderSessions();
-    renderViews(); renderRanges(); drawChart();
-    renderTiles(d);
-    renderRowButtons(); renderTable();
-    if (state.stocks) renderStockSections();
-  }
-
-  // Market read: Manas Arora's site formula (NEPSE rule N8)
-  const READS = [
-    ["Broad strength", 0.45, () => css("--teal")],
-    ["Healthy, improving", 0.15, () => mix(css("--teal"), css("--surface-2"), 0.45)],
-    ["Mixed", -0.15, () => css("--series-4")],
-    ["Soft", -0.45, () => mix(css("--clay"), css("--surface-2"), 0.45)],
-    ["Broad weakness", -Infinity, () => css("--clay")],
-  ];
-  const clip1 = (v) => Math.max(-1, Math.min(1, v));
-  function readScore(d) {
-    const n = d.counted || ((d.a50 || 0) + (d.b50 || 0));
-    if (!n || d.p50 == null || isNaN(d.p50)) return null;
-    return 0.4 * (d.p50 * 100 - 50) / 50 + 0.3 * clip1((d.net1m || 0) / (0.08 * n)) + 0.3 * clip1((d.net6m || 0) / (0.04 * n));
-  }
-  function readOf(d) { const sc = readScore(d); if (sc == null) return null; const k = READS.findIndex((r) => sc > r[1]); return k; }
-  function mood(d) { const k = readOf(d); return k == null ? ["…", "#C9D7E6"] : [READS[k][0], ["#2FCBA4", "#7FD9C2", "#FFC14D", "#FF9AA2", "#FF5D6A"][k]]; } // colours for the navy panel
-  function renderHeadline(d) {
-    const [word, v] = mood(d);
-    const w = document.getElementById("word");
-    w.textContent = word; w.style.color = v;
-    let text = Math.round(d.p50 * 100) + "% of stocks sit above their 50-day average and " + Math.round(d.p20 * 100) + "% above their 20-day. " +
-      d.hi1m + " stocks hit a one-month high against " + d.lo1m + " one-month lows, and " +
-      d.hi6m + " reached six-month highs against " + d.lo6m + " lows.";
-    if (d.nepse != null && d.close != null) text += " " + M.index + " " + (d.nepse >= 0 ? "rose " : "fell ") + Math.abs(d.nepse).toFixed(2) + " points to " + d.close.toLocaleString("en-IN", { maximumFractionDigits: 2 }) + ".";
-    // the index against its 50-day average and its one-year high (closing values)
-    function vsLine(name, series) { // series: newest first [{date, v}]
-      if (series.length < 50) return "";
-      const now = series[0];
-      const avg50 = series.slice(0, 50).reduce((a, r) => a + r.v, 0) / 50;
-      const yearAgo = new Date(now.date); yearAgo.setFullYear(yearAgo.getFullYear() - 1);
-      const cutoff = yearAgo.toISOString().slice(0, 10);
-      const high = Math.max(...series.filter((r) => r.date > cutoff).map((r) => r.v));
-      const vsAvg = (now.v / avg50 - 1) * 100, vsHigh = (now.v / high - 1) * 100;
-      return " " + name + " is " + Math.abs(vsAvg).toFixed(1) + "% " + (vsAvg >= 0 ? "above" : "below") + " its 50-day average and " +
-        (vsHigh >= -0.05 ? "at its one-year high." : Math.abs(vsHigh).toFixed(1) + "% under its one-year high.");
-    }
-    text += vsLine(M.index, state.rows.filter((r) => r.close != null).map((r) => ({ date: r.date, v: r.close })));
-    if (M.indices && state.indices && M.indexB) text += vsLine(M.indexB, state.indices.filter((r) => r.b != null).map((r) => ({ date: r.date, v: r.b })));
-    document.getElementById("summary").textContent = text;
-    renderReadHistory();
-  }
-
-  // Every stock as one square, strongest first; hover to read it, click to open its chart
-  const CROWD = [
-    ["50-day", (x) => (x.a50 == null ? null : x.a50 ? 1 : -1), (n, t) => n + " of " + t + " are above their 50-day average"],
-    ["20-day", (x) => (x.a20 == null ? null : x.a20 ? 1 : -1), (n, t) => n + " of " + t + " are above their 20-day average"],
-    ["Today", (x) => x.chg, (n, t) => n + " of " + t + " rose today"],
-  ];
-  function renderCrowd() {
-    const mode = state.crowd || 0, [, val, say] = CROWD[mode];
-    const seg = document.getElementById("crowd-seg"), box = document.getElementById("crowd"), line = document.getElementById("crowd-say");
-    document.getElementById("crowd-box").hidden = false;
-    seg.textContent = "";
-    CROWD.forEach(([name], i) => {
-      const b = el("button", { type: "button", "aria-pressed": String(i === mode) }, name);
-      b.addEventListener("click", () => { state.crowd = i; renderCrowd(); seg.children[i].focus(); });
-      seg.appendChild(b);
-    });
-    const list = state.stocks.filter((x) => val(x) != null).sort((a, b) => val(b) - val(a) || (b.ret[20] || 0) - (a.ret[20] || 0));
-    const many = list.length > 500;
-    box.style.setProperty("--sq", many ? "8px" : "15px"); box.style.setProperty("--sg", many ? "2px" : "3px");
-    const first = !box.children.length;
-    box.textContent = "";
-    list.forEach((x, i) => {
-      const v = val(x), a = el("a", { href: M.chart(x), tabindex: "-1", "aria-hidden": "true" });
-      if (v) a.style.background = "color-mix(in srgb, var(--" + (v > 0 ? "up" : "down") + ") " + (mode === 2 ? Math.round(Math.min(100, 40 + Math.abs(v) * 15)) : 100) + "%, var(--flat))";
-      if (first) a.style.animationDelay = Math.round((i / list.length) * 500) + "ms"; else a.style.animation = "none";
-      a._x = x; box.appendChild(a);
-    });
-    const rest = say(list.filter((x) => val(x) > 0).length, list.length);
-    line.textContent = rest;
-    box.onpointerover = (e) => { const x = e.target._x; if (!x) return; line.textContent = ""; line.appendChild(el("b", null, M.label(x))); line.appendChild(document.createTextNode("  " + signed(x.chg, 2) + "% today, " + x.sec)); };
-    box.onpointerleave = () => { line.textContent = rest; };
-  }
-
-  function renderReadHistory() {
-    const rb = document.getElementById("rh-ranges"); rb.textContent = "";
-    [[63, "3 months"], [125, "6 months"], [250, "1 year"]].forEach(([n, label]) => {
-      const b = el("button", { class: "btn", type: "button", "aria-pressed": String(n === state.rh) }, label);
-      b.addEventListener("click", () => { state.rh = n; renderReadHistory(); });
-      rb.appendChild(b);
-    });
-    const days = state.rows.slice(0, state.rh).filter((d) => readOf(d) != null); // newest first
-    const old = days.slice().reverse();
-    const bar = document.getElementById("rh-bar"); bar.textContent = "";
-    const hint = document.getElementById("rh-hint");
-    const hintText = "Tap or point at a bar to see that day";
-    hint.textContent = hintText;
-    const counts = READS.map(() => 0);
-    old.forEach((d, i) => {
-      const k = readOf(d); counts[k]++;
-      const c = el("i"); c.style.background = READS[k][2](); c._i = i; bar.appendChild(c);
-    });
-    let pinned = null;
-    const show = (i) => {
-      [...bar.querySelectorAll("i.sel")].forEach((x) => x.classList.remove("sel"));
-      if (i == null) { hint.textContent = hintText; return; }
-      bar.children[i].classList.add("sel");
-      const d = old[i];
-      hint.textContent = fmtDate(d.date) + ": " + READS[readOf(d)][0] + " · " + pct(d.p50) + " above 50 DMA · 1M " + d.hi1m + "/" + d.lo1m + " · 6M " + d.hi6m + "/" + d.lo6m;
+    // ---- the lists at the bottom; the cards at the top open them
+    const V = {
+      gain: ["Top gainers", "biggest rise today", (x) => x.chg > 0, "chg", -1, 1], lose: ["Top losers", "biggest fall today", (x) => x.chg < 0, "chg", 1, 1],
+      to: ["Most turnover", "most money traded", (x) => x.to > 0, "to", -1, 1], vol: ["Unusual volume", "2× their average or more", (x) => x.vx >= 2, "vx", -1, 1],
+      hi: ["52-week highs", "new high today", (x) => x.hi.includes(250), "rs", -1, 1], lo: ["52-week lows", "new low today", (x) => x.lo.includes(250), "chg", 1, 1],
+      good: ["Bullish candles", "hammer, engulfing, full body", (x) => GOOD.includes(x.cdl), "rs", -1, 1], bad: ["Bearish candles", "shooting star, engulfing, full body", (x) => BAD.includes(x.cdl), "rs", -1, 1],
+      tight: ["Tight 5 days", "closes within 2%, RS 70+", (x) => x.tight <= 2 && x.rs >= 70, "tight", 1, 1],
+      nhi: ["Near 52-week high", "within " + NEAR + "%", nearHi, "fh", -1], nlo: ["Near 52-week low", "within " + NEAR + "%", nearLo, "fl", 1],
     };
-    bar.onpointermove = (ev) => { if (ev.pointerType === "mouse" && ev.target._i != null) show(ev.target._i); };
-    bar.onclick = (ev) => { if (ev.target._i == null) return; pinned = pinned === ev.target._i ? null : ev.target._i; show(pinned == null ? ev.target._i : pinned); };
-    bar.onpointerleave = () => show(pinned);
-    document.getElementById("rh-from").textContent = old.length ? fmtDate(old[0].date) : "";
-    document.getElementById("rh-to").textContent = old.length ? fmtDate(old[old.length - 1].date) : "";
-    const key = document.getElementById("rh-key"); key.textContent = "";
-    READS.forEach((r, k) => {
-      const sp = el("span"); const u = el("u"); u.style.background = r[2](); sp.appendChild(u);
-      sp.appendChild(document.createTextNode(r[0] + " ")); sp.appendChild(el("b", null, String(counts[k]))); key.appendChild(sp);
-    });
-    // day-by-day table, newest first
-    const t = document.getElementById("rh-table"); t.textContent = "";
-    const th = el("thead"), hr = el("tr");
-    ["Date", "Market read", "Above 50-day", "1M highs / lows", "6M highs / lows", "Score"].forEach((h) => hr.appendChild(el("th", null, h)));
-    th.appendChild(hr); t.appendChild(th);
-    const tb = el("tbody");
-    days.forEach((d) => {
-      const k = readOf(d), tr = el("tr");
-      tr.appendChild(el("td", null, fmtDate(d.date)));
-      const rc = el("td"); const u = el("u"); u.style.background = READS[k][2](); rc.appendChild(u); rc.appendChild(document.createTextNode(READS[k][0])); tr.appendChild(rc);
-      tr.appendChild(el("td", null, pct(d.p50)));
-      tr.appendChild(el("td", null, d.hi1m + " / " + d.lo1m));
-      tr.appendChild(el("td", null, d.hi6m + " / " + d.lo6m));
-      tr.appendChild(el("td", null, readScore(d).toFixed(2)));
-      tb.appendChild(tr);
-    });
-    t.appendChild(tb);
-    const tg = document.getElementById("rh-toggle"), wrap = document.getElementById("rh-wrap");
-    wrap.hidden = !state.rhOpen; tg.textContent = state.rhOpen ? "Hide day by day" : "Show day by day"; tg.setAttribute("aria-expanded", String(state.rhOpen));
-    tg.onclick = () => { state.rhOpen = !state.rhOpen; renderReadHistory(); };
-  }
+    ["20", "50", "200"].forEach((n) => { V["a" + n] = ["Above the " + n + "-day average", "", above(n), "rs", -1]; V["b" + n] = ["Below the " + n + "-day average", "", below(n), "rs", -1]; });
+    const TOP = { gain: 30, lose: 30, to: 30 }, rowsOf = (k) => (V[k][5] ? S : ALL); // sixth value: only stocks that traded today
+    let view = "gain", draw = () => {}, tb;
+    const jump = (k) => () => { view = k; tb.sort(V[k][3], V[k][4]); draw(); $("lists").scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" }); };
 
-  // one-line market ticker under the masthead
-  function renderTick(d) {
-    const box = document.getElementById("tick"); box.textContent = "";
-    const item = (name, chg, extra) => {
-      const sp = el("span", null, name), b = el("b", null, extra);
-      b.appendChild(el("em", { class: chg > 0 ? "up" : chg < 0 ? "dn" : "" }, signed(chg, 2) + "%")); sp.appendChild(b); box.appendChild(sp);
+    // ---- the index
+    day.then((D) => {
+      const k = D.date.length - 1, c = D.close[k], p = D.close[k - 1], t = D.turnover, t20 = avg(t.slice(-21, -1)), vs = (t[k] / t20 - 1) * 100;
+      const read = el("span", {});
+      $("idx").append(el("h2", {}, "NEPSE"), el("div", { class: "lv" }, num(c, 2)), el("div", { class: "mv num " + SP.sign(c - p) }, (c >= p ? "+" : "") + num(c - p, 2) + " (" + pct((c / p - 1) * 100, 2) + ")"),
+        el("div", { class: "say" }, "Turnover ", el("b", {}, "Rs " + num(t[k] * 100, 0) + " crore"), ", " + Math.abs(vs).toFixed(0) + "% " + (vs >= 0 ? "above" : "below") + " its 20-day average.", read),
+        el("dl", {}, [["Day's low", num(D.low[k], 0)], ["Day's high", num(D.high[k], 0)], ["From 1-year high", pct((c / Math.max(...D.close.slice(-250)) - 1) * 100)]].map(([q, v]) => el("div", {}, el("dt", {}, q), el("dd", { class: "num" }, v)))),
+        el("div", { class: "adbar" }, [[up, "--up"], [fl, "--flat"], [dn, "--down"]].map(([n, v]) => el("i", { style: "flex:" + n + ";background:var(" + v + ")" }))),
+        el("div", { class: "adkey" }, [[up, "up", "start"], [fl, "unchanged", "center"], [dn, "down", "end"]].map(([n, w, a]) => el("span", { style: "text-align:" + a }, el("b", {}, String(n)), " " + w))));
+      text("breadth.csv").then((csv) => { // the newest row; the heading line has commas inside quotes, the rows do not
+        const r = csv.slice(csv.indexOf("\n") + 1).split("\n")[0].split(",").map((v) => parseFloat(v)), lv = MarketRead.level({ p50: r[12] / 100, net1m: r[18], net6m: r[29], counted: r[23] });
+        if (lv != null) read.append(" Market read: ", el("a", { href: "breadth.html" }, el("b", { style: "color:" + MarketRead.NAVY[lv] }, MarketRead.LEVELS[lv][0])), ".");
+      }).catch(() => {});
+
+      const R = [["1M", 21], ["3M", 62], ["6M", 124], ["1Y", 250], ["5Y", 1250]]; let n = R[0][1], redraw = null;
+      const pts = () => D.date.slice(-n).map((d, i) => ({ time: d, value: D.close[D.close.length - Math.min(n, D.close.length) + i] })).filter((x) => x.value);
+      const series = (css) => { const q = pts(), good = q[q.length - 1].value >= q[0].value, col = css(good ? "--teal" : "--clay"); return [{ type: "AreaSeries", data: q, lineColor: col, topColor: col + "44", bottomColor: col + "05" }]; };
+      seg("ranges", R.map((r) => r[0]), (i) => { n = R[i][1]; if (redraw) redraw(); else redraw = SP.lines($("line"), series); });
+    }).catch(() => { none("idx", "The index numbers could not load."); none("line", "The index numbers could not load."); });
+
+    // ---- barometer
+    const bar = (t, k, v) => { const n = ALL.filter(V[k][2]).length, p = (100 * n) / N; return el("button", { type: "button", class: "plain baro", title: "See these stocks", onclick: jump(k) }, el("span", {}, t, el("b", { class: "num" }, p.toFixed(0) + "%")), el("span", { class: "track" }, el("i", { style: "width:" + p + "%;background:var(" + v + ")" })), el("span", { class: "muted" }, n + " of " + N + " stocks")); };
+    const fresh = (k, t, c) => el("button", { type: "button", class: "plain", title: "See these stocks", onclick: jump(k) }, el("b", { class: c }, String(S.filter(V[k][2]).length)), t);
+    $("baro").append(bar("Near 52-week high", "nhi", "--teal"), bar("Near 52-week low", "nlo", "--clay"), el("div", { class: "fresh" }, fresh("hi", "new highs today", "up"), fresh("lo", "new lows today", "down")));
+
+    // ---- sentiment
+    ["20", "50", "200"].forEach((n) => {
+      const a = ALL.filter(above(n)).length, b = ALL.filter(below(n)).length, p = (100 * a) / (a + b), c = 2 * Math.PI * 30, col = p >= 60 ? "--teal" : p >= 40 ? "--amber" : "--clay", box = el("div", { class: "ring" });
+      box.innerHTML = `<svg viewBox="0 0 72 72" aria-hidden="true"><circle cx="36" cy="36" r="30" fill="none" stroke="var(--surface-2)" stroke-width="7"/><circle cx="36" cy="36" r="30" fill="none" stroke="var(${col})" stroke-width="7" stroke-linecap="round" stroke-dasharray="${(c * p) / 100} ${c}" transform="rotate(-90 36 36)"/></svg>`;
+      box.append(el("b", { class: "num" }, p.toFixed(0) + "%"));
+      $("rings").append(el("div", {}, el("button", { type: "button", class: "plain", title: "See the stocks above", onclick: jump("a" + n) }, box, el("span", { class: "t" }, n + "-day"), el("span", { class: "n" }, a + " above")), el("button", { type: "button", class: "plain n", title: "See the stocks below", onclick: jump("b" + n) }, b + " below")));
+    });
+
+    // ---- big, middle and small companies: three equal groups by market value
+    Promise.all([json("marketcap.json"), day]).then(([M, D]) => {
+      const L = ALL.filter((x) => M.cap[x.s]).sort((a, b) => M.cap[b.s] - M.cap[a.s]), k = Math.ceil(L.length / 3), cr = (x) => num(M.cap[x.s] / 1e7, 0);
+      const G = [["Large", L.slice(0, k)], ["Medium", L.slice(k, 2 * k)], ["Small", L.slice(2 * k)]], T = [["Today", (x) => (x.last === J.date ? x.chg : null), 1], ["1 week", (x) => x.ret["5"], 5], ["1 month", (x) => x.ret["20"], 20], ["3 months", (x) => x.ret["60"], 60]];
+      const note = ["above Rs " + cr(G[1][1][0]) + " crore", "Rs " + cr(G[1][1][G[1][1].length - 1]) + " to " + cr(G[1][1][0]) + " crore", "below Rs " + cr(G[1][1][G[1][1].length - 1]) + " crore"];
+      const line = (t, n, v) => el("tr", {}, el("td", { class: "l" }, t, el("small", {}, n)), v.map((q) => el("td", {}, pctEl(q)))), last = D.close.length - 1;
+      $("caps").append(el("table", { class: "mini" }, el("thead", {}, el("tr", {}, el("th", { class: "l" }, ""), T.map((t) => el("th", {}, t[0])))), el("tbody", {},
+        line("NEPSE", "the index", T.map((t) => (D.close[last] / D.close[last - t[2]] - 1) * 100)),
+        G.map(([t, g], i) => line(t, note[i], T.map((q) => avg(g.map(q[1]).filter((v) => v != null))))))), el("p", { class: "foot" }, "Every stock counts the same here. In the index, big companies count more. Groups: " + G.map((g) => g[1].length).join(", ") + " stocks."));
+      if (Object.keys(M.trades || {}).length && M.date === J.date) S.forEach((x) => { x.tr = M.trades[x.s]; });
+    }).catch(() => none("caps", "Company sizes come with the next daily update.")).then(() => {
+      const most = [["Turnover", "to", (x) => SP.rs(x.to)], ["Shares", "v", (x) => num(x.v, 0)]]; if (S.some((x) => x.tr)) most.push(["Trades", "tr", (x) => num(x.tr, 0)]);
+      seg("seg-most", most.map((m) => m[0]), (i) => list("most", [...S].sort((a, b) => (b[most[i][1]] || 0) - (a[most[i][1]] || 0)), most[i][0], most[i][2], (x) => x.chg, "Day"));
+    });
+
+    // ---- gainers, losers, most traded
+    function list(host, rows, t, cell, chg, per) {
+      $(host).replaceChildren(el("table", { class: "mini stocks" }, el("thead", {}, el("tr", {}, el("th", { class: "l" }, "Stock"), el("th", {}, t), el("th", {}, per))), el("tbody", {}, rows.slice(0, 10).map((x) => el("tr", {}, el("td", { class: "l" }, el("a", { href: open(x.s), title: x.n }, x.s), el("small", {}, sh(x.sec))), el("td", {}, cell(x)), el("td", {}, pctEl(chg(x), 2)))))));
+    }
+    const PER = [["Day", (x) => x.chg], ["Week", (x) => x.ret["5"]], ["Month", (x) => x.ret["20"]]];
+    [["gain", 1], ["lose", -1]].forEach(([h, d]) => seg("seg-" + h, PER.map((p) => p[0]), (i) => { const f = PER[i][1]; list(h, S.filter((x) => f(x) * d > 0).sort((a, b) => (f(b) - f(a)) * d), "Price", (x) => num(x.c, 1), f, PER[i][0]); }));
+
+    // ---- sectors
+    Promise.all([json("sector_brief.json"), text("sector_index.csv")]).then(([B, csv]) => {
+      const by = {}; csv.trim().split("\n").slice(1).forEach((l) => { const [d, s, c] = l.split(","); (by[s] = by[s] || []).push([d, +c]); });
+      const share = (m, n) => { const a = m.filter(above(n)).length, b = m.filter(below(n)).length; return a + b ? (100 * a) / (a + b) : null; };
+      const rows = B.sectors.map((b) => { const m = ALL.filter((x) => x.sec === b.sec), t = m.filter((x) => x.last === J.date), q = by[b.sec] || [], c = q[q.length - 1], p = q[q.length - 2], ok = c && p && c[0] === J.date;
+        return { s: b.sec, n: m.length, c: c ? c[1] : null, pts: ok ? c[1] - p[1] : null, d: ok ? (c[1] / p[1] - 1) * 100 : null, w: b.index ? b.index.week : null, m: b.index ? b.index.month : null, to: t.reduce((a, x) => a + x.to, 0), up: t.filter((x) => x.chg > 0).length, dn: t.filter((x) => x.chg < 0).length, a20: share(m, "20"), a50: share(m, "50"), a200: share(m, "200") }; });
+      const meter = (k) => (x) => (x[k] == null ? "–" : el("span", { class: "cellbar" }, el("u", {}, el("i", { style: "width:" + x[k] + "%;background:var(" + (x[k] >= 60 ? "--teal" : x[k] >= 40 ? "--amber" : "--clay") + ")" })), x[k].toFixed(0) + "%"));
+      SP.table($("sec-table"), [{ k: "s", t: "Sector", l: 1, cell: (x) => el("span", { class: "sym" }, sh(x.s)) }, { k: "d", t: "Day", cell: (x) => pctEl(x.d, 2) }, { k: "w", t: "1 week", cell: (x) => pctEl(x.w) }, { k: "m", t: "1 month", cell: (x) => pctEl(x.m) }, { k: "c", t: "Index", cell: (x) => num(x.c, 2) }, { k: "pts", t: "Points", cell: (x) => el("span", { class: SP.sign(x.pts) }, x.pts == null ? "–" : (x.pts > 0 ? "+" : "") + num(x.pts, 2)) }, { k: "to", t: "Turnover", cell: (x) => SP.rs(x.to) },
+        { k: "up", t: "Up / down", tip: "Stocks that rose and fell today", cell: (x) => [el("span", { class: "up" }, String(x.up)), " / ", el("span", { class: "down" }, String(x.dn))] },
+        ...["20", "50", "200"].map((n) => ({ k: "a" + n, t: "Above " + n + "-day", tip: "Share of the sector's stocks above their " + n + "-day average", cell: meter("a" + n) }))], { sort: ["d", -1] }).set(rows);
+      const r = rows.filter((x) => x.m != null).sort((a, b) => b.m - a.m), w = r[r.length - 1];
+      $("defend").append(...r.slice(0, 3).map((x) => el("div", { class: "rowl" }, el("span", {}, sh(x.s)), el("span", { class: "pill num " + SP.sign(x.m) }, pct(x.m, 2)))), el("p", { class: "foot" }, "Weakest: " + sh(w.s) + " " + pct(w.m, 2)));
+    }).catch(() => { none("sec-table", "The sector numbers could not load."); none("defend", "The sector numbers could not load."); });
+
+    // ---- heat map of the day
+    function heat() {
+      const box = $("heat"), W = box.clientWidth, H = box.clientHeight, secs = [...new Set(S.map((x) => x.sec))], sum = (a) => a.reduce((t, x) => t + x.to, 0); box.replaceChildren();
+      const T = [theme("--teal"), theme("--clay"), theme("--surface-2")], ink = theme("--text-primary");
+      const fill = (v) => { const k = Math.round(Math.min(1, Math.abs(v || 0) / 4) * 75 + (Math.abs(v || 0) < 0.05 ? 0 : 15)); return [`color-mix(in srgb, ${v > 0 ? T[0] : T[1]} ${k}%, ${T[2]})`, k > 55 && document.documentElement.dataset.theme === "light" ? "#fff" : ink]; };
+      squarify(secs.map((s) => ({ s, v: sum(S.filter((x) => x.sec === s)) })), 0, 0, W, H, (g, x, y, w, h) => {
+        const top = h > 34 && w > 46 ? 16 : 0; if (top) box.append(el("div", { class: "g", style: `left:${x}px;top:${y}px;width:${w}px` }, sh(g.s)));
+        squarify(S.filter((q) => q.sec === g.s).map((q) => ({ q, v: q.to })), x, y + top, w, h - top, ({ q }, a, b, c, d) => { const big = c > 38 && d > 28, [bg, fg] = fill(q.chg);
+          box.append(el("a", { href: open(q.s), title: q.s + " · " + q.n + " · " + pct(q.chg, 2) + " · Rs " + SP.rs(q.to), "aria-label": q.s + " " + pct(q.chg), tabindex: big ? null : -1, style: `left:${a}px;top:${b}px;width:${c}px;height:${d}px;background:${bg};color:${fg};font-size:${Math.max(10, Math.min(18, Math.sqrt(c * d) / 5.5))}px` }, big ? [q.s, el("span", { style: "font-weight:500" }, pct(q.chg))] : "")); });
+      });
+    }
+    heat(); let rt, was = $("heat").clientWidth; addEventListener("resize", () => { clearTimeout(rt); rt = setTimeout(() => { if ($("heat").clientWidth !== was) { was = $("heat").clientWidth; heat(); } }, 200); });
+    document.addEventListener("themechange", heat);
+
+    // ---- what is coming, and the news
+    json("news.json").then((E) => {
+      const now = new Date(Date.now() + 5.75 * 36e5).toISOString().slice(0, 10), have = new Set(ALL.map((x) => x.s)), dm = (d) => (d === now ? "Today" : SP.date(d).slice(0, -5)); // the date in Nepal
+      const out = (u, t) => (/^\/[a-z]/.test(u) ? el("a", { href: "https://www.sharesansar.com" + u, target: "_blank", rel: "noopener noreferrer" }, t) : t), sym = (s) => el("b", {}, have.has(s) ? el("a", { href: open(s) }, s) : s);
+      const next = E.cal.filter((c) => c[0] >= now).sort((a, b) => (a[0] < b[0] ? -1 : a[0] > b[0] ? 1 : 0)).slice(0, 8);
+      $("coming").append(...next.map((c) => el("div", { class: "ev" }, el("span", { class: "d" }, dm(c[0])), el("span", {}, sym(c[1]), " ", out(c[4], c[3]))))); if (!next.length) none("coming", "Nothing in the calendar.");
+      $("news").append(...E.news.slice(0, 8).map((n) => el("div", { class: "ev" }, el("span", { class: "d" }, dm(n[0])), el("span", {}, out(n[2], n[1]))))); if (!E.news.length) none("news", "No news.");
+    }).catch(() => { $("news-row").hidden = true; });
+
+    // ---- lists of the day
+    const pass = SP.filters($("filters"), ALL, () => draw()); $("filters").querySelectorAll("select")[1].value = "0"; // start with every stock, so the lists agree with the cards
+    tb = SP.table($("table"), [...SP.stockCols, { k: "to", t: "Turnover", cell: (x) => SP.rs(x.to) }, { k: "v", t: "Volume", cell: (x) => num(x.v, 0) }, { k: "vx", t: "Vol vs avg", tip: "Against its 50-day average", cell: (x) => (x.vx == null ? "–" : x.vx.toFixed(1) + "×") },
+      { k: "cdl", t: "Candle", l: 1, cell: (x) => x.cdl || "–" }, { k: "tight", t: "5-day range", tip: "Highest to lowest close of the last 5 days", cell: (x) => (x.tight == null ? "–" : x.tight.toFixed(1) + "%") }, { k: "rs", t: "RS" }, { k: "fh", t: "From 52W high", cell: (x) => pct(x.fh) }, { k: "fl", t: "From 52W low", cell: (x) => pct(x.fl) }, SP.secCol],
+      { sort: ["chg", -1], pick: show, none: () => $("detail").replaceChildren(el("p", { class: "empty" }, "Pick a stock to see its chart.")) });
+    function show(x) {
+      SP.detail($("detail"), x, { mas: [[20, "#FF9800"], [50, "#4CAF50"], [200, "#9C27B0"]], bars: 120 }, x.cdl && el("p", {}, el("b", {}, x.cdl), ": " + MEAN[x.cdl] + "."),
+        SP.checks([["Open", null, num(x.ohl[0])], ["High", null, num(x.ohl[1])], ["Low", null, num(x.ohl[2])], ["Close", null, num(x.c)], ["1 week", x.ret["5"] > 0, pct(x.ret["5"])], ["1 month", x.ret["20"] > 0, pct(x.ret["20"])], ["3 months", x.ret["60"] > 0, pct(x.ret["60"])], ["1 year", x.ret["250"] > 0, pct(x.ret["250"])]]));
+    }
+    draw = () => {
+      $("tiles").replaceChildren(...Object.entries(V).filter(([k, v]) => v[1]).map(([k, [t, note, f]]) => el("button", { type: "button", class: "tile", "aria-pressed": String(k === view), onclick: () => { view = k; tb.sort(V[k][3], V[k][4]); draw(); } }, el("div", { class: "value" }, String(rowsOf(k).filter((x) => pass(x) && f(x)).length)), el("div", { class: "label" }, t), el("div", { class: "note" }, note))));
+      const [t, , f, k, d] = V[view]; let rows = rowsOf(view).filter((x) => pass(x) && f(x)).sort((a, b) => (a[k] - b[k]) * d); const n = rows.length; if (TOP[view]) rows = rows.slice(0, TOP[view]);
+      $("result").textContent = t + (n > rows.length ? ": top " + rows.length + " of " + n : ": " + n + (n === 1 ? " stock" : " stocks"));
+      $("about").textContent = view === "good" || view === "bad" ? "A single candle is a weak signal. Use it only with the trend and the level it appears at." : "";
+      $("copy").disabled = !rows.length; tb.set(rows);
     };
-    const fmtN = (v) => v.toLocaleString(M.locale || "en-IN", { maximumFractionDigits: 2 });
-    if (d.nepse != null && d.close != null && d.close - d.nepse) item(M.index, (d.nepse / (d.close - d.nepse)) * 100, fmtN(d.close));
-    if (M.indexB && state.indices && state.indices.length > 1 && state.indices[0].b != null && state.indices[1].b)
-      item(M.indexB, (state.indices[0].b / state.indices[1].b - 1) * 100, fmtN(state.indices[0].b));
-    const sp = (label, v) => { const x = el("span"); x.appendChild(document.createTextNode(label + " ")); x.appendChild(el("b", null, v)); box.appendChild(x); };
-    if (d.turnover != null) sp(M.turnoverCol, d.turnover.toLocaleString(M.locale || "en-IN", { maximumFractionDigits: 2 }));
-    sp("Up 4.5%+", String(d.up45)); sp("Down 4.5%+", String(d.dn45));
-    sp("Above 50 DMA", pct(d.p50));
-  }
-
-  function renderHighsLows() {
-    const box = document.getElementById("hl"); box.textContent = "";
-    const d = state.rows[0], y = state.rows[1] || {};
-    [["", ""], ["New lows", "text-align:right"], ["Net", "text-align:center"], ["New highs", ""], ["Yesterday", "text-align:right"]].forEach(([h, st], i) =>
-      box.appendChild(el("div", { class: "hdr" + (i === 4 ? " y" : ""), style: st }, h)));
-    const per = [["1M", "1m"], ["3M", "3m"], ["6M", "6m"], ["52W", "52"]];
-    const max = Math.max(1, ...per.map(([, k]) => Math.max(d["hi" + k] || 0, d["lo" + k] || 0)));
-    per.forEach(([label, k]) => {
-      const hi = d["hi" + k], lo = d["lo" + k], net = d["net" + k];
-      box.appendChild(el("div", { class: "per" }, label));
-      const L = el("div", { class: "bar left" }); L.appendChild(el("span", null, String(lo)));
-      const li = el("i"); li.style.width = (lo / max) * 100 + "%"; L.appendChild(li); box.appendChild(L);
-      const n = el("div", { class: "net" }, signed(net)); n.style.color = net > 0 ? css("--teal") : net < 0 ? css("--clay") : ""; box.appendChild(n);
-      const R = el("div", { class: "bar right" }); const ri = el("i"); ri.style.width = (hi / max) * 100 + "%";
-      R.appendChild(ri); R.appendChild(el("span", null, String(hi))); box.appendChild(R);
-      box.appendChild(el("div", { class: "y" }, signed(y["net" + k])));
-    });
-  }
-
-  const tip = document.getElementById("tip");
-  function showTip(host, x, y, date, lines) {
-    tip.textContent = "";
-    tip.appendChild(el("div", { class: "t-date" }, fmtDate(date)));
-    lines.forEach(([label, value]) => {
-      const row = el("div", { class: "t-row" });
-      row.appendChild(el("strong", null, value)); row.appendChild(el("span", null, label));
-      tip.appendChild(row);
-    });
-    host.appendChild(tip);
-    tip.style.left = Math.max(0, Math.min(host.clientWidth - tip.offsetWidth, x + 12)) + "px";
-    tip.style.top = Math.max(0, y) + "px";
-    tip.style.opacity = 1;
-  }
-  function hideTip() { tip.style.opacity = 0; }
-
-  function renderSessions() {
-    const rangesBox = document.getElementById("sess-ranges"); rangesBox.textContent = "";
-    [[60, "3 months"], [125, "6 months"], [250, "1 year"], [750, "3 years"]].forEach(([n, label]) => {
-      const b = el("button", { class: "btn", type: "button", "aria-pressed": String(n === state.sess) }, label);
-      b.addEventListener("click", () => { state.sess = n; state.sessOff = 0; renderSessions(); });
-      rangesBox.appendChild(b);
-    });
-    document.getElementById("sess-n").textContent = state.sess;
-    document.getElementById("ramp").style.background = "linear-gradient(90deg," + css("--clay") + "," + css("--surface-2") + "," + css("--teal") + ")";
-    // Earlier / Today slider: slide the window back through history (right end = today)
-    const maxOff = Math.max(0, state.rows.length - state.sess);
-    state.sessOff = Math.max(0, Math.min(state.sessOff, maxOff));
-    const slider = document.getElementById("sess-off");
-    document.getElementById("sess-slide").hidden = maxOff === 0;
-    slider.max = maxOff; slider.value = maxOff - state.sessOff;
-    if (!slider._wired) {
-      slider._wired = true;
-      slider.addEventListener("input", () => { state.sessOff = Number(slider.max) - Number(slider.value); renderSessions(); });
-    }
-    const days = state.rows.slice(state.sessOff, state.sessOff + state.sess).reverse();
-    const box = document.getElementById("strips"); box.textContent = "";
-    const all = state.rows;
-    const rowsDef = [
-      ["Net 1-month highs", (d) => diverge(d.net1m, p95abs("net1m", all))],
-      ["Net 3-month highs", (d) => diverge(d.net3m, p95abs("net3m", all))],
-      ["Net 6-month highs", (d) => diverge(d.net6m, p95abs("net6m", all))],
-      ["Monthly thrust (25% movers)", (d) => diverge(d.thrust, p95abs("thrust", all))],
-      ["Above 20-day average", (d) => diverge(d.p20 - 0.5, 0.35)],
-      ["Above 50-day average", (d) => diverge(d.p50 - 0.5, 0.35)],
-    ];
-    const strips = [];
-    // tooltip + highlight live inside the strips box, so they sit right next to the picked day
-    const stip = el("div", { class: "tooltip", role: "status", "aria-live": "polite" });
-    const guide = el("div", { class: "sess-guide" });
-    let pinned = null;
-    function placeTip(idx, rowEl) {
-      const br = box.getBoundingClientRect();
-      const first = strips[0].children[idx], last = strips[strips.length - 1].children[idx];
-      if (!first || !last) return;
-      const fr = first.getBoundingClientRect(), lr = last.getBoundingClientRect();
-      // outline the whole column (that one session in every row)
-      const pad = 2;
-      guide.style.display = "block";
-      guide.style.left = (fr.left - br.left - pad) + "px";
-      guide.style.top = (fr.top - br.top - pad) + "px";
-      guide.style.width = Math.max(4, fr.width) + pad * 2 + "px";
-      guide.style.height = (lr.bottom - fr.top) + pad * 2 + "px";
-      // tooltip just to the right of the column (left of it near the right edge), level with the row pointed at
-      const ref = (rowEl || first).getBoundingClientRect();
-      const tw = stip.offsetWidth, th = stip.offsetHeight;
-      let left = fr.right - br.left + 10;
-      if (left + tw > box.clientWidth) left = fr.left - br.left - tw - 10;
-      let top = ref.top - br.top - 8;
-      top = Math.max(-th + 20, Math.min(top, box.clientHeight - 20));
-      stip.style.left = Math.max(0, left) + "px";
-      stip.style.top = top + "px";
-      stip.style.opacity = 1;
-    }
-    function unpick() {
-      stip.style.opacity = 0; guide.style.display = "none";
-      strips.forEach((st) => st.querySelectorAll("span.sel").forEach((x) => x.classList.remove("sel")));
-    }
-    function pick(idx, rowEl) {
-      const d = days[idx];
-      strips.forEach((st) => st.querySelectorAll("span.sel").forEach((x) => x.classList.remove("sel")));
-      strips.forEach((st) => st.children[idx] && st.children[idx].classList.add("sel"));
-      const lines = [
-        ["1M highs / lows", d.hi1m + " / " + d.lo1m + "  (net " + signed(d.net1m) + ")"],
-        ["3M highs / lows", d.hi3m + " / " + d.lo3m + "  (net " + signed(d.net3m) + ")"],
-        ["6M highs / lows", d.hi6m + " / " + d.lo6m + "  (net " + signed(d.net6m) + ")"],
-        ["Monthly thrust", signed(d.thrust) + "  (" + d.up25 + " up / " + d.dn25 + " down)"],
-        ["Above 20 DMA", d.a20 + " stocks · " + pct(d.p20)],
-        ["Above 50 DMA", d.a50 + " stocks · " + pct(d.p50)],
-      ];
-      const ro = document.getElementById("readout"); ro.textContent = ""; ro.classList.add("on");
-      ro.appendChild(el("div", { class: "r-date" }, fmtDate(d.date)));
-      const g = el("div", { class: "r-grid" });
-      lines.forEach(([k, v]) => { const row = el("div"); row.appendChild(el("span", { class: "muted" }, k + ": ")); row.appendChild(el("b", null, v)); g.appendChild(row); });
-      ro.appendChild(g);
-      stip.textContent = "";
-      stip.appendChild(el("div", { class: "t-date" }, fmtDate(d.date) + (pinned === idx ? "  ·  pinned" : "")));
-      lines.forEach(([k, v]) => {
-        const row = el("div", { class: "t-row" });
-        row.appendChild(el("span", null, k)); row.appendChild(el("strong", null, v));
-        stip.appendChild(row);
-      });
-      placeTip(idx, rowEl);
-    }
-    rowsDef.forEach(([label, color]) => {
-      box.appendChild(el("div", { class: "strip-label" }, label));
-      const strip = el("div", { class: "strip", role: "img", "aria-label": label + " over the last " + days.length + " sessions" });
-      days.forEach((d, idx) => { const sp = el("span"); sp.style.background = color(d); sp._i = idx; strip.appendChild(sp); });
-      strip.addEventListener("pointermove", (ev) => {
-        const t = ev.target; if (t._i == null || ev.pointerType !== "mouse") return;
-        pick(t._i, strip);
-      });
-      strip.addEventListener("click", (ev) => {
-        const t = ev.target; if (t._i == null) return;
-        pinned = pinned === t._i ? null : t._i; // click (or tap) pins that session; click it again to unpin
-        pick(t._i, strip);
-        if (pinned == null) unpick();
-      });
-      strip.addEventListener("pointerleave", () => { if (pinned != null) pick(pinned, null); else unpick(); });
-      box.appendChild(strip);
-      strips.push(strip);
-      if (strip.clientWidth / days.length < 4) strip.classList.add("dense");
-    });
-    const dates = el("div", { class: "strip-dates" });
-    dates.appendChild(el("span", null, fmtDate(days[0].date)));
-    dates.appendChild(el("span", null, (state.sessOff ? "" : "today · ") + fmtDate(days[days.length - 1].date)));
-    box.appendChild(dates);
-    box.appendChild(guide); box.appendChild(stip);
-    if (!box._outside) { // a click anywhere else on the page closes the pinned pop-up
-      box._outside = true;
-      document.addEventListener("click", (ev) => { if (!box.contains(ev.target) && box._unpin) box._unpin(); });
-    }
-    box._unpin = () => { pinned = null; unpick(); };
-  }
-
-  const VIEWS = {
-    highs: { name: "Net new highs", sub: "New highs minus new lows, as a count of stocks. Above zero means more stocks are making new highs than new lows.",
-      series: [["net1m", "--series-1", "1 month"], ["net3m", "--series-2", "3 months"], ["net6m", "--series-3", "6 months"], ["net52", "--series-4", "52 weeks"]], fmt: (v) => signed(v), pct: false },
-    dma: { name: "Above 20 / 50 DMA", sub: "Share of stocks above their moving average. Above 75% the market is stretched; below 25% it is washed out.",
-      series: [["p20", "--series-1", "20 DMA"], ["p50", "--series-2", "50 DMA"]], fmt: pct, pct: true },
-    thrust: { name: "Monthly thrust", sub: "Stocks up 25% or more in 20 sessions, minus those down 25% or more.",
-      series: [["thrust", "--series-1", "Monthly thrust"]], fmt: (v) => signed(v), pct: false },
-  };
-  const RANGES = { "3M": 63, "6M": 125, "1Y": 250, "3Y": 750, "All": Infinity };
-  function renderViews() {
-    const box = document.getElementById("views"); box.textContent = "";
-    Object.keys(VIEWS).forEach((k) => {
-      const b = el("button", { class: "btn", type: "button", "aria-pressed": String(k === state.view) }, VIEWS[k].name);
-      b.addEventListener("click", () => { state.view = k; renderViews(); drawChart(); });
-      box.appendChild(b);
-    });
-    document.getElementById("chart-sub").textContent = VIEWS[state.view].sub;
-  }
-  function renderRanges() {
-    const box = document.getElementById("ranges"); box.textContent = "";
-    Object.keys(RANGES).forEach((k) => {
-      const b = el("button", { class: "btn", type: "button", "aria-pressed": String(k === state.range) }, k);
-      b.addEventListener("click", () => { state.range = k; renderRanges(); drawChart(); });
-      box.appendChild(b);
-    });
-  }
-  const NS = "http://www.w3.org/2000/svg";
-  function s(tag, attrs, text) {
-    const e = document.createElementNS(NS, tag);
-    for (const k in attrs) e.setAttribute(k, attrs[k]);
-    if (text != null) e.textContent = text;
-    return e;
-  }
-  function niceStep(span) { const raw = span / 5, p = Math.pow(10, Math.floor(Math.log10(raw))); const m = raw / p; return (m < 1.5 ? 1 : m < 3 ? 2 : m < 7 ? 5 : 10) * p; }
-  function drawChart() {
-    const view = VIEWS[state.view];
-    const host = document.getElementById("chart");
-    host.querySelectorAll("svg").forEach((x) => x.remove());
-    const data = state.rows.slice(0, RANGES[state.range]).reverse();
-    const series = view.series.filter(([k]) => !state.hidden[state.view + k]);
-    const W = host.clientWidth || 800, H = 320, m = { l: 48, r: W < 520 ? 70 : 104, t: 12, b: 28 };
-    const iw = W - m.l - m.r, ih = H - m.t - m.b;
-    let lo, hi;
-    if (view.pct) { lo = 0; hi = 1; }
-    else {
-      const vals = []; series.forEach(([k]) => data.forEach((d) => { if (d[k] != null && !isNaN(d[k])) vals.push(d[k]); }));
-      lo = Math.min(0, ...vals); hi = Math.max(0, ...vals);
-      if (lo === hi) hi = lo + 1;
-    }
-    const step = view.pct ? 0.25 : niceStep(hi - lo);
-    if (!view.pct) { lo = Math.floor(lo / step) * step; hi = Math.ceil(hi / step) * step; }
-    const x = (i) => m.l + (data.length < 2 ? 0 : (i / (data.length - 1)) * iw);
-    const y = (v) => m.t + (1 - (v - lo) / (hi - lo)) * ih;
-    const svg = s("svg", { viewBox: "0 0 " + W + " " + H, role: "img", "aria-label": view.name + " chart" });
-    if (view.pct) [[0.75, 1, "--sig-green"], [0, 0.25, "--sig-red"]].forEach(([a, b, v]) =>
-      svg.appendChild(s("rect", { x: m.l, y: y(b), width: iw, height: y(a) - y(b), fill: css(v), opacity: 0.08 })));
-    for (let v = lo; v <= hi + 1e-9; v += step) {
-      const zero = Math.abs(v) < 1e-9 || (view.pct && Math.abs(v - 0.5) < 1e-9);
-      svg.appendChild(s("line", { x1: m.l, x2: m.l + iw, y1: y(v), y2: y(v), stroke: zero ? css("--text-muted") : css("--grid"), "stroke-width": 1, "stroke-dasharray": zero && view.pct ? "4 4" : "" }));
-      svg.appendChild(s("text", { x: m.l - 8, y: y(v) + 4, "text-anchor": "end", "font-size": 11, fill: css("--text-muted") }, view.pct ? Math.round(v * 100) + "%" : String(Math.round(v))));
-    }
-    const xstep = Math.max(1, Math.round(data.length / 6));
-    for (let i = 0; i < data.length; i += xstep) {
-      const d = data[i].date;
-      const label = data.length <= 130 ? fmtDate(d).slice(0, 5) : d.slice(5, 7) + "/" + d.slice(2, 4);
-      svg.appendChild(s("text", { x: x(i), y: H - 8, "text-anchor": "middle", "font-size": 11, fill: css("--text-muted") }, label));
-    }
-    series.forEach(([k, v]) => {
-      let dstr = "";
-      data.forEach((d, i) => { if (d[k] != null && !isNaN(d[k])) dstr += (dstr ? "L" : "M") + x(i).toFixed(1) + "," + y(d[k]).toFixed(1); });
-      svg.appendChild(s("path", { d: dstr, fill: "none", stroke: css(v), "stroke-width": 2, "stroke-linejoin": "round", "stroke-linecap": "round" }));
-    });
-    const last = data[data.length - 1];
-    const ends = series.map(([k, v, name]) => ({ k, v, name, y: y(last[k]) })).sort((a, b) => a.y - b.y);
-    for (let i = 1; i < ends.length; i++) if (ends[i].y - ends[i - 1].y < 14) ends[i].y = ends[i - 1].y + 14;
-    ends.forEach((e) => {
-      svg.appendChild(s("circle", { cx: x(data.length - 1), cy: y(last[e.k]), r: 4, fill: css(e.v), stroke: css("--surface-1"), "stroke-width": 2 }));
-      svg.appendChild(s("text", { x: x(data.length - 1) + 10, y: e.y + 4, "font-size": 12, fill: css("--text-primary") }, (series.length > 1 ? e.name + " " : "") + view.fmt(last[e.k])));
-    });
-    const hair = s("line", { y1: m.t, y2: m.t + ih, stroke: css("--text-muted"), "stroke-width": 1, opacity: 0 });
-    const dots = series.map(([, v]) => s("circle", { r: 4, fill: css(v), stroke: css("--surface-1"), "stroke-width": 2, opacity: 0 }));
-    svg.appendChild(hair); dots.forEach((dd) => svg.appendChild(dd));
-    const hit = s("rect", { x: m.l, y: m.t, width: iw, height: ih, fill: "transparent", tabindex: "0" });
-    svg.appendChild(hit);
-    let cur = data.length - 1;
-    let tipY = null;
-    function at(i) {
-      const d = data[i];
-      hair.setAttribute("x1", x(i)); hair.setAttribute("x2", x(i)); hair.setAttribute("opacity", 0.6);
-      series.forEach(([k], j) => { dots[j].setAttribute("cx", x(i)); dots[j].setAttribute("cy", d[k] == null ? 0 : y(d[k])); dots[j].setAttribute("opacity", d[k] == null ? 0 : 1); });
-      const lines = series.map(([k, , name]) => [name, view.fmt(d[k])]);
-      const sc = host.clientWidth / W;
-      let ty = tipY;
-      if (ty == null) { const ys = series.map(([k]) => d[k]).filter((v) => v != null && !isNaN(v)).map(y); ty = ys.length ? Math.min(...ys) : m.t; }
-      showTip(host, x(i) * sc, Math.max(0, ty * sc - 30), d.date, lines);
-      // keep it beside the hairline: flip to the left side near the right edge
-      const left = x(i) * sc + 14;
-      tip.style.left = (left + tip.offsetWidth > host.clientWidth ? Math.max(0, x(i) * sc - tip.offsetWidth - 14) : left) + "px";
-    }
-    hit.addEventListener("pointermove", (ev) => {
-      const r = svg.getBoundingClientRect(); const px = (ev.clientX - r.left) * (W / r.width);
-      tipY = (ev.clientY - r.top) * (H / r.height);
-      cur = Math.max(0, Math.min(data.length - 1, Math.round(((px - m.l) / iw) * (data.length - 1)))); at(cur);
-    });
-    hit.addEventListener("pointerdown", (ev) => hit.dispatchEvent(new PointerEvent("pointermove", ev)));
-    hit.addEventListener("focus", () => { tipY = null; at(cur); });
-    hit.addEventListener("keydown", (ev) => {
-      if (ev.key === "ArrowLeft") { cur = Math.max(0, cur - 1); at(cur); ev.preventDefault(); }
-      if (ev.key === "ArrowRight") { cur = Math.min(data.length - 1, cur + 1); at(cur); ev.preventDefault(); }
-    });
-    const off = () => { hideTip(); hair.setAttribute("opacity", 0); dots.forEach((dd) => dd.setAttribute("opacity", 0)); };
-    hit.addEventListener("pointerleave", off); hit.addEventListener("blur", off);
-    host.insertBefore(svg, host.firstChild);
-
-    const lg = document.getElementById("chart-legend"); lg.textContent = "";
-    view.series.forEach(([k, v, name]) => {
-      const on = !state.hidden[state.view + k];
-      const b = el("button", { class: "key", type: "button", "aria-pressed": String(on) });
-      const i = el("i"); i.style.background = css(v); b.appendChild(i); b.appendChild(document.createTextNode(name));
-      b.addEventListener("click", () => {
-        if (on && view.series.filter(([kk]) => !state.hidden[state.view + kk]).length === 1) return;
-        state.hidden[state.view + k] = on; drawChart();
-      });
-      lg.appendChild(b);
-    });
-  }
-  let rt; window.addEventListener("resize", () => { clearTimeout(rt); rt = setTimeout(() => state.rows && drawChart(), 150); });
-
-  function status(frac) {
-    if (frac >= 0.75) return ["Overheated", "--sig-green"];
-    if (frac >= 0.55) return ["Strong", "--sig-green"];
-    if (frac > 0.45) return ["Neutral", "--sig-yellow"];
-    if (frac > 0.25) return ["Weak", "--sig-red"];
-    return ["Washed out", "--sig-red"];
-  }
-  function renderTiles(d) {
-    const tiles = document.getElementById("tiles"); tiles.textContent = "";
-    function tile(label, value, note, frac) {
-      const t = el("div", { class: "tile" });
-      t.appendChild(el("div", { class: "label" }, label));
-      t.appendChild(el("div", { class: "value" }, value));
-      if (frac != null) {
-        const [word, v] = status(frac);
-        const b = el("span", { class: "badge" }, word);
-        b.style.background = soften(css(v)); b.style.color = inkFor(b.style.background);
-        t.appendChild(b);
-      }
-      if (note) t.appendChild(el("div", { class: "note" }, note));
-      tiles.appendChild(t);
-    }
-    tile("% above 20 DMA", pct(d.p20), d.a20 + " above · " + d.b20 + " below", d.p20);
-    tile("% above 50 DMA", pct(d.p50), d.a50 + " above · " + d.b50 + " below", d.p50);
-    tile(M.index + " change", signed(d.nepse, 2), d.close ? "Close " + d.close.toLocaleString("en-IN", { maximumFractionDigits: 2 }) : "");
-    tile("Turnover", d.turnover != null ? d.turnover.toFixed(2) : "–", M.turnoverNote);
-    tile("Big moves today", "▲" + d.up45 + "  ▼" + d.dn45, "stocks up / down 4.5%+");
-    tile("20%+ in 5 days", "▲" + d.up5 + "  ▼" + d.dn5, "stocks up / down 20%+");
-  }
-
-
-  // ---------- stock lists (sectors, broad momentum, 52-week highs, RS rating) ----------
-  const toastEl = document.getElementById("toast");
-  function toast(msg) { toastEl.textContent = msg; toastEl.classList.add("on"); setTimeout(() => toastEl.classList.remove("on"), 1600); }
-  function copySymbols(list) {
-    const text = list.map(M.copy).join(",");
-    const done = () => toast(list.length + " symbols copied");
-    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text).then(done, () => fallback());
-    else fallback();
-    function fallback() { const ta = el("textarea"); ta.value = text; document.body.appendChild(ta); ta.select(); try { document.execCommand("copy"); done(); } catch (e) {} ta.remove(); }
-  }
-  function downloadCSV(name, list, extra) {
-    const cols = ["Symbol", "Company", "Sector", "Close", "Change %"].concat(extra.map((e) => e[0]));
-    const rows = list.map((x) => [x.s, x.n, x.sec, x.c, x.chg].concat(extra.map((e) => e[1](x))));
-    const csv = [cols].concat(rows).map((r) => r.map((v) => '"' + String(v == null ? "" : v).replace(/"/g, '""') + '"').join(",")).join("\n");
-    const a = el("a", { download: name + "_" + state.stocksDate + ".csv" });
-    a.href = URL.createObjectURL(new Blob([csv], { type: "text/csv" })); document.body.appendChild(a); a.click(); a.remove();
-  }
-  function actionButtons(boxId, getList, name, extra) {
-    const box = document.getElementById(boxId); box.textContent = "";
-    const c = el("button", { class: "btn", type: "button" }, "⧉ Copy symbols");
-    c.addEventListener("click", () => copySymbols(getList()));
-    const d = el("button", { class: "btn", type: "button" }, "⬇ Download list (CSV)");
-    d.addEventListener("click", () => downloadCSV(name, getList(), extra));
-    box.appendChild(c); box.appendChild(d);
-    if (M.tvFile) { // TradingView watchlist import file (one line, comma-separated)
-      const t = el("button", { class: "btn", type: "button" }, "⬇ TradingView file (.txt)");
-      t.addEventListener("click", () => {
-        const a = el("a", { download: name + "_" + state.stocksDate + ".txt" });
-        a.href = URL.createObjectURL(new Blob([getList().map(M.copy).join(",")], { type: "text/plain" }));
-        document.body.appendChild(a); a.click(); a.remove();
-      });
-      box.appendChild(t);
-    }
-  }
-  // strength(x) -> 0..1 colours the chip teal: brighter = stronger (like markets.manasarora.com)
-  function chips(boxId, list, label, strength, keyText) {
-    const box = document.getElementById(boxId); box.textContent = "";
-    if (!list.length) { box.appendChild(el("span", { class: "empty" }, "No stocks match right now.")); return; }
-    list.forEach((x) => {
-      const c = el("a", { class: "chip", target: "_blank", rel: "noopener", href: M.chart(x),
-        title: x.s + " · " + x.n + " · " + x.sec + " · close " + x.c + (x.chg != null ? " (" + signed(x.chg, 2) + "%)" : "") + " · open chart" });
-      c.appendChild(document.createTextNode(M.label(x)));
-      if (label) c.appendChild(el("small", null, label(x)));
-      if (strength) {
-        const t = Math.max(0, Math.min(1, strength(x)));
-        const bg = mix(css("--surface-2"), css("--hl"), 0.4 + 0.6 * t);
-        c.classList.add("hot"); c.style.background = bg; c.style.color = inkFor(bg);
-      }
-      box.appendChild(c);
-    });
-    if (strength && keyText) {
-      const k = el("div", { class: "chip-key" }); k.appendChild(el("span", null, keyText[0]));
-      const r = el("span", { class: "ramp" }); r.style.background = "linear-gradient(90deg," + mix(css("--surface-2"), css("--hl"), 0.4) + "," + css("--hl") + ")";
-      k.appendChild(r); k.appendChild(el("span", null, keyText[1])); box.appendChild(k);
-    }
-  }
-  function sectors() { return [...new Set(state.stocks.map((x) => x.sec))].sort(); }
-  function fillSelect(id, options, value) {
-    const sel = document.getElementById(id);
-    if (sel.options.length === 0) options.forEach(([v, t]) => { const o = el("option", { value: String(v) }, t); sel.appendChild(o); });
-    if (value != null && !sel._init) { sel.value = String(value); sel._init = true; }
-    return sel;
-  }
-  function sectorRank(boxId, groups, pass, pale, onPick, nameLimit) {
-    const box = document.getElementById(boxId); box.textContent = "";
-    const rows = Object.keys(groups).filter((sec) => groups[sec].length >= M.minSector).map((sec) => {
-      const all = groups[sec], hit = all.filter(pass);
-      return { sec, all, hit, share: hit.length / all.length, pale: pale ? all.filter(pale).length / all.length : 0 };
-    }).sort((a, b) => b.share - a.share || b.pale - a.pale || a.sec.localeCompare(b.sec));
-    rows.forEach((r) => {
-      const nm = el("div", { class: "nm", role: "button", tabindex: "0" });
-      nm.appendChild(document.createTextNode("▸ " + r.sec + " ")); nm.appendChild(el("small", null, "· " + r.all.length + " stocks"));
-      if (onPick) { nm.addEventListener("click", () => onPick(r.sec)); nm.addEventListener("keydown", (e) => { if (e.key === "Enter") onPick(r.sec); }); }
-      const tr = el("div", { class: "track" });
-      if (pale) { const p = el("i", { class: "pale" }); p.style.width = r.pale * 100 + "%"; tr.appendChild(p); }
-      const dk = el("i", { class: "dark" }); dk.style.width = r.share * 100 + "%"; tr.appendChild(dk);
-      box.appendChild(nm); box.appendChild(tr);
-      box.appendChild(el("div", { class: "ct" }, r.hit.length + " of " + r.all.length + " · " + Math.round(r.share * 100) + "%"));
-      if (nameLimit) {
-        const names = r.hit.length ? r.hit.slice(0, nameLimit).map((x) => x.s).join(" · ") + (r.hit.length > nameLimit ? " …" : "")
-          : (pale && r.all.filter(pale).length ? "none yet at 3M — " + r.all.filter(pale).length + " at 1M highs" : "");
-        if (names) box.appendChild(el("div", { class: "names" }, names));
-      }
-    });
-  }
-  function bySector(list) { const g = {}; list.forEach((x) => (g[x.sec] = g[x.sec] || []).push(x)); return g; }
-
-  function renderStockSections() { renderCrowd();
-    const st = state.stocks;
-    // where new highs cluster
-    const g = bySector(st);
-    const hit3m = (x) => x.hi.includes(60), hit1m = (x) => x.hi.includes(20);
-    sectorRank("cl", g, hit3m, hit1m, (sec) => { document.getElementById("m-sec").value = sec; renderMomentum(); document.getElementById("momentum").scrollIntoView({ behavior: "smooth" }); }, 12);
-    actionButtons("cl-actions", () => st.filter(hit3m), "nepse_3m_highs", [["3M high today", (x) => "yes"]]);
-
-    // broad momentum
-    const secOpts = [["", "All stocks"]].concat(sectors().map((x) => [x, x]));
-    fillSelect("m-sec", secOpts, "");
-    fillSelect("m-gain", [10, 15, 20, 25, 30, 40, 50, 75, 100].map((v) => [v, v + "%"]), 30);
-    fillSelect("m-days", [5, 10, 20, 30, 60, 90, 125, 180, 250].map((v) => [v, v + " trading days"]), 90);
-    ["m-sec", "m-gain", "m-days"].forEach((id) => (document.getElementById(id).onchange = renderMomentum));
-    renderMomentum();
-
-    // 52-week highs
-    fillSelect("h-mode", [["250", "New 52-week highs today"], ["120", "New 6-month highs today"], ["60", "New 3-month highs today"], ["20", "New 1-month highs today"], ["near", "Within a % of the 52-week high"]], "250");
-    fillSelect("h-sec", [["", "All sectors"]].concat(sectors().map((x) => [x, x])), "");
-    ["h-mode", "h-sec"].forEach((id) => (document.getElementById(id).onchange = renderHighs));
-    document.getElementById("h-pct").oninput = renderHighs;
-    renderHighs();
-
-    // RS rating
-    fillSelect("r-sec", [["", "All sectors"]].concat(sectors().map((x) => [x, x])), "");
-    document.getElementById("r-sec").onchange = renderRS;
-    document.getElementById("r-min").oninput = renderRS;
-    renderRS();
-
-    renderStrong();
-  }
-
-  // Strong themes (Manas Arora's table): rank of every group now vs 5 sessions ago, from the daily scan snapshots
-  const median = (v) => { v = v.filter((x) => x != null).sort((p, q) => p - q); const n = v.length; return n ? (n % 2 ? v[(n - 1) / 2] : (v[n / 2 - 1] + v[n / 2]) / 2) : null; };
-  const near26 = (x) => { const f = x.from26 != null ? x.from26 : x.fromHigh; return f != null && f >= -10; };
-  function strongStats(list) {
-    const g = bySector(list), minN = Math.max(3, M.minSector);
-    const rows = Object.keys(g).filter((sec) => g[sec].length >= minN).map((sec) => {
-      const a = g[sec], n = a.length;
-      const above = 100 * a.filter((x) => x.a50 === true).length / n;
-      const near = 100 * a.filter(near26).length / n;
-      const rs = median(a.map((x) => x.rs)) || 0;
-      const r5 = median(a.map((x) => (x.ret ? x.ret["5"] : null)));
-      return { sec, n, above, near, rs, r5, score: above + near + rs };
-    });
-    rows.sort((p, q) => q.score - p.score || q.rs - p.rs);
-    rows.forEach((r, i) => (r.rank = i + 1));
-    return rows;
-  }
-  // a day when the group "moved up together": 3+ of its stocks up 4% or more (Manas's SNDK post, 14 Dec 2026)
-  function movedTogether(list) {
-    const g = {};
-    list.forEach((x) => { if (x.chg != null && x.chg >= 4) (g[x.sec] = g[x.sec] || []).push(x); });
-    const out = {};
-    Object.keys(g).forEach((sec) => { if (g[sec].length >= 3) out[sec] = g[sec].sort((p, q) => q.chg - p.chg); });
-    return out;
-  }
-  const getSnap = (d) => fetch(M.data + "scans/" + d + ".json", { cache: "no-cache" }).then((r) => (r.ok ? r.json() : null)).catch(() => null);
-  function renderStrong() {
-    const box = document.getElementById("strong");
-    fetch(M.data + "scans/index.json", { cache: "no-cache" }).then((r) => (r.ok ? r.json() : null)).then((ix) => {
-      const ds = ix && ix.dates;
-      if (!ds || ds.length < 6) return null;
-      const want = [1, 2, 3, 4, 5, 20].filter((k) => ds[k]).map((k) => ds[k]);
-      return Promise.all(want.map(getSnap)).then((snaps) => {
-        const by = {}; want.forEach((d, k) => (by[d] = snaps[k]));
-        return { ds, by };
-      });
-    }).then((res) => {
-      if (!res || !res.by[res.ds[5]]) { box.hidden = true; return; }
-      const { ds, by } = res, oldDate = ds[5], R = Math.round;
-      const now = strongStats(state.stocks), prev = {};
-      strongStats(by[oldDate].stocks).forEach((r) => (prev[r.sec] = r));
-      // moved-together log over the last 5 sessions (today = stocks.json)
-      const days = [[state.stocksDate || ds[0], state.stocks]].concat([1, 2, 3, 4].filter((k) => by[ds[k]]).map((k) => [ds[k], by[ds[k]].stocks]));
-      const logs = days.map(([d, list]) => [d, movedTogether(list)]);
-      const rs20 = {}; if (ds[20] && by[ds[20]]) by[ds[20]].stocks.forEach((x) => (rs20[x.s] = x.rs));
-      now.forEach((r) => {
-        const o = prev[r.sec] || r;
-        r.was = o.rank; r.dAbove = R(r.above) - R(o.above); r.dNear = R(r.near) - R(o.near);
-        const up = o.rank - r.rank;
-        r.verdict = up >= 2 && r.dAbove >= 0 && r.dNear >= 0 ? "Improving" : up <= -2 && r.dAbove <= 0 && r.dNear <= 0 ? "Weakening" : "Mixed";
-        r.steam = r.r5 != null && r.r5 >= 0 ? "Holding" : "Fading";
-        r.log = logs.map(([d, m]) => [d, m[r.sec] || null]);
-        r.together = r.log.filter((e) => e[1]).length;
-      });
-      const total = now.length, mid = Math.ceil(total / 3);
-      document.getElementById("st-sub").textContent = "Watched groups: where each of the " + total + " sector groups ranks, and whether it has strengthened or weakened since " + fmtDate(oldDate) + " (5 sessions ago).";
-      const pts = (v) => (v === 0 ? "no change" : (v > 0 ? "up " : "down ") + Math.abs(v) + (Math.abs(v) === 1 ? " point" : " points"));
-      const places = (r) => (r.was === r.rank ? "unchanged from five sessions ago" : (r.was > r.rank ? "up " : "down ") + Math.abs(r.was - r.rank) + " places from " + r.was);
-      const lines = document.getElementById("st-lines"); lines.textContent = "";
-      const top = now[0];
-      lines.appendChild(el("p", null, top.sec + " ranks 1 of " + total + " groups at the " + fmtDate(state.stocksDate || ds[0]) + " close, " + places(top) + ", and its verdict is " + top.verdict + ". " + R(top.above) + "% of its stocks are above their 50 DMA (" + pts(top.dAbove) + ") and " + R(top.near) + "% are near a 26-week high (" + pts(top.dNear) + "), with a median RS of " + R(top.rs) + "."));
-      // Manas's focus: an improving group climbing from the middle of the ranking, not the #1 group
-      const climbers = now.filter((r) => r !== top && r.verdict === "Improving" && r.was > mid).sort((a, b) => (b.was - b.rank) - (a.was - a.rank));
-      const focus = climbers[0] || null;
-      if (focus) lines.appendChild(el("p", null, "Focus: " + focus.sec + " is Improving from the middle of the ranking: " + focus.rank + " of " + total + ", " + places(focus) + ", with " + R(focus.above) + "% of its stocks above the 50 DMA (" + pts(focus.dAbove) + "), " + R(focus.near) + "% near a 26-week high (" + pts(focus.dNear) + ") and a median RS of " + R(focus.rs) + ". Steam check: " + focus.steam + "."));
-      else lines.appendChild(el("p", null, "No group is climbing from the middle of the ranking right now (Improving from rank " + (mid + 1) + " or lower)."));
-      const others = now.filter((r) => r !== top && r !== focus && r.verdict === "Improving");
-      if (others.length) lines.appendChild(el("p", null, "Also Improving: " + others.slice(0, 5).map((r) => r.sec + " (" + r.was + " → " + r.rank + ")").join(", ") + (others.length > 5 ? " and " + (others.length - 5) + " more" : "") + "."));
-      const fallers = now.filter((r) => r.verdict === "Weakening");
-      if (fallers.length) lines.appendChild(el("p", null, "Weakening: " + fallers.slice(0, 5).map((r) => r.sec + " (" + r.was + " → " + r.rank + ")").join(", ") + (fallers.length > 5 ? " and " + (fallers.length - 5) + " more" : "") + "."));
-      lines.appendChild(el("p", { class: "st-view" }, "The idea: money is not made by buying, or staying in, the top-ranked theme. It is made when a theme from the middle of the ranking crosses into the strong ones. Inside that theme he prefers stocks with a mediocre RS rating that is rising, a higher ADR and good liquidity over stocks already rated 90+."));
-      const t = document.getElementById("st-table"); t.textContent = "";
-      const head = el("tr");
-      ["Group", "Verdict", "Rank of " + total + ", 5 sessions ago → now", "Above 50 DMA (pts)", "Near 26W high (pts)", "Median RS", "Steam check", "Moved together (last 5 days)"].forEach((h) => head.appendChild(el("th", null, h)));
-      const th = el("thead"); th.appendChild(head); t.appendChild(th);
-      const tb = el("tbody");
-      const chg = (v) => (v > 0 ? " +" : v < 0 ? " −" : " +") + Math.abs(v);
-      const cls = (v) => (v > 0 ? "imp" : v < 0 ? "wk" : "");
-      let pick = state.themePick && now.some((r) => r.sec === state.themePick) ? state.themePick : (focus || top).sec;
-      const rowsEl = {};
-      now.forEach((r) => {
-        const tr = el("tr", { class: "st-row", tabindex: "0", title: "Show its stocks" });
-        const nm = el("td", null, r.sec); nm.appendChild(el("small", null, " " + r.n + " stocks")); tr.appendChild(nm);
-        tr.appendChild(el("td", { class: r.verdict === "Improving" ? "imp" : r.verdict === "Weakening" ? "wk" : "" }, r.verdict));
-        tr.appendChild(el("td", { class: cls(r.was - r.rank) }, r.was + " → " + r.rank));
-        const a = el("td", null, R(r.above) + "%"); a.appendChild(el("span", { class: cls(r.dAbove) }, chg(r.dAbove))); tr.appendChild(a);
-        const nr = el("td", null, R(r.near) + "%"); nr.appendChild(el("span", { class: cls(r.dNear) }, chg(r.dNear))); tr.appendChild(nr);
-        tr.appendChild(el("td", null, String(R(r.rs))));
-        tr.appendChild(el("td", { class: r.steam === "Holding" ? "imp" : "wk" }, r.steam));
-        tr.appendChild(el("td", { title: r.log.map(([d, m]) => fmtDate(d) + ": " + (m ? "Yes, " + m.slice(0, 3).map((x) => M.label(x) + " +" + R(x.chg) + "%").join(", ") : "No")).join("\n") }, r.together + " of " + r.log.length));
-        const go = () => { state.themePick = r.sec; Object.values(rowsEl).forEach((e) => e.classList.remove("sel")); tr.classList.add("sel"); renderThemeWatch(r, rs20); };
-        tr.addEventListener("click", go); tr.addEventListener("keydown", (e) => { if (e.key === "Enter") go(); });
-        rowsEl[r.sec] = tr; tb.appendChild(tr);
-      });
-      t.appendChild(tb);
-      rowsEl[pick].classList.add("sel");
-      renderThemeWatch(now.find((r) => r.sec === pick), rs20);
-      box.hidden = false;
-    }).catch(() => { box.hidden = true; });
-  }
-  // stocks of one group, sorted the way Manas prefers (X 14 Dec 2026):
-  // strong theme + higher ADR + liquidity + mediocre (rising) RS rating  over  strong theme + lower ADR + RS 90+
-  function renderThemeWatch(r, rs20) {
-    const box = document.getElementById("st-watch"); box.textContent = "";
-    const all = state.stocks, value = (x) => (x.vavg || 0) * x.c;
-    const liqLine = median(all.map(value).filter((v) => v > 0)) || 0;
-    const list = all.filter((x) => x.sec === r.sec);
-    const adrMed = median(list.map((x) => x.adr)) || 0;
-    list.forEach((x) => {
-      x._rs0 = rs20[x.s] != null ? rs20[x.s] : null;
-      x._drs = x.rs != null && x._rs0 != null ? x.rs - x._rs0 : null;
-      x._liq = value(x) >= liqLine;
-      x._adrHi = x.adr != null && x.adr >= adrMed;
-      x._pref = x.rs != null && x.rs < 90 && x.rs >= 40 && x._drs != null && x._drs > 0 && x._adrHi && x._liq;
-    });
-    list.sort((a, b) => (b._pref - a._pref) || ((b._drs == null ? -999 : b._drs) - (a._drs == null ? -999 : a._drs)) || (b.rs || 0) - (a.rs || 0));
-    box.appendChild(el("h3", { class: "st-h3" }, r.sec + ": its stocks"));
-    const pref = list.filter((x) => x._pref);
-    box.appendChild(el("p", { class: "sub" }, pref.length
-      ? pref.length + " of " + list.length + " fit his preference: RS rating 40-89 and rising over the last 20 sessions, ADR at or above the group's median (" + adrMed.toFixed(1) + "%), and liquid (50-day average value traded at least the market median). Still wait for a tight setup before buying."
-      : "None of its " + list.length + " stocks fits his preference right now (RS 40-89 and rising, ADR at or above the group median of " + adrMed.toFixed(1) + "%, liquid)."));
-    const w = el("div", { class: "table-wrap st-wrap" }), t = el("table", { class: "st-stocks" });
-    const hr = el("tr");
-    ["Stock", "Fits", "RS now", "RS 20 sessions ago", "RS change", "ADR %", "Liquid", "Above 50 DMA", "From 26W high"].forEach((h) => hr.appendChild(el("th", null, h)));
-    const th = el("thead"); th.appendChild(hr); t.appendChild(th);
-    const tb = el("tbody");
-    list.forEach((x) => {
-      const tr = el("tr");
-      const c0 = el("td"); c0.appendChild(el("a", { href: M.chart(x), target: "_blank", rel: "noopener", title: x.n + " · open chart" }, M.label(x))); tr.appendChild(c0);
-      tr.appendChild(el("td", { class: x._pref ? "imp" : "" }, x._pref ? "✓ Preferred" : x.rs >= 90 ? "RS 90+" : ""));
-      tr.appendChild(el("td", null, x.rs == null ? "–" : String(x.rs)));
-      tr.appendChild(el("td", null, x._rs0 == null ? "–" : String(x._rs0)));
-      tr.appendChild(el("td", { class: x._drs > 0 ? "imp" : x._drs < 0 ? "wk" : "" }, x._drs == null ? "–" : (x._drs > 0 ? "+" : x._drs < 0 ? "−" : "") + Math.abs(x._drs)));
-      tr.appendChild(el("td", { class: x._adrHi ? "imp" : "" }, x.adr == null ? "–" : x.adr.toFixed(1) + "%"));
-      tr.appendChild(el("td", null, x._liq ? "Yes" : "No"));
-      tr.appendChild(el("td", null, x.a50 ? "Yes" : "No"));
-      const f = x.from26 != null ? x.from26 : x.fromHigh;
-      tr.appendChild(el("td", null, f == null ? "–" : f.toFixed(1) + "%"));
-      tb.appendChild(tr);
-    });
-    t.appendChild(tb); w.appendChild(t); box.appendChild(w);
-  }
-
-  function renderMomentum() {
-    const sec = document.getElementById("m-sec").value;
-    const gain = +document.getElementById("m-gain").value, days = document.getElementById("m-days").value;
-    const pool = state.stocks.filter((x) => x.ret[days] != null);
-    const scope = pool.filter((x) => !sec || x.sec === sec);
-    const pass = (x) => x.ret[days] >= gain;
-    const list = scope.filter(pass).sort((a, b) => b.ret[days] - a.ret[days]);
-    const res = document.getElementById("m-result"); res.textContent = "";
-    res.appendChild(el("b", null, list.length + " of " + scope.length));
-    res.appendChild(document.createTextNode(" " + (sec || "stocks") + " (" + Math.round((list.length / Math.max(1, scope.length)) * 100) + "%) gained at least " + gain + "% over the last " + days + " trading days."));
-    chips("m-list", list, (x) => "+" + x.ret[days].toFixed(0) + "%", (x) => (x.ret[days] - gain) / Math.max(gain, 20), ["+" + gain + "%", "bigger gain"]);
-    actionButtons("m-actions", () => list, "nepse_momentum_" + gain + "pct_" + days + "d", [["Gain % over " + days + " days", (x) => x.ret[days]]]);
-    sectorRank("m-rank", bySector(pool), pass, null, (s2) => { document.getElementById("m-sec").value = s2; renderMomentum(); document.getElementById("momentum").scrollIntoView({ behavior: "smooth" }); }, 0);
-  }
-
-  function renderHighs() {
-    const mode = document.getElementById("h-mode").value, sec = document.getElementById("h-sec").value;
-    const within = Math.max(0.5, Math.min(30, +document.getElementById("h-pct").value || 5));
-    document.getElementById("h-pct").parentElement.style.display = mode === "near" ? "" : "none";
-    const scope = state.stocks.filter((x) => !sec || x.sec === sec);
-    let list, text, pass;
-    if (mode === "near") {
-      pass = (x) => x.fromHigh != null && x.days >= 250 && x.fromHigh >= -within;
-      list = scope.filter(pass).sort((a, b) => b.fromHigh - a.fromHigh);
-      text = " stocks are within " + within + "% of their 52-week high.";
-    } else {
-      const w = +mode; pass = (x) => x.hi.includes(w);
-      list = scope.filter(pass).sort((a, b) => (b.chg || 0) - (a.chg || 0));
-      text = " stocks are at a new " + { 250: "52-week", 120: "6-month", 60: "3-month", 20: "1-month" }[w] + " high today.";
-    }
-    sectorRank("h-rank", bySector(state.stocks), pass, null, (s2) => { document.getElementById("h-sec").value = s2; renderHighs(); document.getElementById("h52").scrollIntoView({ behavior: "smooth" }); }, 12);
-    const res = document.getElementById("h-result"); res.textContent = "";
-    res.appendChild(el("b", null, String(list.length))); res.appendChild(document.createTextNode((sec ? " " + sec : "") + text));
-    chips("h-list", list, (x) => (mode === "near" ? (x.fromHigh === 0 ? "at high" : x.fromHigh.toFixed(1) + "%") : x.chg != null ? signed(x.chg, 1) + "%" : ""),
-      (x) => (mode === "near" ? (x.fromHigh >= -0.05 ? 1 : 0.8 * (1 + x.fromHigh / within)) : 1),
-      mode === "near" ? [within + "% below", "at the 52-week high"] : null);
-    actionButtons("h-actions", () => list, "nepse_highs", [["% from 52W high", (x) => x.fromHigh]]);
-  }
-
-  function renderRS() {
-    const min = Math.max(1, Math.min(99, +document.getElementById("r-min").value || 80)), sec = document.getElementById("r-sec").value;
-    const rated = state.stocks.filter((x) => x.rs != null);
-    const scope = rated.filter((x) => !sec || x.sec === sec);
-    const list = scope.filter((x) => x.rs >= min).sort((a, b) => b.rs - a.rs || a.s.localeCompare(b.s));
-    const res = document.getElementById("r-result"); res.textContent = "";
-    res.appendChild(el("b", null, list.length + " of " + scope.length));
-    res.appendChild(document.createTextNode(" rated" + (sec ? " " + sec : "") + " stocks have an RS rating of " + min + " or higher."));
-    chips("r-list", list, (x) => String(x.rs), (x) => (min >= 99 ? 1 : (x.rs - min) / (99 - min)), ["RS " + min, "RS 99"]);
-    actionButtons("r-actions", () => list, "nepse_rs_" + min, [["RS rating", (x) => x.rs], ["1-year return %", (x) => x.ret["250"]]]);
-    sectorRank("r-rank", bySector(rated), (x) => x.rs >= min, null, (s2) => { document.getElementById("r-sec").value = s2; renderRS(); }, 0);
-  }
-
-  const COLS = [
-    ["", "Date", "date", "date"],
-    ["Today", "Up 4.5%+", "up45", "up"], ["Today", "Down 4.5%+", "dn45", "down"],
-    ["5 days", "Up 20%+", "up5", "up"], ["5 days", "Down 20%+", "dn5", "down"],
-    ["20 DMA", "Above", "a20", "dmaA"], ["20 DMA", "Below", "b20", "dmaB"],
-    ["50 DMA", "Above", "a50", "dmaA"], ["50 DMA", "Below", "b50", "dmaB"],
-    ["Market", M.turnoverCol, "turnover", "vol"], ["Market", M.index, "nepse", "net"],
-    ["% of stocks", "> 20 DMA", "p20", "pct"], ["% of stocks", "> 50 DMA", "p50", "pct"],
-    ["Monthly", "Up 25%+ 20d", "up25", "up"], ["Monthly", "Down 25%+ 20d", "dn25", "down"], ["Monthly", "Thrust", "thrust", "net"],
-    ["1 month", "Highs", "hi1m", "up"], ["1 month", "Lows", "lo1m", "down"], ["1 month", "Net", "net1m", "net"],
-    ["3 months", "Highs", "hi3m", "up"], ["3 months", "Lows", "lo3m", "down"], ["3 months", "Net", "net3m", "net"],
-    ["6 months", "Highs", "hi6m", "up"], ["6 months", "Lows", "lo6m", "down"], ["6 months", "Net", "net6m", "net"],
-    ["52 weeks", "Highs", "hi52", "up"], ["52 weeks", "Lows", "lo52", "down"], ["52 weeks", "Net", "net52", "net"],
-  ];
-  function renderRowButtons() {
-    const box = document.getElementById("rows"); box.textContent = "";
-    [[30, "30 days"], [90, "90 days"], [250, "1 year"], [Infinity, "All"]].forEach(([n, label]) => {
-      const b = el("button", { class: "btn", type: "button", "aria-pressed": String(n === state.show) }, label);
-      b.addEventListener("click", () => { state.show = n; renderRowButtons(); renderTable(); });
-      box.appendChild(b);
-    });
-  }
-  function renderTable() {
-    const t = document.getElementById("table"); t.textContent = "";
-    const thead = el("thead"), g = el("tr", { class: "groups" }), h = el("tr", { class: "cols" });
-    let i = 0;
-    while (i < COLS.length) { let j = i; while (j < COLS.length && COLS[j][0] === COLS[i][0]) j++; g.appendChild(el("th", { colspan: String(j - i) }, COLS[i][0])); i = j; }
-    COLS.forEach((c) => h.appendChild(el("th", { scope: "col" }, c[1])));
-    thead.appendChild(g); thead.appendChild(h); t.appendChild(thead);
-    const maxes = {};
-    COLS.forEach((c) => { if (["up", "down", "vol", "net"].includes(c[3])) maxes[c[2]] = p95abs(c[2], state.rows); });
-    const green = css("--sig-green"), red = css("--sig-red"), surf = css("--surface-1"), blue = css("--series-1");
-    const tbody = el("tbody");
-    state.rows.slice(0, state.show).forEach((r) => {
-      const tr = el("tr");
-      COLS.forEach(([, , f, rule]) => {
-        const v = r[f]; let text, bg = null;
-        if (rule === "date") text = fmtDate(v);
-        else if (v == null || isNaN(v)) text = "–";
-        else if (rule === "pct") { text = pct(v); bg = soften(signal(v)); }
-        else if (rule === "dmaA") { text = String(v); bg = soften(signal(v / (v + r[f === "a20" ? "b20" : "b50"]))); }
-        else if (rule === "dmaB") { text = String(v); const a = r[f === "b20" ? "a20" : "a50"]; bg = soften(signal(a / (a + v))); }
-        else if (rule === "net") { text = signed(v, f === "nepse" ? 2 : 0); if (v) bg = mix(surf, v > 0 ? green : red, Math.min(1, 0.3 + 0.7 * Math.abs(v) / maxes[f])); }
-        else if (rule === "vol") { text = v.toFixed(2); bg = mix(surf, blue, Math.min(1, v / maxes[f]) * 0.7); }
-        else { text = String(v); const k = Math.min(1, v / maxes[f]); if (k > 0) bg = soften(mix(surf, rule === "up" ? green : red, k)); }
-        const td = el("td", null, text);
-        if (bg) { td.style.background = bg; td.style.color = inkFor(bg); }
-        tr.appendChild(td);
-      });
-      tbody.appendChild(tr);
-    });
-    t.appendChild(tbody);
-  }
-
-  // Jump-to panel: highlights the section you are reading; on small screens it opens from the button
-  (function jumpNav() {
-    const nav = document.getElementById("jump"), fab = document.getElementById("jfab");
-    const links = [...nav.querySelectorAll("a")].map((a) => ({ a, sec: document.getElementById(a.getAttribute("href").slice(1)) })).filter((x) => x.sec);
-    function spy() {
-      let cur = null;
-      links.forEach((x) => {
-        x.off = x.sec.hidden || x.sec.classList.contains("sec-off");
-        x.a.parentElement.hidden = x.off;
-        if (!x.off && x.sec.getBoundingClientRect().top <= 140) cur = x;
-      });
-      if (!cur) cur = links.find((x) => !x.off);
-      if (window.innerHeight + window.scrollY >= document.body.scrollHeight - 4) cur = [...links].reverse().find((x) => !x.off) || cur;
-      links.forEach((x) => x.a.classList.toggle("on", x === cur));
-    }
-    const close = () => { nav.classList.remove("open"); fab.setAttribute("aria-expanded", "false"); };
-    fab.addEventListener("click", (ev) => { ev.stopPropagation(); const o = nav.classList.toggle("open"); fab.setAttribute("aria-expanded", String(o)); spy(); });
-    nav.addEventListener("click", (ev) => { if (ev.target.closest("a")) close(); });
-    document.addEventListener("click", (ev) => { if (!nav.contains(ev.target)) close(); });
-    document.addEventListener("keydown", (ev) => { if (ev.key === "Escape") close(); });
-    window.addEventListener("scroll", spy, { passive: true });
-    window.addEventListener("resize", spy);
-    spy(); setTimeout(spy, 1500);
-    window._spy = spy;
-  })();
-
-  // Sections menu + "Hide" on each card, like markets.manasarora.com (remembered in this browser)
-  (function sectionsMenu() {
-    const KEY = "hiddenSections";
-    const btn = document.getElementById("secbtn"), menu = document.getElementById("secmenu");
-    const list = [...document.querySelectorAll("#jump a")].map((a) => ({ id: a.getAttribute("href").slice(1), name: a.textContent }))
-      .filter((x) => document.getElementById(x.id));
-    let off = [];
-    try { off = JSON.parse(localStorage.getItem(KEY) || "[]"); } catch (e) {}
-    function apply(changedId) {
-      list.forEach((x) => document.getElementById(x.id).classList.toggle("sec-off", off.includes(x.id)));
-      [...menu.querySelectorAll("input")].forEach((c) => { c.checked = !off.includes(c.value); });
-      const n = list.filter((x) => off.includes(x.id) && !document.getElementById(x.id).hidden).length;
-      btn.textContent = "☰ Sections" + (n ? " (" + n + " hidden)" : "");
-      try { localStorage.setItem(KEY, JSON.stringify(off)); } catch (e) {}
-      if (changedId && !off.includes(changedId) && state.rows) { // redraw width-based charts when they come back
-        if (changedId === "sessions") renderSessions();
-        if (changedId === "trend") drawChart();
-      }
-      if (window._spy) window._spy();
-    }
-    list.forEach((x) => {
-      const lab = el("label"); const c = el("input", { type: "checkbox", value: x.id });
-      c.addEventListener("change", () => { off = c.checked ? off.filter((v) => v !== x.id) : off.concat(x.id); apply(x.id); });
-      lab.appendChild(c); lab.appendChild(document.createTextNode(x.name)); menu.appendChild(lab);
-      const sec = document.getElementById(x.id);
-      const hb = el("button", { class: "hidebtn", type: "button", title: "Hide this section (bring it back from Sections)" }, "Hide ✕");
-      hb.addEventListener("click", () => { off = off.concat(x.id); apply(x.id); });
-      sec.appendChild(hb);
-    });
-    const foot = el("div", { class: "sm-foot" });
-    const all = el("button", { class: "btn", type: "button" }, "Show all");
-    all.addEventListener("click", () => { const was = off; off = []; apply(); if (state.rows) { if (was.includes("sessions")) renderSessions(); if (was.includes("trend")) drawChart(); } });
-    foot.appendChild(all); menu.appendChild(foot);
-    btn.addEventListener("click", (ev) => { ev.stopPropagation(); const o = menu.classList.toggle("open"); btn.setAttribute("aria-expanded", String(o)); });
-    menu.addEventListener("click", (ev) => ev.stopPropagation());
-    document.addEventListener("click", () => { menu.classList.remove("open"); btn.setAttribute("aria-expanded", "false"); });
-    document.addEventListener("keydown", (ev) => { if (ev.key === "Escape") menu.classList.remove("open"); });
-    apply();
-    setTimeout(() => apply(), 1500); // Strong themes appears after its data loads
-  })();
-
-  // Position sizer (like markets.manasarora.com): shares by account risk and by capital cap, plus R targets
-  (function sizer() {
-    const KEY = "sizer";
-    const $ = (id) => document.getElementById(id);
-    document.querySelectorAll(".sz-cur").forEach((x) => { x.textContent = M.cur || ""; });
-    const st = { dir: "long", entry: "", stoppct: "5", stoppx: "", acct: "1000000", risk: "0.5", cap: "15", r: [2, 3, 5] };
-    try { Object.assign(st, JSON.parse(localStorage.getItem(KEY) || "{}")); } catch (e) {}
-    const loc = M.locale || "en-IN";
-    const money = (v) => (M.cur || "") + " " + v.toLocaleString(loc, { maximumFractionDigits: v < 1000 ? 2 : 0 });
-    const px = (v) => v.toLocaleString(loc, { minimumFractionDigits: 2, maximumFractionDigits: 2 });
-    const n = (v) => { const x = parseFloat(String(v).replace(/,/g, "")); return isFinite(x) ? x : null; };
-    ["entry", "stoppct", "stoppx", "acct", "risk", "cap"].forEach((k) => { $("sz-" + k).value = st[k]; });
-    function save() { try { localStorage.setItem(KEY, JSON.stringify(st)); } catch (e) {} }
-    function syncStop(from) {
-      const e = n(st.entry); if (!e) return;
-      const sign = st.dir === "long" ? -1 : 1;
-      if (from === "pct") { const p = n(st.stoppct); if (p != null) { st.stoppx = (e * (1 + sign * p / 100)).toFixed(2); $("sz-stoppx").value = st.stoppx; } }
-      else { const sp = n(st.stoppx); if (sp != null) { st.stoppct = (Math.abs(e - sp) / e * 100).toFixed(2).replace(/\.?0+$/, ""); $("sz-stoppct").value = st.stoppct; } }
-    }
-    function draw() {
-      $("sz-long").setAttribute("aria-pressed", String(st.dir === "long"));
-      $("sz-short").setAttribute("aria-pressed", String(st.dir === "short"));
-      const out = $("sz-out"); out.textContent = "";
-      const e = n(st.entry), sp = n(st.stoppx), A = n(st.acct), r = n(st.risk), c = n(st.cap);
-      const per = e && sp ? Math.abs(e - sp) : 0;
-      const wrong = e && sp && (st.dir === "long" ? sp >= e : sp <= e);
-      if (!e || !sp || !A || !per || wrong) {
-        out.appendChild(el("p", { class: "sz-msg" }, wrong ? "The stop-loss must be " + (st.dir === "long" ? "below" : "above") + " the entry price." : "Enter the entry price, a stop-loss and your account size to see the position."));
-        return;
-      }
-      const riskShares = r ? Math.floor((A * r / 100) / per) : 0;
-      const capShares = c ? Math.floor((A * c / 100) / e) : 0;
-      const grid = el("div", { class: "sz-out" });
-      const card = (title, tag, shares) => {
-        const k = el("div", { class: "sz-card" });
-        const h = el("div", { class: "h" }, title); h.appendChild(el("span", null, tag)); k.appendChild(h);
-        k.appendChild(el("div", { class: "big" }, shares.toLocaleString(loc)));
-        k.appendChild(el("div", { class: "lbl" }, "shares to " + (st.dir === "long" ? "buy" : "sell short")));
-        const line = (a, b, cls) => { const l = el("div", { class: "sz-l" }); l.appendChild(el("span", null, a)); l.appendChild(el(cls ? "span" : "b", cls ? { class: cls } : null, b)); k.appendChild(l); };
-        const inv = shares * e, rk = shares * per;
-        line("Investment", money(inv) + " (" + (inv / A * 100).toFixed(1).replace(/\.0$/, "") + "%)");
-        line("Risk if the stop is hit", money(rk) + " (" + (rk / A * 100).toFixed(2).replace(/\.?0+$/, "") + "%)", "risk");
-        return k;
-      };
-      grid.appendChild(card("By account risk", r + "%", riskShares));
-      grid.appendChild(card("By capital allocation", c + "%", capShares));
-      out.appendChild(grid);
-      const tg = el("div", { class: "sz-grid three" });
-      st.r.forEach((R, i) => {
-        const t = el("div", { class: "sz-t" });
-        const row = el("div", { class: "r" });
-        const inp = el("input", { inputmode: "decimal", "aria-label": "Target in R" }); inp.value = R;
-        inp.addEventListener("change", () => { const v = n(inp.value); if (v && v > 0) { st.r[i] = v; save(); draw(); } });
-        row.appendChild(inp); row.appendChild(el("b", null, "R"));
-        const move = R * per / e * 100;
-        row.appendChild(el("small", null, (st.dir === "long" ? "+" : "−") + move.toFixed(1).replace(/\.0$/, "") + "%"));
-        t.appendChild(row);
-        t.appendChild(el("div", { class: "px" }, (M.cur || "") + " " + px(st.dir === "long" ? e + R * per : e - R * per)));
-        t.appendChild(el("div", { class: "gain" }, "+" + money(R * per * riskShares) + " on the risk-sized position"));
-        tg.appendChild(t);
-      });
-      out.appendChild(tg);
-      out.appendChild(el("p", { class: "sub", style: "margin:6px 0 0;font-size:12px" }, "Tap a number in a target box to change it."));
-    }
-    const on = (id, k, then) => $(id).addEventListener("input", () => { st[k] = $(id).value; if (then) then(); save(); draw(); });
-    on("sz-entry", "entry", () => syncStop("pct"));
-    on("sz-stoppct", "stoppct", () => syncStop("pct"));
-    on("sz-stoppx", "stoppx", () => syncStop("px"));
-    on("sz-acct", "acct"); on("sz-risk", "risk"); on("sz-cap", "cap");
-    $("sz-long").addEventListener("click", () => { st.dir = "long"; syncStop("pct"); save(); draw(); });
-    $("sz-short").addEventListener("click", () => { st.dir = "short"; syncStop("pct"); save(); draw(); });
-    const q = $("sz-quick");
-    [1, 2, 3, 5, 8].forEach((p) => {
-      const b = el("button", { class: "btn", type: "button" }, p + "%");
-      b.addEventListener("click", () => { st.stoppct = String(p); $("sz-stoppct").value = p; syncStop("pct"); save(); draw(); });
-      q.appendChild(b);
-    });
-    syncStop("pct"); draw();
-  })();
+    $("copy").addEventListener("click", () => SP.copy(tb.rows()));
+    draw();
+    if (location.hash === "#lists") $("lists").scrollIntoView();
+  });
 })();
 </script>
 </body>

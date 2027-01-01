@@ -2,17 +2,20 @@
 
 Source: ShareSansar's public mutual fund and company pages. Writes data/funds.json:
   {"asof": "YYYY-MM-DD", "funds": {"SYM": {"n": name, "size": rupees, "nav": [[date, nav], ...],
-                                           "div": [[book_close, "D", bonus_pct, cash_pct, announced, fiscal_year], ...]}}}
+                                           "div": [[book_close, "D", bonus_pct, cash_pct, announced, fiscal_year], ...],
+                                           "rep": {"m": "Kartik 2083", "stock", "bond", "ipo", "fixed", "bank", "net", "cost"}}}}
+rep is the fund's latest monthly report in rupees; cost is its running cost in percent of its size a year.
 Dividend percent is of the Rs 10 unit. Run after events.py, in the same workflow.
 """
 import json
+import re
 import sys
 import time
 from datetime import date
 
 import requests
 
-from events import BASE, ROOT, UA, company, day, num, strip
+from events import BASE, ROOT, UA, amount, cells, company, day, num, strip
 
 OUT = ROOT / "data/funds.json"
 
@@ -46,6 +49,22 @@ def dated(div, nav):
     return sorted(out, key=lambda e: e[0] or "9")
 
 
+MONTHS = ["Shrawan", "Bhadra", "Ashwin", "Kartik", "Mangsir", "Poush", "Magh", "Falgun", "Chaitra", "Baishakh", "Jestha", "Ashadh"]  # fiscal year
+PARTS = {"stock": r"1\. Investment in Listed", "bond": r"2\. Debentures", "ipo": r"3\. Investment in IPO", "fixed": r"4\. Fixed Income", "bank": r"Bank Balance", "net": r"Net Assets$", "exp": r"Total Expenses"}
+
+
+def monthly(html):
+    rows = cells(html)
+    out = {k: next((amount(r[1]) for r in rows if len(r) > 1 and re.match(rx, r[0])), None) for k, rx in PARTS.items()}
+    out["m"] = next((r[1] for r in rows if len(r) > 1 and r[0] == "Statement of NAV"), "")
+    if not out["net"]:
+        return None
+    k = next((i + 1 for i, m in enumerate(MONTHS) if out["m"][:3].lower() == m[:3].lower()), 0)
+    exp = out.pop("exp")  # adds up from the start of the fiscal year
+    out["cost"] = round(exp / out["net"] * 12 / k * 100, 2) if exp and k else None
+    return out
+
+
 def main():
     old = json.loads(OUT.read_text())["funds"] if OUT.exists() else {}
     sess = requests.Session()
@@ -69,18 +88,20 @@ def main():
         if v > 0 and d > (nav[-1][0] if nav else ""):
             nav.append([d, v])
         time.sleep(0.5)
+        rep = {}
         try:
-            div = [e for e in company(sess, s) if e[1] == "D"]
+            seen = lambda ask, html: rep.update(monthly(ask("/company-monthly-report", symbol=s, sector="Mutual Fund").text) or {})
+            div = [e for e in company(sess, s, seen) if e[1] == "D"]
         except Exception as e:
             print(f"{s}: no dividends: {e}", file=sys.stderr)
             div = had["div"]
-        funds[s] = {"n": strip(r["companyname"]), "size": num(r["fund_size"]), "nav": nav, "div": dated(div, nav)}
+        funds[s] = {"n": strip(r["companyname"]), "size": num(r["fund_size"]), "nav": nav, "div": dated(div, nav), "rep": rep or had.get("rep")}
         time.sleep(0.5)
     for s in old:  # a fund missing from today's list is not lost
         funds.setdefault(s, old[s])
     OUT.write_text(json.dumps({"asof": date.today().isoformat(), "funds": funds}, separators=(",", ":"), ensure_ascii=False))
     for s, f in funds.items():
-        print(f"{s}: {len(f['nav'])} NAVs {f['nav'][0][0] if f['nav'] else '-'} to {f['nav'][-1][0] if f['nav'] else '-'}, {len(f['div'])} dividends")
+        print(f"{s}: {len(f['nav'])} NAVs {f['nav'][0][0] if f['nav'] else '-'} to {f['nav'][-1][0] if f['nav'] else '-'}, {len(f['div'])} dividends, report {f.get('rep')}")
     return 0
 
 

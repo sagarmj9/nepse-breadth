@@ -1,12 +1,12 @@
 """
-Builds the Korea pages (kr/index.html, kr/scan.html, kr/chart.html) from the Nepal pages.
-Run after every change to index.html, scan.html or chart.html:   python scripts/build_pages.py
+Builds the Korea pages (kr/index.html, kr/scan.html, kr/chart.html) from the Nepal pages (breadth.html, scan.html, chart.html).
+Run after every change to breadth.html, scan.html or chart.html:   python scripts/build_pages.py
 """
 import os
 import re
 
 ROOT = os.path.join(os.path.dirname(__file__), "..")
-src = open(os.path.join(ROOT, "index.html"), encoding="utf-8").read()
+src = open(os.path.join(ROOT, "breadth.html"), encoding="utf-8").read()
 
 KR_MARKET = '''/*MARKET*/
   const M = {
@@ -19,6 +19,7 @@ KR_MARKET = '''/*MARKET*/
 REPLACE = [
     ('href="styles/site.css"', 'href="../styles/site.css"'),
     ('src="styles/shell.js"', 'src="../styles/shell.js"'),
+    ('src="styles/market-read.js"', 'src="../styles/market-read.js"'),
     ("<title>NEPSE Market Breadth · by Sagar</title>", "<title>KRX Market Breadth · by Sagar</title>"),
     ("<h1>NEPSE Market Breadth</h1>", "<h1>KRX Market Breadth</h1>"),
     ('href="data/breadth.csv"', 'href="../data/kr/breadth.csv"'),
@@ -42,6 +43,9 @@ REPLACE = [
 
 out = re.sub(r"/\*MARKET\*/.*?/\*END MARKET\*/", lambda m: KR_MARKET, src, count=1, flags=re.S)
 assert out != src, "market block not found"
+# the "Breadth charts" section has Nepal data only
+out, n = re.subn(r"[ ]*<!--BCHARTS-->.*?<!--/BCHARTS-->\n+", "", out, flags=re.S)
+assert n == 3, "breadth charts blocks: %d" % n
 for a, b in REPLACE:
     assert a in out, "not found: " + a[:60]
     out = out.replace(a, b)
@@ -88,8 +92,8 @@ KR_CHART_MARKET = '''/*MARKET*/
     first: "005930",
     // own watchlists, flags, drawings, compare and screens; indicators and colours start as a copy of the NEPSE chart's
     store: "krchart_", seed: "chart_", own: ["sym", "wl", "flags", "draw", "lines", "cmp", "scr2", "wlsort", "secopen"],
-    label: (x) => x.n || x.s, hide: ["c-trades", "c-ev", "adjseg", "ps-adj"],
-    adj: false, events: false, journal: false, running: false,          // no Korean data for these; prices are always split-adjusted
+    label: (x) => x.n || x.s, hide: ["c-trades", "c-ev", "adjseg", "ps-adj", "sb-news"],
+    adj: false, events: false, journal: false, running: false, news: false,          // no Korean data for these; prices are always split-adjusted
     liq: (x) => x.vavg != null && x.vavg >= 100000,                     // same rule as the Korea scanner
     tv: (s) => "https://www.tradingview.com/chart/?symbol=KRX%3A" + encodeURIComponent(s),
     px: (v) => (MK.dec && v % 1 ? v.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 }) : Math.round(v).toLocaleString("en-US")),   // won have no decimals, index points do
@@ -143,7 +147,9 @@ for a, b in [
     ("NEPSE, then each sector (tap to see its stocks)", "KRX indices, then sectors (tap to see the stocks)"),
     ('        <a class="scr-ic" href="screener.html" title="Open the full Screener page" target="_blank" rel="noopener">↗</a>\n', ""),
     ('<a href="scan.html">Scanner</a><a href="journal.html">Journal</a>', '<a href="scan.html">Scanner</a>'),
-    ('<a href="chart.html" aria-current="page">NEPSE</a><a href="kr/chart.html">KRX</a>', '<a href="../chart.html">NEPSE</a><a href="chart.html" aria-current="page">KRX</a>'),
+    ('<a href="./">Overview</a><a href="breadth.html">Breadth</a>', '<a href="./">Breadth</a>'),
+    ('<a href="chart.html" aria-current="page" title="Nepal chart"', '<a href="../chart.html" title="Nepal chart"'),
+    ('<a href="kr/chart.html" title="Korea chart"', '<a href="chart.html" aria-current="page" title="Korea chart"'),
     ('placeholder="Symbol" autocomplete="off"><button class="btn" id="cmp-add"', 'placeholder="Name or code" autocomplete="off"><button class="btn" id="cmp-add"'),
     ('placeholder="Symbol" aria-label="Find a symbol"', 'placeholder="Find" title="Company name or code" aria-label="Find a stock"'),
     ("Defaults are your NepseAlpha script values.", "Defaults are the same as on your NEPSE chart."),

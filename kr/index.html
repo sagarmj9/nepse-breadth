@@ -299,6 +299,7 @@ footer { margin-top: 26px; font-size: 12px; color: var(--text-muted); text-align
 </head>
 <body>
 <script src="../styles/shell.js"></script>
+<script src="../styles/market-read.js"></script>
 <div class="wrap">
   <header>
     <div class="brand">
@@ -318,7 +319,8 @@ footer { margin-top: 26px; font-size: 12px; color: var(--text-muted); text-align
       <li><a href="#headline">Market read</a></li><li><a href="#highs">Highs vs lows</a></li><li><a href="#sessions">Last 125 sessions</a></li>
       <li><a href="#trend">Chart</a></li><li><a href="#today">Today's numbers</a></li><li><a href="#clusters">Sectors</a></li>
       <li><a href="#strong">Strong themes</a></li><li><a href="#momentum">Broad momentum</a></li><li><a href="#h52">52-week highs</a></li>
-      <li><a href="#rs">RS rating</a></li><li><a href="#log">Breadth log</a></li><li><a href="#sizer">Position sizer</a></li><li><a href="#howto">How to read</a></li>
+      <li><a href="#rs">RS rating</a></li><li><a href="#log">Breadth log</a></li><li><a href="#sizer">Position sizer</a></li>
+      <li><a href="#howto">How to read</a></li>
     </ul>
   </nav>
   <button class="jfab" id="jfab" type="button" aria-controls="jump" aria-expanded="false">⇣ Jump to</button>
@@ -610,22 +612,10 @@ footer { margin-top: 26px; font-size: 12px; color: var(--text-muted); text-align
     if (state.stocks) renderStockSections();
   }
 
-  // Market read: Manas Arora's site formula (NEPSE rule N8)
-  const READS = [
-    ["Broad strength", 0.45, () => css("--teal")],
-    ["Healthy, improving", 0.15, () => mix(css("--teal"), css("--surface-2"), 0.45)],
-    ["Mixed", -0.15, () => css("--series-4")],
-    ["Soft", -0.45, () => mix(css("--clay"), css("--surface-2"), 0.45)],
-    ["Broad weakness", -Infinity, () => css("--clay")],
-  ];
-  const clip1 = (v) => Math.max(-1, Math.min(1, v));
-  function readScore(d) {
-    const n = d.counted || ((d.a50 || 0) + (d.b50 || 0));
-    if (!n || d.p50 == null || isNaN(d.p50)) return null;
-    return 0.4 * (d.p50 * 100 - 50) / 50 + 0.3 * clip1((d.net1m || 0) / (0.08 * n)) + 0.3 * clip1((d.net6m || 0) / (0.04 * n));
-  }
-  function readOf(d) { const sc = readScore(d); if (sc == null) return null; const k = READS.findIndex((r) => sc > r[1]); return k; }
-  function mood(d) { const k = readOf(d); return k == null ? ["…", "#C9D7E6"] : [READS[k][0], ["#2FCBA4", "#7FD9C2", "#FFC14D", "#FF9AA2", "#FF5D6A"][k]]; } // colours for the navy panel
+  // Market read: the formula is in styles/market-read.js
+  const READ_COLOR = [() => css("--teal"), () => mix(css("--teal"), css("--surface-2"), 0.45), () => css("--series-4"), () => mix(css("--clay"), css("--surface-2"), 0.45), () => css("--clay")];
+  const READS = MarketRead.LEVELS.map(([name, over], k) => [name, over, READ_COLOR[k]]), readScore = MarketRead.score, readOf = MarketRead.level;
+  function mood(d) { const k = readOf(d); return k == null ? ["…", "#C9D7E6"] : [READS[k][0], MarketRead.NAVY[k]]; } // colours for the navy panel
   function renderHeadline(d) {
     const [word, v] = mood(d);
     const w = document.getElementById("word");
