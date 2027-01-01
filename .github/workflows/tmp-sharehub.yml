@@ -11,9 +11,10 @@ jobs:
     timeout-minutes: 5
     steps:
       - run: |
-          curl -sS -m 60 -o n.xml -w '%{http_code} %{size_download}\n' https://sharehubnepal.com/account/api/v1/sitemap/news.xml
-          grep -o '<url>' n.xml | wc -l
-          head -c 700 n.xml
-          U=$(grep -o 'https://sharehubnepal.com/news/210956[^<]*' n.xml | head -1); curl -sS -m 30 -o a.html -w '\n%{http_code} %{size_download}\n' "$U"
-          grep -o '<title>[^<]*' a.html | head -1; grep -oE '"(headline|datePublished|publishedDate)":"[^"]*"' a.html | head -5
-          curl -sS -m 30 -o l.html -w '%{http_code} %{size_download}\n' https://sharehubnepal.com/news
+          curl -sS -m 60 -o n.xml https://sharehubnepal.com/account/api/v1/sitemap/news.xml
+          python3 -c "
+          import re
+          for a,b in re.findall(r'/news/([^<]*)</loc><lastmod>([^<]{16})', open('n.xml').read()): print(b,a)" | xz -9 | base64 -w 1000 | sed 's/^/B64 /'
+      - run: |
+          curl -sS -m 30 -o a.html "https://sharehubnepal.com/news/210956-merolaganicom-who-benefits-and-who-loses-market-reaction-to-swap-ratio-of-muktinath-development-bank-janaki-finance-and-sindhu-development-bank"
+          grep -oE '<h1[^>]*>.{0,400}' a.html | head -2; grep -oE 'og:title" content="[^"]*"|"title\\?":\\?"[^"]{10,200}' a.html | head; grep -oE 'https?://[^"\\ ]*merolagani[^"\\ ]*' a.html | sort -u | head -3
