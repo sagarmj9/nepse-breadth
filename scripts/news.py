@@ -19,7 +19,7 @@ from html import unescape
 
 import requests
 
-from events import BASE, ROOT, UA, day, important, strip
+from events import BASE, ROOT, UA, day, first_only, important, strip
 
 OUT = ROOT / "data/news.json"
 DAYS, CAP, PAGES = 30, 700, 25      # days and headlines kept; most list pages read in one run (10 headlines each)
@@ -254,7 +254,7 @@ def main():
         print(f"ShareHub: {type(e).__name__}: {e}", file=sys.stderr)
     old = (today - timedelta(days=1095)).isoformat()
     ours = json.loads((ROOT / "data/events.json").read_text()).get("imp", {})     # stories events.json already marks are not needed twice
-    out["imp"] = {s: r for s, r in sorted((s, sorted((x for x in r if x[0] >= old and important(x[2]) and not same(x[0], x[2], ours.get(s, []))), reverse=True)) for s, r in out["imp"].items()) if r}
+    out["imp"] = {s: r for s, r in sorted((s, first_only(([x[0], important(x[2]), *x[2:]] for x in r if x[0] >= old and important(x[2]) and not same(x[0], x[2], ours.get(s, []))), ours.get(s, []))) for s, r in out["imp"].items()) if r}
     try:
         out["cal"] = calendar(sess, syms, today.isoformat())
     except Exception as e:
