@@ -1218,7 +1218,7 @@ input[type="checkbox"], input[type="radio"] { accent-color: var(--text-primary);
       const out = base.map((b, i) => { if (i < 3) return b; let col = null;
         NK.forEach((K) => { if (col) return; const n7 = nrN(i, 7), n4 = nrN(i, 4), ib = bars[i].high <= bars[i - 1].high && bars[i].low >= bars[i - 1].low;
           const want = [n7, +P(K, "n4") ? n4 : null, +P(K, "ib") ? ib : null].filter((x) => x !== null);
-          const hit = +P(K, "pall") ? (n7 && n4 && ib) : want.some(Boolean); if (hit) col = P(K, "col4"); });
+          const hit = +P(K, "pall") ? want.some(Boolean) : (ib && (n7 || n4)); if (hit) col = P(K, "col4"); });
         if (!col) return b; const light = /^#?f{3,6}$/i.test(col.replace("#", "")) || col.toLowerCase() === "#ffffff"; const edge = light ? "#787b86" : col;
         return Object.assign({}, b, { color: col, borderColor: edge, wickColor: edge }); });
       if (st.ctype === "bars") altBars.setData(out.map((b) => (b.color ? { time: b.time, open: b.open, high: b.high, low: b.low, close: b.close, color: b.borderColor } : b))); else candles.setData(out);
@@ -1378,7 +1378,7 @@ input[type="checkbox"], input[type="radio"] { accent-color: var(--text-primary);
     pdot: [["pct", "Move of at least (%)", 0.5, 20, 0.5], ["vol", "Volume above (shares)", 0, 10000000, 1000]],
     fast: [["pct", "Move of at least (%)", 0.5, 20, 0.5], ["mult", "Volume above average ×", 1, 10, 0.1], ["len", "Volume average length", 5, 200, 1]],
     w52: [["len", "Look-back (weeks)", 4, 156, 1]], adr: [["len", "Length (days)", 2, 200, 1]],
-    nr: [["n4", "Also mark NR4 (1 = yes, 0 = no)", 0, 1, 1], ["ib", "Mark inside bars (1 = yes, 0 = no)", 0, 1, 1], ["lbl", "Show names / dots above candles (1 = yes, 0 = no)", 0, 1, 1], ["paint", "Paint matching candles (1 = yes, 0 = no)", 0, 1, 1], ["pall", "Paint when: 0 = any ticked kind, 1 = all together (NR7 + NR4 + inside bar)", 0, 1, 1]],
+    nr: [["n4", "Also mark NR4 (1 = yes, 0 = no)", 0, 1, 1], ["ib", "Mark inside bars (1 = yes, 0 = no)", 0, 1, 1], ["lbl", "Show names / dots above candles (1 = yes, 0 = no)", 0, 1, 1], ["paint", "Paint matching candles (1 = yes, 0 = no)", 0, 1, 1], ["pall", "Paint when: 0 = inside bar that is also NR7 or NR4, 1 = any ticked kind", 0, 1, 1]],
     wma: [["len", "Weekly MA 1 (weeks)", 2, 100, 1], ["len2", "Weekly MA 2 (weeks)", 2, 200, 1]], dmaE: [],
     // [key, label, min, max, step] = number, [key, label, [choices]] = drop-down, [key, label] = tick box
     bb: [["len", "Length", 1, 500, 1], ["ma", "Basis MA type", MAT], ["src", "Source", SRC], ["mult", "StdDev", 0.1, 50, 0.1], ["off", "Offset", -500, 500, 1]],
