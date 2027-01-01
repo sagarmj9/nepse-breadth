@@ -329,6 +329,11 @@ html.emb #chart { height: 100vh !important; }
 .legend.folded .lrow:not(.prow) { display: none; } .lrow.prow { position: absolute; left: 0; white-space: nowrap; } .lrow .ln i { font-style: normal; color: var(--text-muted); } .lrow .tvv { margin-right: 7px; } .lfold { pointer-events: auto; margin-left: 6px; font-size: 11px; padding: 0 6px; border: 1px solid var(--border); border-radius: 5px; background: var(--surface-1); color: var(--text-secondary); cursor: pointer; } .lfold:hover { color: #fff; background: #1784C7; border-color: #1784C7; }
 .lrow.hid { opacity: .5; } .lrow.hid .ln { text-decoration: line-through; }
 .lic { display: none; gap: 2px; margin-left: 2px; order: 9; align-items: center; } .lrow:hover .lic { display: inline-flex; }
+/* the buttons (settings, eye, remove) open in a steady strip just below the indicator's name, so nothing on the row moves (Sagar's ask) */
+@media (min-width: 601px) { .lrow { position: relative; } .lrow:hover { z-index: 25; }
+  .lrow .lic { position: absolute; left: -1px; top: 100%; margin: 0; padding: 2px 3px; background: var(--surface-1); border: 1px solid var(--border); border-radius: 0 0 5px 5px; box-shadow: 0 4px 10px rgba(0,0,0,.14); z-index: 26; white-space: nowrap; }
+  .lrow .lic::before { content: ""; position: absolute; left: 0; right: 0; top: -4px; height: 4px; }
+  .lrow .lic button { font-size: 13px; min-width: 24px; height: 22px; padding: 0 4px; } .lrow .lic .lcol { width: 22px; height: 18px; } }
 .lic .lcol { width: 18px; height: 16px; padding: 0; border: 0; background: none; cursor: pointer; }
 .lic button { border: 0; background: none; cursor: pointer; font-size: 12px; padding: 0 3px; color: var(--text-secondary); border-radius: 4px; }
 .lic button:hover { background: color-mix(in srgb, #1784C7 18%, transparent); color: var(--text-primary); }
