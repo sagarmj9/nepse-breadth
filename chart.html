@@ -256,7 +256,7 @@ header { display: flex; align-items: center; justify-content: space-between; gap
 .btn.mini { font-size: 11.5px; padding: 1px 7px; min-height: 0; margin-left: 6px; }
 /* Deep Volume settings window */
 .dvs { position: fixed; z-index: 60; left: 50%; top: 70px; transform: translateX(-50%); width: min(460px, 94vw); max-height: calc(100vh - 100px); overflow: auto; border: 1px solid var(--border); border-radius: 12px; background: var(--surface-1); box-shadow: 0 18px 50px rgba(0,0,0,.25); font-size: 14px; color: var(--text-primary); }
-.dvs[hidden] { display: none; }
+.dvs[hidden] { display: none; } .dvs header { cursor: move; user-select: none; } .dvs header button, .dvs header input, .dvs header select { cursor: pointer; }
 .dvs header { position: sticky; top: 0; display: flex; align-items: center; justify-content: space-between; padding: 12px 16px; border-bottom: 1px solid var(--border); background: var(--surface-1); margin: 0; }
 .dvs header b { font-size: 15px; }
 .dvs .tabs { display: flex; gap: 4px; padding: 8px 16px 0; }
@@ -1174,12 +1174,24 @@ input[type="checkbox"], input[type="radio"] { accent-color: var(--text-primary);
     sma(vs, AVL).forEach(([i, v]) => (va[i] = v));
     const vi = volInfo(bars, css("--text-muted") + "99"); window.__volCol = vi.map((x) => x.c);
     // paint bars (Nitin's option): candles take the volume bar colour for the chosen kinds
+    let painted = null;
     if (on("vol") && st.dvs.paint && (st.ctype === "candles" || st.ctype === "ha" || st.ctype === "bars" || !st.ctype)) {
       const S = st.dvs, kind = (x) => (x.tag === "PP" ? "PP" : x.tag === "HVE" || x.tag === "HVY" || x.tag === "HVQ" || x.tag === "IPO" ? "HV" : x.tag === "Y" || x.tag === "Q" || x.c === S.dry ? "Dry" : x.c === S.up ? "Up" : x.c === S.down ? "Dn" : "");
       const grey = css("--text-muted") || "#999";
-      const src = ha || bars, painted = src.map((b, i) => { const k = kind(vi[i]); const c = k && S["paint" + k] ? vi[i].c : S.paintKeep ? null : grey; return c ? Object.assign({}, b, { color: c, borderColor: c, wickColor: c }) : b; });
+      const src = ha || bars; painted = src.map((b, i) => { const k = kind(vi[i]); const c = k && S["paint" + k] ? vi[i].c : S.paintKeep ? null : grey; return c ? Object.assign({}, b, { color: c, borderColor: c, wickColor: c }) : b; });
       if (st.ctype === "bars") altBars.setData(painted.map((b) => (b.color ? { time: b.time, open: b.open, high: b.high, low: b.low, close: b.close, color: b.color } : b))); else candles.setData(painted);
     }
+    // NR4 / NR7 / inside bar: paint those candles (white by default), on any ticked kind or only when all three match
+    { const NK = keysOf("nr").filter((K) => on(K) && +P(K, "paint")); if (NK.length && (st.ctype === "candles" || st.ctype === "ha" || st.ctype === "bars" || !st.ctype)) {
+      const base = painted || ha || bars, rg = (i) => bars[i].high - bars[i].low, nrN = (i, n) => { if (i < n - 1) return false; for (let k = i - n + 1; k < i; k++) if (rg(k) <= rg(i)) return false; return true; };
+      const out = base.map((b, i) => { if (i < 3) return b; let col = null;
+        NK.forEach((K) => { if (col) return; const n7 = nrN(i, 7), n4 = nrN(i, 4), ib = bars[i].high <= bars[i - 1].high && bars[i].low >= bars[i - 1].low;
+          const want = [n7, +P(K, "n4") ? n4 : null, +P(K, "ib") ? ib : null].filter((x) => x !== null);
+          const hit = +P(K, "pall") ? (n7 && n4 && ib) : want.some(Boolean); if (hit) col = P(K, "col4"); });
+        if (!col) return b; const light = /^#?f{3,6}$/i.test(col.replace("#", "")) || col.toLowerCase() === "#ffffff"; const edge = light ? "#787b86" : col;
+        return Object.assign({}, b, { color: col, borderColor: edge, wickColor: edge }); });
+      if (st.ctype === "bars") altBars.setData(out.map((b) => (b.color ? { time: b.time, open: b.open, high: b.high, low: b.low, close: b.close, color: b.borderColor } : b))); else candles.setData(out);
+    } }
     const pv = !on("vol") && on("pvol"); // TradingView's plain Volume: green up day / red down day, optional volume MA (own settings: st.pvs)
     const PV = st.pvs, rgba = (c, al) => { const h = (c || "#888888").replace("#", ""); return "rgba(" + parseInt(h.slice(0, 2), 16) + "," + parseInt(h.slice(2, 4), 16) + "," + parseInt(h.slice(4, 6), 16) + "," + al + ")"; };
     vol.setData(on("vol") ? bars.map((b, i) => ({ time: b.time, value: b.volume, color: vi[i].c })) : pv ? bars.map((b, i) => ({ time: b.time, value: b.volume, color: rgba((PV.prev ? b.close >= (i ? bars[i - 1].close : b.open) : b.close >= b.open) ? PV.up : PV.dn, (PV.op != null ? PV.op : 50) / 100) })) : []);
@@ -1257,6 +1269,7 @@ input[type="checkbox"], input[type="radio"] { accent-color: var(--text-primary);
       keysOf("nr").forEach((K) => { if (!(on(K) && i >= 3)) return; const rg = b.high - b.low, nrN = (n) => { if (i < n - 1) return false; for (let k = i - n + 1; k < i; k++) if (bars[k].high - bars[k].low <= rg) return false; return true; };
         const ib = b.high <= bars[i - 1].high && b.low >= bars[i - 1].low, n7 = nrN(7), n4 = !n7 && nrN(4); // narrowest range of the last 7 / 4 bars, inside bar
         const s4 = n4 && +P(K, "n4"), sIb = ib && +P(K, "ib");
+        if (!+P(K, "lbl")) return;
         if (n7 || s4) mk.push({ time: b.time, position: "aboveBar", shape: "square", size: 0, color: n7 ? P(K, "col") : P(K, "col2"), text: (n7 ? "NR7" : "NR4") + (sIb ? "·IB" : "") });
         else if (sIb) mk.push({ time: b.time, position: "aboveBar", shape: "circle", size: 0.3, color: P(K, "col3") }); });
       const pv = bars[i - 1]; if (!pv) return; const roc = (b.close / pv.close - 1) * 100;
@@ -1314,7 +1327,7 @@ input[type="checkbox"], input[type="radio"] { accent-color: var(--text-primary);
     fast: { t: "Fast movers", pct: 5, mult: 2, len: 50, col: "#9c27b0", dot: true },
     w52: { t: "52W distance", len: 52, col: "#f23645", col2: "#089981", width: 1.2, op: 35 },
     adr: { t: "ADR%", len: 20, col: "#ff9800", width: 1, op: 100, scale: true, lbl: false },
-    nr: { t: "NR4 / NR7 + Inside bar", n4: 0, ib: 1, col: "#2962ff", col2: "#ff9800", col3: "#787b86", dot: true },
+    nr: { t: "NR4 / NR7 + Inside bar", n4: 0, ib: 1, lbl: 1, paint: 0, pall: 0, col: "#2962ff", col2: "#ff9800", col3: "#787b86", col4: "#ffffff", dot: true },
     wma: { t: "Weekly MAs", len: 10, len2: 40, col: "#2962ff", col2: "#e91e63", width: 1.5 },
     // TradingView's three built-ins: same inputs, colours and switches as its own settings windows. sN = show, colN = colour, wN = width, lsN = line style
     bb: { t: "Bollinger Bands", len: 20, ma: "SMA", src: "close", mult: 2, off: 0, s1: 1, s2: 1, s3: 1, col: "#2962ff", col2: "#f23645", col3: "#089981", fill: 1, fcol: "#2196f3", fop: 5, sq: 0, width: 1, scale: true, vals: 1, ins: 1, tv: true },
@@ -1334,7 +1347,7 @@ input[type="checkbox"], input[type="radio"] { accent-color: var(--text-primary);
     pdot: [["pct", "Move of at least (%)", 0.5, 20, 0.5], ["vol", "Volume above (shares)", 0, 10000000, 1000]],
     fast: [["pct", "Move of at least (%)", 0.5, 20, 0.5], ["mult", "Volume above average ×", 1, 10, 0.1], ["len", "Volume average length", 5, 200, 1]],
     w52: [["len", "Look-back (weeks)", 4, 156, 1]], adr: [["len", "Length (days)", 2, 200, 1]],
-    nr: [["n4", "Also mark NR4 (1 = yes, 0 = no)", 0, 1, 1], ["ib", "Mark inside bars (1 = yes, 0 = no)", 0, 1, 1]],
+    nr: [["n4", "Also mark NR4 (1 = yes, 0 = no)", 0, 1, 1], ["ib", "Mark inside bars (1 = yes, 0 = no)", 0, 1, 1], ["lbl", "Show names / dots above candles (1 = yes, 0 = no)", 0, 1, 1], ["paint", "Paint matching candles (1 = yes, 0 = no)", 0, 1, 1], ["pall", "Paint when: 0 = any ticked kind, 1 = all together (NR7 + NR4 + inside bar)", 0, 1, 1]],
     wma: [["len", "Weekly MA 1 (weeks)", 2, 100, 1], ["len2", "Weekly MA 2 (weeks)", 2, 200, 1]], dmaE: [],
     // [key, label, min, max, step] = number, [key, label, [choices]] = drop-down, [key, label] = tick box
     bb: [["len", "Length", 1, 500, 1], ["ma", "Basis MA type", MAT], ["src", "Source", SRC], ["mult", "StdDev", 0.1, 50, 0.1], ["off", "Offset", -500, 500, 1]],
@@ -1560,7 +1573,7 @@ input[type="checkbox"], input[type="radio"] { accent-color: var(--text-primary);
           if (q.v) num(g, q.v, q.v === "zero" ? -1e6 : 0, q.v === "zero" ? 1e6 : 100, "Level");
           if (q.op) { num(g, q.op, 0, 100, "Strength of the shade, 0 to 100%"); el("span", "", "%", g); } });
         el("div", "shd", "Values", body); [["scale", "Labels on price scale"], ["vals", "Values beside the name"], ["ins", "Inputs beside the name"]].forEach(([n, t]) => tick(el("div", "row trow", null, body), n, t)); }
-      else if (cur === "st") { const kb = baseK(k); (kb === "nr" ? [["col", "NR7 colour"], ["col2", "NR4 colour"], ["col3", "Inside bar colour"]] : kb === "bb" ? [["col", "Basis colour"], ["col2", "Upper band colour"], ["col3", "Lower band colour"]] : [["col", D.dot ? "Dot colour" : kb === "macd" ? "MACD line colour" : D.col2 ? "Line 1 colour" : "Line colour"], ["col2", kb === "macd" ? "Signal line colour" : "Line 2 colour"]]).filter(([n]) => D[n]).forEach(([n, lab]) => { const r = row(lab), i = el("input", "", null, r); i.type = "color"; i.value = P(k, n); i.oninput = () => { ip[n] = i.value; save(); }; });
+      else if (cur === "st") { const kb = baseK(k); (kb === "nr" ? [["col", "NR7 colour"], ["col2", "NR4 colour"], ["col3", "Inside bar colour"], ["col4", "Painted candle colour"]] : kb === "bb" ? [["col", "Basis colour"], ["col2", "Upper band colour"], ["col3", "Lower band colour"]] : [["col", D.dot ? "Dot colour" : kb === "macd" ? "MACD line colour" : D.col2 ? "Line 1 colour" : "Line colour"], ["col2", kb === "macd" ? "Signal line colour" : "Line 2 colour"]]).filter(([n]) => D[n]).forEach(([n, lab]) => { const r = row(lab), i = el("input", "", null, r); i.type = "color"; i.value = P(k, n); i.oninput = () => { ip[n] = i.value; save(); }; });
         if (D.width) { const r = row("Line style"), s = el("select", "", null, r); [[0, "Solid"], [2, "Dashed"], [1, "Dotted"]].forEach(([v, t]) => { const o = el("option", "", t, s); o.value = v; }); s.value = +P(k, "ls") || 0; s.onchange = () => { if (+s.value) ip.ls = +s.value; else delete ip.ls; save(); }; }
         if (D.width) { const r = row("Line width"), s = el("select", "", null, r); [...new Set([1, 1.5, 2, 3, +P(k, "width")])].sort((x, y) => x - y).forEach((w) => { const o = el("option", "", w + " px", s); o.value = w; }); s.value = P(k, "width"); s.onchange = () => { ip.width = +s.value; save(); }; }
         if (OSC.some((o) => o.k === k)) {
@@ -3187,6 +3200,11 @@ input[type="checkbox"], input[type="radio"] { accent-color: var(--text-primary);
     document.addEventListener("keydown", (e) => { if (pop && e.key === "Escape") { e.stopPropagation(); close(); } }, true);
     window.addEventListener("resize", close); document.addEventListener("scroll", (e) => { if (pop && !pop.contains(e.target)) close(); }, true);
   })();
+  // drag any settings window by its title bar (TradingView style)
+  document.addEventListener("pointerdown", (e) => { const h = e.target.closest && e.target.closest(".dvs header"); if (!h || e.button !== 0 || e.target.closest("button, input, select, a")) return; const W = h.closest(".dvs"); const r = W.getBoundingClientRect();
+    W.style.transform = "none"; W.style.left = r.left + "px"; W.style.top = r.top + "px"; const sx = e.clientX - r.left, sy = e.clientY - r.top; e.preventDefault();
+    const mv = (ev) => { W.style.left = Math.max(-r.width + 80, Math.min(innerWidth - 80, ev.clientX - sx)) + "px"; W.style.top = Math.max(0, Math.min(innerHeight - 40, ev.clientY - sy)) + "px"; };
+    const up = () => { removeEventListener("pointermove", mv); removeEventListener("pointerup", up); }; addEventListener("pointermove", mv); addEventListener("pointerup", up); });
 })();
 </script>
 </body>
