@@ -264,7 +264,7 @@ section.card.idx { --up: #2FCBA4; --down: #FF5D6A; --flat: #5B7B98; background: 
     // ---- what is coming, and the news
     json("news.json").then((E) => {
       const now = new Date(Date.now() + 5.75 * 36e5).toISOString().slice(0, 10), have = new Set(ALL.map((x) => x.s)), dm = (d) => (d === now ? "Today" : SP.date(d).slice(0, -5)); // the date in Nepal
-      const out = (u, t) => (/^\/[a-z]/.test(u) ? el("a", { href: "https://www.sharesansar.com" + u, target: "_blank", rel: "noopener noreferrer" }, t) : t), sym = (s) => el("b", {}, have.has(s) ? el("a", { href: open(s) }, s) : s);
+      const out = (u, t) => (/^\/[a-z]/.test(u) || /^https:\/\/sharehubnepal\.com\//.test(u) ? el("a", { href: u[0] === "/" ? "https://www.sharesansar.com" + u : u, target: "_blank", rel: "noopener noreferrer" }, t) : t), sym = (s) => el("b", {}, have.has(s) ? el("a", { href: open(s) }, s) : s);
       const next = E.cal.filter((c) => c[0] >= now).sort((a, b) => (a[0] < b[0] ? -1 : a[0] > b[0] ? 1 : 0)).slice(0, 8);
       $("coming").append(...next.map((c) => el("div", { class: "ev" }, el("span", { class: "d" }, dm(c[0])), el("span", {}, sym(c[1]), " ", out(c[4], c[3]))))); if (!next.length) none("coming", "Nothing in the calendar.");
       $("news").append(...E.news.slice(0, 8).map((n) => el("div", { class: "ev" }, el("span", { class: "d" }, dm(n[0])), el("span", {}, out(n[2], n[1]))))); if (!E.news.length) none("news", "No news.");

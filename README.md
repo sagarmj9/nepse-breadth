@@ -29,3 +29,5 @@ SIP page (`sip.html`): the maths is in `styles/sip.js`, used by the page and by 
 News panel (Chart page, right side): `scripts/news.py` reads headlines, company announcements, AGMs and open issues from ShareSansar once a day after the market closes (*News and announcements* workflow) and adds the book closures from `data/events.json`. It writes `data/news.json`; only headlines, dates and links are kept.
 
 Events on the Chart page: `data/events.json` also holds each company's published quarterly results (`rep`) and the next expected ones (`exp`, an estimate: last year's day, else 30 days after the quarter). Coming AGMs are read from `data/news.json`.
+
+Important news (N on the Chart page): headlines about mergers, trading stops, damage, penalties, a CEO or chairman leaving. ShareSansar's news per company goes to `imp` in `data/events.json` (last 3 years), ShareHub Nepal's (about 15 news sites, read from its public sitemap) to `imp` in `data/news.json`. The words that count are in `IMPORTANT` in `scripts/events.py`. ShareHub headlines about listed companies and the market also join the News panel.

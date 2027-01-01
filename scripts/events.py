@@ -10,6 +10,7 @@ book_close is "" when the company has announced the event but not yet set the da
          so it is the day of the same quarter's report a year ago, else the last day the rules allow (30 days after the quarter)
   "lock": {"SYM": [[date, "P" promoters | "M" mutual funds, % of all shares or 0], ...]}   lock-in end dates, past and coming:
          ShareSansar's lock-in table, corrected by the company's own notice (published about a month before the day)
+  "imp": {"SYM": [[date, kind, headline, address], ... newest first]}   important news and notices ShareSansar files under the company (N on the chart), 3 years
 
 The same visit reads the latest quarterly report for the SIP page. Writes data/fundamentals.json:
   {"asof": "YYYY-MM-DD", "co": {"SYM": [{"q": "2083/2084 Q1", "eps", "bv", "npl", "car"}, ... newest first]}}
@@ -189,6 +190,40 @@ def merge_locks(old, table, said):
     return sorted(out)
 
 
+# Important company news by the words of the headline: (kind, needs, must not have)
+IMPORTANT = [
+    ("Merger or takeover", r"\bmerg(er|e|es|ed|ing)\b|\bacqui(re|res|red|ring|sition)\b|swap ratio|\btakeover\b", r"branch|authori[sz]?|auction|\bwhy\b|furniture|land\b|right to|customer"),
+    ("Trading stop", r"(suspen|halt|freez|froze|delist|lifts?\b|resum).*\b(trading|transaction|shares?)\b|\b(trading|transaction|shares?)\b.*(suspen|halt|froze|delist|resum|lifted)", r"adjust|electric|power|production|generation|internet|margin|\btops\b|delisting$|book clos"),
+    ("Trouble", r"\barrest|\bfraud|corruption|\bhacked|cyber theft|money launder|blacklist|insolven|bankrupt|\bpenalt|\bfined\b|action against|\blawsuit|investigat|problematic|prompt corrective|embezzl", r"awareness|vigilan|campaign|risks|prevent|training|defaulter|borrower|orientation|supports|movement"),
+    ("Damage", r"\b(flood|landslide|fire|explosion|earthquake)s?\b.*(damage|hit|destroy|stop|halt|disrupt|shut)|(damage|destroy|stop|halt|disrupt|shut)\w*\b.*\b(flood|landslide|fire|explosion|earthquake)s?\b|flood hit", r"insur|donat|relief|claim|supplies|famil|branch|undamaged|index"),
+    ("Management", r"\b(ceo|chief executive|chair(man|person|woman)?)\b.*\b(resign|steps? down|sacked|dismiss|suspend|removed)|\b(resign\w*|dismiss\w*|suspen\w*|removal)\b.*\b(ceo|chief executive|chair(man|person|woman)?)\b", r"^$"),
+    ("Loss", r"(reports?|rising|huge|heavy) (net )?loss", r"quarter"),
+]
+
+
+def important(title):
+    """Kind of important news a headline is, "" for everyday news"""
+    return next((k for k, yes, no in IMPORTANT if re.search(yes, title, re.I) and not re.search(no, title, re.I)), "")
+
+
+def own_news(ask, rows, old):
+    """Important news ShareSansar files under this company, and its own notices, added to what we have"""
+    cols = {"columns[0][data]": "published_date", "columns[1][data]": "title"}
+    for start in (0,) if old is not None else (0, 50, 100):       # the first time look further back
+        got = ask("/company-news", draw=1, start=start, length=50, **cols).json().get("data") or []
+        rows = rows + got
+        if len(got) < 50:
+            break
+    since, out = (date.today() - timedelta(days=1095)).isoformat(), {(x[0], x[2]): x for x in old or []}
+    for r in rows:
+        t, d = " ".join(unescape(strip(r.get("title"))).split()), day(r.get("published_date"))
+        kind = important(t)
+        if d and kind:
+            a = re.search(r"/(?:newsdetail|announcementdetail)/[^\"'\s<>]+", str(r.get("title")))
+            out[(d, t)] = [d, kind, t, a.group(0) if a else ""]
+    return sorted((x for x in out.values() if x[0] >= since and important(x[2])), reverse=True)
+
+
 def announcements(ask):
     # the site answers "nothing found" when the columns are missing or more than 50 rows are asked for
     cols = {"columns[0][data]": "published_date", "columns[1][data]": "title"}
@@ -259,7 +294,7 @@ def main():
     old, rep, exp = was.get("ev", {}), was.get("rep", {}), {}
     sess = requests.Session()
     sess.headers["User-Agent"] = UA
-    lock = was.get("lock", {})
+    lock, imp = was.get("lock", {}), was.get("imp", {})
     try:
         table = locked(sess)
     except Exception as e:
@@ -280,6 +315,7 @@ def main():
                 rows = announcements(ask)
                 rep[s] = results(rows) or rep.get(s, [])
                 lock[s] = merge_locks(lock.get(s, []), table.get(s, []), notices(rows))
+                imp[s] = own_news(ask, rows, imp.get(s))
             except Exception as e:
                 print(f"{s} results: {e}", file=sys.stderr)
         try:
@@ -299,11 +335,11 @@ def main():
         x = expected(rep.get(s), date.today())
         if x:
             exp[s] = x
-    path.write_text(json.dumps({"asof": date.today().isoformat(), "ev": ev, "rep": {s: r for s, r in rep.items() if r}, "exp": exp, "lock": {s: x for s, x in lock.items() if x}}, ensure_ascii=False, separators=(",", ":")))
+    path.write_text(json.dumps({"asof": date.today().isoformat(), "ev": ev, "rep": {s: r for s, r in rep.items() if r}, "exp": exp, "lock": {s: x for s, x in lock.items() if x}, "imp": imp}, ensure_ascii=False, separators=(",", ":")))
     fpath.write_text(json.dumps({"asof": date.today().isoformat(), "co": co}, separators=(",", ":")))
     print("fundamentals.json:", len(co), "companies,", {k: sum(1 for x in co.values() if k in x[0]) for k, _ in RATIOS})
     up = sum(1 for L in ev.values() for e in L if not e[0] or e[0] > date.today().isoformat())
-    print(f"events.json: {len(ev)} stocks, {up} upcoming, {len(fails)} failed; results of {sum(1 for r in rep.values() if r)} stocks, {len(exp)} with an expected date; lock-in: {len(table)} in the table, {sum(1 for x in lock.values() if x)} stocks, {sum(1 for x in lock.values() for e in x if e[0] >= date.today().isoformat())} coming")
+    print(f"events.json: {len(ev)} stocks, {up} upcoming, {len(fails)} failed; results of {sum(1 for r in rep.values() if r)} stocks, {len(exp)} with an expected date; lock-in: {len(table)} in the table, {sum(1 for x in lock.values() if x)} stocks, {sum(1 for x in lock.values() for e in x if e[0] >= date.today().isoformat())} coming; important notices: {sum(len(x) for x in imp.values())} of {sum(1 for x in imp.values() if x)} stocks")
     return 0
 
 

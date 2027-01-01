@@ -179,6 +179,7 @@ header { display: flex; align-items: center; justify-content: space-between; gap
 .evsoon { position: absolute; display: flex; align-items: center; gap: 6px; box-sizing: border-box; padding: 3px 9px; border: 1px solid var(--border); border-radius: 6px; background: var(--surface-1); color: var(--text-primary); font: 600 12px/18px system-ui, sans-serif; white-space: nowrap; pointer-events: auto; cursor: default; transform: translateY(-100%); }
 .evsoon span { overflow: hidden; text-overflow: ellipsis; } .evsoon i { flex: none; width: 15px; height: 15px; border-radius: 50%; color: #fff; font: 700 9.5px/15px system-ui, sans-serif; text-align: center; } .evsoon small { font-weight: 500; font-size: 11px; color: var(--text-muted); }
 .evsoon.near { background: #ff9800; border-color: #ff9800; color: #1b1300; } .evsoon.near small { color: inherit; }
+.evtip.pin { pointer-events: auto; } .evtip a { color: inherit; text-decoration: underline; text-underline-offset: 2px; }
 .evtip hr { border: 0; border-top: 1px solid var(--border); margin: 6px 0; }
 .evtip b { font-weight: 650; } .evtip .k { color: var(--text-secondary); font-size: 11px; }
 .chartbox { position: relative; border: 1px solid var(--border); border-radius: 12px; overflow: hidden; background: var(--surface-1); padding-left: 44px; }
@@ -606,7 +607,7 @@ input[type="checkbox"], input[type="radio"] { accent-color: var(--text-primary);
         <label class="chk"><input type="checkbox" data-ind="pvol"> Volume (plain, TradingView default: green / red bars)</label>
         <label class="chk"><input type="checkbox" id="c-rs"> RS line vs KOSPI</label>
         <label class="chk"><input type="checkbox" id="c-trades"> My trades (buy/sell arrows, stop)</label>
-        <label class="chk"><input type="checkbox" id="c-ev"> Events: results, dividend, bonus, right, AGM, lock-in (bottom of chart)</label>
+        <label class="chk"><input type="checkbox" id="c-ev"> Events: results, dividend, bonus, right, AGM, lock-in, important news (bottom of chart)</label>
         
         <div class="k">My indicators</div>
         <label class="chk"><input type="checkbox" data-ind="pdot"> <i style="background:#9c27b0"></i> Purple Dot (move 5%+ on 200K+ volume)</label>
@@ -992,11 +993,11 @@ input[type="checkbox"], input[type="radio"] { accent-color: var(--text-primary);
   const loadAdj = () => (ADJ || !MK.adj ? Promise.resolve() : fetch("data/adj.json", { cache: "no-cache" }).then((r) => (r.ok ? r.json() : {})).catch(() => ({})).then((j) => { ADJ = j || {}; }));
   const adjF = (s, d) => { let f = 1; if (st.adj && ADJ && ADJ[s]) ADJ[s].forEach(([ed, k]) => { if (d < ed) f *= k; }); return f; };
   // corporate events (data/events.json, made by the daily events job from ShareSansar): small dots along the bottom of the price pane
-  // and results: E = quarterly results, L = lock-in of promoter or mutual fund shares ends, A = AGM, C = book closure without a dividend (the last two from data/news.json, coming ones only)
-  let EVD = null, EVX = { rep: {}, exp: {}, lock: {}, cal: [] };
+  // and results: E = quarterly results, L = lock-in of promoter or mutual fund shares ends, N = important company news, A = AGM, C = book closure without a dividend (the last two from data/news.json, coming ones only)
+  let EVD = null, EVX = { rep: {}, exp: {}, lock: {}, imp: [{}, {}], cal: [] };
   const evJ = (f) => fetch("data/" + f, { cache: "no-cache" }).then((r) => (r.ok ? r.json() : {})).catch(() => ({}));
-  const loadEv = () => (!MK.events ? Promise.resolve({}) : EVD ? Promise.resolve(EVD) : Promise.all([evJ("events.json"), evJ("news.json")]).then(([j, n]) => { EVX = { rep: j.rep || {}, exp: j.exp || {}, lock: j.lock || {}, cal: n.cal || [] }; return (EVD = j.ev || {}); }));
-  const EVC = { D: "#1565c0", B: "#7b1fa2", R: "#e65100", E: "#00897b", A: "#546e7a", C: "#546e7a", L: "#c62828" };
+  const loadEv = () => (!MK.events ? Promise.resolve({}) : EVD ? Promise.resolve(EVD) : Promise.all([evJ("events.json"), evJ("news.json")]).then(([j, n]) => { EVX = { rep: j.rep || {}, exp: j.exp || {}, lock: j.lock || {}, imp: [j.imp || {}, n.imp || {}], cal: n.cal || [] }; return (EVD = j.ev || {}); }));
+  const EVC = { D: "#1565c0", B: "#7b1fa2", R: "#e65100", E: "#00897b", A: "#546e7a", C: "#546e7a", L: "#c62828", N: "#f9a825" };
   const npToday = () => new Date(Date.now() + 5.75 * 36e5).toISOString().slice(0, 10), dGap = (a, b) => Math.round((Date.parse(b) - Date.parse(a)) / 864e5);
   const inDays = (d) => { const n = dGap(npToday(), d); return n <= 0 ? "today" : n === 1 ? "tomorrow" : "in " + n + " days"; };
   // the exchange lowers the price on the book closure day for bonus and right shares: how much, at the last close
@@ -1044,7 +1045,8 @@ input[type="checkbox"], input[type="radio"] { accent-color: var(--text-primary);
     return '<span class="tag">' + (isAnn ? "◆ Announcement day" : "● Book closure day") + "</span><br>" + h;
   }
   let evPin = false; // a tapped pop-up stays (also when the chart is redrawn) until you tap somewhere else
-  document.addEventListener("pointerdown", (e) => { if (evPin && !e.target.closest("#evl")) { evPin = false; $("evtip").style.display = "none"; } }, true);
+  document.addEventListener("pointerdown", (e) => { if (evPin && !e.target.closest("#evl, #evtip")) { evPin = false; $("evtip").style.display = "none"; } if (!evPin) $("evtip").classList.remove("pin"); }, true);
+  $("evl").addEventListener("click", () => { if (evPin) $("evtip").classList.add("pin"); }); // its links can be tapped then
   function evDraw() {
     const L = $("evl"), tip = $("evtip"); if (!L) return; L.textContent = ""; if (!evPin) tip.style.display = "none";
     if (!MK.events || !st.ev || intra() || !bars.length || !ALL.length) return;
@@ -1091,11 +1093,15 @@ input[type="checkbox"], input[type="radio"] { accent-color: var(--text-primary);
         tip.style.left = Math.max(4, Math.min(W - tip.offsetWidth - 4, soon ? bx : bx - tip.offsetWidth / 2)) + "px"; tip.style.top = Math.max(4, by - tip.offsetHeight - (soon ? 30 : 14)) + "px"; };
       el.onmouseenter = on; el.onclick = () => { evPin = true; on(); }; el.onmouseleave = () => { if (!evPin) tip.style.display = "none"; }; };
     const mark = (idx, k, up, h) => { const x = ts.logicalToCoordinate(idx); if (x == null || x < 0 || x > pw) return;
-      const lvl = (stack[idx] = (stack[idx] || 0) + 1) - 1 + (x > pw - 70 ? 1 : 0), m = document.createElement("div"); m.className = "evd" + (up ? " up" : ""); m.textContent = k; m.style[up ? "color" : "background"] = EVC[k];
+      const lvl = (stack[idx] = (stack[idx] || 0) + 1) - 1 + (x > pw - 70 ? 1 : 0), m = document.createElement("div"); m.className = "evd" + (up ? " up" : ""); m.textContent = k; m.style[up ? "color" : "background"] = EVC[k]; if (k === "N") m.style.color = "#1b1300";
       m.style.left = Math.round(lw + x) + "px"; m.style.top = Math.round(ph - 12 - lvl * 19) + "px"; show(m, h); L.appendChild(m); };
     (EVX.rep[st.sym] || []).forEach(([d, q, title]) => { if (d < bars[0].time || d > bars[n - 1].time) { if (d < bars[0].time || cut != null) return; }
       let lo = 0, hi = n - 1; while (lo < hi) { const m = (lo + hi + 1) >> 1; if (bars[m].time <= d) lo = m; else hi = m - 1; }
       mark(lo, "E", false, '<span class="tag">Quarterly results</span><br><b>' + evEsc(q) + "</b> <span class=\"k\">published " + fmtD(d) + "</span><br>" + evEsc(title) + repMove(d)); });
+    const nw = {}; EVX.imp.forEach((m) => (m[st.sym] || []).forEach((r) => { const d = r[0]; if (d < bars[0].time || (d > bars[n - 1].time && cut != null)) return;
+      let lo = 0, hi = n - 1; while (lo < hi) { const m = (lo + hi + 1) >> 1; if (bars[m].time <= d) lo = m; else hi = m - 1; } (nw[lo] = nw[lo] || []).push(r); }));
+    Object.keys(nw).forEach((k) => { const L2 = nw[k].sort((a, b) => b[0].localeCompare(a[0])); mark(+k, "N", false, '<span class="tag">Important news</span>' + L2.slice(0, 4).map((r) => { const u = /^\/[a-z]/.test(r[3]) ? "https://www.sharesansar.com" + r[3] : /^https:\/\/sharehubnepal\.com\//.test(r[3]) ? r[3] : "", t = evEsc(r[2]);
+      return "<br><b>" + evEsc(r[1]) + '</b> <span class="k">' + fmtD(r[0]) + "</span><br>" + (u ? '<a href="' + evEsc(u) + '" target="_blank" rel="noopener noreferrer">' + t + "</a>" : t); }).join("<br>") + (L2.length > 4 ? '<br><span class="k">+' + (L2.length - 4) + " more</span>" : "") + repMove(L2[L2.length - 1][0])); });
     (EVX.lock[st.sym] || []).forEach((e) => { const d = e[0]; if (d < bars[0].time || d > bars[n - 1].time) return;
       let lo = 0, hi = n - 1; while (lo < hi) { const m = (lo + hi + 1) >> 1; if (bars[m].time <= d) lo = m; else hi = m - 1; } mark(lo, "L", false, evLock(e, false)); });
     if (cut != null) return; // replay: the future is hidden
@@ -1104,7 +1110,9 @@ input[type="checkbox"], input[type="radio"] { accent-color: var(--text-primary);
     const T = npToday(), soon = next.filter((o) => dGap(T, o.d) <= 45); if (!soon.length) return;
     const o = soon[0], c = L.appendChild(document.createElement("div")), i = c.appendChild(document.createElement("i")), t = c.appendChild(document.createElement("span"));
     c.className = "evsoon" + (dGap(T, o.d) <= 5 ? " near" : ""); i.textContent = o.k; i.style.background = EVC[o.k]; t.textContent = o.t; if (soon.length > 1) c.appendChild(document.createElement("small")).textContent = "+" + (soon.length - 1) + " more";
-    c.style.left = lw + 8 + "px"; c.style.top = ph - 26 + "px"; c.style.maxWidth = Math.min(420, pw - 16) + "px"; show(c, soon.map((q) => q.h).join("<hr>"));
+    c.style.left = lw + 8 + "px"; c.style.top = ph - 26 + "px"; c.style.maxWidth = Math.min(420, pw - 16) + "px";
+    const over = [...L.querySelectorAll(".evd")].filter((m) => parseFloat(m.style.left) < lw + 18 + c.offsetWidth).map((m) => parseFloat(m.style.top)); // stay above symbols that stand on each other
+    c.style.top = Math.min(ph - 26, ...over.map((y) => y - 14)) + "px"; show(c, soon.map((q) => q.h).join("<hr>"));
   }
   { let raf = 0; const again = () => { if (raf) return; raf = requestAnimationFrame(() => { raf = 0; evDraw(); }); }; window.__evAgain = again; window.addEventListener("resize", again); }
   function adjusted(s, raw) {
@@ -2762,7 +2770,7 @@ input[type="checkbox"], input[type="radio"] { accent-color: var(--text-primary);
   }
   $("mov-seg").addEventListener("click", (e) => { const b = e.target.closest("[data-p]"); if (!b) return; movP = b.dataset.p; SS("movp", movP); renderMov(); });
 
-  // ---------- news panel (data/news.json, made once a day after the close by scripts/news.py): headlines open on ShareSansar, a symbol opens its chart
+  // ---------- news panel (data/news.json, made once a day after the close by scripts/news.py): headlines open on ShareSansar or ShareHub Nepal, a symbol opens its chart
   var NEWS = null, newsT = 0, newsErr = false;
   let newsTab = LS("newstab", "news"), newsOne = false;
   function openNews() { // read again when the panel is opened more than 10 minutes after the last read
@@ -2778,14 +2786,14 @@ input[type="checkbox"], input[type="radio"] { accent-color: var(--text-primary);
     A.textContent = "Updated " + (at.toDateString() === new Date().toDateString() ? "" : at.toLocaleDateString("en-GB", { day: "numeric", month: "short" }) + " ") + at.toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit" });
     const np = (k) => new Date(Date.now() + 5.75 * 36e5 + k * 864e5).toISOString().slice(0, 10), T = np(0), near = { [T]: "Today", [np(-1)]: "Yesterday", [np(1)]: "Tomorrow" }; // Nepal dates
     const head = (d) => { const t = new Date(d + "T00:00:00Z").toLocaleDateString("en-GB", { weekday: "short", day: "numeric", month: "short", timeZone: "UTC" }); mk("div", "nwd" + (d === T ? " now" : ""), L, near[d] ? near[d] + " · " + t : t); };
-    const link = (p, x, u) => { const a = mk("a", "", p, x); if (/^\/[a-z]/.test(u)) { a.href = "https://www.sharesansar.com" + u; a.target = "_blank"; a.rel = "noopener noreferrer"; } };
+    const link = (p, x, u) => { const a = mk("a", "", p, x); if (/^\/[a-z]/.test(u) || /^https:\/\/sharehubnepal\.com\//.test(u)) { a.href = u[0] === "/" ? "https://www.sharesansar.com" + u : u; a.target = "_blank"; a.rel = "noopener noreferrer"; } };
     const chip = (p, s) => { if (!STK[s]) return mk("b", "", p, s); const b = mk("button", s === st.sym ? "on" : "", p, s); b.type = "button"; b.title = "Open the " + (STK[s].n || s) + " chart"; b.onclick = () => pick(s); };
     const cal = newsTab === "cal", rows = (NEWS[newsTab] || []).filter((r) => (cal ? r[0] >= T && (!newsOne || r[1] === st.sym) : !newsOne || r[3].includes(st.sym)));
     let d = ""; rows.forEach((r) => { if (r[0] !== d) head((d = r[0]));
       if (cal) { const e = mk("div", "nwr nwc", L); chip(e, r[1]); link(e, r[3], r[4]); return; }
       const e = mk("div", "nwr", L); link(e, r[1], r[2]); if (r[3].length) { const c = mk("div", "nws", e); r[3].forEach((s) => chip(c, s)); } });
     if (!rows.length) mk("div", "scr-empty", L, cal ? "No coming dates" + (newsOne ? " for " + lab(st.sym) : "") + "." : "No " + (newsTab === "ann" ? "announcements" : "news") + (newsOne ? " about " + lab(st.sym) : "") + ((NEWS[newsTab] || []).length ? " since " + new Date(NEWS[newsTab].slice(-1)[0][0] + "T00:00:00Z").toLocaleDateString("en-GB", { day: "numeric", month: "long", timeZone: "UTC" }) : "") + ".");
-    else mk("div", "scr-empty", L, "Source: ShareSansar. Dates are Nepal dates.");
+    else mk("div", "scr-empty", L, (newsTab === "news" ? "Sources: ShareSansar and ShareHub Nepal" : "Source: ShareSansar") + ". Dates are Nepal dates.");
   }
   $("news-seg").addEventListener("click", (e) => { const b = e.target.closest("[data-n]"); if (!b) return; newsTab = b.dataset.n; SS("newstab", newsTab); renderNews(); $("news-list").scrollTop = 0; });
   $("news-one").addEventListener("change", (e) => { newsOne = e.target.checked; renderNews(); $("news-list").scrollTop = 0; });
