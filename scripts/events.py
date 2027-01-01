@@ -192,10 +192,10 @@ def merge_locks(old, table, said):
 
 # Important company news by the words of the headline: (kind, needs, must not have)
 IMPORTANT = [
-    ("Merger or takeover", r"\bmerg(er|e|es|ed|ing)\b|\bacqui(re|res|red|ring|sition)\b|swap ratio|\btakeover\b", r"branch|authority|auction|\bwhy\b|furniture|land\b|right to|customer"),
+    ("Merger or takeover", r"\bmerg(er|e|es|ed|ing)\b|\bacqui(re|res|red|ring|sition)\b|swap ratio|\btakeover\b", r"branch|authori[sz]?|auction|\bwhy\b|furniture|land\b|right to|customer"),
     ("Trading stop", r"(suspen|halt|freez|froze|delist|lifts?\b|resum).*\b(trading|transaction|shares?)\b|\b(trading|transaction|shares?)\b.*(suspen|halt|froze|delist|resum|lifted)", r"adjust|electric|power|production|generation|internet|margin|\btops\b|delisting$|book clos"),
-    ("Trouble", r"\barrest|\bfraud|corruption|\bhacked|cyber theft|money launder|blacklist|insolven|bankrupt|\bpenalt|\bfined\b|action against|\blawsuit|investigat|problematic|prompt corrective|embezzl", r"awareness|vigilan|campaign|risks|prevent|training|defaulter|borrower"),
-    ("Damage", r"\b(flood|landslide|fire|explosion|earthquake)s?\b.*(damage|hit|destroy|stop|halt|disrupt|shut)|(damage|destroy|stop|halt|disrupt|shut)\w*\b.*\b(flood|landslide|fire|explosion|earthquake)s?\b|flood hit", r"insur|donat|relief|claim"),
+    ("Trouble", r"\barrest|\bfraud|corruption|\bhacked|cyber theft|money launder|blacklist|insolven|bankrupt|\bpenalt|\bfined\b|action against|\blawsuit|investigat|problematic|prompt corrective|embezzl", r"awareness|vigilan|campaign|risks|prevent|training|defaulter|borrower|orientation|supports|movement"),
+    ("Damage", r"\b(flood|landslide|fire|explosion|earthquake)s?\b.*(damage|hit|destroy|stop|halt|disrupt|shut)|(damage|destroy|stop|halt|disrupt|shut)\w*\b.*\b(flood|landslide|fire|explosion|earthquake)s?\b|flood hit", r"insur|donat|relief|claim|supplies|famil|branch|undamaged|index"),
     ("Management", r"\b(ceo|chief executive|chair(man|person|woman)?)\b.*\b(resign|steps? down|sacked|dismiss|suspend|removed)|\b(resign\w*|dismiss\w*|suspen\w*|removal)\b.*\b(ceo|chief executive|chair(man|person|woman)?)\b", r"^$"),
     ("Loss", r"(reports?|rising|huge|heavy) (net )?loss", r"quarter"),
 ]
@@ -221,7 +221,7 @@ def own_news(ask, rows, old):
         if d and kind:
             a = re.search(r"/(?:newsdetail|announcementdetail)/[^\"'\s<>]+", str(r.get("title")))
             out[(d, t)] = [d, kind, t, a.group(0) if a else ""]
-    return sorted((x for x in out.values() if x[0] >= since), reverse=True)
+    return sorted((x for x in out.values() if x[0] >= since and important(x[2])), reverse=True)
 
 
 def announcements(ask):

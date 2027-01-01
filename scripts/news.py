@@ -60,7 +60,7 @@ def symbols(title, known, syms):
             t = t.replace(f" {k} ", " | ")
             found.append(s)
     if title.upper() != title:
-        found += [w for w in re.findall(r"\b[A-Z][A-Z0-9]{2,}\b", title) if w in syms]
+        found += [w for w in re.findall(r"\b[A-Z][A-Z0-9]{2,}\b", title) if w in syms and w != "NRN"]      # NRN in a headline = non-resident Nepali
     return list(dict.fromkeys(found))[:8]
 
 
@@ -254,7 +254,7 @@ def main():
         print(f"ShareHub: {type(e).__name__}: {e}", file=sys.stderr)
     old = (today - timedelta(days=1095)).isoformat()
     ours = json.loads((ROOT / "data/events.json").read_text()).get("imp", {})     # stories events.json already marks are not needed twice
-    out["imp"] = {s: r for s, r in sorted((s, sorted((x for x in r if x[0] >= old and not same(x[0], x[2], ours.get(s, []))), reverse=True)) for s, r in out["imp"].items()) if r}
+    out["imp"] = {s: r for s, r in sorted((s, sorted((x for x in r if x[0] >= old and important(x[2]) and not same(x[0], x[2], ours.get(s, []))), reverse=True)) for s, r in out["imp"].items()) if r}
     try:
         out["cal"] = calendar(sess, syms, today.isoformat())
     except Exception as e:

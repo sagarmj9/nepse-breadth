@@ -1093,7 +1093,7 @@ input[type="checkbox"], input[type="radio"] { accent-color: var(--text-primary);
         tip.style.left = Math.max(4, Math.min(W - tip.offsetWidth - 4, soon ? bx : bx - tip.offsetWidth / 2)) + "px"; tip.style.top = Math.max(4, by - tip.offsetHeight - (soon ? 30 : 14)) + "px"; };
       el.onmouseenter = on; el.onclick = () => { evPin = true; on(); }; el.onmouseleave = () => { if (!evPin) tip.style.display = "none"; }; };
     const mark = (idx, k, up, h) => { const x = ts.logicalToCoordinate(idx); if (x == null || x < 0 || x > pw) return;
-      const lvl = (stack[idx] = (stack[idx] || 0) + 1) - 1 + (x > pw - 70 ? 1 : 0), m = document.createElement("div"); m.className = "evd" + (up ? " up" : ""); m.textContent = k; m.style[up ? "color" : "background"] = EVC[k];
+      const lvl = (stack[idx] = (stack[idx] || 0) + 1) - 1 + (x > pw - 70 ? 1 : 0), m = document.createElement("div"); m.className = "evd" + (up ? " up" : ""); m.textContent = k; m.style[up ? "color" : "background"] = EVC[k]; if (k === "N") m.style.color = "#1b1300";
       m.style.left = Math.round(lw + x) + "px"; m.style.top = Math.round(ph - 12 - lvl * 19) + "px"; show(m, h); L.appendChild(m); };
     (EVX.rep[st.sym] || []).forEach(([d, q, title]) => { if (d < bars[0].time || d > bars[n - 1].time) { if (d < bars[0].time || cut != null) return; }
       let lo = 0, hi = n - 1; while (lo < hi) { const m = (lo + hi + 1) >> 1; if (bars[m].time <= d) lo = m; else hi = m - 1; }
@@ -1110,7 +1110,9 @@ input[type="checkbox"], input[type="radio"] { accent-color: var(--text-primary);
     const T = npToday(), soon = next.filter((o) => dGap(T, o.d) <= 45); if (!soon.length) return;
     const o = soon[0], c = L.appendChild(document.createElement("div")), i = c.appendChild(document.createElement("i")), t = c.appendChild(document.createElement("span"));
     c.className = "evsoon" + (dGap(T, o.d) <= 5 ? " near" : ""); i.textContent = o.k; i.style.background = EVC[o.k]; t.textContent = o.t; if (soon.length > 1) c.appendChild(document.createElement("small")).textContent = "+" + (soon.length - 1) + " more";
-    c.style.left = lw + 8 + "px"; c.style.top = ph - 26 + "px"; c.style.maxWidth = Math.min(420, pw - 16) + "px"; show(c, soon.map((q) => q.h).join("<hr>"));
+    c.style.left = lw + 8 + "px"; c.style.top = ph - 26 + "px"; c.style.maxWidth = Math.min(420, pw - 16) + "px";
+    const over = [...L.querySelectorAll(".evd")].filter((m) => parseFloat(m.style.left) < lw + 18 + c.offsetWidth).map((m) => parseFloat(m.style.top)); // stay above symbols that stand on each other
+    c.style.top = Math.min(ph - 26, ...over.map((y) => y - 14)) + "px"; show(c, soon.map((q) => q.h).join("<hr>"));
   }
   { let raf = 0; const again = () => { if (raf) return; raf = requestAnimationFrame(() => { raf = 0; evDraw(); }); }; window.__evAgain = again; window.addEventListener("resize", again); }
   function adjusted(s, raw) {
