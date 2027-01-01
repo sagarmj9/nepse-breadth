@@ -1,0 +1,19 @@
+name: tmp sharehub test
+on:
+  push:
+    branches: [claude/project-thread-ha8dvn]
+    paths: [.github/workflows/tmp-sharehub.yml]
+permissions:
+  contents: read
+jobs:
+  t:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - run: |
+          curl -sS -m 60 -o n.xml -w '%{http_code} %{size_download}\n' https://sharehubnepal.com/account/api/v1/sitemap/news.xml
+          grep -o '<url>' n.xml | wc -l
+          head -c 700 n.xml
+          U=$(grep -o 'https://sharehubnepal.com/news/210956[^<]*' n.xml | head -1); curl -sS -m 30 -o a.html -w '\n%{http_code} %{size_download}\n' "$U"
+          grep -o '<title>[^<]*' a.html | head -1; grep -oE '"(headline|datePublished|publishedDate)":"[^"]*"' a.html | head -5
+          curl -sS -m 30 -o l.html -w '%{http_code} %{size_download}\n' https://sharehubnepal.com/news
