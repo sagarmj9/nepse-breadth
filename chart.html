@@ -830,7 +830,7 @@ input[type="checkbox"], input[type="radio"] { accent-color: var(--text-primary);
   function migIp(ip, oc) { for (const k in oc) { ip[k] = ip[k] || {}; if (ip[k].col == null) ip[k].col = oc[k]; } return ip; } // older single-colour setting -> Style tab colour
   function migDvs(d) { const old = { pp: ["#2896eb"], up: ["#46af50", "#089981"], down: ["#ff5055", "#f23645"], dry: ["#ff9100"], hv: ["#2896eb"], grey: [""] }; for (const k in old) if (old[k].includes(String(d[k] == null ? "" : d[k]).toLowerCase())) d[k] = DVS0[k]; return d; }
   const DVS0 = { pp: "#2196F3", up: "#4CAF50", down: "#FF5252", dry: "#FF9800", hv: "#2196F3", grey: "#787B86", ppLen: 10, avgLen: 50, dryFrac: 0.2,
-    hvLab: true, hvVol: true, hvPct: false, hvAll: false, hvUp: true, lowLab: true, avgLine: true,
+    hvLab: true, hvVol: true, hvPct: false, hvAll: false, hvUp: true, vLog: false, lowLab: true, avgLine: true,
     paint: false, paintPP: true, paintHV: true, paintUp: true, paintDn: true, paintDry: true, paintKeep: true, snort: true, snortBg: false, snortX: 3, snortTop: 35, snortCol: "#9c27b0", snortBgCol: "#9c27b0", power: true, powerVol: 500000, powerMove: 5, powerOp: 13, powerUp: "#2e7d32", powerDn: "#c62828", powerDnShow: true,
     info: true, rvolLen: 50, rvolFmt: "pct", udLen: 50, tov: true, tovLen: 20, tovUnit: "auto", maLab: true };
   const st = { sym: LS("sym", MK.first), tf: LS("tf", EMB === "1" ? "W" : EMB === "2" ? "M" : "D"), ma: LS("ma", { 10: true, 20: true, 30: true, 40: true, 50: true, 200: true }), maset: LS("maset", null),
@@ -1438,7 +1438,8 @@ input[type="checkbox"], input[type="radio"] { accent-color: var(--text-primary);
   const paneOrder = (list) => list.slice().sort((a, b) => { const o = st.porder || [], ia = o.indexOf(a.k), ib = o.indexOf(b.k); return (ia < 0 ? 99 : ia) - (ib < 0 ? 99 : ib); });
   let oscLC = {};
   // %, log and the auto button belong to the price scale only (as on TradingView): volume, RS and indicator panels keep normal, self-fitting scales
-  function lowerScales() { try { const n = chart.panes().length; for (let i = 1; i < n; i++) chart.priceScale("right", i).applyOptions({ mode: 0, autoScale: true }); } catch (e) {} }
+  function volPane() { try { return vol.getPane().paneIndex(); } catch (e) { return 1; } }
+  function lowerScales(fit) { try { let mn = Infinity; if (st.dvs.vLog) bars.forEach((b) => { if (b.volume > 0 && b.volume < mn) mn = b.volume; }); vol.applyOptions({ base: st.dvs.vLog ? (isFinite(mn) ? mn / 2 : 1) : 0 }); } catch (e) {} try { const n = chart.panes().length, vp = volPane(); for (let i = 1; i < n; i++) chart.priceScale("right", i).applyOptions(Object.assign({ mode: i === vp && st.dvs.vLog ? 1 : 0 }, fit ? { autoScale: true } : {})); } catch (e) {} }
   let oscSymKey = "", oscNewSym = false;
   function drawOsc() { const ok = st.sym + "|" + st.tf; oscNewSym = ok !== oscSymKey; oscSymKey = ok;
     const onL = OSC.filter((o) => on(o.k));
@@ -1470,7 +1471,7 @@ input[type="checkbox"], input[type="radio"] { accent-color: var(--text-primary);
     const cache2 = {}; oscLC = cache2;
     OSC.filter((o) => on(o.k) && indLbl(o.k)).forEach((o) => { cache2[o.k] = cache2[o.k] || o.lines(bars); });
     oscSeries.forEach((x) => { const L = cache2[x.o.k] || (cache2[x.o.k] = x.o.lines(bars)); const d = (L.find((l) => l.c === x.c && l.t === x.t) || L[0]).d; x.s.setData(d); x.last = d.length ? d[d.length - 1].value : null; });
-    lowerScales();
+    lowerScales(oscNewSym);
     if (oscNewSym) oscSeries.forEach((x) => { if (!x.o || oscPlace(x.o.k) !== "left") try { x.s.priceScale().applyOptions({ autoScale: true }); } catch (e) {} });
     requestAnimationFrame(rTags);
   }
@@ -2393,6 +2394,11 @@ input[type="checkbox"], input[type="radio"] { accent-color: var(--text-primary);
         sep(); if (MK.adj) item(st.adj ? "✓" : "", "Adjusted for bonus / right", () => $("ps-adj").onclick()); item(st.cfg.lastLine !== false ? "✓" : "", "Last price line", () => { $("cfg-last").checked = !$("cfg-last").checked; $("cfg-last").onchange(); });
         item(st.maLab !== false ? "✓" : "", "Moving average labels on scale", () => { st.maLab = st.maLab === false; SS("maLab", st.maLab); draw(true); });
         sep(); item("⟲", "Reset price scale", () => $("z-fit").onclick(), "Alt+R"); return showMenu(); }
+      { let p1 = 0; try { p1 = chart.panes()[volPane()].getHeight(); } catch (err) {} const vp = volPane(); let top = 0; try { for (let k = 0; k < vp; k++) top += chart.panes()[k].getHeight() + 1; } catch (err) {}
+        if (rx > cr.width - rw && (on("vol") || on("pvol")) && y > top && y <= top + p1) { const vs = vol.priceScale(), au = vs.options().autoScale !== false;
+          item(au ? "✓" : "", "Auto (fit data to screen)", () => { vs.applyOptions({ autoScale: true }); });
+          item(st.dvs.vLog ? "✓" : "", "Logarithmic", () => { st.dvs.vLog = !st.dvs.vLog; SS("dvs", st.dvs); lowerScales(true); });
+          sep(); item("⟲", "Reset volume scale", () => { vs.applyOptions({ autoScale: true }); }); return showMenu(); } }
       if (ry > cr.height - th) {
         item("⟲", "Reset time scale", () => $("z-fit").onclick(), "Alt+R"); item("⌖", "Go to date…", () => goDate(), "Alt+G"); item("⤢", "Show all history", () => $("z-all").click());
         sep(); ["1M", "3M", "6M", "YTD", "1Y", "2Y", "5Y"].forEach((r) => item("", "Show " + r, () => document.querySelector('[data-r="' + r + '"]').click())); return showMenu(); } }
@@ -2485,7 +2491,7 @@ input[type="checkbox"], input[type="radio"] { accent-color: var(--text-primary);
 
   // price scale: Auto (fit data to screen) and Log, like TradingView's bottom-right buttons
   var ps = LS("ps", { auto: true, log: false, pct: false });
-  function applyPs() { const pct = ps.pct || (st.cmp && st.cmp.length); candles.priceScale().applyOptions({ autoScale: !!ps.auto, mode: pct ? 2 : ps.log ? 1 : 0 }); lowerScales(); $("ps-auto").setAttribute("aria-pressed", String(!!ps.auto)); $("ps-log").setAttribute("aria-pressed", String(!!ps.log && !pct)); $("ps-pct").setAttribute("aria-pressed", String(!!pct)); $("sc-a").setAttribute("aria-pressed", String(!!ps.auto)); $("sc-l").setAttribute("aria-pressed", String(!!ps.log && !pct)); }
+  function applyPs() { const pct = ps.pct || (st.cmp && st.cmp.length); candles.priceScale().applyOptions({ autoScale: !!ps.auto, mode: pct ? 2 : ps.log ? 1 : 0 }); lowerScales(false); $("ps-auto").setAttribute("aria-pressed", String(!!ps.auto)); $("ps-log").setAttribute("aria-pressed", String(!!ps.log && !pct)); $("ps-pct").setAttribute("aria-pressed", String(!!pct)); $("sc-a").setAttribute("aria-pressed", String(!!ps.auto)); $("sc-l").setAttribute("aria-pressed", String(!!ps.log && !pct)); }
   $("ps-pct").onclick = () => { ps.pct = !ps.pct; SS("ps", ps); applyPs(); };
   $("ps-auto").onclick = () => { ps.auto = !ps.auto; SS("ps", ps); applyPs(); };
   $("ps-log").onclick = () => { ps.log = !ps.log; SS("ps", ps); applyPs(); };
@@ -2835,7 +2841,7 @@ input[type="checkbox"], input[type="radio"] { accent-color: var(--text-primary);
       ["b", "paintPP", "Pocket pivot (blue)"], ["b", "paintHV", "HVE / HVY / HVQ / IPO"], ["b", "paintUp", "Up day above average (green)"], ["b", "paintDn", "Down day above average (red)"], ["b", "paintDry", "Dry volume / lowest Q, Y (orange)"],
       ["b", "paintKeep", "Other candles keep normal up / down colours (off = grey)"]],
     rules: [["h", "How bars are coloured"], ["s", "ppLen", "Pocket pivot lookback", [[5, "5 days"], [10, "10 days"], [20, "20 days"]]], ["hint", "Up day with more volume than every down day in this many days."],
-      ["n", "avgLen", "Volume average length", 5, 200, 1], ["s", "dryFrac", "Dry volume is at or below", [[0.1, "1/10 of average"], [0.2, "1/5 of average"], [0.25, "1/4 of average"], [0.33, "1/3 of average"]]], ["b", "hvUp", "HVE / HVY / HVQ blue only on up days (down days keep their normal colour, label still shown), like Nitin"]],
+      ["n", "avgLen", "Volume average length", 5, 200, 1], ["s", "dryFrac", "Dry volume is at or below", [[0.1, "1/10 of average"], [0.2, "1/5 of average"], [0.25, "1/4 of average"], [0.33, "1/3 of average"]]], ["b", "vLog", "Logarithmic volume scale (right-click the volume scale for Auto / Log too)"], ["b", "hvUp", "HVE / HVY / HVQ blue only on up days (down days keep their normal colour, label still shown), like Nitin"]],
     labels: [["h", "Highest volume labels"], ["b", "hvLab", "Show HVE / HVY / HVQ labels"], ["b", "hvVol", "Add the volume (e.g. 243K)"], ["b", "hvPct", "Add % of average (e.g. 512%)"], ["b", "hvAll", "Show past ones too (not only the latest)"],
       ["h", "Lowest volume labels"], ["b", "lowLab", "Show Q / Y on the lowest volume of the quarter / year"]],
     extra: [["h", "Bull Snort"], ["b", "snort", "Show Bull Snort dot"], ["b", "snortBg", "Also shade the Bull Snort day's background"], ["n", "snortX", "Volume at least × average", 1.5, 10, 0.5], ["n", "snortTop", "Close in the top % of the day's range", 10, 60, 5], ["c", "snortCol", "Dot colour"], ["c", "snortBgCol", "Shade colour"], ["hint", "Also needs a close above yesterday's close. Power volume has its own colours on the Power volume tab."]],
