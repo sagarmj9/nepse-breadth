@@ -1468,7 +1468,10 @@ input[type="checkbox"], input[type="radio"] { accent-color: var(--text-primary);
   const fade = (c, a) => { const h = (c || "#888888").replace("#", ""); if (h.length < 6) return c; return "rgba(" + parseInt(h.slice(0, 2), 16) + "," + parseInt(h.slice(2, 4), 16) + "," + parseInt(h.slice(4, 6), 16) + "," + a + ")"; };
   const paneOrder = (list) => list.slice().sort((a, b) => { const o = st.porder || [], ia = o.indexOf(a.k), ib = o.indexOf(b.k); return (ia < 0 ? 99 : ia) - (ib < 0 ? 99 : ib); });
   let oscLC = {};
-  function drawOsc() {
+  // %, log and the auto button belong to the price scale only (as on TradingView): volume, RS and indicator panels keep normal, self-fitting scales
+  function lowerScales() { try { const n = chart.panes().length; for (let i = 1; i < n; i++) chart.priceScale("right", i).applyOptions({ mode: 0, autoScale: true }); } catch (e) {} }
+  let oscSymKey = "", oscNewSym = false;
+  function drawOsc() { const ok = st.sym + "|" + st.tf; oscNewSym = ok !== oscSymKey; oscSymKey = ok;
     const onL = OSC.filter((o) => on(o.k));
     const key = (on("rs") ? "R|" : "r|") + paneOrder(onL).map((o) => o.k + ":" + oscPlace(o.k) + ":" + oscSide(o.k)).join(",") + "|" + JSON.stringify(st.ip) + "|" + st.ofade;
     const isLeft = (o) => oscPlace(o.k) === "left";
@@ -1486,7 +1489,7 @@ input[type="checkbox"], input[type="radio"] { accent-color: var(--text-primary);
         if (o.lv && ln === LL.find((x) => !x.hide)) o.lv().forEach((q) => s.createPriceLine({ price: q.price, color: q.color, lineWidth: 1, lineStyle: 2, axisLabelVisible: false }));
         if (o.paint && ln === (LL.find((x) => !x.hide) || LL[0])) s.attachPrimitive({ updateAllViews() {}, paneViews: () => [{ zOrder: () => "bottom", renderer: () => ({ draw: (tg) => { const L = oscLC[o.k]; if (L && L[0].d.length) tg.useMediaCoordinateSpace(({ context: c, mediaSize: z }) => o.paint(c, z.width, (t) => chart.timeScale().timeToCoordinate(t), (v) => s.priceToCoordinate(v), L)); } }) }] });
         if ((!left || baseK(o.k) === "dma") && op > 0 && o.base != null) s.createPriceLine({ price: o.base, color: left ? fade(lc, op / 200) : css("--text-muted"), lineWidth: 1, lineStyle: 2, axisLabelVisible: false });
-        if (!left) s.priceScale().applyOptions({ scaleMargins: isTV(o.k) ? { top: 0.2, bottom: 0.1 } : { top: 0.08, bottom: 0.06 } }); else if (!sc || rt) s.priceScale().applyOptions({ visible: false, scaleMargins: { top: 0.1, bottom: 0.06 } });
+        if (!left) s.priceScale().applyOptions(Object.assign({ scaleMargins: isTV(o.k) ? { top: 0.2, bottom: 0.1 } : { top: 0.08, bottom: 0.06 } }, oscNewSym ? { autoScale: true } : {})); else if (!sc || rt) s.priceScale().applyOptions({ visible: false, scaleMargins: { top: 0.1, bottom: 0.06 } });
         oscSeries.push({ s, o, c: ln.c, t: ln.t, rt: rt && sc });
       }); });
       const anyLeft = onL.some((o) => indScale(o.k) && oscSide(o.k) === "left");
@@ -1498,6 +1501,8 @@ input[type="checkbox"], input[type="radio"] { accent-color: var(--text-primary);
     const cache2 = {}; oscLC = cache2;
     OSC.filter((o) => on(o.k) && indLbl(o.k)).forEach((o) => { cache2[o.k] = cache2[o.k] || o.lines(bars); });
     oscSeries.forEach((x) => { const L = cache2[x.o.k] || (cache2[x.o.k] = x.o.lines(bars)); const d = (L.find((l) => l.c === x.c && l.t === x.t) || L[0]).d; x.s.setData(d); x.last = d.length ? d[d.length - 1].value : null; });
+    lowerScales();
+    if (oscNewSym) oscSeries.forEach((x) => { if (!x.o || oscPlace(x.o.k) !== "left") try { x.s.priceScale().applyOptions({ autoScale: true }); } catch (e) {} });
     requestAnimationFrame(rTags);
   }
   function rTags() { // indicators pinned to the price chart's right side get their own % scale, in a column right of the price scale (like the left one)
@@ -2506,7 +2511,7 @@ input[type="checkbox"], input[type="radio"] { accent-color: var(--text-primary);
 
   // price scale: Auto (fit data to screen) and Log, like TradingView's bottom-right buttons
   var ps = LS("ps", { auto: true, log: false, pct: false });
-  function applyPs() { const pct = ps.pct || (st.cmp && st.cmp.length); candles.priceScale().applyOptions({ autoScale: !!ps.auto, mode: pct ? 2 : ps.log ? 1 : 0 }); $("ps-auto").setAttribute("aria-pressed", String(!!ps.auto)); $("ps-log").setAttribute("aria-pressed", String(!!ps.log && !pct)); $("ps-pct").setAttribute("aria-pressed", String(!!pct)); $("sc-a").setAttribute("aria-pressed", String(!!ps.auto)); $("sc-l").setAttribute("aria-pressed", String(!!ps.log && !pct)); }
+  function applyPs() { const pct = ps.pct || (st.cmp && st.cmp.length); candles.priceScale().applyOptions({ autoScale: !!ps.auto, mode: pct ? 2 : ps.log ? 1 : 0 }); lowerScales(); $("ps-auto").setAttribute("aria-pressed", String(!!ps.auto)); $("ps-log").setAttribute("aria-pressed", String(!!ps.log && !pct)); $("ps-pct").setAttribute("aria-pressed", String(!!pct)); $("sc-a").setAttribute("aria-pressed", String(!!ps.auto)); $("sc-l").setAttribute("aria-pressed", String(!!ps.log && !pct)); }
   $("ps-pct").onclick = () => { ps.pct = !ps.pct; SS("ps", ps); applyPs(); };
   $("ps-auto").onclick = () => { ps.auto = !ps.auto; SS("ps", ps); applyPs(); };
   $("ps-log").onclick = () => { ps.log = !ps.log; SS("ps", ps); applyPs(); };
