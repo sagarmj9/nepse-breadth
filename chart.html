@@ -829,11 +829,12 @@ input[type="checkbox"], input[type="radio"] { accent-color: var(--text-primary);
   function migIp(ip, oc) { for (const k in oc) { ip[k] = ip[k] || {}; if (ip[k].col == null) ip[k].col = oc[k]; } return ip; } // older single-colour setting -> Style tab colour
   function migDvs(d) { const old = { pp: ["#2896eb"], up: ["#46af50", "#089981"], down: ["#ff5055", "#f23645"], dry: ["#ff9100"], hv: ["#2896eb"], grey: [""] }; for (const k in old) if (old[k].includes(String(d[k] == null ? "" : d[k]).toLowerCase())) d[k] = DVS0[k]; return d; }
   const DVS0 = { pp: "#2196F3", up: "#4CAF50", down: "#FF5252", dry: "#FF9800", hv: "#2196F3", grey: "#787B86", ppLen: 10, avgLen: 50, dryFrac: 0.2,
-    hvLab: true, hvVol: true, hvPct: false, hvAll: false, hvUp: false, lowLab: true, avgLine: true,
+    hvLab: true, hvVol: true, hvPct: false, hvAll: false, hvUp: true, lowLab: true, avgLine: true,
     paint: false, paintPP: true, paintHV: true, paintUp: true, paintDn: true, paintDry: true, paintKeep: true, snort: true, snortBg: false, snortX: 3, snortTop: 35, snortCol: "#9c27b0", snortBgCol: "#9c27b0", power: true, powerVol: 500000, powerMove: 5, powerOp: 13, powerUp: "#2e7d32", powerDn: "#c62828", powerDnShow: true,
     info: true, rvolLen: 50, rvolFmt: "pct", udLen: 50, tov: true, tovLen: 20, tovUnit: "auto", maLab: true };
   const st = { sym: LS("sym", MK.first), tf: LS("tf", EMB === "1" ? "W" : EMB === "2" ? "M" : "D"), ma: LS("ma", { 10: true, 20: true, 30: true, 40: true, 50: true, 200: true }), maset: LS("maset", null),
     vol: LS("vol", true), rs: LS("rs", true), ev: LS("ev", true), ind: LS("ind", { pdot: true, fast: false, w52: true, rvol: false, bforce: false, dma: false }), copies: LS("copies", []), left: LS("left", true), maLab: LS("maLab", true), pvolMa: LS("pvolMa", false), pvs: Object.assign({ len: 20, prev: true, up: "#089981", dn: "#f23645", op: 50, ma: LS("pvolMa", false), maCol: "#2962ff", maW: 1, maLs: 0 }, LS("pvs", {})), lfold: LS("lfold", false), psz: LS("psz", {}), pcol: LS("pcol", {}), pmax: null, wmark: LS("wmark", true), place: LS("place", { rvol: "left", bforce: "left" }), ip: migIp(LS("ip", {}), LS("ocol", {})), porder: LS("porder", []), pscale: LS("pscale", {}), pside: LS("pside", {}), ofade: LS("ofade", 0.55), ctype: LS("ctype", "candles"), adj: LS("adj", true), hid: LS("hid", {}), cmp: LS("cmp", []), cfg: LS("cfg", { up: "", dn: "", grid: true, cross: 0, lastLine: true }), dvs: migDvs(Object.assign({}, DVS0, LS("dvs", {}))), magnet: LS("magnet", false), hideDraw: LS("hideDraw", false), trades: LS("trades", true), info: LS("info", true), draw: LS("draw", {}), span: LS("span", { D: 140, W: 80, M: 60 }), lines: LS("lines", {}) };
+  if (st.dvs && !st.dvs.hvUpMig) { st.dvs.hvUp = true; st.dvs.hvUpMig = 1; SS("dvs", st.dvs); }
   if (st.ip && st.ip.w52 && st.ip.w52.len > 156) { st.ip.w52.len = Math.round(st.ip.w52.len * 52 / 252); SS("ip", st.ip); } // 52W look-back is in weeks now (was days)
   // an indicator is drawn when it is switched on and not hidden with the legend's eye
   // 15m / 1h candles (data/intra, built after the close from NEPSE's trade list). Their time is text like "2026-12-23 11:15" (Nepal time)
@@ -1140,11 +1141,10 @@ input[type="checkbox"], input[type="radio"] { accent-color: var(--text-primary);
         if (avg != null && v > avg) { if (upD) return o(S.up); if (dnD) return o(S.down); }
         return o(g);
       }
-      if (i === 0) return o(S.hv, "IPO");
-      const hve = hiPrev(i, 2520), hvy = hiPrev(i, 252), hvq = hiPrev(i, 63), lvy = loPrev(i, 252), lvq = loPrev(i, 63), hvOk = !S.hvUp || upD;
-      if (hvOk && hve != null && v > hve) return o(S.hv, "HVE");
-      if (hvOk && hvy != null && v > hvy) return o(S.hv, "HVY");
-      if (hvOk && hvq != null && v > hvq) return o(S.hv, "HVQ");
+      const hve = hiPrev(i, 2520), hvy = hiPrev(i, 252), hvq = hiPrev(i, 63), lvy = loPrev(i, 252), lvq = loPrev(i, 63);
+      const hvT = i === 0 ? "IPO" : hve != null && v > hve ? "HVE" : hvy != null && v > hvy ? "HVY" : hvq != null && v > hvq ? "HVQ" : null;
+      if (hvT && (!S.hvUp || upD)) return o(S.hv, hvT);
+      if (hvT) { const r = o(dnD && avg != null && v > avg ? S.down : g, hvT); r.hvPlain = true; return r; } // down day: normal colour, label kept
       if (lvy != null && v < lvy) return o(S.dry, "Y");
       if (lvq != null && v < lvq) return o(S.dry, "Q");
       if (avg != null && v <= avg * S.dryFrac) return o(S.dry);
@@ -1176,7 +1176,7 @@ input[type="checkbox"], input[type="radio"] { accent-color: var(--text-primary);
     // paint bars (Nitin's option): candles take the volume bar colour for the chosen kinds
     let painted = null;
     if (on("vol") && st.dvs.paint && (st.ctype === "candles" || st.ctype === "ha" || st.ctype === "bars" || !st.ctype)) {
-      const S = st.dvs, kind = (x) => (x.tag === "PP" ? "PP" : x.tag === "HVE" || x.tag === "HVY" || x.tag === "HVQ" || x.tag === "IPO" ? "HV" : x.tag === "Y" || x.tag === "Q" || x.c === S.dry ? "Dry" : x.c === S.up ? "Up" : x.c === S.down ? "Dn" : "");
+      const S = st.dvs, kind = (x) => (x.tag === "PP" ? "PP" : x.hvPlain ? (x.c === S.down ? "Dn" : "") : x.tag === "HVE" || x.tag === "HVY" || x.tag === "HVQ" || x.tag === "IPO" ? "HV" : x.tag === "Y" || x.tag === "Q" || x.c === S.dry ? "Dry" : x.c === S.up ? "Up" : x.c === S.down ? "Dn" : "");
       const grey = css("--text-muted") || "#999";
       const src = ha || bars; painted = src.map((b, i) => { const k = kind(vi[i]); const c = k && S["paint" + k] ? vi[i].c : S.paintKeep ? null : grey; return c ? Object.assign({}, b, { color: c, borderColor: c, wickColor: c }) : b; });
       if (st.ctype === "bars") altBars.setData(painted.map((b) => (b.color ? { time: b.time, open: b.open, high: b.high, low: b.low, close: b.close, color: b.color } : b))); else candles.setData(painted);
@@ -2830,7 +2830,7 @@ input[type="checkbox"], input[type="radio"] { accent-color: var(--text-primary);
       ["b", "paintPP", "Pocket pivot (blue)"], ["b", "paintHV", "HVE / HVY / HVQ / IPO"], ["b", "paintUp", "Up day above average (green)"], ["b", "paintDn", "Down day above average (red)"], ["b", "paintDry", "Dry volume / lowest Q, Y (orange)"],
       ["b", "paintKeep", "Other candles keep normal up / down colours (off = grey)"]],
     rules: [["h", "How bars are coloured"], ["s", "ppLen", "Pocket pivot lookback", [[5, "5 days"], [10, "10 days"], [20, "20 days"]]], ["hint", "Up day with more volume than every down day in this many days."],
-      ["n", "avgLen", "Volume average length", 5, 200, 1], ["s", "dryFrac", "Dry volume is at or below", [[0.1, "1/10 of average"], [0.2, "1/5 of average"], [0.25, "1/4 of average"], [0.33, "1/3 of average"]]], ["b", "hvUp", "HVE / HVY / HVQ on up days only"]],
+      ["n", "avgLen", "Volume average length", 5, 200, 1], ["s", "dryFrac", "Dry volume is at or below", [[0.1, "1/10 of average"], [0.2, "1/5 of average"], [0.25, "1/4 of average"], [0.33, "1/3 of average"]]], ["b", "hvUp", "HVE / HVY / HVQ blue only on up days (down days keep their normal colour, label still shown), like Nitin"]],
     labels: [["h", "Highest volume labels"], ["b", "hvLab", "Show HVE / HVY / HVQ labels"], ["b", "hvVol", "Add the volume (e.g. 243K)"], ["b", "hvPct", "Add % of average (e.g. 512%)"], ["b", "hvAll", "Show past ones too (not only the latest)"],
       ["h", "Lowest volume labels"], ["b", "lowLab", "Show Q / Y on the lowest volume of the quarter / year"]],
     extra: [["h", "Bull Snort"], ["b", "snort", "Show Bull Snort dot"], ["b", "snortBg", "Also shade the Bull Snort day's background"], ["n", "snortX", "Volume at least × average", 1.5, 10, 0.5], ["n", "snortTop", "Close in the top % of the day's range", 10, 60, 5], ["c", "snortCol", "Dot colour"], ["c", "snortBgCol", "Shade colour"], ["hint", "Also needs a close above yesterday's close. Power volume has its own colours on the Power volume tab."]],
