@@ -30,6 +30,7 @@ jobs:
 
       - name: Fetch prices and calculate breadth
         run: python scripts/update.py
+        timeout-minutes: 10   # NEPSE's server sometimes never answers; stop instead of waiting an hour
 
       - name: Calculate the Styles pages (Minervini, O'Neil, stages, sectors)
         run: python scripts/styles.py
@@ -45,10 +46,12 @@ jobs:
 
       - name: Sector indices and the Saturday brief's sector table
         run: python scripts/sector_index.py
+        timeout-minutes: 4   # the results above are still saved
         continue-on-error: true
 
       - name: Company sizes and number of trades (Overview page)
         run: python scripts/marketcap.py
+        timeout-minutes: 4   # the results above are still saved
         continue-on-error: true
 
       - name: Save results
