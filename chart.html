@@ -1425,7 +1425,8 @@ input[type="checkbox"], input[type="radio"] { accent-color: var(--text-primary);
   let oscSeries = [], oscKey = "";
   // placement like TradingView: "left" = price chart with a left % scale, "pane" = own panel; st.porder = panel order (move up / down)
   const oscPlace = (k) => st.place[k] || (["adr", "rsi", "macd"].includes(baseK(k)) ? "pane" : "left");
-  const oscFmt = (o, v) => (o.pct === false ? (baseK(o.k) === "macd" && v && Math.abs(v) < 1 ? v.toFixed(4) : v.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 })).replace("-", "−") : v.toFixed(baseK(o.k) === "rvol" ? 0 : 1) + "%");
+  const macdDec = () => (MK.dec === false ? 0 : 2);
+  const oscFmt = (o, v) => (o.pct === false ? (baseK(o.k) === "macd" ? v.toLocaleString("en-US", { minimumFractionDigits: macdDec(), maximumFractionDigits: macdDec() }) : v.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 })).replace("-", "−") : v.toFixed(baseK(o.k) === "rvol" ? 0 : 1) + "%");
   const plStack = []; // placement moves for Ctrl+Z, like TradingView's undo
   const plSnap = () => { plStack.push({ at: Date.now(), v: JSON.stringify({ place: st.place, pside: st.pside, pscale: st.pscale, porder: st.porder || null }) }); if (plStack.length > 30) plStack.shift(); };
   window.__plUndo = (since) => { const t = plStack[plStack.length - 1]; if (!t || t.at < since) return false; plStack.pop(); const o = JSON.parse(t.v); ["place", "pside", "pscale"].forEach((k) => { st[k] = o[k] || {}; SS(k, st[k]); }); st.porder = o.porder; SS("porder", st.porder); draw(true); return true; };
@@ -1449,12 +1450,12 @@ input[type="checkbox"], input[type="radio"] { accent-color: var(--text-primary);
       paneOrder(onL).forEach((o) => { if (!isLeft(o)) paneKeys.push(o.k); });
       paneOrder(onL).forEach((o) => { const left = isLeft(o), pane = left ? 0 : n++; const LL = o.lines(bars); LL.forEach((ln) => {
         const lc = ln.c, w = P(o.k, "width") || 1.5, op = indOp(o.k, left), sc = indScale(o.k), side = oscSide(o.k), rt = left && side === "right"; // on the price chart, right side = own hidden scale + our own % tag on the right edge (price scale untouched)
-        const sOpt = { priceLineVisible: false, lastValueVisible: sc && !rt && !ln.quiet, title: sc && !left && !ln.h && !isTV(o.k) ? (ln.t || o.t) : "", visible: !ln.hide, priceScaleId: !sc ? "ov_" + o.k : rt ? "ovR" : side === "left" ? "left" : "right", priceFormat: { type: "custom", minMove: 0.01, formatter: (v) => oscFmt(o, v) } };
+        const sOpt = { priceLineVisible: false, lastValueVisible: sc && !rt && !ln.quiet, title: sc && !left && !ln.h && !isTV(o.k) ? (ln.t || o.t) : "", visible: !ln.hide, priceScaleId: !sc ? "ov_" + o.k : rt ? "ovR" : side === "left" ? "left" : "right", priceFormat: { type: "custom", minMove: baseK(o.k) === "macd" && !macdDec() ? 1 : 0.01, formatter: (v) => oscFmt(o, v) } };
         const s = ln.h ? chart.addSeries(LW.HistogramSeries, Object.assign(sOpt, { color: lc, base: 0 }), pane) : chart.addSeries(LW.LineSeries, Object.assign(sOpt, { color: fade(lc, op / 100), lineVisible: op > 0, lineWidth: ln.w || w, lineStyle: ln.ls != null ? ln.ls : +P(o.k, "ls") || 0, crosshairMarkerVisible: false }), pane);
         if (o.lv && ln === LL.find((x) => !x.hide)) o.lv().forEach((q) => s.createPriceLine({ price: q.price, color: q.color, lineWidth: 1, lineStyle: 2, axisLabelVisible: false }));
         if (o.paint && ln === (LL.find((x) => !x.hide) || LL[0])) s.attachPrimitive({ updateAllViews() {}, paneViews: () => [{ zOrder: () => "bottom", renderer: () => ({ draw: (tg) => { const L = oscLC[o.k]; if (L && L[0].d.length) tg.useMediaCoordinateSpace(({ context: c, mediaSize: z }) => o.paint(c, z.width, (t) => chart.timeScale().timeToCoordinate(t), (v) => s.priceToCoordinate(v), L)); } }) }] });
         if ((!left || baseK(o.k) === "dma") && op > 0 && o.base != null) s.createPriceLine({ price: o.base, color: left ? fade(lc, op / 200) : css("--text-muted"), lineWidth: 1, lineStyle: 2, axisLabelVisible: false });
-        if (!left) s.priceScale().applyOptions({ scaleMargins: { top: 0.08, bottom: 0.06 } }); else if (!sc || rt) s.priceScale().applyOptions({ visible: false, scaleMargins: { top: 0.1, bottom: 0.06 } });
+        if (!left) s.priceScale().applyOptions({ scaleMargins: isTV(o.k) ? { top: 0.2, bottom: 0.1 } : { top: 0.08, bottom: 0.06 } }); else if (!sc || rt) s.priceScale().applyOptions({ visible: false, scaleMargins: { top: 0.1, bottom: 0.06 } });
         oscSeries.push({ s, o, c: ln.c, t: ln.t, rt: rt && sc });
       }); });
       const anyLeft = onL.some((o) => indScale(o.k) && oscSide(o.k) === "left");
