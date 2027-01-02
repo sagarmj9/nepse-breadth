@@ -458,6 +458,7 @@ body *, body button, body input, body select { font-family: var(--tvf); }
 /* volume legend + Nitin-style label boxes */
 .vlab { font-size: 13px !important; align-items: center; color: var(--text-primary) !important; gap: 8px !important; }
 .vlab .vt { color: var(--text-primary); margin-right: 2px; }
+.vlab .vrow { display: inline-flex; align-items: center; gap: 8px; pointer-events: auto; padding: 0; } .vlab .vrow .lic { margin: -3px 0 -3px 0; }
 .vlab .vtags { margin-left: auto; display: flex; gap: 4px; }
 .vlab .vtag { font-size: 11px; line-height: 1; padding: 4px 6px; color: #fff; border-radius: 2px; white-space: nowrap; }
 .vlab .vtag.g { background: rgba(76, 175, 80, .75); } .vlab .vtag.r { background: rgba(255, 82, 82, .65); }
@@ -1641,6 +1642,8 @@ input[type="checkbox"], input[type="radio"] { accent-color: var(--text-primary);
     const cl = document.createElement("button"); cl.type = "button"; cl.textContent = st.pcol[k] ? "▔" : "▁"; cl.title = st.pcol[k] ? "Expand pane" : "Collapse pane";
     cl.onclick = (e) => { e.stopPropagation(); if (st.pcol[k]) delete st.pcol[k]; else st.pcol[k] = true; SS("pcol", st.pcol); sizePanes2(); legend(lastP); };
     ic.insertBefore(cl, ic.firstChild); ic.insertBefore(mx, ic.firstChild);
+    if (ic.classList.contains("lic")) { mx.innerHTML = st.pmax === k ? '<svg viewBox="0 0 16 16"><path d="M5.5 2.5v3h-3M10.5 2.5v3h3M5.5 13.5v-3h-3M10.5 13.5v-3h3"/></svg>' : '<svg viewBox="0 0 16 16"><path d="M2.5 5.5v-3h3M13.5 5.5v-3h-3M2.5 10.5v3h3M13.5 10.5v3h-3"/></svg>';
+      cl.innerHTML = st.pcol[k] ? '<svg viewBox="0 0 16 16"><path d="M3 10l5-5 5 5"/></svg>' : '<svg viewBox="0 0 16 16"><path d="M3 6l5 5 5-5"/></svg>'; }
   }
   // ---------- legend
   const f2 = (v) => (v == null ? "–" : MK.px ? MK.px(v) : v.toLocaleString("en-IN", { minimumFractionDigits: 2, maximumFractionDigits: 2 }));
@@ -1726,14 +1729,17 @@ input[type="checkbox"], input[type="radio"] { accent-color: var(--text-primary);
     const vAvg = (len) => (i >= len - 1 ? bars.slice(i - len + 1, i + 1).reduce((a, x) => a + x.volume, 0) / len : null);
     const S = st.dvs, aV = vAvg(S.avgLen), aR = vAvg(S.rvolLen), U = S.udLen;
     // left: legend like TradingView ("Deep Volume" + values); right: Nitin-style coloured label boxes
-    add(VL, "Deep Volume").className = "vt";
-    { const vc = (window.__volCol && window.__volCol[i]) || "var(--text-primary)"; const vv = add(VL, fmtV(b.volume)); vv.style.color = vc; const av = add(VL, fmtV(aV)); av.style.color = "#795548"; av.title = "Average volume (" + S.avgLen + ")"; }
+    const VR = VL.appendChild(document.createElement("span")); VR.className = "lrow vrow"; add(VR, "Deep Volume").className = "ln vt";
+    { const ic = VR.appendChild(document.createElement("span")); ic.className = "lic"; paneBtns(ic, "vol");
+      const g = ic.appendChild(document.createElement("button")); g.type = "button"; g.title = "Deep Volume settings"; g.innerHTML = '<svg viewBox="0 0 16 16"><circle cx="8" cy="8" r="2.2"/><path d="M8 1.8v1.6M8 12.6v1.6M1.8 8h1.6M12.6 8h1.6M3.6 3.6l1.1 1.1M11.3 11.3l1.1 1.1M3.6 12.4l1.1-1.1M11.3 4.7l1.1-1.1"/><circle cx="8" cy="8" r="4.3"/></svg>'; g.onclick = (e) => { e.stopPropagation(); openDvs(); };
+      const x = ic.appendChild(document.createElement("button")); x.type = "button"; x.title = "Remove Deep Volume"; x.innerHTML = '<svg viewBox="0 0 16 16"><path d="M4 4l8 8M12 4l-8 8"/></svg>'; x.onclick = (e) => { e.stopPropagation(); st.vol = false; SS("vol", st.vol); if (typeof syncBoxes === "function") syncBoxes(); draw(true); }; }
+    { const vc = (window.__volCol && window.__volCol[i]) || "var(--text-primary)"; const vv = add(VR, fmtV(b.volume)); vv.style.color = vc; const av = add(VR, fmtV(aV)); av.style.color = "#795548"; av.title = "Average volume (" + S.avgLen + ")"; }
     const TG = document.createElement("span"); TG.className = "vtags"; const tag = (txt, good, tip) => { const t = TG.appendChild(document.createElement("span")); t.className = "vtag " + (good ? "g" : "r"); t.textContent = txt; t.title = tip; };
     if (S.tov && !intra() && !(STK[st.sym] && STK[st.sym].idx) && i >= S.tovLen - 1) { let t = 0; for (let k = i - S.tovLen + 1; k <= i; k++) t += bars[k].close * bars[k].volume; t /= S.tovLen; const U2 = { cr: [1e7, " Cr"], l: [1e5, " L"], m: [1e6, " M"], b: [1e9, " B"], t: [1e12, " T"] }[S.tovUnit], tv = U2 ? (MK.cur || "") + (t / U2[0]).toLocaleString("en-US", { maximumFractionDigits: t / U2[0] >= 100 ? 0 : 2 }) + U2[1] : MK.tov(t);
       tag("AvgTVol: " + tv, t >= MK.tovMin, "Average turnover (" + S.tovLen + " days). Green = " + MK.tovTxt + " or more"); }
     if (aR) { const r = b.volume / aR; tag("RVol: " + (S.rvolFmt === "x" ? r.toFixed(2) + "x" : Math.round(r * 100) + " %"), r >= 1, "Volume vs " + S.rvolLen + (intra() ? "-candle" : "-day") + " average. Green = above average"); }
     if (i >= U) { let u = 0, d = 0; for (let k = i - U + 1; k <= i; k++) { if (bars[k].close > bars[k - 1].close) u += bars[k].volume; else if (bars[k].close < bars[k - 1].close) d += bars[k].volume; } if (d) tag("U/D Vol: " + (u / d).toFixed(2), u / d >= 1, "Up-day volume ÷ down-day volume (" + U + " days). Green = 1 or more"); }
-    const gear = VL.appendChild(document.createElement("button")); gear.type = "button"; gear.className = "dvgear"; gear.textContent = "⚙"; gear.title = "Deep Volume settings"; gear.onclick = (e) => { e.stopPropagation(); openDvs(); }; { const ic = VL.appendChild(document.createElement("span")); ic.className = "vpb"; paneBtns(ic, "vol"); } if (TG.childNodes.length) VL.appendChild(TG);
+    if (TG.childNodes.length) VL.appendChild(TG);
   }
   var lastP = null; chart.subscribeCrosshairMove((p) => { lastP = p; legend(p); });
 
