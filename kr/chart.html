@@ -1220,7 +1220,7 @@ input[type="checkbox"], input[type="radio"] { accent-color: var(--text-primary);
         NK.forEach((K) => { if (col) return; const n7 = nrN(i, 7), n4 = nrN(i, 4), ib = bars[i].high <= bars[i - 1].high && bars[i].low >= bars[i - 1].low;
           if (ib && (n7 || n4)) col = P(K, "col4"); });
         if (!col) return b; return Object.assign({}, b, { color: col }); }); // body only: border and wick keep the normal up / down colour
-      if (st.ctype === "bars") altBars.setData(out.map((b) => (b.color ? { time: b.time, open: b.open, high: b.high, low: b.low, close: b.close, color: b.borderColor } : b))); else candles.setData(out);
+      if (st.ctype === "bars") altBars.setData(out.map((b) => (b.color ? { time: b.time, open: b.open, high: b.high, low: b.low, close: b.close, color: /^#f{3}(f{3})?$/i.test(b.color) ? "#787b86" : b.color } : b))); else candles.setData(out); // a white bar would vanish: grey on the bar chart
     } }
     const pv = !on("vol") && on("pvol"); // TradingView's plain Volume: green up day / red down day, optional volume MA (own settings: st.pvs)
     const PV = st.pvs, rgba = (c, al) => { const h = (c || "#888888").replace("#", ""); return "rgba(" + parseInt(h.slice(0, 2), 16) + "," + parseInt(h.slice(2, 4), 16) + "," + parseInt(h.slice(4, 6), 16) + "," + al + ")"; };
