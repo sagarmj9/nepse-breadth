@@ -1210,7 +1210,7 @@ input[type="checkbox"], input[type="radio"] { accent-color: var(--text-primary);
     if (on("vol") && st.dvs.paint && (st.ctype === "candles" || st.ctype === "ha" || st.ctype === "bars" || !st.ctype)) {
       const S = st.dvs, kind = (x) => (x.tag === "PP" ? "PP" : x.hvPlain ? (x.c === S.down ? "Dn" : "") : x.tag === "HVE" || x.tag === "HVY" || x.tag === "HVQ" || x.tag === "IPO" ? "HV" : x.tag === "Y" || x.tag === "Q" || x.c === S.dry ? "Dry" : x.c === S.up ? "Up" : x.c === S.down ? "Dn" : "");
       const grey = css("--text-muted") || "#999";
-      const src = ha || bars; painted = src.map((b, i) => { const k = kind(vi[i]); const c = k && S["paint" + k] ? vi[i].c : S.paintKeep ? null : grey; return c ? Object.assign({}, b, { color: c, borderColor: c, wickColor: c }) : b; });
+      const src = ha || bars; painted = src.map((b, i) => { const k = kind(vi[i]); const c = k && S["paint" + k] ? vi[i].c : S.paintKeep ? null : grey; return c ? Object.assign({}, b, { color: c }) : b; }); // body only, like Nitin: border and wick keep the normal up / down colour
       if (st.ctype === "bars") altBars.setData(painted.map((b) => (b.color ? { time: b.time, open: b.open, high: b.high, low: b.low, close: b.close, color: b.color } : b))); else candles.setData(painted);
     }
     // NR4 / NR7 / inside bar: paint those candles (white by default), on any ticked kind or only when all three match
@@ -1219,8 +1219,7 @@ input[type="checkbox"], input[type="radio"] { accent-color: var(--text-primary);
       const out = base.map((b, i) => { if (i < 3) return b; let col = null;
         NK.forEach((K) => { if (col) return; const n7 = nrN(i, 7), n4 = nrN(i, 4), ib = bars[i].high <= bars[i - 1].high && bars[i].low >= bars[i - 1].low;
           if (ib && (n7 || n4)) col = P(K, "col4"); });
-        if (!col) return b; const light = /^#?f{3,6}$/i.test(col.replace("#", "")) || col.toLowerCase() === "#ffffff"; const edge = light ? "#787b86" : col;
-        return Object.assign({}, b, { color: col, borderColor: edge, wickColor: edge }); });
+        if (!col) return b; return Object.assign({}, b, { color: col }); }); // body only: border and wick keep the normal up / down colour
       if (st.ctype === "bars") altBars.setData(out.map((b) => (b.color ? { time: b.time, open: b.open, high: b.high, low: b.low, close: b.close, color: b.borderColor } : b))); else candles.setData(out);
     } }
     const pv = !on("vol") && on("pvol"); // TradingView's plain Volume: green up day / red down day, optional volume MA (own settings: st.pvs)
